@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS users(
+    id SERIAL PRIMARY KEY,
+    ulid CHAR(26) UNIQUE NOT NULL,
+    role_id BIGINT,
+    first_name VARCHAR(255),
+    last_name VARCHAR(255),
+    email VARCHAR(255) UNIQUE NOT NULL,
+    password VARCHAR(255),
+    last_login TIMESTAMP WITH TIME ZONE,
+    last_password_changes TIMESTAMP WITH TIME ZONE,
+    remember_token VARCHAR(255),
+    subscribe_newsletter BOOLEAN DEFAULT FALSE,
+    is_created_by_admin BOOLEAN DEFAULT FALSE,
+    is_created_on_rfq BOOLEAN DEFAULT FALSE,
+    email_verified_at TIMESTAMP WITH TIME ZONE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP WITH TIME ZONE,
+    FOREIGN KEY (role_id) REFERENCES roles(id)
+);
