@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS roles (
+    id CHAR(26) PRIMARY KEY,
+    name VARCHAR(255) NOT NULL
+);

@@ -1,5 +1,0 @@
-CREATE TABLE IF NOT EXISTS roles(
-    id SERIAL PRIMARY KEY,
-    ulid CHAR(26) UNIQUE,
-    name VARCHAR(255)
-);

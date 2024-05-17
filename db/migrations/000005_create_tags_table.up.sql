@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS tags (
+    id CHAR(26) PRIMARY KEY,
+    title VARCHAR(255) NOT NULL
+);

@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS crowners (
+  id CHAR(26) PRIMARY KEY,
+  city_id CHAR(26) NOT NULL,
+  user_id CHAR(26) NOT NULL,
+  listing_type SMALLINT NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  location VARCHAR(255) NOT NULL,
+  about TEXT NOT NULL,
+  acceptance_status SMALLINT NOT NULL DEFAULT 1,
+  is_visible BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  deleted_at TIMESTAMP WITH TIME ZONE,
+
+  FOREIGN KEY (city_id) REFERENCES cities(id),
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+COMMENT ON COLUMN crowners.listing_type IS '1: Events, 2: Communities, 3: Community Tutors';
+COMMENT ON COLUMN crowners.acceptance_status IS '1: Idle, 2: Accepted, 3: Rejected';
