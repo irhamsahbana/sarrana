@@ -14,7 +14,7 @@ type CountryRepository struct {
 }
 
 func NewCountryRepository() *CountryRepository {
-	return &CountryRepository{db: adapter.Adapters.VenatronicsPostgres}
+	return &CountryRepository{db: adapter.Adapters.CrownersPostgres}
 }
 
 func (r *CountryRepository) FindAll(ctx context.Context) ([]*domain.Country, error) {

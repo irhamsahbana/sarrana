@@ -28,7 +28,7 @@ func RunConsumer(cmd *flag.FlagSet, args []string) {
 	adapter.Adapters.Sync(
 		adapter.WithEmailConsumerNats(emailConsumerCtx),
 		adapter.WithExcelProductConsumerNats(excelProductCtx),
-		adapter.WithVenatronicsPostgres(),
+		adapter.WithCrownersPostgres(),
 	)
 
 	EmailConsumer := adapter.Adapters.EmailConsumerNats

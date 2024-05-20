@@ -19,7 +19,7 @@ func RunSeed(cmd *flag.FlagSet, args []string) {
 	}
 
 	adapter.Adapters.Sync(
-		adapter.WithVenatronicsPostgres(),
+		adapter.WithCrownersPostgres(),
 	)
 	defer func() {
 		if err := adapter.Adapters.Unsync(); err != nil {
@@ -27,5 +27,5 @@ func RunSeed(cmd *flag.FlagSet, args []string) {
 		}
 	}()
 
-	seeds.Execute(adapter.Adapters.VenatronicsPostgres, *table, *total)
+	seeds.Execute(adapter.Adapters.CrownersPostgres, *table, *total)
 }

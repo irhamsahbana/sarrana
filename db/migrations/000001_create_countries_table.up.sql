@@ -1,4 +1,31 @@
 CREATE TABLE IF NOT EXISTS countries (
+    old_id INTEGER UNIQUE NOT NULL,
+
     id CHAR(26) PRIMARY KEY,
-    name VARCHAR(255) NOT NULL
+    name VARCHAR(100) NOT NULL,
+    iso3 CHAR(3) NOT NULL,
+    numeric_code CHAR(3) NOT NULL,
+    iso2 CHAR(2) NOT NULL,
+    phonecode VARCHAR(255),
+    capital VARCHAR(255) NOT NULL DEFAULT '',
+    currency VARCHAR(255),
+    currency_name VARCHAR(255),
+    currency_symbol VARCHAR(255),
+    tld VARCHAR(255),
+    native VARCHAR(255),
+    region VARCHAR(255),
+    region_id INTEGER,
+    subregion VARCHAR(255),
+    subregion_id INTEGER,
+    nationality VARCHAR(255),
+    timezones TEXT,
+    translations TEXT,
+    latitude DECIMAL(10,8) NOT NULL,
+    longitude DECIMAL(11,8) NOT NULL,
+    emoji VARCHAR(191),
+    emoji_u VARCHAR(191),
+    flag BOOLEAN DEFAULT TRUE,
+    wiki_data_id VARCHAR(255),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );

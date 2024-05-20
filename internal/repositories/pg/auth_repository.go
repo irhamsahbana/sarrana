@@ -12,5 +12,5 @@ type AuthRepository struct {
 }
 
 func NewAuthRepository() ports.AuthRepository {
-	return &AuthRepository{db: adapter.Adapters.VenatronicsPostgres}
+	return &AuthRepository{db: adapter.Adapters.CrownersPostgres}
 }

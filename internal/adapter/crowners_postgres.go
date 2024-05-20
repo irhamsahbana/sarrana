@@ -11,14 +11,15 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func WithVenatronicsPostgres() Option {
+func WithCrownersPostgres() Option {
 	return func(a *Adapter) {
-		dbUser := infrastructure.Envs.VenatronicsPostgres.Username
-		dbPassword := infrastructure.Envs.VenatronicsPostgres.Password
-		dbName := infrastructure.Envs.VenatronicsPostgres.Database
-		dbHost := infrastructure.Envs.VenatronicsPostgres.Host
-		dbSSLMode := infrastructure.Envs.VenatronicsPostgres.SslMode
-		dbPort := infrastructure.Envs.VenatronicsPostgres.Port
+		dbUser := infrastructure.Envs.CrownersPostgres.Username
+		dbPassword := infrastructure.Envs.CrownersPostgres.Password
+		dbName := infrastructure.Envs.CrownersPostgres.Database
+		dbHost := infrastructure.Envs.CrownersPostgres.Host
+		dbSSLMode := infrastructure.Envs.CrownersPostgres.SslMode
+		dbPort := infrastructure.Envs.CrownersPostgres.Port
+
 		dbMaxPoolSize := infrastructure.Envs.DB.MaxOpenCons
 		dbMaxIdleConns := infrastructure.Envs.DB.MaxIdleCons
 		dbConnMaxLifetime := infrastructure.Envs.DB.ConnMaxLifetime
@@ -36,10 +37,10 @@ func WithVenatronicsPostgres() Option {
 		// check connection
 		err = db.Ping()
 		if err != nil {
-			log.Fatal().Err(err).Msg("Error connecting to Venatronics Postgres")
+			log.Fatal().Err(err).Msg("Error connecting to Crowners Postgres")
 		}
 
-		a.VenatronicsPostgres = db
-		log.Info().Msg("Venatronics Postgres connected")
+		a.CrownersPostgres = db
+		log.Info().Msg("Crowners Postgres connected")
 	}
 }

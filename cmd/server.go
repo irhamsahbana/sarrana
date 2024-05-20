@@ -47,10 +47,7 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 
 	adapter.Adapters.Sync(
 		adapter.WithRestServer(app),
-		adapter.WithVenatronicsPostgres(),
-		adapter.WithEmailNatsPublisher(),
-		adapter.WithExcelProductNatsPublisher(),
-		adapter.WithExcelProductStorage(),
+		adapter.WithCrownersPostgres(),
 		adapter.WithValidator(validator.NewValidator()),
 	)
 

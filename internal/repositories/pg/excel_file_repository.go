@@ -28,7 +28,7 @@ type ExcelFileRepository struct {
 
 func NewExcelProductRepository() ports.ExcelFileRepository {
 	return &ExcelFileRepository{
-		db:      adapter.Adapters.VenatronicsPostgres,
+		db:      adapter.Adapters.CrownersPostgres,
 		storage: adapter.Adapters.ExcelProductStorage,
 	}
 }

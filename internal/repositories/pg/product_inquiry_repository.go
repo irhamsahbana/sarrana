@@ -12,5 +12,5 @@ type ProductInquiryRepository struct {
 }
 
 func NewProductInquiryRepository() ports.ProductInquiryRepository {
-	return &ProductInquiryRepository{db: adapter.Adapters.VenatronicsPostgres}
+	return &ProductInquiryRepository{db: adapter.Adapters.CrownersPostgres}
 }

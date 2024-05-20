@@ -92,7 +92,7 @@ func processExcelProductFile(payload *event.ExcelProductPayload) error {
 		WHERE
 			id =  $1
 		`
-		_, errDB := adapter.Adapters.VenatronicsPostgres.ExecContext(ctx, query, payload.ExcelFileId)
+		_, errDB := adapter.Adapters.CrownersPostgres.ExecContext(ctx, query, payload.ExcelFileId)
 		if errDB != nil {
 			log.Error().Err(errDB).Msg("consumer::ExcelProductProcessing::Error while updating excel file status")
 			return errDB
@@ -105,7 +105,7 @@ func processExcelProductFile(payload *event.ExcelProductPayload) error {
 
 func process(ctx context.Context, payload *event.ExcelProductPayload, data []*excelProductRow) error {
 	var (
-		db = adapter.Adapters.VenatronicsPostgres
+		db = adapter.Adapters.CrownersPostgres
 	)
 
 	// start a transaction
@@ -296,7 +296,7 @@ func process(ctx context.Context, payload *event.ExcelProductPayload, data []*ex
 func validateAndConvert(file []byte, excelFileId int64) ([]*excelProductRow, error) {
 	var (
 		data           = make([]*excelProductRow, 0)
-		db             = adapter.Adapters.VenatronicsPostgres
+		db             = adapter.Adapters.CrownersPostgres
 		sheetName      string
 		err            error
 		excelDataError string

@@ -13,6 +13,6 @@ type MemberManagementRepository struct {
 
 func NewMemberManagementRepository() ports.MemberManagementRepository {
 	return &MemberManagementRepository{
-		db: adapter.Adapters.VenatronicsPostgres,
+		db: adapter.Adapters.CrownersPostgres,
 	}
 }

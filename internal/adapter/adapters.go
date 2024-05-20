@@ -20,7 +20,7 @@ type Option func(adapter *Adapter)
 
 type Adapter struct {
 	RestServer               *fiber.App
-	VenatronicsPostgres      *sqlx.DB
+	CrownersPostgres         *sqlx.DB
 	Validator                *validator.Validator
 	EmailPublisher           jetstream.Publisher
 	ExcelProductPublisher    jetstream.Publisher
@@ -48,11 +48,11 @@ func (a *Adapter) Unsync() error {
 		log.Info().Msg("Rest server disconnected")
 	}
 
-	if a.VenatronicsPostgres != nil {
-		if err := a.VenatronicsPostgres.Close(); err != nil {
+	if a.CrownersPostgres != nil {
+		if err := a.CrownersPostgres.Close(); err != nil {
 			errs = append(errs, err.Error())
 		}
-		log.Info().Msg("Venatronics Postgres disconnected")
+		log.Info().Msg("Crowners Postgres disconnected")
 	}
 
 	if a.EmailConsumerNats != nil || a.EmailConsumerCtxNats != nil {

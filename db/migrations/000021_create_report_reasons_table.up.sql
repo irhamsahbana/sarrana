@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS report_reasons (
+  id CHAR(26) PRIMARY KEY,
+  label VARCHAR(255) NOT NULL
+);

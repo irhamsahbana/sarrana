@@ -15,6 +15,7 @@ func main() {
 	serverCmd := flag.NewFlagSet("server", flag.ExitOnError)
 	seedCmd := flag.NewFlagSet("seed", flag.ExitOnError)
 	consumerCmd := flag.NewFlagSet("consumer", flag.ExitOnError)
+	ulidCmd := flag.NewFlagSet("ulid", flag.ExitOnError)
 
 	if len(os.Args) < 2 {
 		log.Info().Msg("No command provided, defaulting to 'server'")
@@ -29,6 +30,8 @@ func main() {
 		cmd.RunConsumer(consumerCmd, os.Args[2:])
 	case "server":
 		cmd.RunServer(serverCmd, os.Args[2:])
+	case "ulid":
+		cmd.RunULIDGenerator(ulidCmd, os.Args[2:])
 	default:
 		log.Info().Msg("Invalid command provided, defaulting to 'server' with provided flags")
 		if os.Args[1][0] == '-' { // check if the first argument is a flag

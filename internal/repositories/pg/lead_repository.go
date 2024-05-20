@@ -12,5 +12,5 @@ type LeadRepository struct {
 }
 
 func NewLeadRepository() ports.LeadRepository {
-	return &LeadRepository{db: adapter.Adapters.VenatronicsPostgres}
+	return &LeadRepository{db: adapter.Adapters.CrownersPostgres}
 }

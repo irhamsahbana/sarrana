@@ -28,7 +28,7 @@ type NewsletterRepository struct {
 
 func NewNewsletterRepository(e ports.EventRepository) ports.NewsletterRepository {
 	return &NewsletterRepository{
-		db:        adapter.Adapters.VenatronicsPostgres,
+		db:        adapter.Adapters.CrownersPostgres,
 		storage:   adapter.Adapters.ExcelProductStorage,
 		eventRepo: e,
 	}
