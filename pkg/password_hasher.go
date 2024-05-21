@@ -16,7 +16,7 @@ func HashPassword(password string) (string, error) {
 func ComparePassword(hashedPassword, password string) bool {
 	err := bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(password))
 	if err != nil {
-		log.Error().Err(err).Msg("pkg::ComparePassword - Error while comparing password")
+		log.Warn().Err(err).Msg("pkg::ComparePassword - Error while comparing password")
 	}
 
 	return err == nil

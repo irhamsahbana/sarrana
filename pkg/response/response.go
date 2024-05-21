@@ -46,23 +46,14 @@ func Error(errorMsg any) Response {
 	}
 }
 
-func ErrorsWithMessage(errors map[string][]string, message string, data any) Response {
+func ErrorsWithMessage(errors map[string][]string, message string) Response {
 	if message == "" {
 		message = "Your request has been failed to process"
 	}
 
-	if data != nil {
-		return Response{
-			"errors":  errors,
-			"success": false,
-			"message": message,
-			"data":    data,
-		}
-	} else {
-		return Response{
-			"errors":  errors,
-			"success": false,
-			"message": message,
-		}
+	return Response{
+		"errors":  errors,
+		"success": false,
+		"message": message,
 	}
 }

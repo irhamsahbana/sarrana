@@ -8,7 +8,7 @@ import (
 
 type UserRepository interface {
 	Register(ctx context.Context, req *dto.RegisterRequest) (domain.RegisterResult, error)
-	Login(ctx context.Context, req *dto.LoginRequest) (domain.User, error)
+	Login(ctx context.Context, req *dto.LoginRequest) (domain.LoginResult, error)
 	VerifyEmail(ctx context.Context, req *dto.EmailVerificationRequest) (domain.User, error)
 	ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) (domain.User, error)
 

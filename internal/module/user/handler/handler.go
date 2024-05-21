@@ -32,6 +32,7 @@ func (h *User) Register(router fiber.Router) {
 	auth := router.Group("/auth")
 
 	auth.Post("/register", h.registerUser)
+	auth.Post("/login", h.Login)
 }
 
 func (h *User) registerUser(c *fiber.Ctx) error {
@@ -60,4 +61,32 @@ func (h *User) registerUser(c *fiber.Ctx) error {
 	}
 
 	return c.Status(fiber.StatusCreated).JSON(response.Success(data, ""))
+}
+
+func (h *User) Login(c *fiber.Ctx) error {
+	var (
+		ctx = c.Context()
+		req = &dto.LoginRequest{}
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::userHandler-Login Error while parsing request")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	if err := v.Validate(req); err != nil {
+		log.Error().Err(err).Msg("handler::userHandler-Login Error while validating request")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	data, err := h.service.Login(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Msg("handler::userHandler-Login Error while logging in user")
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "Invalid credentials."))
+	}
+
+	return c.Status(fiber.StatusOK).JSON(response.Success(data, ""))
 }

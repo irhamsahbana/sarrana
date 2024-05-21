@@ -46,3 +46,8 @@ type RegisterResult struct {
 	Detail UserDetail
 	Token  EmailVerificationToken
 }
+
+type LoginResult struct {
+	User User
+	Role Role
+}

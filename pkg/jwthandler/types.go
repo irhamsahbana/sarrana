@@ -10,29 +10,40 @@ import (
 
 type CustomClaims struct {
 	UserId     string `json:"user_id"`
+	Role       string `json:"role"`
 	IsVerified bool   `json:"is_verified"`
 	jwt.RegisteredClaims
 }
 
-func GenerateTokenString(userId string) (string, error) {
+type CostumClaimsPayload struct {
+	UserId          string    `json:"user_id"`
+	Role            string    `json:"role"`
+	IsVerified      bool      `json:"is_verified"`
+	TokenExpiration time.Time `json:"token_expiration"`
+}
+
+func GenerateTokenString(payload CostumClaimsPayload) (string, error) {
 	claims := CustomClaims{
-		UserId: userId,
+		UserId:     payload.UserId,
+		Role:       payload.Role,
+		IsVerified: payload.IsVerified,
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   "user",
 			Issuer:    "codebase-app",
-			ExpiresAt: jwt.NewNumericDate(time.Now().UTC().Add(time.Hour * 24)),
+			ExpiresAt: jwt.NewNumericDate(payload.TokenExpiration),
 			IssuedAt:  jwt.NewNumericDate(time.Now().UTC()),
 			NotBefore: jwt.NewNumericDate(time.Now().UTC()),
 		},
 	}
 
-	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, &claims).SignedString(infrastructure.Envs.Guard.JwtPrivateKey)
+	token := jwt.NewWithClaims(jwt.SigningMethodHS256, &claims)
+	tokenString, err := token.SignedString([]byte(infrastructure.Envs.Guard.JwtPrivateKey))
 	if err != nil {
 		log.Error().Err(err).Msg("jwthandler::GenerateTokenString - Error while signing token")
 		return "", err
 	}
 
-	return token, nil
+	return tokenString, nil
 }
 
 func ParseTokenString(tokenString string) (*CustomClaims, error) {
