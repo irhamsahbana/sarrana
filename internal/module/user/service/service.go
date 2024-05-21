@@ -3,6 +3,7 @@ package service
 import (
 	"codebase-app/internal/module/user/dto"
 	"codebase-app/internal/module/user/ports"
+	"codebase-app/pkg"
 	"context"
 
 	"github.com/rs/zerolog/log"
@@ -24,7 +25,13 @@ func (s *userService) Register(ctx context.Context, req *dto.RegisterRequest) (d
 		eventPayload = dto.EmailVerificationEventPayload{}
 	)
 
-	//
+	// hash password
+	hashedPassword, err := pkg.HashPassword(req.Pass)
+	if err != nil {
+		log.Error().Err(err).Msg("service::userService-Register Error in HashPassword")
+		return response, err
+	}
+	req.Pass = hashedPassword
 
 	result, err := s.repo.Register(ctx, req)
 	if err != nil {
