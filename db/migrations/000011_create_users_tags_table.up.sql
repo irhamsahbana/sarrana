@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS users_tags (
+id CHAR(26) PRIMARY KEY,
+user_id CHAR(26) NOT NULL,
+tag_id CHAR(26) NOT NULL,
+
+UNIQUE (user_id, tag_id),
+FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
+);

@@ -1,0 +1,63 @@
+package dto
+
+import (
+	"time"
+)
+
+const (
+	SubjectEmailVerification = "crowners.email.verification"
+)
+
+type RegisterRequest struct {
+	CityId      string `json:"city_id" validate:"required"`
+	Fname       string `json:"first_name" validate:"required"`
+	Lname       string `json:"last_name" validate:"required"`
+	Email       string `json:"email" validate:"required,email"`
+	Pass        string `json:"password" validate:"required"`
+	PassConfirm string `json:"password_confirmation" validate:"required,eqfield=Pass"`
+	Dob         string `json:"dob" validate:"required,date"`
+	Subscribe   bool   `json:"subscribe_newsletter"`
+}
+
+type RegisterResponse struct {
+	Id        string `json:"id"`
+	Fname     string `json:"first_name"`
+	Lname     string `json:"last_name"`
+	Email     string `json:"email"`
+	Dob       string `json:"dob"`
+	Subscribe bool   `json:"subscribe_newsletter"`
+}
+
+type LoginRequest struct {
+	Email      string `json:"email" validate:"required,email"`
+	Pass       string `json:"password" validate:"required"`
+	RememberMe bool   `json:"remember_me"`
+}
+
+type LoginResponse struct {
+	AccessToken     string     `json:"access_token"`
+	Fname           string     `json:"first_name"`
+	Lname           string     `json:"last_name"`
+	Email           string     `json:"email"`
+	EmailVerifiedAt *time.Time `json:"email_verified_at"`
+	CreatedAt       time.Time  `json:"created_at"`
+}
+
+type EmailVerificationRequest struct {
+	Token string `json:"token" validate:"required"`
+}
+
+type EmailVerificationResponse struct {
+}
+
+type ResendEmailVerificationRequest struct {
+	UserId string
+}
+
+type ResendEmailVerificationResponse struct {
+}
+
+type EmailVerificationEventPayload struct {
+	Email string `json:"email"`
+	Token string `json:"token"`
+}

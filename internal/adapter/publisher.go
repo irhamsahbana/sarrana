@@ -27,9 +27,9 @@ func WithEmailNatsPublisher() Option {
 
 		// create a stream
 		_, err = js.CreateOrUpdateStream(ctx, jetstream.StreamConfig{
-			Name:        "email-service",
+			Name:        "crowners-email-service",
 			Description: "Email service stream",
-			Subjects:    []string{"email.>"},
+			Subjects:    []string{"crowners.email.>"},
 			MaxBytes:    1024 * 1024 * 1024,
 		})
 		if err != nil {

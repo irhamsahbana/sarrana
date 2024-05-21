@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/lib/pq"
-	"github.com/rs/zerolog/log"
 )
 
 func errorPqHandler(errPq *pq.Error) (int, map[string][]string) {
@@ -15,16 +14,24 @@ func errorPqHandler(errPq *pq.Error) (int, map[string][]string) {
 		code   = 500
 	)
 
-	log.Info().Msgf("pq error: %+v", errPq)
-
 	if errPq.Code == "23505" && strings.Contains(errPq.Message, "email") {
 		errors["email"] = append(errors["email"], "email already registered.")
 		code = 409
 	} else if strings.Contains(errPq.Message, "violates foreign key constraint") {
-		column := strings.ReplaceAll(errPq.Constraint, "_fkey", "") // remove _fkey from constraint name
-		column = strings.ReplaceAll(column, errPq.Table+"_", "")    // remove table name from constraint name
+		var (
+			column    string
+			columnMsg string
+		)
 
-		errors[column] = append(errors[column], "invalid "+column+".")
+		regex := regexp.MustCompile(`Key \(([^)]+)\)`)
+		match := regex.FindStringSubmatch(errPq.Detail)
+
+		if len(match) > 1 {
+			column = match[1]
+			columnMsg = strings.ReplaceAll(column, "_", " ")
+		}
+
+		errors[column] = append(errors[column], "invalid "+columnMsg+".")
 		code = 500
 	} else if errPq.Code == "23502" {
 		// pq: null value in column "product_id" of relation "product_inquiries" violates not-null constraint
@@ -33,7 +40,8 @@ func errorPqHandler(errPq *pq.Error) (int, map[string][]string) {
 		if len(matches) >= 3 {
 			columnName := matches[1]
 			// tableName := matches[2]
-			errors[columnName] = append(errors[columnName], fmt.Sprintf("%s can't be empty.", columnName))
+			columnNameMsg := strings.ReplaceAll(columnName, "_", " ")
+			errors[columnName] = append(errors[columnName], fmt.Sprintf("%s can't be empty.", columnNameMsg))
 		}
 	}
 

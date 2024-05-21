@@ -9,12 +9,12 @@ import (
 )
 
 type CustomClaims struct {
-	UserId     int64 `json:"user_id"`
-	IsVerified bool  `json:"is_verified"`
+	UserId     string `json:"user_id"`
+	IsVerified bool   `json:"is_verified"`
 	jwt.RegisteredClaims
 }
 
-func GenerateTokenString(userId int64) (string, error) {
+func GenerateTokenString(userId string) (string, error) {
 	claims := CustomClaims{
 		UserId: userId,
 		RegisteredClaims: jwt.RegisteredClaims{

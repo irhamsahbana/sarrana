@@ -1,0 +1,23 @@
+package ports
+
+import (
+	"codebase-app/internal/module/user/domain"
+	"codebase-app/internal/module/user/dto"
+	"context"
+)
+
+type UserRepository interface {
+	Register(ctx context.Context, req *dto.RegisterRequest) (domain.RegisterResult, error)
+	Login(ctx context.Context, req *dto.LoginRequest) (domain.User, error)
+	VerifyEmail(ctx context.Context, req *dto.EmailVerificationRequest) (domain.User, error)
+	ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) (domain.User, error)
+
+	PublishEmailVerification(ctx context.Context, payload *dto.EmailVerificationEventPayload) error
+}
+
+type UserService interface {
+	Register(ctx context.Context, req *dto.RegisterRequest) (dto.RegisterResponse, error)
+	Login(ctx context.Context, req *dto.LoginRequest) (dto.LoginResponse, error)
+	VerifyEmail(ctx context.Context, req *dto.EmailVerificationRequest) (dto.EmailVerificationResponse, error)
+	ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) (dto.ResendEmailVerificationResponse, error)
+}

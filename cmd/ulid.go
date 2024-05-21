@@ -2,7 +2,7 @@ package cmd
 
 import (
 	"codebase-app/internal/adapter"
-	"codebase-app/internal/module/city/domain"
+	"codebase-app/internal/module/region/domain"
 	"flag"
 
 	"github.com/oklog/ulid/v2"

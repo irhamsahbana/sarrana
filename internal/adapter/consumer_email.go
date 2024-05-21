@@ -27,24 +27,24 @@ func WithEmailConsumerNats(cctx jetstream.ConsumeContext) Option {
 
 		// create a stream
 		_, err = js.CreateOrUpdateStream(ctx, jetstream.StreamConfig{
-			Name:        "email-service",
-			Description: "Email service stream",
-			Subjects:    []string{"email.>"},
+			Name:        "crowners-email-service",
+			Description: "Email service stream for crowners app",
+			Subjects:    []string{"crowners.email.>"},
 			MaxBytes:    1024 * 1024 * 1024,
 		})
 		if err != nil {
 			log.Fatal().Err(err).Msg("Error while creating nats jetstream stream")
 		}
 
-		stream, err := js.Stream(ctx, "email-service")
+		stream, err := js.Stream(ctx, "crowners-email-service")
 		if err != nil {
 			log.Fatal().Err(err).Msg("Error while getting nats jetstream stream")
 		}
 
 		consumer, err := stream.CreateOrUpdateConsumer(ctx, jetstream.ConsumerConfig{
-			Name:        "email-service-consumer",
-			Durable:     "email-service-consumer",
-			Description: "Email service consumer",
+			Name:        "crowners-email-service-consumer",
+			Durable:     "crowners-email-service-consumer",
+			Description: "Email service consumer for crowners app",
 		})
 		if err != nil {
 			log.Fatal().Err(err).Msg("Error while creating nats jetstream consumer")

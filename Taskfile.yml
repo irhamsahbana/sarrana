@@ -14,6 +14,10 @@ tasks:
     cmds:
       - go run ./cmd/bin/main.go
     silent: true
+  consumer:
+    cmds:
+      - go run ./cmd/bin/main.go consumer
+    silent: true
   lint-fix:
     cmds:
       - gofmt -w .

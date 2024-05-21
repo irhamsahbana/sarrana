@@ -2,7 +2,7 @@ package cmd
 
 import (
 	"codebase-app/internal/infrastructure"
-	"codebase-app/internal/repositories/event"
+	"codebase-app/internal/module/user/dto"
 	"encoding/json"
 
 	"github.com/nats-io/nats.go/jetstream"
@@ -10,8 +10,10 @@ import (
 	"gopkg.in/gomail.v2"
 )
 
+// "codebase-app/internal/repositories/event"
+
 func EmailVerificationHandler(msg jetstream.Msg) {
-	payload := &event.EmailVerificationPayload{}
+	payload := &dto.EmailVerificationEventPayload{}
 
 	err := json.Unmarshal(msg.Data(), payload)
 	if err != nil {
@@ -35,7 +37,7 @@ func EmailVerificationHandler(msg jetstream.Msg) {
 	}
 }
 
-func sendEmailVerification(to []string, payload *event.EmailVerificationPayload) error {
+func sendEmailVerification(to []string, payload *dto.EmailVerificationEventPayload) error {
 	var (
 		mail             = infrastructure.Envs.Mail
 		feUrl            = infrastructure.Envs.FrontendURL
@@ -59,7 +61,7 @@ func sendEmailVerification(to []string, payload *event.EmailVerificationPayload)
 	`
 
 	mailer := gomail.NewMessage()
-	mailer.SetHeader("From", "Venatronics <"+mailSmtpUsername+">")
+	mailer.SetHeader("From", "Crowners <"+mailSmtpUsername+">")
 	mailer.SetHeader("To", to...)
 	mailer.SetHeader("Subject", "Email Verification")
 	mailer.SetBody("text/html", body)

@@ -31,11 +31,11 @@ func Error(errorMsg any) Response {
 		}
 	}
 
-	if _, ok := errorMsg.(error); ok {
+	if err, ok := errorMsg.(error); ok {
 		return Response{
 			"errors":  make(map[string][]string),
 			"success": false,
-			"message": errorMsg.(error).Error(),
+			"message": err.Error(),
 		}
 	}
 
