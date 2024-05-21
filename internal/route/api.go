@@ -1,7 +1,8 @@
 package route
 
 import (
-	"codebase-app/internal/module/user/handler"
+	regionHandler "codebase-app/internal/module/region/handler"
+	userHandler "codebase-app/internal/module/user/handler"
 	"codebase-app/pkg/response"
 
 	"github.com/gofiber/fiber/v2"
@@ -10,7 +11,8 @@ import (
 func SetupRoutes(app *fiber.App) {
 	// add /api prefix to all routes
 	api := app.Group("/api")
-	handler.NewUserHandler().Register(api)
+	regionHandler.NewRegionHandler().Register(api)
+	userHandler.NewUserHandler().Register(api)
 
 	// fallback route
 	app.Use(func(c *fiber.Ctx) error {

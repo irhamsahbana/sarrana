@@ -45,8 +45,8 @@ type State struct {
 	FipsCode    *string   `db:"fips_code"`
 	Iso2        string    `db:"iso2"`
 	Types       *string   `db:"type"`
-	Latitude    *float64  `db:"latitude"`
-	Longitude   *float64  `db:"longitude"`
+	Latitude    float64   `db:"latitude"`
+	Longitude   float64   `db:"longitude"`
 	Flag        bool      `db:"flag"`
 	WikiDataId  *string   `db:"wiki_data_id"`
 	CreatedAt   time.Time `db:"created_at"`
