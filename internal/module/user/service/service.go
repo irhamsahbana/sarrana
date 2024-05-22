@@ -127,3 +127,30 @@ func (s *userService) ResendEmailVerification(ctx context.Context, req *dto.Rese
 
 	return nil
 }
+
+func (s *userService) ForgotPassword(ctx context.Context, req *dto.ForgotPasswordRequest) error {
+	var (
+		eventPayload = dto.ForgotPasswordEventPayload{}
+	)
+
+	result, err := s.repo.ForgotPassword(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Msg("service::userService-ForgotPassword Error in ForgotPassword")
+		return err
+	}
+
+	if result.Email == "" && result.Token == "" {
+		return nil
+	}
+
+	eventPayload.Email = result.Email
+	eventPayload.Token = result.Token
+
+	err = s.repo.PublishForgotPassword(ctx, &eventPayload)
+	if err != nil {
+		log.Error().Err(err).Msg("service::userService-ForgotPassword Error in PublishForgotPassword")
+		return err
+	}
+
+	return nil
+}

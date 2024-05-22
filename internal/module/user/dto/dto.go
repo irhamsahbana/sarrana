@@ -6,6 +6,7 @@ import (
 
 const (
 	SubjectEmailVerification = "crowners.email.verification"
+	SubjectForgotPassword    = "crowners.email.forgot_password"
 )
 
 type RegisterRequest struct {
@@ -57,6 +58,10 @@ type ResendEmailVerificationRequest struct {
 type ResendEmailVerificationResponse struct {
 }
 
+type ForgotPasswordRequest struct {
+	Email string `json:"email" validate:"required,email"`
+}
+
 type MeRequest struct {
 	UserId string
 	Role   string
@@ -91,7 +96,13 @@ type MeResponseAdmin struct {
 	CreatedAt       time.Time  `json:"created_at"`
 }
 
+// events
 type EmailVerificationEventPayload struct {
+	Email string `json:"email"`
+	Token string `json:"token"`
+}
+
+type ForgotPasswordEventPayload struct {
 	Email string `json:"email"`
 	Token string `json:"token"`
 }

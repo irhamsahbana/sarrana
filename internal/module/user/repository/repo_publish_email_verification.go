@@ -31,3 +31,26 @@ func (r *userRepo) PublishEmailVerification(ctx context.Context, payload *dto.Em
 
 	return nil
 }
+
+func (r *userRepo) PublishForgotPassword(ctx context.Context, payload *dto.ForgotPasswordEventPayload) error {
+	var (
+		pub = r.emailPublisher
+	)
+
+	payloadBytes, err := json.Marshal(payload)
+	if err != nil {
+		log.Error().Err(err).Msg("repository::userRepo-PublishForgotPassword Error while marshalling payload")
+		return err
+	}
+
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+
+	_, err = pub.Publish(ctx, dto.SubjectForgotPassword, payloadBytes)
+	if err != nil {
+		log.Error().Err(err).Msg("repository::userRepo-PublishForgotPassword Error while publishing message")
+		return err
+	}
+
+	return nil
+}

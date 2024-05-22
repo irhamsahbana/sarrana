@@ -1,0 +1,76 @@
+package cmd
+
+import (
+	"codebase-app/internal/infrastructure"
+	"codebase-app/internal/module/user/dto"
+	"encoding/json"
+
+	"github.com/nats-io/nats.go/jetstream"
+	"github.com/rs/zerolog/log"
+	"gopkg.in/gomail.v2"
+)
+
+func ForgotPasswordHandler(msg jetstream.Msg) {
+	payload := &dto.ForgotPasswordEventPayload{}
+
+	err := json.Unmarshal(msg.Data(), payload)
+	if err != nil {
+		log.Error().Err(err).Msg("consumer::ForgotPasswordHandler Error while unmarshalling payload")
+		if err := msg.Ack(); err != nil {
+			log.Error().Err(err).Msg("consumer::ForgotPasswordHandler Error while rejecting message")
+		}
+		return
+	}
+
+	err = sendForgotPassword([]string{payload.Email}, payload)
+	if err != nil {
+		log.Error().Err(err).Msg("consumer::ForgotPasswordHandler Error while sending email")
+		if err := msg.Ack(); err != nil {
+			log.Error().Err(err).Msg("consumer::ForgotPasswordHandler Error while rejecting message")
+		}
+		return
+	}
+
+	if err := msg.Ack(); err != nil {
+		log.Error().Err(err).Msg("consumer::ForgotPasswordHandler Error while acknowledging message")
+	}
+}
+
+func sendForgotPassword(to []string, payload *dto.ForgotPasswordEventPayload) error {
+	var (
+		mail             = infrastructure.Envs.Mail
+		feUrl            = infrastructure.Envs.FrontendURL
+		mailSmtpHost     = mail.Host
+		mailSmtpPort     = mail.Port
+		mailSmtpUsername = mail.Username
+		mailSmtpPassword = mail.Password
+	)
+
+	body := `
+		<!DOCTYPE html>
+		<html>
+		<head>
+			<title>Password Reset</title>
+		</head>
+		<body>
+			<p>Click the link below to reset your password</p>
+			<a href="` + feUrl.BaseURL + feUrl.PasswordReset + `?` + payload.Token + `">Reset Password</a>
+		</body>
+		</html>
+	`
+
+	mailer := gomail.NewMessage()
+	mailer.SetHeader("From", "Crowners <"+mailSmtpUsername+">")
+	mailer.SetHeader("To", to...)
+	mailer.SetHeader("Subject", "Password Reset")
+	mailer.SetBody("text/html", body)
+
+	dialer := gomail.NewDialer(mailSmtpHost, mailSmtpPort, mailSmtpUsername, mailSmtpPassword)
+	err := dialer.DialAndSend(mailer)
+	if err != nil {
+		log.Error().Err(err).Msg("consumer::sendForgotPassword Error while sending email")
+		return err
+	}
+
+	return nil
+}

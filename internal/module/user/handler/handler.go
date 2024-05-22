@@ -36,6 +36,7 @@ func (h *User) Register(router fiber.Router) {
 	auth.Post("/login", h.Login)
 	auth.Post("/email-verification", h.VerifyEmail)
 	auth.Post("/resend-verification", m.AuthBearer, h.ResendEmailVerification)
+	auth.Post("/forgot-password", h.ForgotPassword)
 
 	router.Get("/user/me", m.AuthBearer, h.Me)
 }
@@ -179,6 +180,34 @@ func (h *User) ResendEmailVerification(c *fiber.Ctx) error {
 		log.Error().Err(err).Msg("handler::userHandler-ResendEmailVerification Error while resending email verification")
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "User not found."))
+	}
+
+	return c.JSON(response.Success(nil, ""))
+}
+
+func (h *User) ForgotPassword(c *fiber.Ctx) error {
+	var (
+		ctx = c.Context()
+		req = &dto.ForgotPasswordRequest{}
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::userHandler-ForgotPassword Error while parsing request")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	if err := v.Validate(req); err != nil {
+		log.Error().Err(err).Msg("handler::userHandler-ForgotPassword Error while validating request")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	err := h.service.ForgotPassword(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Msg("handler::userHandler-ForgotPassword Error while sending forgot password email")
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	return c.JSON(response.Success(nil, ""))

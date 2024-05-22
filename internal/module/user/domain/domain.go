@@ -41,6 +41,13 @@ type EmailVerificationToken struct {
 	ExpirationDate time.Time `db:"expiration_date"`
 }
 
+type PasswordResetToken struct {
+	Id             string    `db:"id"`
+	UserId         string    `db:"user_id"`
+	Token          string    `db:"token"`
+	ExpirationDate time.Time `db:"expiration_date"`
+}
+
 type RegisterResult struct {
 	User   User
 	Detail UserDetail
@@ -48,6 +55,11 @@ type RegisterResult struct {
 }
 
 type ResendEmailVerificationResult struct {
+	Email string
+	Token string
+}
+
+type ForgotPasswordResult struct {
 	Email string
 	Token string
 }

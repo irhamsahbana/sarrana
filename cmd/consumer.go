@@ -32,6 +32,8 @@ func RunConsumer(cmd *flag.FlagSet, args []string) {
 		switch msg.Subject() {
 		case dto.SubjectEmailVerification:
 			EmailVerificationHandler(msg)
+		case dto.SubjectForgotPassword:
+			ForgotPasswordHandler(msg)
 		default:
 		}
 	})

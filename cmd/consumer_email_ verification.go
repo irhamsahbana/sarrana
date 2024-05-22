@@ -17,23 +17,23 @@ func EmailVerificationHandler(msg jetstream.Msg) {
 
 	err := json.Unmarshal(msg.Data(), payload)
 	if err != nil {
-		log.Error().Err(err).Msg("consumer::EmailVerificationHandler::Error while unmarshalling payload")
+		log.Error().Err(err).Msg("consumer::EmailVerificationHandler Error while unmarshalling payload")
 		if err := msg.Ack(); err != nil {
-			log.Error().Err(err).Msg("consumer::EmailVerificationHandler::Error while rejecting message")
+			log.Error().Err(err).Msg("consumer::EmailVerificationHandler Error while rejecting message")
 		}
 		return
 	}
 
 	err = sendEmailVerification([]string{payload.Email}, payload)
 	if err != nil {
-		log.Error().Err(err).Msg("consumer::EmailVerificationHandler::Error while sending email")
+		log.Error().Err(err).Msg("consumer::EmailVerificationHandler Error while sending email")
 		if err := msg.Ack(); err != nil {
-			log.Error().Err(err).Msg("consumer::EmailVerificationHandler::Error while rejecting message")
+			log.Error().Err(err).Msg("consumer::EmailVerificationHandler Error while rejecting message")
 		}
 		return
 	}
 	if err := msg.Ack(); err != nil {
-		log.Error().Err(err).Msg("consumer::EmailVerificationHandler::Error while acknowledging message")
+		log.Error().Err(err).Msg("consumer::EmailVerificationHandler Error while acknowledging message")
 	}
 }
 
@@ -69,7 +69,7 @@ func sendEmailVerification(to []string, payload *dto.EmailVerificationEventPaylo
 	dialer := gomail.NewDialer(mailSmtpHost, mailSmtpPort, mailSmtpUsername, mailSmtpPassword)
 	err := dialer.DialAndSend(mailer)
 	if err != nil {
-		log.Error().Err(err).Msg("consumer::sendEmailVerification::Error while sending email")
+		log.Error().Err(err).Msg("consumer::sendEmailVerification Error while sending email")
 		return err
 	}
 
