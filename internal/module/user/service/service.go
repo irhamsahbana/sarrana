@@ -4,9 +4,7 @@ import (
 	"codebase-app/internal/module/user/dto"
 	"codebase-app/internal/module/user/ports"
 	"codebase-app/pkg"
-	"codebase-app/pkg/jwthandler"
 	"context"
-	"time"
 
 	"github.com/rs/zerolog/log"
 )
@@ -93,48 +91,6 @@ func (s *userService) Register(ctx context.Context, req *dto.RegisterRequest) (d
 	return response, nil
 }
 
-func (s *userService) Login(ctx context.Context, req *dto.LoginRequest) (dto.LoginResponse, error) {
-	var (
-		response = dto.LoginResponse{}
-	)
-
-	result, err := s.repo.Login(ctx, req)
-	if err != nil {
-		log.Error().Err(err).Msg("service::userService-Login Error in Login")
-		return response, err
-	}
-
-	// set token to 1 day
-	tokenExpiration := time.Now().UTC().Add(time.Hour * 24)
-
-	// set token to 1 year
-	if req.RememberMe {
-		tokenExpiration = time.Now().UTC().Add(time.Hour * 24 * 365)
-	}
-
-	payload := jwthandler.CostumClaimsPayload{
-		UserId:          result.User.Id,
-		Role:            result.Role.Name,
-		IsVerified:      result.User.EmailVerifiedAt != nil,
-		TokenExpiration: tokenExpiration,
-	}
-
-	token, err := jwthandler.GenerateTokenString(payload)
-	if err != nil {
-		log.Error().Err(err).Msg("service::userService-Login Error in GenerateTokenString")
-		return response, err
-	}
-
-	response.AccessToken = token
-	response.Fname = result.User.Fname
-	response.Lname = result.User.Lname
-	response.Email = result.User.Email
-	response.EmailVerifiedAt = result.User.EmailVerifiedAt
-	response.CreatedAt = result.User.CreatedAt
-
-	return response, nil
-}
-
 func (s *userService) VerifyEmail(ctx context.Context, req *dto.EmailVerificationRequest) (dto.EmailVerificationResponse, error) {
 	var (
 		response = dto.EmailVerificationResponse{}
@@ -149,6 +105,25 @@ func (s *userService) VerifyEmail(ctx context.Context, req *dto.EmailVerificatio
 	return response, nil
 }
 
-func (s *userService) ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) (dto.ResendEmailVerificationResponse, error) {
-	panic("not implemented") // TODO: Implement
+func (s *userService) ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) error {
+	var (
+		eventPayload = dto.EmailVerificationEventPayload{}
+	)
+
+	result, err := s.repo.ResendEmailVerification(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Msg("service::userService-ResendEmailVerification Error in ResendEmailVerification")
+		return err
+	}
+
+	eventPayload.Email = result.Email
+	eventPayload.Token = result.Token
+
+	err = s.repo.PublishEmailVerification(ctx, &eventPayload)
+	if err != nil {
+		log.Error().Err(err).Msg("service::userService-ResendEmailVerification Error in PublishEmailVerification")
+		return err
+	}
+
+	return nil
 }

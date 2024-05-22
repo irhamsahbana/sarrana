@@ -34,7 +34,7 @@ func (r *userRepo) Register(ctx context.Context, req *dto.RegisterRequest) (doma
 		}
 	)
 
-	confirmationKeyBytes, err := bcrypt.GenerateFromPassword([]byte(req.Email), bcrypt.DefaultCost)
+	confirmationKeyBytes, err := bcrypt.GenerateFromPassword([]byte(user.Email), bcrypt.DefaultCost)
 	if err != nil {
 		log.Error().Err(err).Msg("repository::userRepo-Register Error while generating confirmation key")
 		return res, err

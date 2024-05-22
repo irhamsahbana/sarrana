@@ -35,6 +35,7 @@ func (h *User) Register(router fiber.Router) {
 	auth.Post("/register", h.registerUser)
 	auth.Post("/login", h.Login)
 	auth.Post("/email-verification", h.VerifyEmail)
+	auth.Post("/resend-verification", m.AuthBearer, h.ResendEmailVerification)
 
 	router.Get("/user/me", m.AuthBearer, h.Me)
 }
@@ -128,6 +129,7 @@ func (h *User) Me(c *fiber.Ctx) error {
 		ctx = c.Context()
 		req = &dto.MeRequest{}
 	)
+
 	userId, ok := c.Locals("user_id").(string)
 	if !ok {
 		log.Warn().Msg("handler::userHandler-Me Error while fetching user")
@@ -155,4 +157,29 @@ func (h *User) Me(c *fiber.Ctx) error {
 	} else {
 		return c.Status(fiber.StatusOK).JSON(response.Success(data.Admin, ""))
 	}
+}
+
+func (h *User) ResendEmailVerification(c *fiber.Ctx) error {
+	var (
+		ctx = c.Context()
+		req = &dto.ResendEmailVerificationRequest{}
+	)
+
+	userId, ok := c.Locals("user_id").(string)
+	if !ok {
+
+		log.Warn().Msg("handler::userHandler-Me Error while fetching user")
+		return c.Status(fiber.StatusUnauthorized).JSON(response.ErrorsWithMessage(nil, "Unauthorized."))
+	}
+
+	req.UserId = userId
+
+	err := h.service.ResendEmailVerification(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Msg("handler::userHandler-ResendEmailVerification Error while resending email verification")
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "User not found."))
+	}
+
+	return c.JSON(response.Success(nil, ""))
 }

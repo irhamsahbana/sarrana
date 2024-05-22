@@ -47,6 +47,11 @@ type RegisterResult struct {
 	Token  EmailVerificationToken
 }
 
+type ResendEmailVerificationResult struct {
+	Email string
+	Token string
+}
+
 type MeResult struct {
 	User   User
 	Detail UserDetail

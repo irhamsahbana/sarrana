@@ -10,7 +10,7 @@ type UserRepository interface {
 	Register(ctx context.Context, req *dto.RegisterRequest) (domain.RegisterResult, error)
 	Login(ctx context.Context, req *dto.LoginRequest) (domain.LoginResult, error)
 	VerifyEmail(ctx context.Context, req *dto.EmailVerificationRequest) error
-	ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) (domain.User, error)
+	ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) (domain.ResendEmailVerificationResult, error)
 	Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult, error)
 
 	PublishEmailVerification(ctx context.Context, payload *dto.EmailVerificationEventPayload) error
@@ -20,7 +20,7 @@ type UserService interface {
 	Register(ctx context.Context, req *dto.RegisterRequest) (dto.RegisterResponse, error)
 	Login(ctx context.Context, req *dto.LoginRequest) (dto.LoginResponse, error)
 	VerifyEmail(ctx context.Context, req *dto.EmailVerificationRequest) (dto.EmailVerificationResponse, error)
-	ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) (dto.ResendEmailVerificationResponse, error)
+	ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) error
 
 	Me(ctx context.Context, req *dto.MeRequest) (dto.MeResponse, error)
 }
