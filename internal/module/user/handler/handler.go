@@ -114,7 +114,7 @@ func (h *User) VerifyEmail(c *fiber.Ctx) error {
 	if err != nil {
 		log.Error().Err(err).Msg("handler::userHandler-VerifyEmail Error while verifying email")
 		code, errs := errmsg.Errors[error](err)
-		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "Invalid token."))
+		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "Your token is invalid or expired, please request new email verification token."))
 	}
 
 	return c.Status(fiber.StatusOK).JSON(response.Success(nil, "Email verified successfully."))
