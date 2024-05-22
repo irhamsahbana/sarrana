@@ -2,6 +2,7 @@ package route
 
 import (
 	regionHandler "codebase-app/internal/module/region/handler"
+	tagHandler "codebase-app/internal/module/tag/handler"
 	userHandler "codebase-app/internal/module/user/handler"
 	"codebase-app/pkg/response"
 
@@ -13,6 +14,7 @@ func SetupRoutes(app *fiber.App) {
 	api := app.Group("/api")
 	regionHandler.NewRegionHandler().Register(api)
 	userHandler.NewUserHandler().Register(api)
+	tagHandler.NewTagHandler().Register(api)
 
 	// fallback route
 	app.Use(func(c *fiber.Ctx) error {
