@@ -47,6 +47,13 @@ type RegisterResult struct {
 	Token  EmailVerificationToken
 }
 
+type MeResult struct {
+	User   User
+	Detail UserDetail
+	City   string `db:"city_name"`
+	State  string `db:"state_name"`
+}
+
 type LoginResult struct {
 	User User
 	Role Role

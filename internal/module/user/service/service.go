@@ -21,6 +21,32 @@ func NewUserService(r ports.UserRepository) ports.UserService {
 	}
 }
 
+func (s *userService) Me(ctx context.Context, req *dto.MeRequest) (dto.MeResponse, error) {
+	var (
+		response = dto.MeResponse{}
+	)
+
+	result, err := s.repo.Me(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Msg("service::userService-Me Error in Me")
+		return response, err
+	}
+
+	response.Id = result.User.Id
+	response.Fname = result.User.Fname
+	response.Lname = result.User.Lname
+	response.Email = result.User.Email
+	response.Dob = result.Detail.Dob
+	response.City = result.City
+	response.State = result.State
+	response.Phone = result.Detail.Phone
+	response.Subscribe = result.Detail.Subscribe
+	response.About = result.Detail.About
+	response.CreatedAt = result.User.CreatedAt
+
+	return response, nil
+}
+
 func (s *userService) Register(ctx context.Context, req *dto.RegisterRequest) (dto.RegisterResponse, error) {
 	var (
 		response     = dto.RegisterResponse{}

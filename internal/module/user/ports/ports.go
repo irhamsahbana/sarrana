@@ -11,6 +11,7 @@ type UserRepository interface {
 	Login(ctx context.Context, req *dto.LoginRequest) (domain.LoginResult, error)
 	VerifyEmail(ctx context.Context, req *dto.EmailVerificationRequest) error
 	ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) (domain.User, error)
+	Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult, error)
 
 	PublishEmailVerification(ctx context.Context, payload *dto.EmailVerificationEventPayload) error
 }
@@ -20,4 +21,6 @@ type UserService interface {
 	Login(ctx context.Context, req *dto.LoginRequest) (dto.LoginResponse, error)
 	VerifyEmail(ctx context.Context, req *dto.EmailVerificationRequest) (dto.EmailVerificationResponse, error)
 	ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) (dto.ResendEmailVerificationResponse, error)
+
+	Me(ctx context.Context, req *dto.MeRequest) (dto.MeResponse, error)
 }

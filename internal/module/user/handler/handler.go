@@ -2,6 +2,7 @@ package handler
 
 import (
 	"codebase-app/internal/adapter"
+	m "codebase-app/internal/middleware"
 	"codebase-app/internal/module/user/dto"
 	"codebase-app/internal/module/user/ports"
 	"codebase-app/internal/module/user/repository"
@@ -34,6 +35,8 @@ func (h *User) Register(router fiber.Router) {
 	auth.Post("/register", h.registerUser)
 	auth.Post("/login", h.Login)
 	auth.Post("/email-verification", h.VerifyEmail)
+
+	router.Get("/user/me", m.AuthBearer, h.Me)
 }
 
 func (h *User) registerUser(c *fiber.Ctx) error {
@@ -118,4 +121,27 @@ func (h *User) VerifyEmail(c *fiber.Ctx) error {
 	}
 
 	return c.Status(fiber.StatusOK).JSON(response.Success(nil, "Email verified successfully."))
+}
+
+func (h *User) Me(c *fiber.Ctx) error {
+	var (
+		ctx = c.Context()
+		req = &dto.MeRequest{}
+	)
+	userId, ok := c.Locals("user_id").(string)
+	if !ok {
+		log.Warn().Msg("handler::userHandler-Me Error while fetching user")
+		return c.Status(fiber.StatusUnauthorized).JSON(response.ErrorsWithMessage(nil, "Unauthorized."))
+	}
+
+	req.UserId = userId
+
+	data, err := h.service.Me(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Msg("handler::userHandler-Me Error while fetching user")
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "User not found."))
+	}
+
+	return c.Status(fiber.StatusOK).JSON(response.Success(data, ""))
 }

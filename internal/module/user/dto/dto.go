@@ -57,6 +57,25 @@ type ResendEmailVerificationRequest struct {
 type ResendEmailVerificationResponse struct {
 }
 
+type MeRequest struct {
+	UserId string
+}
+
+type MeResponse struct {
+	Id              string     `json:"id"`
+	Fname           string     `json:"first_name"`
+	Lname           string     `json:"last_name"`
+	Email           string     `json:"email"`
+	EmailVerifiedAt *time.Time `json:"email_verified_at"`
+	Subscribe       bool       `json:"subscribe_newsletter"`
+	Dob             *string    `json:"dob"`
+	Phone           *string    `json:"phone_number"`
+	City            string     `json:"city"`
+	State           string     `json:"state"`
+	About           *string    `json:"about"`
+	CreatedAt       time.Time  `json:"created_at"`
+}
+
 type EmailVerificationEventPayload struct {
 	Email string `json:"email"`
 	Token string `json:"token"`
