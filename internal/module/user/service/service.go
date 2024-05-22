@@ -103,7 +103,17 @@ func (s *userService) Login(ctx context.Context, req *dto.LoginRequest) (dto.Log
 }
 
 func (s *userService) VerifyEmail(ctx context.Context, req *dto.EmailVerificationRequest) (dto.EmailVerificationResponse, error) {
-	panic("not implemented") // TODO: Implement
+	var (
+		response = dto.EmailVerificationResponse{}
+	)
+
+	err := s.repo.VerifyEmail(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Msg("service::userService-VerifyEmail Error in VerifyEmail")
+		return response, err
+	}
+
+	return response, nil
 }
 
 func (s *userService) ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) (dto.ResendEmailVerificationResponse, error) {

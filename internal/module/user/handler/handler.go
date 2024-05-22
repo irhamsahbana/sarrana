@@ -33,6 +33,7 @@ func (h *User) Register(router fiber.Router) {
 
 	auth.Post("/register", h.registerUser)
 	auth.Post("/login", h.Login)
+	auth.Post("/email-verification", h.VerifyEmail)
 }
 
 func (h *User) registerUser(c *fiber.Ctx) error {
@@ -89,4 +90,32 @@ func (h *User) Login(c *fiber.Ctx) error {
 	}
 
 	return c.Status(fiber.StatusOK).JSON(response.Success(data, ""))
+}
+
+func (h *User) VerifyEmail(c *fiber.Ctx) error {
+	var (
+		ctx = c.Context()
+		req = &dto.EmailVerificationRequest{}
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::userHandler-VerifyEmail Error while parsing request")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	if err := v.Validate(req); err != nil {
+		log.Error().Err(err).Msg("handler::userHandler-VerifyEmail Error while validating request")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	_, err := h.service.VerifyEmail(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Msg("handler::userHandler-VerifyEmail Error while verifying email")
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "Invalid token."))
+	}
+
+	return c.Status(fiber.StatusOK).JSON(response.Success(nil, "Email verified successfully."))
 }
