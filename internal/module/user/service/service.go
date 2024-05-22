@@ -154,3 +154,13 @@ func (s *userService) ForgotPassword(ctx context.Context, req *dto.ForgotPasswor
 
 	return nil
 }
+
+func (s *userService) ValidateResetPasswordToken(ctx context.Context, req *dto.ValidateResetPasswordTokenRequest) error {
+	err := s.repo.ValidateResetPasswordToken(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Msg("service::userService-ValidateResetPasswordToken Error in ValidateResetPasswordToken")
+		return err
+	}
+
+	return nil
+}

@@ -5,6 +5,7 @@ import (
 	"codebase-app/internal/module/user/domain"
 	"codebase-app/internal/module/user/dto"
 	"codebase-app/internal/module/user/ports"
+	"codebase-app/pkg/errmsg"
 	"context"
 	"database/sql"
 	"time"
@@ -156,4 +157,32 @@ func (r *userRepo) ForgotPassword(ctx context.Context, req *dto.ForgotPasswordRe
 	result.Token = tokenBody
 
 	return result, nil
+}
+
+func (r *userRepo) ValidateResetPasswordToken(ctx context.Context, req *dto.ValidateResetPasswordTokenRequest) error {
+	var (
+		token = domain.PasswordResetToken{}
+	)
+
+	query := `
+		SELECT *
+		FROM password_reset_tokens
+		WHERE
+			token = $1
+	`
+
+	err := r.db.GetContext(ctx, &token, query, req.Token)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return errmsg.NewHttpErrors(400, "token", "invalid token.")
+		}
+		log.Error().Err(err).Msg("repository::userRepo-ValidateResetPasswordToken Error while fetching token")
+		return err
+	}
+
+	if time.Now().UTC().After(token.ExpirationDate) {
+		return errmsg.NewHttpErrors(400, "token", "token expired.")
+	}
+
+	return nil
 }

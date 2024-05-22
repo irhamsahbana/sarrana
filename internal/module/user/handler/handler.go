@@ -37,6 +37,7 @@ func (h *User) Register(router fiber.Router) {
 	auth.Post("/email-verification", h.VerifyEmail)
 	auth.Post("/resend-verification", m.AuthBearer, h.ResendEmailVerification)
 	auth.Post("/forgot-password", h.ForgotPassword)
+	auth.Post("/validate-reset-password-token", h.ValidateResetPasswordToken)
 
 	router.Get("/user/me", m.AuthBearer, h.Me)
 }
@@ -211,4 +212,32 @@ func (h *User) ForgotPassword(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(nil, ""))
+}
+
+func (h *User) ValidateResetPasswordToken(c *fiber.Ctx) error {
+	var (
+		ctx = c.Context()
+		req = &dto.ValidateResetPasswordTokenRequest{}
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::userHandler-ValidateResetPasswordToken Error while parsing request")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	if err := v.Validate(req); err != nil {
+		log.Error().Err(err).Msg("handler::userHandler-ValidateResetPasswordToken Error while validating request")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	err := h.service.ValidateResetPasswordToken(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Msg("handler::userHandler-ValidateResetPasswordToken Error while validating reset password token")
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "Your token is invalid or expired, please request new password reset token."))
+	}
+
+	return c.JSON(response.Success(nil, "Your token is valid."))
 }

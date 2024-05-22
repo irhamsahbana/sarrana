@@ -96,6 +96,10 @@ type MeResponseAdmin struct {
 	CreatedAt       time.Time  `json:"created_at"`
 }
 
+type ValidateResetPasswordTokenRequest struct {
+	Token string `json:"token" validate:"required"`
+}
+
 // events
 type EmailVerificationEventPayload struct {
 	Email string `json:"email"`

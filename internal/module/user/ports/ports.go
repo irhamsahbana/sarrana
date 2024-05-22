@@ -12,6 +12,7 @@ type UserRepository interface {
 	VerifyEmail(ctx context.Context, req *dto.EmailVerificationRequest) error
 	ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) (domain.ResendEmailVerificationResult, error)
 	ForgotPassword(ctx context.Context, req *dto.ForgotPasswordRequest) (domain.ForgotPasswordResult, error)
+	ValidateResetPasswordToken(ctx context.Context, req *dto.ValidateResetPasswordTokenRequest) error
 	Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult, error)
 
 	PublishEmailVerification(ctx context.Context, payload *dto.EmailVerificationEventPayload) error
@@ -24,6 +25,6 @@ type UserService interface {
 	VerifyEmail(ctx context.Context, req *dto.EmailVerificationRequest) (dto.EmailVerificationResponse, error)
 	ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) error
 	ForgotPassword(ctx context.Context, req *dto.ForgotPasswordRequest) error
-
+	ValidateResetPasswordToken(ctx context.Context, req *dto.ValidateResetPasswordTokenRequest) error
 	Me(ctx context.Context, req *dto.MeRequest) (dto.MeResponse, error)
 }
