@@ -134,7 +134,14 @@ func (h *User) Me(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusUnauthorized).JSON(response.ErrorsWithMessage(nil, "Unauthorized."))
 	}
 
+	role, ok := c.Locals("role").(string)
+	if !ok {
+		log.Warn().Msg("handler::userHandler-Me Error while fetching user")
+		return c.Status(fiber.StatusUnauthorized).JSON(response.ErrorsWithMessage(nil, "Unauthorized."))
+	}
+
 	req.UserId = userId
+	req.Role = role
 
 	data, err := h.service.Me(ctx, req)
 	if err != nil {
@@ -143,5 +150,9 @@ func (h *User) Me(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "User not found."))
 	}
 
-	return c.Status(fiber.StatusOK).JSON(response.Success(data, ""))
+	if role == "client" {
+		return c.Status(fiber.StatusOK).JSON(response.Success(data.Client, ""))
+	} else {
+		return c.Status(fiber.StatusOK).JSON(response.Success(data.Admin, ""))
+	}
 }

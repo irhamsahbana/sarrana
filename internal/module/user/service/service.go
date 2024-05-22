@@ -32,17 +32,24 @@ func (s *userService) Me(ctx context.Context, req *dto.MeRequest) (dto.MeRespons
 		return response, err
 	}
 
-	response.Id = result.User.Id
-	response.Fname = result.User.Fname
-	response.Lname = result.User.Lname
-	response.Email = result.User.Email
-	response.Dob = result.Detail.Dob
-	response.City = result.City
-	response.State = result.State
-	response.Phone = result.Detail.Phone
-	response.Subscribe = result.Detail.Subscribe
-	response.About = result.Detail.About
-	response.CreatedAt = result.User.CreatedAt
+	response.Client.Id = result.User.Id
+	response.Client.Fname = result.User.Fname
+	response.Client.Lname = result.User.Lname
+	response.Client.Email = result.User.Email
+	response.Client.Dob = result.Detail.Dob
+	response.Client.City = result.City
+	response.Client.State = result.State
+	response.Client.Phone = result.Detail.Phone
+	response.Client.Subscribe = result.Detail.Subscribe
+	response.Client.About = result.Detail.About
+	response.Client.CreatedAt = result.User.CreatedAt
+
+	response.Admin.Id = result.User.Id
+	response.Admin.Fname = result.User.Fname
+	response.Admin.Lname = result.User.Lname
+	response.Admin.Email = result.User.Email
+	response.Admin.EmailVerifiedAt = result.User.EmailVerifiedAt
+	response.Admin.CreatedAt = result.User.CreatedAt
 
 	return response, nil
 }

@@ -59,9 +59,15 @@ type ResendEmailVerificationResponse struct {
 
 type MeRequest struct {
 	UserId string
+	Role   string
 }
 
 type MeResponse struct {
+	Admin  MeResponseAdmin
+	Client MeResponseClient
+}
+
+type MeResponseClient struct {
 	Id              string     `json:"id"`
 	Fname           string     `json:"first_name"`
 	Lname           string     `json:"last_name"`
@@ -73,6 +79,15 @@ type MeResponse struct {
 	City            string     `json:"city"`
 	State           string     `json:"state"`
 	About           *string    `json:"about"`
+	CreatedAt       time.Time  `json:"created_at"`
+}
+
+type MeResponseAdmin struct {
+	Id              string     `json:"id"`
+	Fname           string     `json:"first_name"`
+	Lname           string     `json:"last_name"`
+	Email           string     `json:"email"`
+	EmailVerifiedAt *time.Time `json:"email_verified_at"`
 	CreatedAt       time.Time  `json:"created_at"`
 }
 
