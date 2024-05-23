@@ -3,6 +3,7 @@ package repository
 import (
 	"codebase-app/internal/module/user/domain"
 	"codebase-app/internal/module/user/dto"
+	"codebase-app/pkg"
 	"codebase-app/pkg/errmsg"
 	"context"
 	"database/sql"
@@ -142,6 +143,49 @@ func (r *userRepo) ResetPassword(ctx context.Context, req *dto.ResetPasswordRequ
 	_, err = r.db.ExecContext(ctx, query, req.Pass, token.UserId)
 	if err != nil {
 		log.Error().Err(err).Msg("repository::userRepo-ResetPassword Error while updating password")
+		return err
+	}
+
+	return nil
+}
+
+func (r *userRepo) UpdatePassword(ctx context.Context, req *dto.UpdatePasswordRequest) error {
+	var (
+		user = domain.User{}
+	)
+
+	query := `
+		SELECT password
+		FROM users
+		WHERE
+			id = $1
+	`
+
+	err := r.db.GetContext(ctx, &user, query, req.UserId)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return errmsg.NewHttpErrors(400, "user_id", "user not found.")
+		}
+		log.Error().Err(err).Msg("repository::userRepo-UpdatePassword Error while fetching user")
+		return err
+	}
+
+	valid := pkg.ComparePassword(user.Pass, req.CurrentPass)
+	if !valid {
+		log.Warn().Msg("repository::userRepo-UpdatePassword Invalid current password")
+		return errmsg.NewHttpErrors(400, "current_password", "invalid current password.")
+	}
+
+	query = `
+		UPDATE users
+		SET password = $1
+		WHERE
+			id = $2
+	`
+
+	_, err = r.db.ExecContext(ctx, query, req.NewPass, req.UserId)
+	if err != nil {
+		log.Error().Err(err).Msg("repository::userRepo-UpdatePassword Error while updating password")
 		return err
 	}
 

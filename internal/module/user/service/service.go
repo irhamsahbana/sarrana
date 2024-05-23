@@ -182,3 +182,21 @@ func (s *userService) ResetPassword(ctx context.Context, req *dto.ResetPasswordR
 
 	return nil
 }
+
+func (s *userService) UpdatePassword(ctx context.Context, req *dto.UpdatePasswordRequest) error {
+	hashedPassword, err := pkg.HashPassword(req.NewPass)
+	if err != nil {
+		log.Error().Err(err).Msg("service::userService-UpdatePassword Error in HashPassword")
+		return err
+	}
+
+	req.NewPass = hashedPassword
+
+	err = s.repo.UpdatePassword(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Msg("service::userService-UpdatePassword Error in UpdatePassword")
+		return err
+	}
+
+	return nil
+}

@@ -20,6 +20,9 @@ func NewValidator() *Validator {
 	if err := v.RegisterValidation("date", Date); err != nil {
 		log.Fatal().Err(err).Msg("Error while registering date validator")
 	}
+	if err := v.RegisterValidation("strong_password", StrongPassword); err != nil {
+		log.Fatal().Err(err).Msg("Error while registering strong_password validator")
+	}
 	return &Validator{validator: v}
 }
 
@@ -45,4 +48,28 @@ func Date(fl validator.FieldLevel) bool {
 	date := fl.Field().String()
 	_, err := time.Parse("2006-01-02", date)
 	return err == nil
+}
+
+func StrongPassword(fl validator.FieldLevel) bool {
+	password := fl.Field().String()
+	if len(password) < 12 {
+		return false
+	}
+
+	hasUppercase := false
+	hasLowercase := false
+	hasNumber := false
+
+	for _, char := range password {
+		switch {
+		case char >= 'A' && char <= 'Z':
+			hasUppercase = true
+		case char >= 'a' && char <= 'z':
+			hasLowercase = true
+		case char >= '0' && char <= '9':
+			hasNumber = true
+		}
+	}
+
+	return hasUppercase && hasLowercase && hasNumber
 }

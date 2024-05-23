@@ -50,12 +50,13 @@ func errorValidationHandler[T comparable](err error, payload *T) (int, map[strin
 		// get validate tag that causes the error
 		switch err.Tag() {
 		case "required":
-
 			message = fmt.Sprintf("%s is required.", idTagName)
 		case "email":
 			message = fmt.Sprintf("%s is not a valid email address.", idTag)
 		case "email_blacklist":
 			message = fmt.Sprintf("email %v is not allowed.", value)
+		case "strong_password":
+			message = fmt.Sprintf("%s must be at least 12 characters and contain at least one uppercase letter, one lowercase letter, and one number.", idTagName)
 		case "date":
 			message = fmt.Sprintf("%s is not a valid date format (Y-m-d).", idTagName)
 		case "min":
@@ -74,9 +75,27 @@ func errorValidationHandler[T comparable](err error, payload *T) (int, map[strin
 			}
 		case "eqfield":
 			eqField := err.Param()
+			eqFieldName := ""
 			eqFieldTag, _ := reflect.TypeOf(payload).Elem().FieldByName(eqField)
 			eqFieldJSONTag := eqFieldTag.Tag.Get("json")
-			message = fmt.Sprintf("%s must be equal to %s.", idTagName, eqFieldJSONTag)
+			eqFieldQueryTag := eqFieldTag.Tag.Get("query")
+			eqFieldFormTag := eqFieldTag.Tag.Get("form")
+			eqFieldParamsTag := eqFieldTag.Tag.Get("params")
+
+			if eqFieldJSONTag != "" {
+				eqFieldName = strings.ReplaceAll(eqFieldJSONTag, "_", " ")
+			}
+			if eqFieldQueryTag != "" {
+				eqFieldName = strings.ReplaceAll(eqFieldQueryTag, "_", " ")
+			}
+			if eqFieldFormTag != "" {
+				eqFieldName = strings.ReplaceAll(eqFieldFormTag, "_", " ")
+			}
+			if eqFieldParamsTag != "" {
+				eqFieldName = strings.ReplaceAll(eqFieldParamsTag, "_", " ")
+			}
+
+			message = fmt.Sprintf("%s must be equal to %s.", idTagName, eqFieldName)
 		case "oneof":
 			message = fmt.Sprintf("%s must be one of %s.", idTagName, err.Param())
 		}

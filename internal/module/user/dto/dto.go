@@ -14,7 +14,7 @@ type RegisterRequest struct {
 	Fname       string `json:"first_name" validate:"required"`
 	Lname       string `json:"last_name" validate:"required"`
 	Email       string `json:"email" validate:"required,email"`
-	Pass        string `json:"password" validate:"required"`
+	Pass        string `json:"password" validate:"required,strong_password"`
 	PassConfirm string `json:"password_confirmation" validate:"required,eqfield=Pass"`
 	Dob         string `json:"dob" validate:"required,date"`
 	Subscribe   bool   `json:"subscribe_newsletter"`
@@ -102,8 +102,16 @@ type ValidateResetPasswordTokenRequest struct {
 
 type ResetPasswordRequest struct {
 	Token       string `json:"token" validate:"required"`
-	Pass        string `json:"password" validate:"required"`
+	Pass        string `json:"password" validate:"required,strong_password"`
 	PassConfirm string `json:"password_confirmation" validate:"required,eqfield=Pass"`
+}
+
+type UpdatePasswordRequest struct {
+	UserId string
+
+	CurrentPass string `json:"current_password" validate:"required"`
+	NewPass     string `json:"new_password" validate:"required,strong_password"`
+	NewPassConf string `json:"new_password_confirmation" validate:"required,eqfield=NewPass"`
 }
 
 // events
