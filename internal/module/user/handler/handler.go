@@ -33,13 +33,14 @@ func (h *User) Register(router fiber.Router) {
 	auth := router.Group("/auth")
 
 	auth.Post("/register", h.registerUser)
-	auth.Post("/login", h.Login)
-	auth.Post("/email-verification", h.VerifyEmail)
-	auth.Post("/resend-verification", m.AuthBearer, h.ResendEmailVerification)
-	auth.Post("/forgot-password", h.ForgotPassword)
-	auth.Post("/validate-reset-password-token", h.ValidateResetPasswordToken)
+	auth.Post("/login", h.login)
+	auth.Post("/email-verification", h.verifyEmail)
+	auth.Post("/resend-verification", m.AuthBearer, h.resendEmailVerification)
+	auth.Post("/forgot-password", h.forgotPassword)
+	auth.Post("/validate-reset-password-token", h.validateResetPasswordToken)
+	auth.Post("/reset-password", h.resetPassword)
 
-	router.Get("/user/me", m.AuthBearer, h.Me)
+	router.Get("/user/me", m.AuthBearer, h.me)
 }
 
 func (h *User) registerUser(c *fiber.Ctx) error {
@@ -70,7 +71,7 @@ func (h *User) registerUser(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusCreated).JSON(response.Success(data, ""))
 }
 
-func (h *User) Login(c *fiber.Ctx) error {
+func (h *User) login(c *fiber.Ctx) error {
 	var (
 		ctx = c.Context()
 		req = &dto.LoginRequest{}
@@ -78,19 +79,19 @@ func (h *User) Login(c *fiber.Ctx) error {
 	)
 
 	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-Login Error while parsing request")
+		log.Error().Err(err).Msg("handler::userHandler-login Error while parsing request")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	if err := v.Validate(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-Login Error while validating request")
+		log.Error().Err(err).Msg("handler::userHandler-login Error while validating request")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	data, err := h.service.Login(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-Login Error while logging in user")
+		log.Error().Err(err).Msg("handler::userHandler-login Error while logging in user")
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "Invalid credentials."))
 	}
@@ -98,7 +99,7 @@ func (h *User) Login(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(response.Success(data, ""))
 }
 
-func (h *User) VerifyEmail(c *fiber.Ctx) error {
+func (h *User) verifyEmail(c *fiber.Ctx) error {
 	var (
 		ctx = c.Context()
 		req = &dto.EmailVerificationRequest{}
@@ -106,19 +107,19 @@ func (h *User) VerifyEmail(c *fiber.Ctx) error {
 	)
 
 	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-VerifyEmail Error while parsing request")
+		log.Error().Err(err).Msg("handler::userHandler-verifyEmail Error while parsing request")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	if err := v.Validate(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-VerifyEmail Error while validating request")
+		log.Error().Err(err).Msg("handler::userHandler-verifyEmail Error while validating request")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	_, err := h.service.VerifyEmail(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-VerifyEmail Error while verifying email")
+		log.Error().Err(err).Msg("handler::userHandler-verifyEmail Error while verifying email")
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "Your token is invalid or expired, please request new email verification token."))
 	}
@@ -126,7 +127,7 @@ func (h *User) VerifyEmail(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(response.Success(nil, "Email verified successfully."))
 }
 
-func (h *User) Me(c *fiber.Ctx) error {
+func (h *User) me(c *fiber.Ctx) error {
 	var (
 		ctx = c.Context()
 		req = &dto.MeRequest{}
@@ -134,13 +135,13 @@ func (h *User) Me(c *fiber.Ctx) error {
 
 	userId, ok := c.Locals("user_id").(string)
 	if !ok {
-		log.Warn().Msg("handler::userHandler-Me Error while fetching user")
+		log.Warn().Msg("handler::userHandler-me Error while fetching user")
 		return c.Status(fiber.StatusUnauthorized).JSON(response.ErrorsWithMessage(nil, "Unauthorized."))
 	}
 
 	role, ok := c.Locals("role").(string)
 	if !ok {
-		log.Warn().Msg("handler::userHandler-Me Error while fetching user")
+		log.Warn().Msg("handler::userHandler-me Error while fetching user")
 		return c.Status(fiber.StatusUnauthorized).JSON(response.ErrorsWithMessage(nil, "Unauthorized."))
 	}
 
@@ -149,7 +150,7 @@ func (h *User) Me(c *fiber.Ctx) error {
 
 	data, err := h.service.Me(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-Me Error while fetching user")
+		log.Error().Err(err).Msg("handler::userHandler-me Error while fetching user")
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "User not found."))
 	}
@@ -161,7 +162,7 @@ func (h *User) Me(c *fiber.Ctx) error {
 	}
 }
 
-func (h *User) ResendEmailVerification(c *fiber.Ctx) error {
+func (h *User) resendEmailVerification(c *fiber.Ctx) error {
 	var (
 		ctx = c.Context()
 		req = &dto.ResendEmailVerificationRequest{}
@@ -170,7 +171,7 @@ func (h *User) ResendEmailVerification(c *fiber.Ctx) error {
 	userId, ok := c.Locals("user_id").(string)
 	if !ok {
 
-		log.Warn().Msg("handler::userHandler-Me Error while fetching user")
+		log.Warn().Msg("handler::userHandler-resendEmailVerification Error while fetching user")
 		return c.Status(fiber.StatusUnauthorized).JSON(response.ErrorsWithMessage(nil, "Unauthorized."))
 	}
 
@@ -178,7 +179,7 @@ func (h *User) ResendEmailVerification(c *fiber.Ctx) error {
 
 	err := h.service.ResendEmailVerification(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-ResendEmailVerification Error while resending email verification")
+		log.Error().Err(err).Msg("handler::userHandler-resendEmailVerification Error while resending email verification")
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "User not found."))
 	}
@@ -186,7 +187,7 @@ func (h *User) ResendEmailVerification(c *fiber.Ctx) error {
 	return c.JSON(response.Success(nil, ""))
 }
 
-func (h *User) ForgotPassword(c *fiber.Ctx) error {
+func (h *User) forgotPassword(c *fiber.Ctx) error {
 	var (
 		ctx = c.Context()
 		req = &dto.ForgotPasswordRequest{}
@@ -194,19 +195,19 @@ func (h *User) ForgotPassword(c *fiber.Ctx) error {
 	)
 
 	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-ForgotPassword Error while parsing request")
+		log.Error().Err(err).Msg("handler::userHandler-forgotPassword Error while parsing request")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	if err := v.Validate(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-ForgotPassword Error while validating request")
+		log.Error().Err(err).Msg("handler::userHandler-forgotPassword Error while validating request")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	err := h.service.ForgotPassword(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-ForgotPassword Error while sending forgot password email")
+		log.Error().Err(err).Msg("handler::userHandler-forgotPassword Error while sending forgot password email")
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -214,7 +215,7 @@ func (h *User) ForgotPassword(c *fiber.Ctx) error {
 	return c.JSON(response.Success(nil, ""))
 }
 
-func (h *User) ValidateResetPasswordToken(c *fiber.Ctx) error {
+func (h *User) validateResetPasswordToken(c *fiber.Ctx) error {
 	var (
 		ctx = c.Context()
 		req = &dto.ValidateResetPasswordTokenRequest{}
@@ -222,22 +223,50 @@ func (h *User) ValidateResetPasswordToken(c *fiber.Ctx) error {
 	)
 
 	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-ValidateResetPasswordToken Error while parsing request")
+		log.Error().Err(err).Msg("handler::userHandler-validateResetPasswordToken Error while parsing request")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	if err := v.Validate(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-ValidateResetPasswordToken Error while validating request")
+		log.Error().Err(err).Msg("handler::userHandler-validateResetPasswordToken Error while validating request")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	err := h.service.ValidateResetPasswordToken(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-ValidateResetPasswordToken Error while validating reset password token")
+		log.Error().Err(err).Msg("handler::userHandler-validateResetPasswordToken Error while validating reset password token")
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "Your token is invalid or expired, please request new password reset token."))
 	}
 
 	return c.JSON(response.Success(nil, "Your token is valid."))
+}
+
+func (h *User) resetPassword(c *fiber.Ctx) error {
+	var (
+		ctx = c.Context()
+		req = &dto.ResetPasswordRequest{}
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::userHandler-resetPassword Error while parsing request")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	if err := v.Validate(req); err != nil {
+		log.Error().Err(err).Msg("handler::userHandler-resetPassword Error while validating request")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	err := h.service.ResetPassword(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Msg("handler::userHandler-resetPassword Error while resetting password")
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, ""))
 }

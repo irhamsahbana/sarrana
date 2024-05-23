@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS email_verification_tokens(
+CREATE TABLE IF NOT EXISTS email_verification_tokens (
     id CHAR(26) PRIMARY KEY,
     user_id CHAR(26) NOT NULL,
     token VARCHAR(255) NOT NULL,

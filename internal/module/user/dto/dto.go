@@ -100,6 +100,12 @@ type ValidateResetPasswordTokenRequest struct {
 	Token string `json:"token" validate:"required"`
 }
 
+type ResetPasswordRequest struct {
+	Token       string `json:"token" validate:"required"`
+	Pass        string `json:"password" validate:"required"`
+	PassConfirm string `json:"password_confirmation" validate:"required,eqfield=Pass"`
+}
+
 // events
 type EmailVerificationEventPayload struct {
 	Email string `json:"email"`
