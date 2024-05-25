@@ -1,19 +1,55 @@
 package validator
 
 import (
+	"reflect"
 	"strings"
 	"time"
 
+	"github.com/go-playground/locales/en"
+	ut "github.com/go-playground/universal-translator"
 	"github.com/go-playground/validator/v10"
+	en_translations "github.com/go-playground/validator/v10/translations/en"
 	"github.com/rs/zerolog/log"
 )
 
 type Validator struct {
+	trans     ut.Translator
 	validator *validator.Validate
 }
 
 func NewValidator() *Validator {
+	validatorCustom := &Validator{}
+
+	en := en.New()
+	uni := ut.New(en, en)
+	trans, _ := uni.GetTranslator("en")
+
 	v := validator.New()
+	v.RegisterTagNameFunc(func(fld reflect.StructField) string {
+		var name string
+
+		name = strings.SplitN(fld.Tag.Get("json"), ",", 2)[0]
+
+		if name == "" {
+			name = strings.SplitN(fld.Tag.Get("query"), ",", 2)[0]
+		}
+
+		if name == "" {
+			name = strings.SplitN(fld.Tag.Get("form"), ",", 2)[0]
+		}
+
+		if name == "" {
+			name = strings.SplitN(fld.Tag.Get("params"), ",", 2)[0]
+		}
+
+		if name == "-" {
+			return ""
+		}
+
+		return name
+	})
+
+	en_translations.RegisterDefaultTranslations(v, trans)
 	if err := v.RegisterValidation("email_blacklist", emailBlacklist); err != nil {
 		log.Fatal().Err(err).Msg("Error while registering email_blacklist validator")
 	}
@@ -23,7 +59,11 @@ func NewValidator() *Validator {
 	if err := v.RegisterValidation("strong_password", StrongPassword); err != nil {
 		log.Fatal().Err(err).Msg("Error while registering strong_password validator")
 	}
-	return &Validator{validator: v}
+
+	validatorCustom.validator = v
+	validatorCustom.trans = trans
+
+	return validatorCustom
 }
 
 func (v *Validator) Validate(i any) error {

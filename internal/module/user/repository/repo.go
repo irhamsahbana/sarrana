@@ -91,3 +91,58 @@ func (r *userRepo) ResendEmailVerification(ctx context.Context, req *dto.ResendE
 
 	return result, nil
 }
+
+func (u *userRepo) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRequest) error {
+	// start transaction
+	tx, err := u.db.BeginTxx(ctx, nil)
+	if err != nil {
+		log.Error().Err(err).Msg("repository::userRepo-UpdateInterest Error while starting transaction")
+		return err
+	}
+	defer tx.Rollback()
+
+	query := `
+		DELETE FROM users_tags
+		WHERE user_id = $1
+	`
+
+	_, err = tx.ExecContext(ctx, query, req.UserId)
+	if err != nil {
+		log.Error().Err(err).Msg("repository::userRepo-UpdateInterest Error while deleting user tags")
+		return err
+	}
+
+	query = `
+		INSERT INTO users_tags (
+			id,
+			user_id,
+			tag_id
+		)
+		VALUES (:id, :user_id, :tag_id)
+	`
+
+	// Create a map to hold the parameter values
+	params := make([]map[string]any, len(req.Interests))
+	for i, tagId := range req.Interests {
+		params[i] = map[string]any{
+			"id":      ulid.Make().String(),
+			"user_id": req.UserId,
+			"tag_id":  tagId,
+		}
+	}
+
+	// Bulk insert
+	_, err = tx.NamedExecContext(ctx, query, params)
+	if err != nil {
+		log.Error().Err(err).Msg("repository::userRepo-UpdateInterest Error while inserting user tags")
+		return err
+	}
+
+	err = tx.Commit()
+	if err != nil {
+		log.Error().Err(err).Msg("repository::userRepo-UpdateInterest Error while committing transaction")
+		return err
+	}
+
+	return nil
+}

@@ -10,19 +10,13 @@ import (
 
 func errorPqHandler(errPq *pq.Error) (int, map[string][]string) {
 	var (
-		errors = make(map[string][]string)
-		code   = 500
+		errors    = make(map[string][]string)
+		code      = 500
+		column    string
+		columnMsg string
 	)
 
-	if errPq.Code == "23505" && strings.Contains(errPq.Message, "email") {
-		errors["email"] = append(errors["email"], "email already registered.")
-		code = 409
-	} else if strings.Contains(errPq.Message, "violates foreign key constraint") {
-		var (
-			column    string
-			columnMsg string
-		)
-
+	if errPq.Code.Name() == "foreign_key_violation" {
 		regex := regexp.MustCompile(`Key \(([^)]+)\)`)
 		match := regex.FindStringSubmatch(errPq.Detail)
 
@@ -33,15 +27,38 @@ func errorPqHandler(errPq *pq.Error) (int, map[string][]string) {
 
 		errors[column] = append(errors[column], "invalid "+columnMsg+".")
 		code = 500
-	} else if errPq.Code == "23502" {
+	} else if errPq.Code.Name() == "unique_violation" {
+		code = 409
+		regex := regexp.MustCompile(`Key \(([^)]+)\)`)
+		match := regex.FindStringSubmatch(errPq.Detail)
+
+		if len(match) > 1 {
+			column = match[1]
+		}
+
+		if strings.Contains(column, ",") { // checking for unique_violation is compound key
+			sliceOfColumns := strings.Split(column, ", ")
+			columns := strings.Join(sliceOfColumns, "_and_")
+			column = columns
+			columnMsg = "combination of " + strings.ReplaceAll(columns, "_", " ")
+			errors[column] = append(errors[column], fmt.Sprintf("%s already exists.", columnMsg))
+		} else { // unique_violation is not compound key
+			columnMsg = strings.ReplaceAll(column, "_", " ")
+			msg := fmt.Sprintf("%s already exists.", columnMsg)
+			if column == "email" {
+				msg = "email already registered."
+			}
+			errors[column] = append(errors[column], msg)
+		}
+	} else if errPq.Code.Name() == "not_null_violation" { // null value in column violates not-null constraint
 		// pq: null value in column "product_id" of relation "product_inquiries" violates not-null constraint
 		regex := regexp.MustCompile(`column \"(.+?)\" of relation \"(.+?)\"`)
 		matches := regex.FindStringSubmatch(errPq.Error())
 		if len(matches) >= 3 {
-			columnName := matches[1]
+			column = matches[1]
 			// tableName := matches[2]
-			columnNameMsg := strings.ReplaceAll(columnName, "_", " ")
-			errors[columnName] = append(errors[columnName], fmt.Sprintf("%s can't be empty.", columnNameMsg))
+			columnNameMsg := strings.ReplaceAll(column, "_", " ")
+			errors[column] = append(errors[column], fmt.Sprintf("%s can't be empty.", columnNameMsg))
 		}
 	}
 

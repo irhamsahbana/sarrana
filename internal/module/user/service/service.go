@@ -200,3 +200,13 @@ func (s *userService) UpdatePassword(ctx context.Context, req *dto.UpdatePasswor
 
 	return nil
 }
+
+func (u *userService) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRequest) error {
+	err := u.repo.UpdateInterest(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Msg("service::userService-UpdateInterest Error in UpdateInterest")
+		return err
+	}
+
+	return nil
+}

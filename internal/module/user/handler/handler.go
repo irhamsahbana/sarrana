@@ -43,129 +43,32 @@ func (h *User) Register(router fiber.Router) {
 
 	user.Get("/me", m.AuthBearer, h.me)
 	user.Patch("/update-password", m.AuthBearer, h.updatePassword)
+	user.Put("/update-interest", m.AuthBearer, h.updateInterest)
 }
 
-func (h *User) registerUser(c *fiber.Ctx) error {
+func (h *User) updateInterest(c *fiber.Ctx) error {
 	var (
-		ctx = c.Context()
-		req = &dto.RegisterRequest{}
+		req = &dto.UpdateInterestRequest{}
 		v   = adapter.Adapters.Validator
+		l   = m.Locals{}
 	)
 
-	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-registerUser Error while parsing request")
+	if err := c.BodyParser(&req); err != nil {
+		log.Error().Err(err).Msg("handler::User-updateInterest failed to parse request")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
+	req.UserId = l.GetLocals(c).UserId
+
 	if err := v.Validate(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-registerUser Error while validating request")
+		log.Error().Err(err).Msg("handler::User-updateInterest failed to validate request")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	data, err := h.service.Register(ctx, req)
-	if err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-registerUser Error while registering user")
-		code, errs := errmsg.Errors[error](err)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	return c.Status(fiber.StatusCreated).JSON(response.Success(data, ""))
-}
-
-func (h *User) login(c *fiber.Ctx) error {
-	var (
-		ctx = c.Context()
-		req = &dto.LoginRequest{}
-		v   = adapter.Adapters.Validator
-	)
-
-	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-login Error while parsing request")
-		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
-	}
-
-	if err := v.Validate(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-login Error while validating request")
+	if err := h.service.UpdateInterest(c.Context(), req); err != nil {
+		log.Error().Err(err).Msg("handler::User-updateInterest failed to update interest")
 		code, errs := errmsg.Errors(err, req)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	data, err := h.service.Login(ctx, req)
-	if err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-login Error while logging in user")
-		code, errs := errmsg.Errors[error](err)
-		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "Invalid credentials."))
-	}
-
-	return c.Status(fiber.StatusOK).JSON(response.Success(data, ""))
-}
-
-func (h *User) me(c *fiber.Ctx) error {
-	var (
-		ctx = c.Context()
-		req = &dto.MeRequest{}
-	)
-
-	userId, ok := c.Locals("user_id").(string)
-	if !ok {
-		log.Warn().Msg("handler::userHandler-me Error while fetching user")
-		return c.Status(fiber.StatusUnauthorized).JSON(response.ErrorsWithMessage(nil, "Unauthorized."))
-	}
-
-	role, ok := c.Locals("role").(string)
-	if !ok {
-		log.Warn().Msg("handler::userHandler-me Error while fetching user")
-		return c.Status(fiber.StatusUnauthorized).JSON(response.ErrorsWithMessage(nil, "Unauthorized."))
-	}
-
-	req.UserId = userId
-	req.Role = role
-
-	data, err := h.service.Me(ctx, req)
-	if err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-me Error while fetching user")
-		code, errs := errmsg.Errors[error](err)
-		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "User not found."))
-	}
-
-	if role == "client" {
-		return c.Status(fiber.StatusOK).JSON(response.Success(data.Client, ""))
-	} else {
-		return c.Status(fiber.StatusOK).JSON(response.Success(data.Admin, ""))
-	}
-}
-
-func (h *User) updatePassword(c *fiber.Ctx) error {
-	var (
-		ctx = c.Context()
-		req = &dto.UpdatePasswordRequest{}
-		v   = adapter.Adapters.Validator
-	)
-
-	userId, ok := c.Locals("user_id").(string)
-	if !ok {
-		log.Warn().Msg("handler::userHandler-updatePassword Error while fetching user")
-		return c.Status(fiber.StatusUnauthorized).JSON(response.ErrorsWithMessage(nil, "Unauthorized."))
-	}
-
-	req.UserId = userId
-
-	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-updatePassword Error while parsing request")
-		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
-	}
-
-	if err := v.Validate(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-updatePassword Error while validating request")
-		code, errs := errmsg.Errors(err, req)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	err := h.service.UpdatePassword(ctx, req)
-	if err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-updatePassword Error while updating password")
-		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 

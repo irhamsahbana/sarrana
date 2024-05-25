@@ -17,6 +17,7 @@ type UserRepository interface {
 	ValidateResetPasswordToken(ctx context.Context, req *dto.ValidateResetPasswordTokenRequest) error
 	ResetPassword(ctx context.Context, req *dto.ResetPasswordRequest) error
 	UpdatePassword(ctx context.Context, req *dto.UpdatePasswordRequest) error
+	UpdateInterest(ctx context.Context, req *dto.UpdateInterestRequest) error
 
 	Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult, error)
 
@@ -35,6 +36,7 @@ type UserService interface {
 	ValidateResetPasswordToken(ctx context.Context, req *dto.ValidateResetPasswordTokenRequest) error
 	ResetPassword(ctx context.Context, req *dto.ResetPasswordRequest) error
 	UpdatePassword(ctx context.Context, req *dto.UpdatePasswordRequest) error
+	UpdateInterest(ctx context.Context, req *dto.UpdateInterestRequest) error
 
 	Me(ctx context.Context, req *dto.MeRequest) (dto.MeResponse, error)
 }

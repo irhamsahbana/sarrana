@@ -114,6 +114,12 @@ type UpdatePasswordRequest struct {
 	NewPassConf string `json:"new_password_confirmation" validate:"required,eqfield=NewPass"`
 }
 
+type UpdateInterestRequest struct {
+	UserId string
+
+	Interests []string `json:"interests" validate:"required,dive,ulid"`
+}
+
 // events
 type EmailVerificationEventPayload struct {
 	Email string `json:"email"`
