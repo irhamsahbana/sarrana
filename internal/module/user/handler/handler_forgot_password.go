@@ -72,12 +72,12 @@ func (h *User) resetPassword(c *fiber.Ctx) error {
 	)
 
 	if err := c.BodyParser(req); err != nil {
-		log.Warn().Err(err).Msg("handler::userHandler-resetPassword Error while parsing request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::userHandler-resetPassword Error while parsing request")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	if err := v.Validate(req); err != nil {
-		log.Warn().Err(err).Msg("handler::userHandler-resetPassword Error while validating request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::userHandler-resetPassword Error while validating request")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -88,5 +88,5 @@ func (h *User) resetPassword(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	return c.JSON(response.Success(nil, ""))
+	return c.JSON(response.Success(nil, "Your password has been reset successfully"))
 }

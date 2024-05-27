@@ -19,12 +19,12 @@ func (h *User) verifyEmail(c *fiber.Ctx) error {
 	)
 
 	if err := c.BodyParser(req); err != nil {
-		log.Warn().Err(err).Msg("handler::userHandler-verifyEmail Error while parsing request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::userHandler-verifyEmail Error while parsing request")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	if err := v.Validate(req); err != nil {
-		log.Warn().Err(err).Msg("handler::userHandler-verifyEmail Error while validating request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::userHandler-verifyEmail Error while validating request")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -43,11 +43,9 @@ func (h *User) resendEmailVerification(c *fiber.Ctx) error {
 		ctx    = c.Context()
 		req    = &dto.ResendEmailVerificationRequest{}
 		locals = middleware.Locals{}
-		userId string
 	)
 
-	userId = locals.GetLocals(c).UserId
-	req.UserId = userId
+	req.UserId = locals.GetLocals(c).UserId
 
 	err := h.service.ResendEmailVerification(ctx, req)
 	if err != nil {

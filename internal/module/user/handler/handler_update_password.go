@@ -23,12 +23,12 @@ func (h *User) updatePassword(c *fiber.Ctx) error {
 	req.UserId = locals.UserId
 
 	if err := c.BodyParser(req); err != nil {
-		log.Warn().Err(err).Msg("handler::userHandler-updatePassword Error while parsing request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::userHandler-updatePassword Error while parsing request")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	if err := v.Validate(req); err != nil {
-		log.Warn().Err(err).Msg("handler::userHandler-updatePassword Error while validating request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::userHandler-updatePassword Error while validating request")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}

@@ -55,7 +55,7 @@ func sendEmailVerification(to []string, payload *dto.EmailVerificationEventPaylo
 		</head>
 		<body>
 			<p>Click the link below to verify your email</p>
-			<a href="` + feUrl.BaseURL + feUrl.EmailVerification + `?` + payload.Token + `">Verify Email</a>
+			<a href="` + feUrl.ClientBaseURL + feUrl.EmailVerification + `?` + payload.Token + `">Verify Email</a>
 		</body>
 		</html>
 	`

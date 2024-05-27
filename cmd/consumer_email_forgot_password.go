@@ -54,7 +54,7 @@ func sendForgotPassword(to []string, payload *dto.ForgotPasswordEventPayload) er
 		</head>
 		<body>
 			<p>Click the link below to reset your password</p>
-			<a href="` + feUrl.BaseURL + feUrl.PasswordReset + `?` + payload.Token + `">Reset Password</a>
+			<a href="` + feUrl.ClientBaseURL + feUrl.PasswordReset + `?` + payload.Token + `">Reset Password</a>
 		</body>
 		</html>
 	`
