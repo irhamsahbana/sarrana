@@ -172,7 +172,7 @@ func (r *userRepo) ResendEmailVerification(ctx context.Context, req *dto.ResendE
 		INSERT INTO email_verification_tokens (
 			id,
 			user_id,
-			token,,
+			token,
 			expiration_date
 		)
 		VALUES (:id, :user_id, :token, :expiration_date)
