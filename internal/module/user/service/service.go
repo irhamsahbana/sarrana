@@ -38,6 +38,7 @@ func (s *userService) Me(ctx context.Context, req *dto.MeRequest) (dto.MeRespons
 	response.Client.City = result.City
 	response.Client.State = result.State
 	response.Client.Phone = result.Detail.Phone
+	response.Client.PhoneVerifiedAt = result.Detail.PhoneVerifiedAt
 	response.Client.Subscribe = result.Detail.Subscribe
 	response.Client.About = result.Detail.About
 	response.Client.EmailVerifiedAt = result.User.EmailVerifiedAt

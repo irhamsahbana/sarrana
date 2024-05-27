@@ -78,6 +78,7 @@ type MeResponseClient struct {
 	Subscribe       bool       `json:"subscribe_newsletter"`
 	Dob             *string    `json:"dob"`
 	Phone           *string    `json:"phone_number"`
+	PhoneVerifiedAt *time.Time `json:"phone_number_verified_at"`
 	City            string     `json:"city"`
 	State           string     `json:"state"`
 	About           *string    `json:"about"`
