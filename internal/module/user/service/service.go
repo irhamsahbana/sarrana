@@ -146,6 +146,7 @@ func (s *userService) ForgotPassword(ctx context.Context, req *dto.ForgotPasswor
 	}
 
 	eventPayload.Email = result.Email
+	eventPayload.Role = result.Role
 	eventPayload.Token = result.Token
 
 	err = s.repo.PublishForgotPassword(ctx, &eventPayload)

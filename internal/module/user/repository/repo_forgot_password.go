@@ -18,12 +18,14 @@ func (r *userRepo) ForgotPassword(ctx context.Context, req *dto.ForgotPasswordRe
 	var (
 		tokenId = ulid.Make().String()
 		user    = domain.User{}
+		role    = domain.Role{}
 		result  = domain.ForgotPasswordResult{}
 	)
 
 	query := `
 		SELECT
 			id,
+			role_id,
 			email
 		FROM users
 		WHERE
@@ -37,6 +39,20 @@ func (r *userRepo) ForgotPassword(ctx context.Context, req *dto.ForgotPasswordRe
 			return result, nil
 		}
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ForgotPassword Error while fetching user")
+		return result, err
+	}
+
+	query = `
+		SELECT
+			name
+		FROM roles
+		WHERE
+			id = $1
+	`
+
+	err = r.db.GetContext(ctx, &role, query, user.RoleId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ForgotPassword Error while fetching role")
 		return result, err
 	}
 
@@ -75,6 +91,7 @@ func (r *userRepo) ForgotPassword(ctx context.Context, req *dto.ForgotPasswordRe
 	}
 
 	result.Email = user.Email
+	result.Role = role.Name
 	result.Token = tokenBody
 
 	return result, nil

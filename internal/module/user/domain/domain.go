@@ -60,8 +60,9 @@ type ResendEmailVerificationResult struct {
 }
 
 type ForgotPasswordResult struct {
-	Email string
-	Token string
+	Email string `json:"email"`
+	Role  string `json:"role"`
+	Token string `json:"token"`
 }
 
 type MeResult struct {

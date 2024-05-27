@@ -44,8 +44,14 @@ func sendForgotPassword(to []string, payload *dto.ForgotPasswordEventPayload) er
 		mailSmtpPort     = mail.Port
 		mailSmtpUsername = mail.Username
 		mailSmtpPassword = mail.Password
+		baseUrl          string
 	)
 
+	if payload.Role == "client" {
+		baseUrl = feUrl.ClientBaseURL
+	} else {
+		baseUrl = feUrl.AdminBaseURL
+	}
 	body := `
 		<!DOCTYPE html>
 		<html>
@@ -54,7 +60,7 @@ func sendForgotPassword(to []string, payload *dto.ForgotPasswordEventPayload) er
 		</head>
 		<body>
 			<p>Click the link below to reset your password</p>
-			<a href="` + feUrl.ClientBaseURL + feUrl.PasswordReset + `?` + payload.Token + `">Reset Password</a>
+			<a href="` + baseUrl + feUrl.PasswordReset + `?` + payload.Token + `">Reset Password</a>
 		</body>
 		</html>
 	`
