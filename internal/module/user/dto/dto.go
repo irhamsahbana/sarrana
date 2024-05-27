@@ -61,7 +61,7 @@ type ForgotPasswordRequest struct {
 
 type MeRequest struct {
 	UserId string `json:"user_id" validate:"required,ulid"`
-	Role   string `json:"role" validate:"required,oneof=superadmin,admin,client"`
+	Role   string `json:"role" validate:"required,oneof=superadmin admin client"`
 }
 
 type MeResponse struct {
@@ -127,6 +127,19 @@ type UpdateProfileRequest struct {
 	Dob       string  `json:"dob" validate:"required,date"`
 	Subscribe bool    `json:"subscribe_newsletter"`
 	About     *string `json:"about"`
+}
+
+type UpdateEmailRequest struct {
+	UserId string `json:"user_id" validate:"required,ulid"`
+
+	Email string `json:"email" validate:"required,email"`
+}
+
+type UpdatePhoneRequest struct {
+	UserId string `json:"user_id" validate:"required,ulid"`
+	Role   string `json:"role" validate:"required,oneof=superadmin admin client"`
+
+	Phone string `json:"phone_number" validate:"required"`
 }
 
 // events

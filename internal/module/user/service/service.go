@@ -19,80 +19,6 @@ func NewUserService(r ports.UserRepository) ports.UserService {
 	}
 }
 
-func (s *userService) Me(ctx context.Context, req *dto.MeRequest) (dto.MeResponse, error) {
-	var (
-		response = dto.MeResponse{}
-	)
-
-	result, err := s.repo.Me(ctx, req)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("service::userService-Me Error in Me")
-		return response, err
-	}
-
-	response.Client.Id = result.User.Id
-	response.Client.Fname = result.User.Fname
-	response.Client.Lname = result.User.Lname
-	response.Client.Email = result.User.Email
-	response.Client.Dob = result.Detail.Dob
-	response.Client.City = result.City
-	response.Client.State = result.State
-	response.Client.Phone = result.Detail.Phone
-	response.Client.PhoneVerifiedAt = result.Detail.PhoneVerifiedAt
-	response.Client.Subscribe = result.Detail.Subscribe
-	response.Client.About = result.Detail.About
-	response.Client.EmailVerifiedAt = result.User.EmailVerifiedAt
-	response.Client.CreatedAt = result.User.CreatedAt
-
-	response.Admin.Id = result.User.Id
-	response.Admin.Fname = result.User.Fname
-	response.Admin.Lname = result.User.Lname
-	response.Admin.Email = result.User.Email
-	response.Admin.EmailVerifiedAt = result.User.EmailVerifiedAt
-	response.Admin.CreatedAt = result.User.CreatedAt
-
-	return response, nil
-}
-
-func (s *userService) Register(ctx context.Context, req *dto.RegisterRequest) (dto.RegisterResponse, error) {
-	var (
-		response     = dto.RegisterResponse{}
-		eventPayload = dto.EmailVerificationEventPayload{}
-	)
-
-	// hash password
-	hashedPassword, err := pkg.HashPassword(req.Pass)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("service::userService-Register Error in HashPassword")
-		return response, err
-	}
-	req.Pass = hashedPassword
-
-	result, err := s.repo.Register(ctx, req)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("service::userService-Register Error in Register")
-		return response, err
-	}
-
-	eventPayload.Email = result.User.Email
-	eventPayload.Token = result.Token.Token
-
-	err = s.repo.PublishEmailVerification(ctx, &eventPayload)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("service::userService-Register Error in PublishEmailVerification")
-		return response, err
-	}
-
-	response.Id = result.User.Id
-	response.Fname = result.User.Fname
-	response.Lname = result.User.Lname
-	response.Email = result.User.Email
-	response.Dob = *result.Detail.Dob
-	response.Subscribe = result.Detail.Subscribe
-
-	return response, nil
-}
-
 func (s *userService) VerifyEmail(ctx context.Context, req *dto.EmailVerificationRequest) (dto.EmailVerificationResponse, error) {
 	var (
 		response = dto.EmailVerificationResponse{}
@@ -218,6 +144,44 @@ func (u *userService) UpdateProfile(ctx context.Context, req *dto.UpdateProfileR
 	err := u.repo.UpdateProfile(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateProfile Error in UpdateProfile")
+		return err
+	}
+
+	return nil
+}
+
+func (u *userService) UpdateEmail(ctx context.Context, req *dto.UpdateEmailRequest) error {
+	err := u.repo.UpdateEmail(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateEmail Error in UpdateEmail")
+		return err
+	}
+
+	return nil
+}
+
+func (u *userService) UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhoneRequest) error {
+	var (
+		oldPhone string
+		phone    = req.Phone
+	)
+	meResult, err := u.repo.Me(ctx, &dto.MeRequest{UserId: req.UserId, Role: req.Role})
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdatePhoneNumber Error in Me")
+		return err
+	}
+
+	if meResult.Detail.Phone != nil {
+		oldPhone = *meResult.Detail.Phone
+	}
+
+	if oldPhone == phone {
+		return nil
+	}
+
+	err = u.repo.UpdatePhoneNumber(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdatePhoneNumber Error in UpdatePhoneNumber")
 		return err
 	}
 

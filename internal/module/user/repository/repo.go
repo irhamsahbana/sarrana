@@ -25,9 +25,9 @@ func NewUserRepo() ports.UserRepository {
 	}
 }
 
-func (u *userRepo) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRequest) error {
+func (r *userRepo) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRequest) error {
 	// start transaction
-	tx, err := u.db.BeginTxx(ctx, nil)
+	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateInterest Error while starting transaction")
 		return err
@@ -80,7 +80,7 @@ func (u *userRepo) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRe
 	return nil
 }
 
-func (u *userRepo) UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequest) error {
+func (r *userRepo) UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequest) error {
 	var (
 		user = domain.User{
 			Id:    req.UserId,
@@ -108,7 +108,7 @@ func (u *userRepo) UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequ
 	`
 
 	// start transaction
-	tx, err := u.db.BeginTxx(ctx, nil)
+	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error while starting transaction")
 		return err
@@ -156,6 +156,58 @@ func (u *userRepo) UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequ
 	err = tx.Commit()
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error while committing transaction")
+		return err
+	}
+
+	return nil
+}
+
+func (r *userRepo) UpdateEmail(ctx context.Context, req *dto.UpdateEmailRequest) error {
+	var (
+		user = domain.User{
+			Id:    req.UserId,
+			Email: req.Email,
+		}
+	)
+
+	query := `
+		UPDATE
+			users
+		SET
+			email = :email
+		WHERE
+			id = :id
+	`
+
+	_, err := r.db.NamedExecContext(ctx, query, user)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateEmail Error while updating email")
+		return err
+	}
+
+	return nil
+}
+
+func (u *userRepo) UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhoneRequest) error {
+	var (
+		detail = domain.UserDetail{
+			UserId: req.UserId,
+			Phone:  &req.Phone,
+		}
+	)
+
+	query := `
+		UPDATE
+			user_details
+		SET
+			phone_number = :phone_number
+		WHERE
+			user_id = :user_id
+	`
+
+	_, err := u.db.NamedExecContext(ctx, query, detail)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdatePhoneNumber Error while updating phone number")
 		return err
 	}
 
