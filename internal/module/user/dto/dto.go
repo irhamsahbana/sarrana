@@ -10,7 +10,7 @@ const (
 )
 
 type RegisterRequest struct {
-	CityId      string `json:"city_id" validate:"required"`
+	CityId      string `json:"city_id" validate:"required,ulid"`
 	Fname       string `json:"first_name" validate:"required"`
 	Lname       string `json:"last_name" validate:"required"`
 	Email       string `json:"email" validate:"required,email"`
@@ -52,10 +52,7 @@ type EmailVerificationResponse struct {
 }
 
 type ResendEmailVerificationRequest struct {
-	UserId string
-}
-
-type ResendEmailVerificationResponse struct {
+	UserId string `json:"user_id" validate:"required,ulid"`
 }
 
 type ForgotPasswordRequest struct {
@@ -63,8 +60,8 @@ type ForgotPasswordRequest struct {
 }
 
 type MeRequest struct {
-	UserId string
-	Role   string
+	UserId string `json:"user_id" validate:"required,ulid"`
+	Role   string `json:"role" validate:"required,oneof=superadmin,admin,client"`
 }
 
 type MeResponse struct {
@@ -107,7 +104,7 @@ type ResetPasswordRequest struct {
 }
 
 type UpdatePasswordRequest struct {
-	UserId string
+	UserId string `json:"user_id" validate:"required,ulid"`
 
 	CurrentPass string `json:"current_password" validate:"required"`
 	NewPass     string `json:"new_password" validate:"required,strong_password"`
@@ -115,9 +112,20 @@ type UpdatePasswordRequest struct {
 }
 
 type UpdateInterestRequest struct {
-	UserId string
+	UserId string `json:"user_id" validate:"required,ulid"`
 
 	Interests []string `json:"interests" validate:"required,dive,ulid"`
+}
+
+type UpdateProfileRequest struct {
+	UserId string `json:"user_id" validate:"required,ulid"`
+
+	CityId    string  `json:"city_id" validate:"required,ulid"`
+	Fname     string  `json:"first_name" validate:"required"`
+	Lname     string  `json:"last_name" validate:"required"`
+	Dob       string  `json:"dob" validate:"required,date"`
+	Subscribe bool    `json:"subscribe_newsletter"`
+	About     *string `json:"about"`
 }
 
 // events

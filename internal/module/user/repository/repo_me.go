@@ -46,7 +46,7 @@ func (r *userRepo) Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult,
 			&result.State,
 		)
 		if err != nil {
-			log.Error().Err(err).Msg("repository::userRepo-Me Error while fetching user")
+			log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Me Error while fetching user")
 			return result, err
 		}
 	} else {
@@ -65,7 +65,7 @@ func (r *userRepo) Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult,
 
 		err := r.db.GetContext(ctx, &result.User, query, req.UserId)
 		if err != nil {
-			log.Error().Err(err).Msg("repository::userRepo-Me Error while fetching user")
+			log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Me Error while fetching user")
 			return result, err
 		}
 	}

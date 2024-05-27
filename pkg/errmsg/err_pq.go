@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/lib/pq"
+	"github.com/rs/zerolog/log"
 )
 
 func errorPqHandler(errPq *pq.Error) (int, map[string][]string) {
@@ -15,6 +16,9 @@ func errorPqHandler(errPq *pq.Error) (int, map[string][]string) {
 		column    string
 		columnMsg string
 	)
+
+	log.Debug().Msgf("pq error code name: %s", errPq.Code.Name())
+	log.Debug().Msgf("pq error detail: %s", errPq.Detail)
 
 	if errPq.Code.Name() == "foreign_key_violation" {
 		regex := regexp.MustCompile(`Key \(([^)]+)\)`)

@@ -6,13 +6,11 @@ import (
 	"codebase-app/internal/module/user/dto"
 	"codebase-app/internal/module/user/ports"
 	"context"
-	"time"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
-	"golang.org/x/crypto/bcrypt"
 )
 
 type userRepo struct {
@@ -27,76 +25,11 @@ func NewUserRepo() ports.UserRepository {
 	}
 }
 
-func (r *userRepo) ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) (domain.ResendEmailVerificationResult, error) {
-	var (
-		tokenId = ulid.Make().String()
-		userId  = req.UserId
-		user    = domain.User{}
-		result  = domain.ResendEmailVerificationResult{}
-	)
-
-	query := `
-		SELECT
-			email
-		FROM users
-		WHERE
-			id = $1
-	`
-
-	err := r.db.GetContext(ctx, &user, query, userId)
-	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-ResendEmailVerification Error while fetching user")
-		return result, err
-	}
-
-	confirmationKeyBytes, err := bcrypt.GenerateFromPassword([]byte(user.Email), bcrypt.DefaultCost)
-	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-ResendEmailVerification Error while generating confirmation key")
-		return result, err
-	}
-
-	var (
-		confirmationKey      = string(confirmationKeyBytes)
-		tokenConfirmationExp = time.Now().UTC().Add(time.Hour * 24 * 5)
-		tokenBody            = "key=" + userId + "&confirmation_key=" + confirmationKey
-
-		token = domain.EmailVerificationToken{
-			Id:             tokenId,
-			UserId:         userId,
-			Token:          tokenBody,
-			ExpirationDate: tokenConfirmationExp,
-		}
-	)
-
-	query = `
-		INSERT INTO email_verification_tokens (
-			id,
-			user_id,
-			token,,
-			expiration_date
-		)
-		VALUES (:id, :user_id, :token, :expiration_date)
-	`
-
-	_, err = r.db.NamedExecContext(ctx, query, token)
-	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-ResendEmailVerification Error while inserting token")
-		return result, err
-	}
-
-	result = domain.ResendEmailVerificationResult{
-		Email: user.Email,
-		Token: tokenBody,
-	}
-
-	return result, nil
-}
-
 func (u *userRepo) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRequest) error {
 	// start transaction
 	tx, err := u.db.BeginTxx(ctx, nil)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-UpdateInterest Error while starting transaction")
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateInterest Error while starting transaction")
 		return err
 	}
 	defer tx.Rollback()
@@ -108,7 +41,7 @@ func (u *userRepo) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRe
 
 	_, err = tx.ExecContext(ctx, query, req.UserId)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-UpdateInterest Error while deleting user tags")
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateInterest Error while deleting user tags")
 		return err
 	}
 
@@ -134,13 +67,95 @@ func (u *userRepo) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRe
 	// Bulk insert
 	_, err = tx.NamedExecContext(ctx, query, params)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-UpdateInterest Error while inserting user tags")
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateInterest Error while inserting user tags")
 		return err
 	}
 
 	err = tx.Commit()
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-UpdateInterest Error while committing transaction")
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateInterest Error while committing transaction")
+		return err
+	}
+
+	return nil
+}
+
+func (u *userRepo) UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequest) error {
+	var (
+		user = domain.User{
+			Id:    req.UserId,
+			Fname: req.Fname,
+			Lname: req.Lname,
+		}
+
+		userDetail = domain.UserDetail{
+			UserId:    req.UserId,
+			CityId:    req.CityId,
+			Subscribe: req.Subscribe,
+			Dob:       &req.Dob,
+			About:     req.About,
+		}
+	)
+
+	query := `
+		UPDATE
+			users
+		SET
+			first_name = :first_name,
+			last_name = :last_name
+		WHERE
+			id = :id
+	`
+
+	// start transaction
+	tx, err := u.db.BeginTxx(ctx, nil)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error while starting transaction")
+		return err
+	}
+	defer tx.Rollback()
+
+	nstmt, err := tx.PrepareNamedContext(ctx, query)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error while preparing query")
+		return err
+	}
+	defer nstmt.Close()
+
+	_, err = nstmt.ExecContext(ctx, user)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error while executing query")
+		return err
+	}
+
+	query = `
+		UPDATE
+			user_details
+		SET
+			city_id = :city_id,
+			subscribe_newsletter = :subscribe_newsletter,
+			dob = :dob,
+			about = :about
+		WHERE
+			user_id = :user_id
+	`
+
+	nstmt2, err := tx.PrepareNamedContext(ctx, query)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error while preparing query")
+		return err
+	}
+	defer nstmt2.Close()
+
+	_, err = nstmt2.ExecContext(ctx, userDetail)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error while executing query")
+		return err
+	}
+
+	err = tx.Commit()
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error while committing transaction")
 		return err
 	}
 

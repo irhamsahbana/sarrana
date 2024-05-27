@@ -18,6 +18,7 @@ type UserRepository interface {
 	ResetPassword(ctx context.Context, req *dto.ResetPasswordRequest) error
 	UpdatePassword(ctx context.Context, req *dto.UpdatePasswordRequest) error
 	UpdateInterest(ctx context.Context, req *dto.UpdateInterestRequest) error
+	UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequest) error
 
 	Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult, error)
 
@@ -37,6 +38,7 @@ type UserService interface {
 	ResetPassword(ctx context.Context, req *dto.ResetPasswordRequest) error
 	UpdatePassword(ctx context.Context, req *dto.UpdatePasswordRequest) error
 	UpdateInterest(ctx context.Context, req *dto.UpdateInterestRequest) error
+	UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequest) error
 
 	Me(ctx context.Context, req *dto.MeRequest) (dto.MeResponse, error)
 }

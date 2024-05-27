@@ -40,9 +40,10 @@ func (r *regionRepo) ListStates(ctx context.Context, req *dto.ListStatesRequest)
 	err := r.db.SelectContext(ctx, &res, query, req.CountryId)
 	if err != nil {
 		if err == sql.ErrNoRows {
+			log.Warn().Any("payload", req).Msg("repository::regionRepo-ListStates No state found")
 			return res, nil
 		}
-		log.Error().Err(err).Msg("repository::regionRepo-ListStates Error while fetching states")
+		log.Error().Err(err).Any("payload", req).Msg("repository::regionRepo-ListStates Error while fetching states")
 		return nil, err
 	}
 
@@ -67,9 +68,10 @@ func (r *regionRepo) ListCities(ctx context.Context, req *dto.ListCitiesRequest)
 	err := r.db.SelectContext(ctx, &res, query, req.StateId)
 	if err != nil {
 		if err == sql.ErrNoRows {
+			log.Warn().Any("payload", req).Msg("repository::regionRepo-ListCities No city found")
 			return res, nil
 		}
-		log.Error().Err(err).Msg("repository::regionRepo-ListCities Error while fetching cities")
+		log.Error().Err(err).Any("payload", req).Msg("repository::regionRepo-ListCities Error while fetching cities")
 		return nil, err
 	}
 

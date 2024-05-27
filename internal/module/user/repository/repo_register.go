@@ -36,7 +36,7 @@ func (r *userRepo) Register(ctx context.Context, req *dto.RegisterRequest) (doma
 
 	confirmationKeyBytes, err := bcrypt.GenerateFromPassword([]byte(user.Email), bcrypt.DefaultCost)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-Register Error while generating confirmation key")
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Register Error while generating confirmation key")
 		return res, err
 	}
 
@@ -75,20 +75,20 @@ func (r *userRepo) Register(ctx context.Context, req *dto.RegisterRequest) (doma
 
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-Register Error while starting transaction")
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Register Error while starting transaction")
 		return res, err
 	}
 	defer tx.Rollback()
 
 	nstmt, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-Register Error while preparing query")
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Register Error while preparing query")
 		return res, err
 	}
 
 	err = nstmt.QueryRowxContext(ctx, &user).StructScan(&user)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-Register Error while executing query")
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Register Error while executing query")
 		return res, err
 	}
 
@@ -113,13 +113,13 @@ func (r *userRepo) Register(ctx context.Context, req *dto.RegisterRequest) (doma
 
 	nstmt, err = tx.PrepareNamedContext(ctx, query)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-Register Error while preparing query")
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Register Error while preparing query")
 		return res, err
 	}
 
 	err = nstmt.QueryRowxContext(ctx, &userDetail).StructScan(&userDetail)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-Register Error while executing query")
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Register Error while executing query")
 		return res, err
 	}
 
@@ -130,25 +130,25 @@ func (r *userRepo) Register(ctx context.Context, req *dto.RegisterRequest) (doma
 			user_id,
 			token,
 			expiration_date
-		) VALUES ( :id, :user_id, :token, :expiration_date )
+		) VALUES (:id, :user_id, :token, :expiration_date)
 		RETURNING *
 	`
 
 	nstmt, err = tx.PrepareNamedContext(ctx, query)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-Register Error while preparing query")
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Register Error while preparing query")
 		return res, err
 	}
 
 	err = nstmt.QueryRowxContext(ctx, &token).StructScan(&token)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-Register Error while executing query")
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Register Error while executing query")
 		return res, err
 	}
 
 	err = tx.Commit()
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-Register Error while committing transaction")
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Register Error while committing transaction")
 		return res, err
 	}
 

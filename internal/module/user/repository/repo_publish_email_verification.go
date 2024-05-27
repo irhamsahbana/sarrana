@@ -16,7 +16,7 @@ func (r *userRepo) PublishEmailVerification(ctx context.Context, payload *dto.Em
 
 	payloadBytes, err := json.Marshal(payload)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-PublishEmailVerification Error while marshalling payload")
+		log.Error().Err(err).Any("payload", payload).Msg("repository::userRepo-PublishEmailVerification Error while marshalling payload")
 		return err
 	}
 
@@ -25,7 +25,7 @@ func (r *userRepo) PublishEmailVerification(ctx context.Context, payload *dto.Em
 
 	_, err = pub.Publish(ctx, dto.SubjectEmailVerification, payloadBytes)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-PublishEmailVerification Error while publishing message")
+		log.Error().Err(err).Any("payload", payload).Msg("repository::userRepo-PublishEmailVerification Error while publishing message")
 		return err
 	}
 
@@ -39,7 +39,7 @@ func (r *userRepo) PublishForgotPassword(ctx context.Context, payload *dto.Forgo
 
 	payloadBytes, err := json.Marshal(payload)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-PublishForgotPassword Error while marshalling payload")
+		log.Error().Err(err).Any("payload", payload).Msg("repository::userRepo-PublishForgotPassword Error while marshalling payload")
 		return err
 	}
 
@@ -48,7 +48,7 @@ func (r *userRepo) PublishForgotPassword(ctx context.Context, payload *dto.Forgo
 
 	_, err = pub.Publish(ctx, dto.SubjectForgotPassword, payloadBytes)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-PublishForgotPassword Error while publishing message")
+		log.Error().Err(err).Any("payload", payload).Msg("repository::userRepo-PublishForgotPassword Error while publishing message")
 		return err
 	}
 

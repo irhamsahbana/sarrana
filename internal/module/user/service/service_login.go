@@ -16,7 +16,7 @@ func (s *userService) Login(ctx context.Context, req *dto.LoginRequest) (dto.Log
 
 	result, err := s.repo.Login(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("service::userService-Login Error in Login")
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-Login Error in Login")
 		return response, err
 	}
 
@@ -37,7 +37,7 @@ func (s *userService) Login(ctx context.Context, req *dto.LoginRequest) (dto.Log
 
 	token, err := jwthandler.GenerateTokenString(payload)
 	if err != nil {
-		log.Error().Err(err).Msg("service::userService-Login Error in GenerateTokenString")
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-Login Error in GenerateTokenString")
 		return response, err
 	}
 

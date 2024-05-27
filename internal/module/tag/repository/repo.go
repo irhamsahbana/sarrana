@@ -29,6 +29,7 @@ func (r *tagRepo) TagList(ctx context.Context) ([]domain.Tag, error) {
 	err := r.db.SelectContext(ctx, &tags, "SELECT * FROM tags")
 	if err != nil {
 		if err == sql.ErrNoRows {
+			log.Warn().Msg("repository::tagRepo-TagList No tag found")
 			return tags, nil
 		}
 		log.Error().Err(err).Msg("repository::tagRepo-TagList Error while getting tag list")

@@ -39,14 +39,14 @@ func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.Log
 		if err == sql.ErrNoRows {
 			return res, errmsg.NewHttpErrors(400, "email", "invalid credentials.")
 		}
-		log.Error().Err(err).Msg("repository::userRepo-Login Error while executing query")
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Login Error while executing query")
 		return res, err
 	}
 
 	// compare password
 	isValidPassword := pkg.ComparePassword(user.Pass, req.Pass)
 	if !isValidPassword {
-		log.Warn().Msg("repository::userRepo-Login Invalid credentials")
+		log.Warn().Any("payload", req).Msg("repository::userRepo-Login Invalid credentials")
 		return res, errmsg.NewHttpErrors(400, "email", "Invalid credentials")
 	}
 
@@ -61,7 +61,7 @@ func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.Log
 
 	err = r.db.GetContext(ctx, &role, query, user.RoleId)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-Login Error while executing query")
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Login Error while executing query")
 		return res, err
 	}
 
@@ -76,7 +76,7 @@ func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.Log
 
 	_, err = r.db.ExecContext(ctx, query, user.Id)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::userRepo-Login Error while executing query")
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Login Error while executing query")
 		return res, err
 	}
 

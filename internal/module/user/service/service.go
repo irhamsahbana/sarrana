@@ -26,7 +26,7 @@ func (s *userService) Me(ctx context.Context, req *dto.MeRequest) (dto.MeRespons
 
 	result, err := s.repo.Me(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("service::userService-Me Error in Me")
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-Me Error in Me")
 		return response, err
 	}
 
@@ -62,14 +62,14 @@ func (s *userService) Register(ctx context.Context, req *dto.RegisterRequest) (d
 	// hash password
 	hashedPassword, err := pkg.HashPassword(req.Pass)
 	if err != nil {
-		log.Error().Err(err).Msg("service::userService-Register Error in HashPassword")
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-Register Error in HashPassword")
 		return response, err
 	}
 	req.Pass = hashedPassword
 
 	result, err := s.repo.Register(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("service::userService-Register Error in Register")
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-Register Error in Register")
 		return response, err
 	}
 
@@ -78,7 +78,7 @@ func (s *userService) Register(ctx context.Context, req *dto.RegisterRequest) (d
 
 	err = s.repo.PublishEmailVerification(ctx, &eventPayload)
 	if err != nil {
-		log.Error().Err(err).Msg("service::userService-Register Error in PublishEmailVerification")
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-Register Error in PublishEmailVerification")
 		return response, err
 	}
 
@@ -99,7 +99,7 @@ func (s *userService) VerifyEmail(ctx context.Context, req *dto.EmailVerificatio
 
 	err := s.repo.VerifyEmail(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("service::userService-VerifyEmail Error in VerifyEmail")
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-VerifyEmail Error in VerifyEmail")
 		return response, err
 	}
 
@@ -113,7 +113,7 @@ func (s *userService) ResendEmailVerification(ctx context.Context, req *dto.Rese
 
 	result, err := s.repo.ResendEmailVerification(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("service::userService-ResendEmailVerification Error in ResendEmailVerification")
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-ResendEmailVerification Error in ResendEmailVerification")
 		return err
 	}
 
@@ -122,7 +122,7 @@ func (s *userService) ResendEmailVerification(ctx context.Context, req *dto.Rese
 
 	err = s.repo.PublishEmailVerification(ctx, &eventPayload)
 	if err != nil {
-		log.Error().Err(err).Msg("service::userService-ResendEmailVerification Error in PublishEmailVerification")
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-ResendEmailVerification Error in PublishEmailVerification")
 		return err
 	}
 
@@ -136,7 +136,7 @@ func (s *userService) ForgotPassword(ctx context.Context, req *dto.ForgotPasswor
 
 	result, err := s.repo.ForgotPassword(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("service::userService-ForgotPassword Error in ForgotPassword")
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-ForgotPassword Error in ForgotPassword")
 		return err
 	}
 
@@ -149,7 +149,7 @@ func (s *userService) ForgotPassword(ctx context.Context, req *dto.ForgotPasswor
 
 	err = s.repo.PublishForgotPassword(ctx, &eventPayload)
 	if err != nil {
-		log.Error().Err(err).Msg("service::userService-ForgotPassword Error in PublishForgotPassword")
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-ForgotPassword Error in PublishForgotPassword")
 		return err
 	}
 
@@ -159,7 +159,7 @@ func (s *userService) ForgotPassword(ctx context.Context, req *dto.ForgotPasswor
 func (s *userService) ValidateResetPasswordToken(ctx context.Context, req *dto.ValidateResetPasswordTokenRequest) error {
 	err := s.repo.ValidateResetPasswordToken(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("service::userService-ValidateResetPasswordToken Error in ValidateResetPasswordToken")
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-ValidateResetPasswordToken Error in ValidateResetPasswordToken")
 		return err
 	}
 
@@ -169,7 +169,7 @@ func (s *userService) ValidateResetPasswordToken(ctx context.Context, req *dto.V
 func (s *userService) ResetPassword(ctx context.Context, req *dto.ResetPasswordRequest) error {
 	hashedPassword, err := pkg.HashPassword(req.Pass)
 	if err != nil {
-		log.Error().Err(err).Msg("service::userService-ResetPassword Error in HashPassword")
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-ResetPassword Error in HashPassword")
 		return err
 	}
 
@@ -177,7 +177,7 @@ func (s *userService) ResetPassword(ctx context.Context, req *dto.ResetPasswordR
 
 	err = s.repo.ResetPassword(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("service::userService-ResetPassword Error in ResetPassword")
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-ResetPassword Error in ResetPassword")
 		return err
 	}
 
@@ -187,7 +187,7 @@ func (s *userService) ResetPassword(ctx context.Context, req *dto.ResetPasswordR
 func (s *userService) UpdatePassword(ctx context.Context, req *dto.UpdatePasswordRequest) error {
 	hashedPassword, err := pkg.HashPassword(req.NewPass)
 	if err != nil {
-		log.Error().Err(err).Msg("service::userService-UpdatePassword Error in HashPassword")
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdatePassword Error in HashPassword")
 		return err
 	}
 
@@ -195,7 +195,7 @@ func (s *userService) UpdatePassword(ctx context.Context, req *dto.UpdatePasswor
 
 	err = s.repo.UpdatePassword(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("service::userService-UpdatePassword Error in UpdatePassword")
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdatePassword Error in UpdatePassword")
 		return err
 	}
 
@@ -205,7 +205,17 @@ func (s *userService) UpdatePassword(ctx context.Context, req *dto.UpdatePasswor
 func (u *userService) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRequest) error {
 	err := u.repo.UpdateInterest(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("service::userService-UpdateInterest Error in UpdateInterest")
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateInterest Error in UpdateInterest")
+		return err
+	}
+
+	return nil
+}
+
+func (u *userService) UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequest) error {
+	err := u.repo.UpdateProfile(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateProfile Error in UpdateProfile")
 		return err
 	}
 

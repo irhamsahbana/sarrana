@@ -44,6 +44,7 @@ func (h *User) Register(router fiber.Router) {
 	user.Get("/me", m.AuthBearer, h.me)
 	user.Patch("/update-password", m.AuthBearer, h.updatePassword)
 	user.Put("/update-interest", m.AuthBearer, h.updateInterest)
+	user.Patch("/update-profile", m.AuthBearer, h.updateProfile)
 }
 
 func (h *User) updateInterest(c *fiber.Ctx) error {
@@ -54,23 +55,50 @@ func (h *User) updateInterest(c *fiber.Ctx) error {
 	)
 
 	if err := c.BodyParser(&req); err != nil {
-		log.Error().Err(err).Msg("handler::User-updateInterest failed to parse request")
+		log.Warn().Err(err).Msg("handler::User-updateInterest failed to parse request")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	req.UserId = l.GetLocals(c).UserId
 
 	if err := v.Validate(req); err != nil {
-		log.Error().Err(err).Msg("handler::User-updateInterest failed to validate request")
+		log.Warn().Err(err).Msg("handler::User-updateInterest failed to validate request")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	if err := h.service.UpdateInterest(c.Context(), req); err != nil {
-		log.Error().Err(err).Msg("handler::User-updateInterest failed to update interest")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	return c.JSON(response.Success(nil, ""))
+}
+
+func (h *User) updateProfile(c *fiber.Ctx) error {
+	var (
+		req    = &dto.UpdateProfileRequest{}
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+	)
+
+	if err := c.BodyParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::User-updateProfile failed to parse request")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.UserId = locals.GetLocals(c).UserId
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("request", req).Msg("handler::User-updateProfile failed to validate request")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.UpdateProfile(c.Context(), req); err != nil {
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Your profile has been updated"))
 }

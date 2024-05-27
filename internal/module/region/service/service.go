@@ -23,7 +23,7 @@ func (s *regionService) ListStates(ctx context.Context, req *dto.ListStatesReque
 
 	result, err := s.repo.ListStates(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("service::regionService-ListStates Error while fetching states")
+		log.Error().Err(err).Any("payload", req).Msg("service::regionService-ListStates Error while fetching states")
 		return nil, err
 	}
 
@@ -46,7 +46,7 @@ func (s *regionService) ListCities(ctx context.Context, req *dto.ListCitiesReque
 
 	result, err := s.repo.ListCities(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("service::regionService-ListCities Error while fetching cities")
+		log.Error().Err(err).Any("payload", req).Msg("service::regionService-ListCities Error while fetching cities")
 		return nil, err
 	}
 

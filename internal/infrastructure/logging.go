@@ -23,10 +23,10 @@ func InitializeLogger(stage string, filename string) {
 		writers = []io.Writer{zerolog.ConsoleWriter{Out: os.Stderr}, lumberjackLogger}
 		mw      = io.MultiWriter(writers...)
 	)
-
+	// using json format for production
 	var logger zerolog.Logger
 	if stage == "production" {
-		logger = zerolog.New(os.Stdout).With().Timestamp().Caller().Logger()
+		logger = zerolog.New(lumberjackLogger).With().Timestamp().Caller().Logger().Level(zerolog.InfoLevel)
 	} else {
 		logger = zerolog.New(mw).With().Timestamp().Caller().Logger()
 	}
