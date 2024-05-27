@@ -28,6 +28,7 @@ type Config struct {
 	}
 	FrontendURL struct {
 		BaseURL           string `env:"FRONTEND_URL" env-default:"http://localhost:5000"`
+		AdminBaseURL      string `env:"FRONTEND_ADMIN_BASE_URL" env-default:"http://localhost:5000/admin"`
 		EmailVerification string `env:"FRONTEND_EMAIL_VERIFICATION_URL" env-default:"/auth/email-verification"`
 		PasswordReset     string `env:"FRONTEND_PASSWORD_RESET_URL" env-default:"/auth/reset-password"`
 	}

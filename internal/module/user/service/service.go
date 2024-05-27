@@ -40,6 +40,7 @@ func (s *userService) Me(ctx context.Context, req *dto.MeRequest) (dto.MeRespons
 	response.Client.Phone = result.Detail.Phone
 	response.Client.Subscribe = result.Detail.Subscribe
 	response.Client.About = result.Detail.About
+	response.Client.EmailVerifiedAt = result.User.EmailVerifiedAt
 	response.Client.CreatedAt = result.User.CreatedAt
 
 	response.Admin.Id = result.User.Id
