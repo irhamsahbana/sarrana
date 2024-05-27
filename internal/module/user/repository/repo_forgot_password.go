@@ -112,6 +112,14 @@ func (r *userRepo) ResetPassword(ctx context.Context, req *dto.ResetPasswordRequ
 		token = domain.PasswordResetToken{}
 	)
 
+	// start transaction
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		log.Error().Err(err).Msg("repository::userRepo-ResetPassword Error while starting transaction")
+		return err
+	}
+	defer tx.Rollback()
+
 	query := `
 		SELECT user_id, expiration_date
 		FROM password_reset_tokens
@@ -119,9 +127,10 @@ func (r *userRepo) ResetPassword(ctx context.Context, req *dto.ResetPasswordRequ
 			token = $1
 	`
 
-	err := r.db.GetContext(ctx, &token, query, req.Token)
+	err = tx.GetContext(ctx, &token, query, req.Token)
 	if err != nil {
 		if err == sql.ErrNoRows {
+			log.Warn().Msg("repository::userRepo-ResetPassword Invalid token")
 			return errmsg.NewHttpErrors(400, "token", "invalid token.")
 		}
 		log.Error().Err(err).Msg("repository::userRepo-ResetPassword Error while fetching token")
@@ -140,9 +149,26 @@ func (r *userRepo) ResetPassword(ctx context.Context, req *dto.ResetPasswordRequ
 			id = $2
 	`
 
-	_, err = r.db.ExecContext(ctx, query, req.Pass, token.UserId)
+	_, err = tx.ExecContext(ctx, query, req.Pass, token.UserId)
 	if err != nil {
 		log.Error().Err(err).Msg("repository::userRepo-ResetPassword Error while updating password")
+		return err
+	}
+
+	query = `
+		DELETE FROM password_reset_tokens
+		WHERE token = $1
+	`
+
+	_, err = tx.ExecContext(ctx, query, req.Token)
+	if err != nil {
+		log.Error().Err(err).Msg("repository::userRepo-ResetPassword Error while deleting token")
+		return err
+	}
+
+	err = tx.Commit()
+	if err != nil {
+		log.Error().Err(err).Msg("repository::userRepo-ResetPassword Error while committing transaction")
 		return err
 	}
 
