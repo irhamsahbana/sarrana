@@ -18,19 +18,18 @@ func (h *User) login(c *fiber.Ctx) error {
 	)
 
 	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-login Error while parsing request")
+		log.Warn().Err(err).Msg("handler::userHandler-login Error while parsing request")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	if err := v.Validate(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-login Error while validating request")
+		log.Warn().Err(err).Msg("handler::userHandler-login Error while validating request")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	data, err := h.service.Login(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-login Error while logging in user")
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "Invalid credentials."))
 	}

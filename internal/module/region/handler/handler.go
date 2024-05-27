@@ -9,7 +9,6 @@ import (
 	"codebase-app/pkg/response"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/rs/zerolog/log"
 )
 
 type Region struct {
@@ -44,7 +43,6 @@ func (h *Region) listStates(c *fiber.Ctx) error {
 
 	data, err := h.service.ListStates(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("handler::regionHandler-ListStates Error while fetching states")
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -62,7 +60,6 @@ func (h *Region) listCities(c *fiber.Ctx) error {
 
 	data, err := h.service.ListCities(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("handler::regionHandler-listCities Error while fetching cities")
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}

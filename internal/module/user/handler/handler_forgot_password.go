@@ -18,19 +18,18 @@ func (h *User) forgotPassword(c *fiber.Ctx) error {
 	)
 
 	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-forgotPassword Error while parsing request")
+		log.Warn().Err(err).Msg("handler::userHandler-forgotPassword Error while parsing request")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	if err := v.Validate(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-forgotPassword Error while validating request")
+		log.Warn().Err(err).Msg("handler::userHandler-forgotPassword Error while validating request")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	err := h.service.ForgotPassword(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-forgotPassword Error while sending forgot password email")
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -46,19 +45,18 @@ func (h *User) validateResetPasswordToken(c *fiber.Ctx) error {
 	)
 
 	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-validateResetPasswordToken Error while parsing request")
+		log.Warn().Err(err).Msg("handler::userHandler-validateResetPasswordToken Error while parsing request")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	if err := v.Validate(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-validateResetPasswordToken Error while validating request")
+		log.Warn().Err(err).Msg("handler::userHandler-validateResetPasswordToken Error while validating request")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	err := h.service.ValidateResetPasswordToken(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-validateResetPasswordToken Error while validating reset password token")
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "Your token is invalid or expired, please request new password reset token."))
 	}
@@ -74,19 +72,18 @@ func (h *User) resetPassword(c *fiber.Ctx) error {
 	)
 
 	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-resetPassword Error while parsing request")
+		log.Warn().Err(err).Msg("handler::userHandler-resetPassword Error while parsing request")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	if err := v.Validate(req); err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-resetPassword Error while validating request")
+		log.Warn().Err(err).Msg("handler::userHandler-resetPassword Error while validating request")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	err := h.service.ResetPassword(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-resetPassword Error while resetting password")
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}

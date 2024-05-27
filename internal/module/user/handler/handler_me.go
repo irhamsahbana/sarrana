@@ -1,43 +1,33 @@
 package handler
 
 import (
+	"codebase-app/internal/middleware"
 	"codebase-app/internal/module/user/dto"
 	"codebase-app/pkg/errmsg"
 	"codebase-app/pkg/response"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/rs/zerolog/log"
 )
 
 func (h *User) me(c *fiber.Ctx) error {
 	var (
-		ctx = c.Context()
-		req = &dto.MeRequest{}
+		ctx    = c.Context()
+		req    = &dto.MeRequest{}
+		locals = middleware.Locals{}
 	)
 
-	userId, ok := c.Locals("user_id").(string)
-	if !ok {
-		log.Warn().Msg("handler::userHandler-me Error while fetching user")
-		return c.Status(fiber.StatusUnauthorized).JSON(response.ErrorsWithMessage(nil, "Unauthorized."))
-	}
+	locals = locals.GetLocals(c)
 
-	role, ok := c.Locals("role").(string)
-	if !ok {
-		log.Warn().Msg("handler::userHandler-me Error while fetching user")
-		return c.Status(fiber.StatusUnauthorized).JSON(response.ErrorsWithMessage(nil, "Unauthorized."))
-	}
-
-	req.UserId = userId
-	req.Role = role
+	req.UserId = locals.UserId
+	req.Role = locals.Role
 
 	data, err := h.service.Me(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Msg("handler::userHandler-me Error while fetching user")
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "User not found."))
 	}
 
-	if role == "client" {
+	if req.Role == "client" {
 		return c.Status(fiber.StatusOK).JSON(response.Success(data.Client, ""))
 	} else {
 		return c.Status(fiber.StatusOK).JSON(response.Success(data.Admin, ""))

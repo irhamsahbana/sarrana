@@ -8,7 +8,6 @@ import (
 	"codebase-app/pkg/response"
 
 	"github.com/gofiber/fiber/v2"
-	"github.com/rs/zerolog/log"
 )
 
 type Tag struct {
@@ -37,7 +36,6 @@ func (h *Tag) TagList(c *fiber.Ctx) error {
 
 	data, err := h.service.TagList(ctx)
 	if err != nil {
-		log.Error().Err(err).Msg("handler::tagHandler-TagList Error while getting tag list")
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}
