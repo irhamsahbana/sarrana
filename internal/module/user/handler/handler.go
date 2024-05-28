@@ -82,7 +82,7 @@ func (h *User) updateInterest(c *fiber.Ctx) error {
 		l   = m.Locals{}
 	)
 
-	if err := c.BodyParser(&req); err != nil {
+	if err := c.BodyParser(req); err != nil {
 		log.Warn().Err(err).Msg("handler::User-updateInterest failed to parse request")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}

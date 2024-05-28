@@ -1,10 +1,10 @@
 package adapter
 
 import (
-	"codebase-app/pkg/validator"
 	"fmt"
 	"strings"
 
+	// import "codebase-app/internal/pkg/validator"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/gofiber/fiber/v2"
 	"github.com/jmoiron/sqlx"
@@ -18,10 +18,14 @@ var (
 
 type Option func(adapter *Adapter)
 
+type ValidatorInterface interface {
+	Validate(i any) error
+}
+
 type Adapter struct {
 	RestServer               *fiber.App
 	CrownersPostgres         *sqlx.DB
-	Validator                *validator.Validator
+	Validator                ValidatorInterface // *validator.Validator
 	EmailPublisher           jetstream.Publisher
 	ExcelProductPublisher    jetstream.Publisher
 	EmailConsumerNats        jetstream.Consumer

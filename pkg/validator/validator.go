@@ -1,6 +1,8 @@
 package validator
 
 import (
+	"codebase-app/internal/adapter"
+	"fmt"
 	"reflect"
 	"strings"
 	"time"
@@ -59,6 +61,9 @@ func NewValidator() *Validator {
 	if err := v.RegisterValidation("strong_password", StrongPassword); err != nil {
 		log.Fatal().Err(err).Msg("Error while registering strong_password validator")
 	}
+	if err := v.RegisterValidation("is_exist", IsExist); err != nil {
+		log.Fatal().Err(err).Msg("Error while registering is_exist validator")
+	}
 
 	validatorCustom.validator = v
 	validatorCustom.trans = trans
@@ -112,4 +117,34 @@ func StrongPassword(fl validator.FieldLevel) bool {
 	}
 
 	return hasUppercase && hasLowercase && hasNumber
+}
+
+func IsExist(fl validator.FieldLevel) bool {
+	db := adapter.Adapters.CrownersPostgres
+	fieldValue := fl.Field().String()
+	tagValue := fl.Param()
+
+	log.Debug().Str("fieldValue", fieldValue).Str("tagValue", tagValue).Msg("IsExist")
+
+	// Split the tag value by "."
+	parts := strings.Split(tagValue, ".")
+
+	// Ensure the tag value has two parts
+	if len(parts) != 2 {
+		return false
+	}
+
+	// Get the value of the first and second parts from the field
+	table := parts[0]
+	column := parts[1]
+
+	// Check if the value exists in the column
+	query := fmt.Sprintf("SELECT $1 FROM %s WHERE $1 = $2", table)
+	err := db.Get(&struct{}{}, query, column, fieldValue)
+	if err != nil {
+		log.Warn().Err(err).Str("query", query).Msg("IsExist")
+		return false
+	}
+
+	return true
 }

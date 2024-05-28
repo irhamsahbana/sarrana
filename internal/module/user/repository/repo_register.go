@@ -85,6 +85,7 @@ func (r *userRepo) Register(ctx context.Context, req *dto.RegisterRequest) (doma
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Register Error while preparing query")
 		return res, err
 	}
+	defer nstmt.Close()
 
 	err = nstmt.QueryRowxContext(ctx, &user).StructScan(&user)
 	if err != nil {
@@ -111,13 +112,14 @@ func (r *userRepo) Register(ctx context.Context, req *dto.RegisterRequest) (doma
 		RETURNING *
 	`
 
-	nstmt, err = tx.PrepareNamedContext(ctx, query)
+	nstmt2, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Register Error while preparing query")
 		return res, err
 	}
+	defer nstmt2.Close()
 
-	err = nstmt.QueryRowxContext(ctx, &userDetail).StructScan(&userDetail)
+	err = nstmt2.QueryRowxContext(ctx, &userDetail).StructScan(&userDetail)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Register Error while executing query")
 		return res, err
@@ -134,13 +136,14 @@ func (r *userRepo) Register(ctx context.Context, req *dto.RegisterRequest) (doma
 		RETURNING *
 	`
 
-	nstmt, err = tx.PrepareNamedContext(ctx, query)
+	nstmt3, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Register Error while preparing query")
 		return res, err
 	}
+	defer nstmt3.Close()
 
-	err = nstmt.QueryRowxContext(ctx, &token).StructScan(&token)
+	err = nstmt3.QueryRowxContext(ctx, &token).StructScan(&token)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Register Error while executing query")
 		return res, err

@@ -115,7 +115,7 @@ type UpdatePasswordRequest struct {
 type UpdateInterestRequest struct {
 	UserId string `json:"user_id" validate:"required,ulid"`
 
-	Interests []string `json:"interests" validate:"required,dive,ulid"`
+	Interests []string `json:"interests" validate:"required,dive,ulid,is_exist=tags.id"`
 }
 
 type UpdateProfileRequest struct {
