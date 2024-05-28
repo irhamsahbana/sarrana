@@ -201,7 +201,8 @@ func (u *userRepo) UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhoneRe
 		UPDATE
 			user_details
 		SET
-			phone_number = :phone_number
+			phone_number = :phone_number,
+			phone_number_verified_at = NULL
 		WHERE
 			user_id = :user_id
 	`
