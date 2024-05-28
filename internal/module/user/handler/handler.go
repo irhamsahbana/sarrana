@@ -146,6 +146,7 @@ func (h *User) updateEmail(c *fiber.Ctx) error {
 	}
 
 	req.UserId = locals.UserId
+	req.Role = locals.Role
 
 	if err := v.Validate(req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::User-updateEmail failed to validate request")

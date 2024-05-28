@@ -142,9 +142,20 @@ func (r *userRepo) ResendEmailVerification(ctx context.Context, req *dto.ResendE
 		WHERE
 			id = $1
 	`
-
-	err := r.db.GetContext(ctx, &user, query, userId)
+	// start transaction
+	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ResendEmailVerification Error while starting transaction")
+		return result, err
+	}
+	defer tx.Rollback()
+
+	err = tx.GetContext(ctx, &user, query, userId)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Any("payload", req).Msg("repository::userRepo-ResendEmailVerification User not found")
+			return result, errmsg.NewHttpErrors(404, "user_id", "user not found.")
+		}
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ResendEmailVerification Error while fetching user")
 		return result, err
 	}
@@ -169,6 +180,17 @@ func (r *userRepo) ResendEmailVerification(ctx context.Context, req *dto.ResendE
 	)
 
 	query = `
+		DELETE FROM email_verification_tokens
+		WHERE user_id = $1
+	`
+
+	_, err = tx.ExecContext(ctx, query, userId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ResendEmailVerification Error while deleting token")
+		return result, err
+	}
+
+	query = `
 		INSERT INTO email_verification_tokens (
 			id,
 			user_id,
@@ -178,7 +200,7 @@ func (r *userRepo) ResendEmailVerification(ctx context.Context, req *dto.ResendE
 		VALUES (:id, :user_id, :token, :expiration_date)
 	`
 
-	_, err = r.db.NamedExecContext(ctx, query, token)
+	_, err = tx.NamedExecContext(ctx, query, token)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ResendEmailVerification Error while inserting token")
 		return result, err
@@ -187,6 +209,12 @@ func (r *userRepo) ResendEmailVerification(ctx context.Context, req *dto.ResendE
 	result = domain.ResendEmailVerificationResult{
 		Email: user.Email,
 		Token: tokenBody,
+	}
+
+	err = tx.Commit()
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ResendEmailVerification Error while committing transaction")
+		return result, err
 	}
 
 	return result, nil

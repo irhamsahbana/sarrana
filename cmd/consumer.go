@@ -9,12 +9,18 @@ import (
 	"os/signal"
 
 	"github.com/nats-io/nats.go/jetstream"
+	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 )
 
 func RunConsumer(cmd *flag.FlagSet, args []string) {
 	envs := infrastructure.Envs
-	infrastructure.InitializeLogger(envs.App.Environtment, "consumer.log")
+	logLevel, err := zerolog.ParseLevel(envs.App.LogLevel)
+	if err != nil {
+		logLevel = zerolog.InfoLevel
+	}
+
+	infrastructure.InitializeLogger(envs.App.Environtment, "consumer.log", logLevel)
 
 	log.Info().Msg("Running consumer")
 	var (

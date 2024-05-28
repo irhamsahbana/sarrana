@@ -130,8 +130,8 @@ func (s *userService) UpdatePassword(ctx context.Context, req *dto.UpdatePasswor
 	return nil
 }
 
-func (u *userService) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRequest) error {
-	err := u.repo.UpdateInterest(ctx, req)
+func (r *userService) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRequest) error {
+	err := r.repo.UpdateInterest(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateInterest Error in UpdateInterest")
 		return err
@@ -140,8 +140,8 @@ func (u *userService) UpdateInterest(ctx context.Context, req *dto.UpdateInteres
 	return nil
 }
 
-func (u *userService) UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequest) error {
-	err := u.repo.UpdateProfile(ctx, req)
+func (r *userService) UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequest) error {
+	err := r.repo.UpdateProfile(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateProfile Error in UpdateProfile")
 		return err
@@ -150,22 +150,44 @@ func (u *userService) UpdateProfile(ctx context.Context, req *dto.UpdateProfileR
 	return nil
 }
 
-func (u *userService) UpdateEmail(ctx context.Context, req *dto.UpdateEmailRequest) error {
-	err := u.repo.UpdateEmail(ctx, req)
+func (r *userService) UpdateEmail(ctx context.Context, req *dto.UpdateEmailRequest) error {
+	meResult, err := r.repo.Me(ctx, &dto.MeRequest{UserId: req.UserId, Role: req.Role})
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateEmail Error in Me")
+		return err
+	}
+
+	if meResult.User.Email == req.Email {
+		return nil
+	}
+
+	err = r.repo.UpdateEmail(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateEmail Error in UpdateEmail")
+		return err
+	}
+
+	result, err := r.repo.ResendEmailVerification(ctx, &dto.ResendEmailVerificationRequest{UserId: req.UserId})
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateEmail Error in ResendEmailVerification")
+		return err
+	}
+
+	err = r.repo.PublishEmailVerification(ctx, &dto.EmailVerificationEventPayload{Email: result.Email, Token: result.Token})
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateEmail Error in PublishEmailVerification")
 		return err
 	}
 
 	return nil
 }
 
-func (u *userService) UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhoneRequest) error {
+func (r *userService) UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhoneRequest) error {
 	var (
 		oldPhone string
 		phone    = req.Phone
 	)
-	meResult, err := u.repo.Me(ctx, &dto.MeRequest{UserId: req.UserId, Role: req.Role})
+	meResult, err := r.repo.Me(ctx, &dto.MeRequest{UserId: req.UserId, Role: req.Role})
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdatePhoneNumber Error in Me")
 		return err
@@ -179,7 +201,7 @@ func (u *userService) UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhon
 		return nil
 	}
 
-	err = u.repo.UpdatePhoneNumber(ctx, req)
+	err = r.repo.UpdatePhoneNumber(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdatePhoneNumber Error in UpdatePhoneNumber")
 		return err

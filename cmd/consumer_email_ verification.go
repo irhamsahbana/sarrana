@@ -24,16 +24,18 @@ func EmailVerificationHandler(msg jetstream.Msg) {
 		return
 	}
 
+	log.Debug().Any("payload", payload).Msg("consumer::EmailVerificationHandler Received message")
+
 	err = sendEmailVerification([]string{payload.Email}, payload)
 	if err != nil {
-		log.Error().Err(err).Msg("consumer::EmailVerificationHandler Error while sending email")
+		log.Error().Err(err).Any("payload", payload).Msg("consumer::EmailVerificationHandler Error while sending email")
 		if err := msg.Ack(); err != nil {
-			log.Error().Err(err).Msg("consumer::EmailVerificationHandler Error while rejecting message")
+			log.Error().Err(err).Any("payload", payload).Msg("consumer::EmailVerificationHandler Error while rejecting message")
 		}
 		return
 	}
 	if err := msg.Ack(); err != nil {
-		log.Error().Err(err).Msg("consumer::EmailVerificationHandler Error while acknowledging message")
+		log.Error().Err(err).Any("payload", payload).Msg("consumer::EmailVerificationHandler Error while acknowledging message")
 	}
 }
 

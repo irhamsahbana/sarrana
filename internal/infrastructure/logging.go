@@ -12,7 +12,7 @@ import (
 )
 
 // InitializeLogger will set logging format.
-func InitializeLogger(stage string, filename string) {
+func InitializeLogger(stage string, filename string, logLevel zerolog.Level) {
 	var (
 		lumberjackLogger = &lumberjack.Logger{
 			MaxSize:  100, // megabytes
@@ -27,7 +27,7 @@ func InitializeLogger(stage string, filename string) {
 	if stage == "production" {
 		logger = zerolog.New(lumberjackLogger).With().Timestamp().Caller().Logger().Level(zerolog.InfoLevel)
 	} else {
-		logger = zerolog.New(mw).With().Timestamp().Caller().Logger()
+		logger = zerolog.New(mw).With().Timestamp().Caller().Logger().Level(logLevel)
 	}
 	log.Logger = logger
 

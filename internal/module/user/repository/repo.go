@@ -174,7 +174,8 @@ func (r *userRepo) UpdateEmail(ctx context.Context, req *dto.UpdateEmailRequest)
 		UPDATE
 			users
 		SET
-			email = :email
+			email = :email,
+			email_verified_at = NULL
 		WHERE
 			id = :id
 	`

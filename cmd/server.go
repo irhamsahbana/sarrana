@@ -15,12 +15,18 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
 	"github.com/gofiber/fiber/v2/middleware/limiter"
+	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 )
 
 func RunServer(cmd *flag.FlagSet, args []string) {
 	envs := infrastructure.Envs
-	infrastructure.InitializeLogger(envs.App.Environtment, "app.log")
+	logLevel, err := zerolog.ParseLevel(envs.App.LogLevel)
+	if err != nil {
+		logLevel = zerolog.InfoLevel
+	}
+
+	infrastructure.InitializeLogger(envs.App.Environtment, "app.log", logLevel)
 
 	var (
 		flagAppPort = cmd.String("port", "3000", "Application port")
@@ -33,10 +39,12 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 	app := fiber.New()
 
 	// Application Middlewares
-	app.Use(limiter.New(limiter.Config{
-		Max:        50,
-		Expiration: 30 * time.Second,
-	}))
+	if envs.App.Environtment == "production" {
+		app.Use(limiter.New(limiter.Config{
+			Max:        50,
+			Expiration: 30 * time.Second,
+		}))
+	}
 
 	app.Use(cors.New(cors.Config{
 		AllowOrigins: "*",
@@ -79,7 +87,7 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 		log.Error().Msgf("Server shutdown error: %v", err)
 	}
 
-	err := adapter.Adapters.Unsync()
+	err = adapter.Adapters.Unsync()
 	if err != nil {
 		log.Error().Msgf("Error while closing adapters: %v", err)
 	}
