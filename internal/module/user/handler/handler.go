@@ -68,11 +68,11 @@ func (h *User) Register(router fiber.Router) {
 	auth.Post("/reset-password", h.resetPassword)
 
 	user.Get("/me", m.AuthBearer, h.me)
-	user.Patch("/update-password", m.AuthBearer, h.updatePassword)
-	user.Put("/update-interest", m.AuthBearer, h.updateInterest)
-	user.Patch("/update-profile", m.AuthBearer, h.updateProfile)
-	user.Patch("/update-email", userLimiter(1, 5*time.Minute), m.AuthBearer, h.updateEmail)
-	user.Patch("/update-phone-number", m.AuthBearer, userLimiter(1, 5*time.Minute), h.updatePhone)
+	user.Put("/interest", m.AuthBearer, h.updateInterest)
+	user.Patch("/password", m.AuthBearer, h.updatePassword)
+	user.Patch("/profile", m.AuthBearer, h.updateProfile)
+	user.Patch("/email", userLimiter(1, 5*time.Minute), m.AuthBearer, h.updateEmail)
+	user.Patch("/phone-number", m.AuthBearer, userLimiter(1, 5*time.Minute), h.updatePhone)
 }
 
 func (h *User) updateInterest(c *fiber.Ctx) error {
