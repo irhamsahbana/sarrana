@@ -25,6 +25,7 @@ func (r *userRepo) Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult,
 				ud.dob,
 				ud.phone_number,
 				ud.phone_number_verified_at,
+				ud.about,
 				c.name as city_name,
 				s.name as state_name
 			FROM users u
@@ -44,6 +45,7 @@ func (r *userRepo) Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult,
 			&result.Detail.Dob,
 			&result.Detail.Phone,
 			&result.Detail.PhoneVerifiedAt,
+			&result.Detail.About,
 			&result.City,
 			&result.State,
 		)
