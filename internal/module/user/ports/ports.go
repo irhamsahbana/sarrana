@@ -21,11 +21,14 @@ type UserRepository interface {
 	UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequest) error
 	UpdateEmail(ctx context.Context, req *dto.UpdateEmailRequest) error
 	UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhoneRequest) error
+	UpdateProfilePicture(ctx context.Context, req *dto.UpdateProfilePicRequest) error
 
 	Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult, error)
 
 	PublishEmailVerification(ctx context.Context, payload *dto.EmailVerificationEventPayload) error
 	PublishForgotPassword(ctx context.Context, payload *dto.ForgotPasswordEventPayload) error
+	DeleteFile(ctx context.Context, req *dto.DeleteFileRequest) error
+	UploadFile(ctx context.Context, req *dto.UploadFileRequest) (domain.UploadFileResult, error)
 }
 
 type UserService interface {
@@ -43,6 +46,7 @@ type UserService interface {
 	UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequest) error
 	UpdateEmail(ctx context.Context, req *dto.UpdateEmailRequest) error
 	UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhoneRequest) error
+	UpdateProfilePicture(ctx context.Context, req *dto.UpdateProfilePicRequest) (dto.UpdateProfilePicResponse, error)
 
 	Me(ctx context.Context, req *dto.MeRequest) (dto.MeResponse, error)
 }

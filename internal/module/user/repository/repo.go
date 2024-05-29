@@ -2,11 +2,19 @@ package repository
 
 import (
 	"codebase-app/internal/adapter"
+	"codebase-app/internal/infrastructure"
 	"codebase-app/internal/module/user/domain"
 	"codebase-app/internal/module/user/dto"
 	"codebase-app/internal/module/user/ports"
+	"codebase-app/pkg"
+	"codebase-app/pkg/errmsg"
+
 	"context"
 
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/jmoiron/sqlx"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/oklog/ulid/v2"
@@ -15,12 +23,14 @@ import (
 
 type userRepo struct {
 	db             *sqlx.DB
+	storage        *s3.Client
 	emailPublisher jetstream.Publisher
 }
 
 func NewUserRepo() ports.UserRepository {
 	return &userRepo{
 		db:             adapter.Adapters.CrownersPostgres,
+		storage:        adapter.Adapters.CrownersStorage,
 		emailPublisher: adapter.Adapters.EmailPublisher,
 	}
 }
@@ -214,4 +224,80 @@ func (u *userRepo) UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhoneRe
 	}
 
 	return nil
+}
+func (r *userRepo) UpdateProfilePicture(ctx context.Context, req *dto.UpdateProfilePicRequest) error {
+	var (
+		user = domain.UserDetail{
+			UserId:         req.UserId,
+			ProfilePicURL:  req.ProfilePicURL,
+			ProfilePicName: req.ProfilePicName,
+		}
+	)
+
+	query := `
+		UPDATE
+			user_details
+		SET
+			profile_picture_url = :profile_picture_url,
+			profile_picture_filename = :profile_picture_filename
+		WHERE
+			user_id = :user_id
+	`
+
+	_, err := r.db.NamedExecContext(ctx, query, user)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfilePicture Error while updating profile picture")
+		return err
+	}
+
+	return nil
+}
+
+func (r *userRepo) DeleteFile(ctx context.Context, req *dto.DeleteFileRequest) error {
+	_, err := r.storage.DeleteObject(ctx, &s3.DeleteObjectInput{
+		Bucket: aws.String(infrastructure.Envs.CrownersStorage.Bucket),
+		Key:    aws.String(req.FileName),
+	})
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-DeleteFile Error while deleting file")
+		return err
+	}
+
+	return nil
+}
+
+func (r *userRepo) UploadFile(ctx context.Context, req *dto.UploadFileRequest) (domain.UploadFileResult, error) {
+	var res = domain.UploadFileResult{}
+
+	if req.File == nil {
+		return res, errmsg.NewHttpErrors(400, "file", "file is required")
+	}
+
+	var (
+		filename = pkg.SanitizeFilename(req.File.Filename, true)
+		uploader = manager.NewUploader(r.storage)
+	)
+
+	f, err := req.File.Open()
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UploadFile Error while opening file")
+		return res, err
+	}
+	defer f.Close()
+
+	result, err := uploader.Upload(ctx, &s3.PutObjectInput{
+		Bucket: aws.String(infrastructure.Envs.CrownersStorage.Bucket),
+		Key:    aws.String(filename),
+		Body:   f,
+		ACL:    types.ObjectCannedACLPublicRead,
+	})
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UploadFile Error while uploading file")
+		return res, err
+	}
+
+	res.Filename = filename
+	res.Url = result.Location
+
+	return res, nil
 }

@@ -18,21 +18,19 @@ var (
 
 type Option func(adapter *Adapter)
 
-type ValidatorInterface interface {
+type Validator interface {
 	Validate(i any) error
 }
 
 type Adapter struct {
-	RestServer               *fiber.App
-	CrownersPostgres         *sqlx.DB
-	Validator                ValidatorInterface // *validator.Validator
-	EmailPublisher           jetstream.Publisher
-	ExcelProductPublisher    jetstream.Publisher
-	EmailConsumerNats        jetstream.Consumer
-	EmailConsumerCtxNats     jetstream.ConsumeContext
-	ExcelProductConsumerNats jetstream.Consumer
-	ExcelProductCtxNats      jetstream.ConsumeContext
-	ExcelProductStorage      *s3.Client
+	RestServer            *fiber.App
+	CrownersPostgres      *sqlx.DB
+	Validator             Validator // *validator.Validator
+	EmailPublisher        jetstream.Publisher
+	ExcelProductPublisher jetstream.Publisher
+	EmailConsumerNats     jetstream.Consumer
+	EmailConsumerCtxNats  jetstream.ConsumeContext
+	CrownersStorage       *s3.Client
 }
 
 func (a *Adapter) Sync(opts ...Option) {
@@ -63,12 +61,6 @@ func (a *Adapter) Unsync() error {
 		consumerCtx := a.EmailConsumerCtxNats
 		consumerCtx.Stop()
 		log.Info().Msg("Email NATS consumer disconnected")
-	}
-
-	if a.ExcelProductConsumerNats != nil || a.ExcelProductCtxNats != nil {
-		consumerCtx := a.ExcelProductCtxNats
-		consumerCtx.Stop()
-		log.Info().Msg("Excel Product NATS consumer disconnected")
 	}
 
 	if len(errs) > 0 {

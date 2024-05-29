@@ -5,7 +5,8 @@ CREATE TABLE IF NOT EXISTS user_details (
     phone_number VARCHAR(255),
     dob DATE,
     about TEXT,
-    profile_picture TEXT,
+    profile_picture_url TEXT,
+    profile_picture_filename TEXT,
     subscribe_newsletter BOOLEAN DEFAULT FALSE NOT NULL,
     phone_number_verified_at TIMESTAMP WITH TIME ZONE,
 

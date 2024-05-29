@@ -1,7 +1,7 @@
 package adapter
 
 // import "codebase-app/internal/pkg/validator"
-func WithValidator(v ValidatorInterface) Option {
+func WithValidator(v Validator) Option {
 	return func(a *Adapter) {
 		a.Validator = v
 	}

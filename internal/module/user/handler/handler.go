@@ -71,6 +71,7 @@ func (h *User) Register(router fiber.Router) {
 	user.Put("/interest", m.AuthBearer, h.updateInterest)
 	user.Patch("/password", m.AuthBearer, h.updatePassword)
 	user.Patch("/profile", m.AuthBearer, h.updateProfile)
+	user.Patch("/profile-picture", m.AuthBearer, h.updateProfilePicture)
 	user.Patch("/email", userLimiter(1, 5*time.Minute), m.AuthBearer, h.updateEmail)
 	user.Patch("/phone-number", m.AuthBearer, userLimiter(1, 5*time.Minute), h.updatePhone)
 }
@@ -191,4 +192,38 @@ func (h *User) updatePhone(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(nil, "Your phone number has been updated, please verify your phone number"))
+}
+
+func (h *User) updateProfilePicture(c *fiber.Ctx) error {
+	var (
+		req    = &dto.UpdateProfilePicRequest{}
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+	)
+
+	locals = locals.GetLocals(c)
+
+	profilePic, err := c.FormFile("profile_picture")
+	if err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::User-updateProfilePicture failed to parse request")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.UserId = locals.GetUserId()
+	req.Role = locals.GetRole()
+	req.ProfilePic = profilePic
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::User-updateProfilePicture failed to validate request")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	data, err := h.service.UpdateProfilePicture(c.Context(), req)
+	if err != nil {
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(data, "Your profile picture has been updated"))
 }

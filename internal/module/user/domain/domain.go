@@ -29,7 +29,8 @@ type UserDetail struct {
 	Phone           *string    `db:"phone_number"`
 	Dob             *string    `db:"dob"`
 	About           *string    `db:"about"`
-	ProfilePic      *string    `db:"profile_picture"`
+	ProfilePicURL   *string    `db:"profile_picture_url"`
+	ProfilePicName  *string    `db:"profile_picture_filename"`
 	Subscribe       bool       `db:"subscribe_newsletter"`
 	PhoneVerifiedAt *time.Time `db:"phone_number_verified_at"`
 }
@@ -75,4 +76,9 @@ type MeResult struct {
 type LoginResult struct {
 	User User
 	Role Role
+}
+
+type UploadFileResult struct {
+	Filename string `json:"filename"`
+	Url      string `json:"url"`
 }

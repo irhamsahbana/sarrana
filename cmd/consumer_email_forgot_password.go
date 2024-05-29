@@ -22,8 +22,6 @@ func ForgotPasswordHandler(msg jetstream.Msg) {
 		return
 	}
 
-	log.Debug().Any("payload", payload).Msg("consumer::ForgotPasswordHandler Received message")
-
 	err = sendForgotPassword([]string{payload.Email}, payload)
 	if err != nil {
 		log.Error().Err(err).Any("payload", payload).Msg("consumer::ForgotPasswordHandler Error while sending email")

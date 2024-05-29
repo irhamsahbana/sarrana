@@ -1,6 +1,7 @@
 package dto
 
 import (
+	"mime/multipart"
 	"time"
 )
 
@@ -44,21 +45,6 @@ type LoginResponse struct {
 	CreatedAt       time.Time  `json:"created_at"`
 }
 
-type EmailVerificationRequest struct {
-	Token string `json:"token" validate:"required"`
-}
-
-type EmailVerificationResponse struct {
-}
-
-type ResendEmailVerificationRequest struct {
-	UserId string `json:"user_id" validate:"required,ulid"`
-}
-
-type ForgotPasswordRequest struct {
-	Email string `json:"email" validate:"required,email"`
-}
-
 type MeRequest struct {
 	UserId string `json:"user_id" validate:"required,ulid"`
 	Role   string `json:"role" validate:"required,oneof=superadmin admin client"`
@@ -94,24 +80,6 @@ type MeResponseAdmin struct {
 	CreatedAt       time.Time  `json:"created_at"`
 }
 
-type ValidateResetPasswordTokenRequest struct {
-	Token string `json:"token" validate:"required"`
-}
-
-type ResetPasswordRequest struct {
-	Token       string `json:"token" validate:"required"`
-	Pass        string `json:"password" validate:"required,strong_password"`
-	PassConfirm string `json:"password_confirmation" validate:"required,eqfield=Pass"`
-}
-
-type UpdatePasswordRequest struct {
-	UserId string `json:"user_id" validate:"required,ulid"`
-
-	CurrentPass string `json:"current_password" validate:"required"`
-	NewPass     string `json:"new_password" validate:"required,strong_password"`
-	NewPassConf string `json:"new_password_confirmation" validate:"required,eqfield=NewPass"`
-}
-
 type UpdateInterestRequest struct {
 	UserId string `json:"user_id" validate:"required,ulid"`
 
@@ -141,6 +109,29 @@ type UpdatePhoneRequest struct {
 	Role   string `json:"role" validate:"required,oneof=superadmin admin client"`
 
 	Phone string `json:"phone_number" validate:"required"`
+}
+
+type UpdateProfilePicRequest struct {
+	UserId string `json:"user_id" validate:"required,ulid"`
+	Role   string `json:"role" validate:"required,oneof=superadmin admin client"`
+
+	ProfilePic *multipart.FileHeader `form:"profile_picture" validate:"required"`
+
+	ProfilePicURL  *string `json:"profile_picture_url"`
+	ProfilePicName *string `json:"profile_picture_filename"`
+}
+
+type UpdateProfilePicResponse struct {
+	URL string `json:"url"`
+}
+
+// storage
+type UploadFileRequest struct {
+	File *multipart.FileHeader `form:"file" validate:"required"`
+}
+
+type DeleteFileRequest struct {
+	FileName string `json:"filename" validate:"required"`
 }
 
 // events

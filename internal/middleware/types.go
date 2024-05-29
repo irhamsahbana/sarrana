@@ -26,3 +26,15 @@ func (l *Locals) GetLocals(c *fiber.Ctx) Locals {
 
 	return *l
 }
+
+func (l *Locals) GetUserId() string {
+	return l.UserId
+}
+
+func (l *Locals) GetRole() string {
+	return l.Role
+}
+
+func (l *Locals) GetIsVerified() bool {
+	return l.IsVerified
+}

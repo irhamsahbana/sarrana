@@ -53,12 +53,12 @@ type Config struct {
 	EmailVerificationQueueNats struct {
 		NatsURL string `env:"NATS_URL" env-default:"nats://localhost:4222"`
 	}
-	ExcelProductStorage struct {
-		Key      string `env:"EXCEL_PRODUCT_STORAGE_KEY"`
-		Secret   string `env:"EXCEL_PRODUCT_STORAGE_SECRET"`
-		Endpoint string `env:"EXCEL_PRODUCT_STORAGE_ENDPOINT"`
-		Region   string `env:"EXCEL_PRODUCT_STORAGE_REGION"`
-		Bucket   string `env:"EXCEL_PRODUCT_STORAGE_BUCKET"`
+	CrownersStorage struct {
+		Key      string `env:"CROWNERS_STORAGE_KEY"`
+		Secret   string `env:"CROWNERS_STORAGE_SECRET"`
+		Endpoint string `env:"CROWNERS_STORAGE_ENDPOINT"`
+		Region   string `env:"CROWNERS_STORAGE_REGION"`
+		Bucket   string `env:"CROWNERS_STORAGE_BUCKET"`
 	}
 	EmailVerificationProducerNats struct {
 	}

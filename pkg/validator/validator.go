@@ -124,8 +124,6 @@ func IsExist(fl validator.FieldLevel) bool {
 	fieldValue := fl.Field().String()
 	tagValue := fl.Param()
 
-	log.Debug().Str("fieldValue", fieldValue).Str("tagValue", tagValue).Msg("IsExist")
-
 	// Split the tag value by "."
 	parts := strings.Split(tagValue, ".")
 
