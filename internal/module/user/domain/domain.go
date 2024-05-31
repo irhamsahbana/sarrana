@@ -25,7 +25,7 @@ type User struct {
 type UserDetail struct {
 	Id              string     `db:"id"`
 	UserId          string     `db:"user_id"`
-	CityId          string     `db:"city_id"`
+	CityId          *string    `db:"city_id"`
 	Phone           *string    `db:"phone_number"`
 	Dob             *string    `db:"dob"`
 	About           *string    `db:"about"`

@@ -11,14 +11,14 @@ const (
 )
 
 type RegisterRequest struct {
-	CityId      string `json:"city_id" validate:"required,ulid"`
-	Fname       string `json:"first_name" validate:"required"`
-	Lname       string `json:"last_name" validate:"required"`
-	Email       string `json:"email" validate:"required,email"`
-	Pass        string `json:"password" validate:"required,strong_password"`
-	PassConfirm string `json:"password_confirmation" validate:"required,eqfield=Pass"`
-	Dob         string `json:"dob" validate:"required,date"`
-	Subscribe   bool   `json:"subscribe_newsletter"`
+	CityId      *string `json:"city_id" validate:"required,ulid"`
+	Fname       string  `json:"first_name" validate:"required"`
+	Lname       string  `json:"last_name" validate:"required"`
+	Email       string  `json:"email" validate:"required,email"`
+	Pass        string  `json:"password" validate:"required,strong_password"`
+	PassConfirm string  `json:"password_confirmation" validate:"required,eqfield=Pass"`
+	Dob         string  `json:"dob" validate:"required,date"`
+	Subscribe   bool    `json:"subscribe_newsletter"`
 }
 
 type RegisterResponse struct {
@@ -89,7 +89,7 @@ type UpdateInterestRequest struct {
 type UpdateProfileRequest struct {
 	UserId string `json:"user_id" validate:"required,ulid"`
 
-	CityId    string  `json:"city_id" validate:"required,ulid"`
+	CityId    *string `json:"city_id" validate:"required,ulid"`
 	Fname     string  `json:"first_name" validate:"required"`
 	Lname     string  `json:"last_name" validate:"required"`
 	Dob       string  `json:"dob" validate:"required,date"`
