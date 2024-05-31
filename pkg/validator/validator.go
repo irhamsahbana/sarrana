@@ -137,10 +137,13 @@ func IsExist(fl validator.FieldLevel) bool {
 	column := parts[1]
 
 	// Check if the value exists in the column
-	query := fmt.Sprintf("SELECT $1 FROM %s WHERE $1 = $2", table)
-	err := db.Get(&struct{}{}, query, column, fieldValue)
+	query := fmt.Sprintf("SELECT %s FROM %s WHERE %s = $1", column, table, column)
+	fmt.Println(query)
+	result := make(map[string]any)
+
+	err := db.QueryRowx(query, fieldValue).MapScan(result)
 	if err != nil {
-		log.Warn().Err(err).Str("query", query).Msg("IsExist")
+		log.Warn().Err(err).Any("query", query).Msg("Error while querying the database")
 		return false
 	}
 
