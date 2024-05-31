@@ -65,8 +65,8 @@ type MeResponseClient struct {
 	Dob             *string    `json:"dob"`
 	Phone           *string    `json:"phone_number"`
 	PhoneVerifiedAt *time.Time `json:"phone_number_verified_at"`
-	City            string     `json:"city"`
-	State           string     `json:"state"`
+	City            *string    `json:"city"`
+	State           *string    `json:"state"`
 	About           *string    `json:"about"`
 	CreatedAt       time.Time  `json:"created_at"`
 }
