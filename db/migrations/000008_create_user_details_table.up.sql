@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS user_details (
     id CHAR(26) PRIMARY KEY,
     user_id CHAR(26) NOT NULL,
-    city_id CHAR(26) NOT NULL,
+    city_id CHAR(26),
     phone_number VARCHAR(255),
     dob DATE,
     about TEXT,

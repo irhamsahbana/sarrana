@@ -125,6 +125,35 @@ type UpdateProfilePicResponse struct {
 	URL string `json:"url"`
 }
 
+// login social
+type UserInfoGoogle struct {
+	Id            string `json:"id"`
+	Email         string `json:"email"`
+	Name          string `json:"name"`
+	GivenName     string `json:"given_name"`
+	FamilyName    string `json:"family_name"`
+	Locale        string `json:"locale"`
+	PicURL        string `json:"picture"`
+	VerifiedEmail bool   `json:"verified_email"`
+}
+
+type LoginSocialRequest struct {
+	Provider string  `json:"provider" validate:"required,oneof=google apple"`
+	Email    string  `json:"email" validate:"required,email"`
+	Fname    string  `json:"first_name" validate:"required"`
+	Lname    string  `json:"last_name" validate:"required"`
+	PicURL   *string `json:"picture_url"`
+}
+
+type LoginSocialResponse struct {
+	AccessToken     string     `json:"access_token"`
+	Fname           string     `json:"first_name"`
+	Lname           string     `json:"last_name"`
+	Email           string     `json:"email"`
+	EmailVerifiedAt *time.Time `json:"email_verified_at"`
+	CreatedAt       time.Time  `json:"created_at"`
+}
+
 // storage
 type UploadFileRequest struct {
 	File *multipart.FileHeader `form:"file" validate:"required"`

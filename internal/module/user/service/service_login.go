@@ -50,3 +50,40 @@ func (s *userService) Login(ctx context.Context, req *dto.LoginRequest) (dto.Log
 
 	return response, nil
 }
+
+func (s *userService) LoginWithSocial(ctx context.Context, req *dto.LoginSocialRequest) (dto.LoginResponse, error) {
+	var (
+		response = dto.LoginResponse{}
+	)
+
+	result, err := s.repo.LoginWithSocial(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-LoginWithSocial Error in LoginWithSocial")
+		return response, err
+	}
+
+	// set token to 1 day
+	tokenExpiration := time.Now().UTC().Add(time.Hour * 24)
+
+	payload := jwthandler.CostumClaimsPayload{
+		UserId:          result.User.Id,
+		Role:            result.Role.Name,
+		IsVerified:      result.User.EmailVerifiedAt != nil,
+		TokenExpiration: tokenExpiration,
+	}
+
+	token, err := jwthandler.GenerateTokenString(payload)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::userService-LoginWithSocial Error in GenerateTokenString")
+		return response, err
+	}
+
+	response.AccessToken = token
+	response.Fname = result.User.Fname
+	response.Lname = result.User.Lname
+	response.Email = result.User.Email
+	response.EmailVerifiedAt = result.User.EmailVerifiedAt
+	response.CreatedAt = result.User.CreatedAt
+
+	return response, nil
+}
