@@ -30,7 +30,8 @@ func WithEmailConsumerNats(cctx jetstream.ConsumeContext) Option {
 			Name:        "crowners-email-service",
 			Description: "Email service stream for crowners app",
 			Subjects:    []string{"crowners.email.>"},
-			MaxBytes:    1024 * 1024 * 1024,
+			MaxBytes:    1024 * 1024 * 1024,  // 1GB
+			MaxAge:      time.Hour * 24 * 14, // 14 days
 		})
 		if err != nil {
 			log.Fatal().Err(err).Msg("Error while creating nats jetstream stream")
