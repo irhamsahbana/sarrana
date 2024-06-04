@@ -77,3 +77,29 @@ func (r *regionRepo) ListCities(ctx context.Context, req *dto.ListCitiesRequest)
 
 	return res, nil
 }
+
+func (r *regionRepo) ListTimezones(ctx context.Context, req *dto.ListTimezonesRequest) ([]domain.Timezone, error) {
+	var (
+		res = make([]domain.Timezone, 0)
+	)
+
+	query := `
+		SELECT
+			id, tz_identifier, label, gmt_offset
+		FROM
+			timezones
+		ORDER BY gmt_offset ASC
+	`
+
+	err := r.db.SelectContext(ctx, &res, query)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Any("payload", req).Msg("repository::regionRepo-ListTimezones No timezone found")
+			return res, nil
+		}
+		log.Error().Err(err).Any("payload", req).Msg("repository::regionRepo-ListTimezones Error while fetching timezones")
+		return nil, err
+	}
+
+	return res, nil
+}

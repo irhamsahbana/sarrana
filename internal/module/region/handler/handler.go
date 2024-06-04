@@ -29,6 +29,7 @@ func NewRegionHandler() *Region {
 func (h *Region) Register(router fiber.Router) {
 	region := router.Group("/region")
 
+	region.Get("/timezones", h.listTimezones)
 	region.Get("/:country_id/states", h.listStates)
 	region.Get("/:state_id/cities", h.listCities)
 }
@@ -59,6 +60,21 @@ func (h *Region) listCities(c *fiber.Ctx) error {
 	req.StateId = c.Params("state_id")
 
 	data, err := h.service.ListCities(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(data, ""))
+}
+
+func (h *Region) listTimezones(c *fiber.Ctx) error {
+	var (
+		ctx = c.Context()
+		req = &dto.ListTimezonesRequest{}
+	)
+
+	data, err := h.service.ListTimezones(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))

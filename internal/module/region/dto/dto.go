@@ -21,3 +21,13 @@ type ListCitiesResponse struct {
 	Latitude  float64 `json:"latitude"`
 	Longitude float64 `json:"longitude"`
 }
+
+type ListTimezonesRequest struct {
+}
+
+type ListTimezonesResponse struct {
+	Id        string `json:"id"`
+	TzId      string `json:"tz_identifier"`
+	Label     string `json:"label"`
+	GmtOffset string `json:"gmt_offset"`
+}

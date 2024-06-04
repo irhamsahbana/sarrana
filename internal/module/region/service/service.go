@@ -61,3 +61,26 @@ func (s *regionService) ListCities(ctx context.Context, req *dto.ListCitiesReque
 
 	return response, nil
 }
+
+func (s *regionService) ListTimezones(ctx context.Context, req *dto.ListTimezonesRequest) ([]dto.ListTimezonesResponse, error) {
+	var (
+		response = make([]dto.ListTimezonesResponse, 0)
+	)
+
+	result, err := s.repo.ListTimezones(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::regionService-ListTimezones Error while fetching timezones")
+		return nil, err
+	}
+
+	for _, timezone := range result {
+		response = append(response, dto.ListTimezonesResponse{
+			Id:        timezone.Id,
+			TzId:      timezone.TzId,
+			Label:     timezone.Label,
+			GmtOffset: timezone.GmtOffset,
+		})
+	}
+
+	return response, nil
+}
