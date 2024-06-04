@@ -17,7 +17,7 @@ type RegisterRequest struct {
 	Email       string  `json:"email" validate:"required,email"`
 	Pass        string  `json:"password" validate:"required,strong_password"`
 	PassConfirm string  `json:"password_confirmation" validate:"required,eqfield=Pass"`
-	Dob         string  `json:"dob" validate:"required,date"`
+	Dob         string  `json:"dob" validate:"required,datetime=2006-01-02"`
 	Subscribe   bool    `json:"subscribe_newsletter"`
 }
 
@@ -83,7 +83,7 @@ type MeResponseAdmin struct {
 type UpdateInterestRequest struct {
 	UserId string `json:"user_id" validate:"required,ulid"`
 
-	Interests []string `json:"interests" validate:"required,min=3,dive,ulid,is_exist=tags.id"`
+	Interests []string `json:"interests" validate:"required,min=3,dive,ulid,exist=tags.id"`
 }
 
 type UpdateProfileRequest struct {
@@ -92,7 +92,7 @@ type UpdateProfileRequest struct {
 	CityId    *string `json:"city_id" validate:"required,ulid"`
 	Fname     string  `json:"first_name" validate:"required"`
 	Lname     string  `json:"last_name" validate:"required"`
-	Dob       string  `json:"dob" validate:"required,date"`
+	Dob       string  `json:"dob" validate:"required,datetime=2006-01-02"`
 	Subscribe bool    `json:"subscribe_newsletter"`
 	About     *string `json:"about"`
 }

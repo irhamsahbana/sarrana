@@ -64,8 +64,6 @@ func errorValidationHandler[T any](err error, payload *T) (int, map[string][]str
 			message = fmt.Sprintf("email %v is not allowed.", value)
 		case "strong_password":
 			message = fmt.Sprintf("%s must be at least 12 characters and contain at least one uppercase letter, one lowercase letter, and one number.", idTagName)
-		case "date":
-			message = fmt.Sprintf("%s is not a valid date format (Y-m-d).", idTagName)
 		case "ulid":
 			message = fmt.Sprintf("%s is not a valid ULID.", idTagName)
 		case "min":
@@ -119,6 +117,10 @@ func errorValidationHandler[T any](err error, payload *T) (int, map[string][]str
 			message = fmt.Sprintf("%s must be equal to %s.", idTagName, eqFieldName)
 		case "oneof":
 			message = fmt.Sprintf("%s must be one of %s.", idTagName, err.Param())
+		case "json":
+			message = fmt.Sprintf("%s must be a valid JSON format.", idTagName)
+		case "datetime":
+			message = fmt.Sprintf("%s is not a valid datetime format (%s).", idTagName, err.Param())
 		}
 
 		errorMessages[idTag] = append(errorMessages[idTag], message)
@@ -179,7 +181,7 @@ func errorValidationHandlerV2[T any](err error, payload *T) (int, map[string][]s
 			message = fmt.Sprintf("email %v is not allowed.", value)
 		case "strong_password":
 			message = fmt.Sprintf("%s must be at least 12 characters and contain at least one uppercase letter, one lowercase letter, and one number.", fieldInMsg)
-		case "is_exist":
+		case "exist":
 			message = "resource is not exist."
 		case "date":
 			message = fmt.Sprintf("%s is not a valid date format (Y-m-d).", fieldInMsg)

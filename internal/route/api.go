@@ -1,6 +1,7 @@
 package route
 
 import (
+	crownerHandler "codebase-app/internal/module/crowner/handler"
 	regionHandler "codebase-app/internal/module/region/handler"
 	tagHandler "codebase-app/internal/module/tag/handler"
 	userHandler "codebase-app/internal/module/user/handler"
@@ -15,6 +16,7 @@ func SetupRoutes(app *fiber.App) {
 	regionHandler.NewRegionHandler().Register(api)
 	userHandler.NewUserHandler().Register(api)
 	tagHandler.NewTagHandler().Register(api)
+	crownerHandler.NewCrownerHandler().Register(api)
 
 	// fallback route
 	app.Use(func(c *fiber.Ctx) error {

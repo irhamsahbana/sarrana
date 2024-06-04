@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"reflect"
 	"strings"
-	"time"
 
 	"github.com/go-playground/locales/en"
 	ut "github.com/go-playground/universal-translator"
@@ -52,17 +51,14 @@ func NewValidator() *Validator {
 	})
 
 	en_translations.RegisterDefaultTranslations(v, trans)
-	if err := v.RegisterValidation("email_blacklist", emailBlacklist); err != nil {
+	if err := v.RegisterValidation("email_blacklist", isEmailBlacklist); err != nil {
 		log.Fatal().Err(err).Msg("Error while registering email_blacklist validator")
 	}
-	if err := v.RegisterValidation("date", Date); err != nil {
-		log.Fatal().Err(err).Msg("Error while registering date validator")
-	}
-	if err := v.RegisterValidation("strong_password", StrongPassword); err != nil {
+	if err := v.RegisterValidation("strong_password", isStrongPassword); err != nil {
 		log.Fatal().Err(err).Msg("Error while registering strong_password validator")
 	}
-	if err := v.RegisterValidation("is_exist", IsExist); err != nil {
-		log.Fatal().Err(err).Msg("Error while registering is_exist validator")
+	if err := v.RegisterValidation("exist", isExist); err != nil {
+		log.Fatal().Err(err).Msg("Error while registering exist validator")
 	}
 
 	validatorCustom.validator = v
@@ -76,7 +72,7 @@ func (v *Validator) Validate(i any) error {
 }
 
 // blacklist email validator
-func emailBlacklist(fl validator.FieldLevel) bool {
+func isEmailBlacklist(fl validator.FieldLevel) bool {
 	email := fl.Field().String()
 	disallowedDomains := []string{"gmail", "yahoo", "outlook", "hotmail", "aol", "live", "inbox", "icloud", "mail", "gmx", "yandex"}
 
@@ -89,13 +85,7 @@ func emailBlacklist(fl validator.FieldLevel) bool {
 	return true
 }
 
-func Date(fl validator.FieldLevel) bool {
-	date := fl.Field().String()
-	_, err := time.Parse("2006-01-02", date)
-	return err == nil
-}
-
-func StrongPassword(fl validator.FieldLevel) bool {
+func isStrongPassword(fl validator.FieldLevel) bool {
 	password := fl.Field().String()
 	if len(password) < 12 {
 		return false
@@ -119,7 +109,7 @@ func StrongPassword(fl validator.FieldLevel) bool {
 	return hasUppercase && hasLowercase && hasNumber
 }
 
-func IsExist(fl validator.FieldLevel) bool {
+func isExist(fl validator.FieldLevel) bool {
 	db := adapter.Adapters.CrownersPostgres
 	fieldValue := fl.Field().String()
 	tagValue := fl.Param()

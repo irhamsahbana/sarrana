@@ -1,0 +1,161 @@
+package dto
+
+import (
+	"encoding/json"
+	"mime/multipart"
+	"time"
+
+	"github.com/rs/zerolog/log"
+)
+
+type CreatePubEventRequest struct {
+	UserId string
+
+	CityId      string                `form:"city_id" validate:"required,ulid,exist=cities.id"`
+	CommunityId *string               `form:"community_id" validate:"omitnil,ulid,exist=crowners_community_listings.id"`
+	Title       string                `form:"title" validate:"required,max=255"`
+	Address     string                `form:"address" validate:"required,max=255"`
+	Lat         float64               `form:"latitude" validate:"required,latitude"`
+	Long        float64               `form:"longitude" validate:"required,longitude"`
+	About       string                `form:"about" validate:"required"`
+	Image       *multipart.FileHeader `form:"image"`
+
+	TimezoneId string  `form:"timezone_id" validate:"required,ulid,exist=timezones.id"`
+	Datetime   string  `form:"datetime" validate:"required,datetime=2006-01-02T15:04:05Z"`
+	Price      float64 `form:"price"`
+	TagsJSON   string  `form:"tags" validate:"json"`
+
+	Tags []string `json:"tags" validate:"min=1,dive,ulid,exist=tags.id"`
+
+	ImgUrl      *string
+	ImgFilename *string
+}
+
+// SetDefaults set default values for the request.
+// this function will be called after the request is binded and before the validation.
+func (r *CreatePubEventRequest) SetDefaults() {
+	if r.TagsJSON != "" {
+		if err := json.Unmarshal([]byte(r.TagsJSON), &r.Tags); err != nil {
+			log.Error().Err(err).Any("json", r.TagsJSON).Msg("failed to unmarshal tags jsonpayload")
+			r.Tags = make([]string, 0)
+		}
+	} else {
+		r.Tags = make([]string, 0)
+	}
+}
+
+type ListPubEventRequest struct {
+	UserId string
+
+	TimezoneId    string `query:"timezone_id" validate:"omitempty,ulid,exist=timezones.id"`
+	Title         string `query:"title" validate:"omitempty,max=255"`
+	EventSchedule string `query:"event_schedule" validate:"required,oneof=upcoming past all"`
+	StartDate     string `query:"start_date" validate:"omitempty,datetime=2006-01-02"`
+	EndDate       string `query:"end_date" validate:"omitempty,datetime=2006-01-02"`
+	EventType     string `query:"event_type" validate:"required,oneof=community personal"`
+	SortType      string `query:"sort_type" validate:"required,oneof=asc desc"`
+	SortBy        string `query:"sort_by" validate:"required,oneof=created_at title price"`
+
+	WithSoftDeleted bool
+}
+
+// SetDefaults set default values for the request.
+// this function will be called after the request is binded and before the validation.
+func (r *ListPubEventRequest) SetDefaults() {
+	if r.EventSchedule == "" {
+		r.EventSchedule = "upcoming"
+	}
+
+	if r.SortType == "" {
+		r.SortType = "desc"
+	}
+
+	if r.SortBy == "" {
+		r.SortBy = "created_at"
+	}
+}
+
+type ListPubEventResponse struct {
+	Id               string    `json:"id"`
+	CommunityId      *string   `json:"community_id"`
+	CommunityName    *string   `json:"community_name"`
+	Title            string    `json:"title"`
+	City             string    `json:"city"`
+	Province         string    `json:"province"`
+	AcceptanceStatus string    `json:"acceptance_status"`
+	IsVisible        bool      `json:"is_visible"`
+	Datetime         time.Time `json:"date_time"`
+	Price            float64   `json:"price"`
+	ImageUrl         string    `json:"image_url"`
+	CreatedAt        time.Time `json:"created_at"`
+	UpdatedAt        time.Time `json:"updated_at"`
+}
+
+type GetPubEventRequest struct {
+	UserId string
+
+	EventId string `params:"id" validate:"required,ulid"`
+}
+
+type UpdatePubEventRequest struct {
+	UserId string
+
+	EventId string                `params:"id" validate:"required,ulid"`
+	CityId  string                `form:"city_id" validate:"omitempty,ulid,exist=city.id"`
+	Title   string                `form:"title" validate:"required,max=255"`
+	Address string                `form:"address" validate:"required,max=255"`
+	Lat     float64               `form:"latitude" validate:"required,latitude"`
+	Long    float64               `form:"longitude" validate:"required,longitude"`
+	About   string                `form:"about" validate:"required"`
+	Image   *multipart.FileHeader `form:"image"`
+
+	TimezoneId string  `form:"timezone_id" validate:"required,ulid,exist=timezones.id"`
+	Datetime   string  `form:"datetime" validate:"required,datetime=2006-01-02T15:04:05Z"`
+	Price      float64 `form:"price"`
+	TagsJSON   string  `form:"tags" validate:"omitempty,json"`
+
+	Tags []string `validate:"omitempty,dive,required,exist=tags.id"`
+}
+
+type DeletePubEventRequest struct {
+	UserId string
+
+	EventId string `params:"id" validate:"required,ulid"`
+}
+
+type ListPubEventRsvpsRequest struct {
+	UserId string
+
+	EventId string `params:"id" validate:"required,ulid"`
+}
+
+type ListPubEventRsvpsResponse struct {
+	UserId string `json:"user_id"`
+	Fname  string `json:"first_name"`
+	Lname  string `json:"last_name"`
+	Email  string `json:"email"`
+}
+
+type ListPubEventInterestsRequest struct {
+	UserId string
+
+	EventId string `params:"id" validate:"required,ulid"`
+}
+
+type ListPubEventInterestsResponse struct {
+	UserId string `json:"user_id"`
+	Fname  string `json:"first_name"`
+	Lname  string `json:"last_name"`
+	Email  string `json:"email"`
+}
+
+type UpdatePubEventVisibilityRequest struct {
+	UserId     string
+	EventId    string `params:"id" validate:"required,ulid"`
+	Visibility bool   `form:"visibility"`
+}
+
+type DeleteEventRequest struct {
+	UserId  string
+	EventId string `params:"id" validate:"required,ulid"`
+}
