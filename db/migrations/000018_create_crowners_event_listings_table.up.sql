@@ -11,6 +11,6 @@ CREATE TABLE IF NOT EXISTS crowners_event_listings (
 
   FOREIGN KEY (crowner_id) REFERENCES crowners(id),
   FOREIGN KEY (user_id) REFERENCES users(id),
-  FOREIGN KEY (community_id) REFERENCES crowners_community_listings(id),
+  FOREIGN KEY (community_id) REFERENCES crowners(id),
   FOREIGN KEY (timezone_id) REFERENCES timezones(id)
 );

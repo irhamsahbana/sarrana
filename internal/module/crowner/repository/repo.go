@@ -204,18 +204,23 @@ func (c *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailPubEventRe
 
 	query := `
 		SELECT
-			cr.id, cr.title, cr.city_id, ci.state_id AS province_id, ci.name as city, st.name as province,
+			cr.id, cr.title, cr.city_id, ci.state_id AS province_id, cr.user_id, ci.name as city, st.name as province, u.first_name, u.last_name,
 			cr.address, cr.latitude, cr.longitude, cr.about, cr.acceptance_status,
 			cr.is_visible, cr.image_url, cr.image_filename, cr.created_at, cr.updated_at,
-			ce.date_time, ce.timezone_id, CONCAT( tz.label, ' ', '(', tz.gmt_offset, ')') as timezone, ce.rsvp_counter, ce.interest_counter, ce.price
+			ce.date_time, ce.timezone_id, CONCAT( tz.label, ' ', '(', tz.gmt_offset, ')') as timezone, ce.rsvp_counter, ce.interest_counter, ce.price,
+			cc.id as community_id, cc.title as community_name
 		FROM
 			crowners cr
+		LEFT JOIN
+			users u ON cr.user_id = u.id
 		LEFT JOIN
 			cities ci ON cr.city_id = ci.id
 		LEFT JOIN
 			states st ON ci.state_id = st.id
 		LEFT JOIN
 			crowners_event_listings ce ON cr.id = ce.crowner_id
+		LEFT JOIN
+			crowners cc ON ce.community_id = cc.id
 		LEFT JOIN
 			timezones tz ON ce.timezone_id = tz.id
 		WHERE

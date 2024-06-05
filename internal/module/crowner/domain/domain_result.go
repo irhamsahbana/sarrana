@@ -28,8 +28,13 @@ type DetailEventResult struct {
 	Title            string    `db:"title"`
 	CityId           string    `db:"city_id"`
 	ProvinceId       string    `db:"province_id"`
+	CommunityId      *string   `db:"community_id"` // nullable
+	UserId           string    `db:"user_id"`
 	City             string    `db:"city"`
 	Province         string    `db:"province"`
+	CommunityName    *string   `db:"community_name"` // nullable
+	Fname            string    `db:"first_name"`
+	Lname            string    `db:"last_name"`
 	Address          string    `db:"address"`
 	Latitude         float64   `db:"latitude"`
 	Longitude        float64   `db:"longitude"`
