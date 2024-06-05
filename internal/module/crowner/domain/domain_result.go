@@ -23,6 +23,37 @@ type CreatePubEventResult struct {
 	Detail  CrownerEventListing
 }
 
+type DetailEventResult struct {
+	Id               string    `db:"id"`
+	Title            string    `db:"title"`
+	CityId           string    `db:"city_id"`
+	ProvinceId       string    `db:"province_id"`
+	City             string    `db:"city"`
+	Province         string    `db:"province"`
+	Address          string    `db:"address"`
+	Latitude         float64   `db:"latitude"`
+	Longitude        float64   `db:"longitude"`
+	About            string    `db:"about"`
+	AcceptanceStatus int       `db:"acceptance_status"`
+	IsVisible        bool      `db:"is_visible"`
+	ImgURL           *string   `db:"image_url"`
+	ImgFilename      *string   `db:"image_filename"`
+	CreatedAt        time.Time `db:"created_at"`
+	UpdatedAt        time.Time `db:"updated_at"`
+	DateTime         time.Time `db:"date_time"`
+	TimezoneId       string    `db:"timezone_id"`
+	Timezone         string    `db:"timezone"`
+	RsvpCounter      int       `db:"rsvp_counter"`
+	InterestCounter  int       `db:"interest_counter"`
+	Price            float64   `db:"price"`
+	Tags             []DetailEventTag
+}
+
+type DetailEventTag struct {
+	Id    string `db:"id"`
+	Title string `db:"title"`
+}
+
 type UploadFileResult struct {
 	Filename string `json:"filename"`
 	Url      string `json:"url"`

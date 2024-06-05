@@ -6,6 +6,7 @@ import (
 	"codebase-app/internal/module/crowner/ports"
 	"codebase-app/pkg"
 	"codebase-app/pkg/errmsg"
+	"database/sql"
 	"time"
 
 	"codebase-app/internal/module/crowner/domain"
@@ -191,6 +192,77 @@ func (r *crownerRepo) UploadFile(ctx context.Context, req *dto.UploadFileRequest
 
 	res.Filename = filename
 	res.Url = result.Location
+
+	return res, nil
+}
+
+func (c *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailPubEventRequest) (domain.DetailEventResult, error) {
+	var (
+		res domain.DetailEventResult
+	)
+
+	query := `
+		SELECT
+			cr.id, cr.title, cr.city_id, ci.state_id AS province_id, ci.name as city, st.name as province,
+			cr.address, cr.latitude, cr.longitude, cr.about, cr.acceptance_status,
+			cr.is_visible, cr.image_url, cr.image_filename, cr.created_at, cr.updated_at,
+			ce.date_time, ce.timezone_id, CONCAT( tz.label, ' ', '(', tz.gmt_offset, ')') as timezone, ce.rsvp_counter, ce.interest_counter, ce.price
+		FROM
+			crowners cr
+		LEFT JOIN
+			cities ci ON cr.city_id = ci.id
+		LEFT JOIN
+			states st ON ci.state_id = st.id
+		LEFT JOIN
+			crowners_event_listings ce ON cr.id = ce.crowner_id
+		LEFT JOIN
+			timezones tz ON ce.timezone_id = tz.id
+		WHERE
+			cr.id = :id AND cr.user_id = :user_id
+	`
+
+	type queryArgs struct {
+		Id     string `db:"id"`
+		UserId string `db:"user_id"`
+	}
+	arg := queryArgs{
+		Id:     req.EventId,
+		UserId: req.UserId,
+	}
+
+	nstmt, err := c.db.PrepareNamedContext(ctx, query)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-DetailEvent failed to prepare named context")
+		return res, err
+	}
+	defer nstmt.Close()
+
+	err = nstmt.GetContext(ctx, &res, arg)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Any("payload", req).Msg("repository::crownerRepo-DetailEvent event not found")
+			return res, errmsg.NewHttpErrors(404, "id", "event not found.")
+		}
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-DetailEvent failed to execute named context")
+		return res, err
+	}
+
+	query = `
+		SELECT
+			t.id, t.title
+		FROM
+			crowners_tags ct
+		LEFT JOIN
+			tags t ON ct.tag_id = t.id
+		WHERE
+			ct.crowner_id = $1
+	`
+
+	err = c.db.SelectContext(ctx, &res.Tags, query, res.Id)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-DetailEvent failed to execute named context")
+		return res, err
+	}
 
 	return res, nil
 }

@@ -30,6 +30,19 @@ const (
 	AcceptanceStatusRejectedString = "rejected"
 )
 
+func AcceptanceStatusString(i int) string {
+	switch i {
+	case AcceptanceStatusIdle:
+		return AcceptanceStatusIdleString
+	case AcceptanceStatusAccepted:
+		return AcceptanceStatusAcceptedString
+	case AcceptanceStatusRejected:
+		return AcceptanceStatusRejectedString
+	default:
+		return "unknown"
+	}
+}
+
 type Crowner struct {
 	Id             string     `db:"id"`
 	CityId         string     `db:"city_id"`
@@ -102,15 +115,16 @@ func (c *Crowner) SetAcceptanceStatus(a string) {
 }
 
 type CrownerEventListing struct {
-	Id          string    `db:"id"`
-	CrownerId   string    `db:"crowner_id"`
-	UserId      string    `db:"user_id"`
-	CommunityId *string   `db:"community_id"`
-	TimezoneId  string    `db:"timezone_id"`
-	ListingType int       `db:"listing_type"`
-	RsvpCounter int       `db:"rsvp_counter"`
-	Price       float64   `db:"price"`
-	Datetime    time.Time `db:"date_time"`
+	Id              string    `db:"id"`
+	CrownerId       string    `db:"crowner_id"`
+	UserId          string    `db:"user_id"`
+	CommunityId     *string   `db:"community_id"`
+	TimezoneId      string    `db:"timezone_id"`
+	ListingType     int       `db:"listing_type"`
+	RsvpCounter     int       `db:"rsvp_counter"`
+	InterestCounter int       `db:"interest_counter"`
+	Price           float64   `db:"price"`
+	Datetime        time.Time `db:"date_time"`
 }
 
 type CrownerTag struct {

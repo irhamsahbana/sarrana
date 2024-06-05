@@ -1,9 +1,12 @@
 package service
 
 import (
+	"codebase-app/internal/module/crowner/domain"
 	"codebase-app/internal/module/crowner/dto"
 	"codebase-app/internal/module/crowner/ports"
 	"context"
+	"fmt"
+	"time"
 
 	"github.com/rs/zerolog/log"
 )
@@ -43,4 +46,57 @@ func (s *crownerService) CreatePubEvent(ctx context.Context, req *dto.CreatePubE
 
 func (c *crownerService) ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) ([]dto.ListPubEventResponse, error) {
 	panic("TODO: Implement")
+}
+
+func (c *crownerService) DetailEvent(ctx context.Context, req *dto.DetailPubEventRequest) (dto.DetailPubEventResponse, error) {
+	var (
+		res   = dto.DetailPubEventResponse{}
+		price string
+	)
+
+	result, err := c.repo.DetailEvent(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-DetailEvent failed to get detail event")
+		return res, err
+	}
+
+	if result.Price == 0 {
+		price = "Free event"
+	} else {
+		price = fmt.Sprintf("$%.2f", result.Price)
+	}
+
+	res = dto.DetailPubEventResponse{
+		Id:             result.Id,
+		Title:          result.Title,
+		CityId:         result.CityId,
+		ProvinceId:     result.ProvinceId,
+		City:           result.City,
+		Province:       result.Province,
+		Address:        result.Address,
+		Lat:            result.Latitude,
+		Long:           result.Longitude,
+		About:          result.About,
+		AcceptanceStat: domain.AcceptanceStatusString(result.AcceptanceStatus),
+		IsVisible:      result.IsVisible,
+		ImageUrl:       result.ImgURL,
+		CreatedAt:      result.CreatedAt.Format(time.RFC3339),
+		UpdatedAt:      result.UpdatedAt.Format(time.RFC3339),
+
+		TimezoneId:  result.TimezoneId,
+		Timezone:    result.Timezone,
+		Datetime:    result.DateTime.Format(time.RFC3339),
+		RsvpCounter: result.RsvpCounter,
+		IntCounter:  result.InterestCounter,
+		Price:       price,
+	}
+
+	for _, tag := range result.Tags {
+		res.Tags = append(res.Tags, dto.DetailPubEventTag{
+			Id:    tag.Id,
+			Title: tag.Title,
+		})
+	}
+
+	return res, nil
 }

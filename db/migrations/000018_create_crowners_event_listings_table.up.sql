@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS crowners_event_listings (
   timezone_id CHAR(26) NOT NULL,
   date_time TIMESTAMP NOT NULL,
   rsvp_counter INT NOT NULL DEFAULT 0,
+  interest_counter INT NOT NULL DEFAULT 0,
   price DECIMAL(19, 4) NOT NULL DEFAULT 0,
 
   FOREIGN KEY (crowner_id) REFERENCES crowners(id),

@@ -35,12 +35,12 @@ func (h *Crowner) Register(router fiber.Router) {
 	publisher := crowner.Group("/user-publisher")
 
 	publisher.Post("/events", m.AuthBearer, h.createEvent)
-	publisher.Get("/events", h.listEvents)
-	publisher.Get("/events/:id", h.getEvent)
+	publisher.Get("/events", m.AuthBearer, h.listEvents)
+	publisher.Get("/events/:id", m.AuthBearer, h.getEvent)
 	publisher.Get("/events/:id/rsvps", h.getEventRsvps)
-	publisher.Get("/events/:id/interests", h.getEventInterests)
-	publisher.Patch("/events/:id", h.updateEvent)
-	publisher.Delete("/events/:id", h.deleteEvent)
+	publisher.Get("/events/:id/interests", m.AuthBearer, h.getEventInterests)
+	publisher.Patch("/events/:id", m.AuthBearer, h.updateEvent)
+	publisher.Delete("/events/:id", m.AuthBearer, h.deleteEvent)
 }
 
 func (h *Crowner) createEvent(c *fiber.Ctx) error {
@@ -89,7 +89,31 @@ func (h *Crowner) listEvents(c *fiber.Ctx) error {
 }
 
 func (h *Crowner) getEvent(c *fiber.Ctx) error {
-	return nil
+	var (
+		req    = dto.DetailPubEventRequest{}
+		ctx    = c.Context()
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+	)
+
+	l := locals.GetLocals(c)
+
+	req.UserId = l.GetUserId()
+	req.EventId = c.Params("id")
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-getEvent failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	res, err := h.service.DetailEvent(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(res, ""))
 }
 
 func (h *Crowner) getEventRsvps(c *fiber.Ctx) error {
