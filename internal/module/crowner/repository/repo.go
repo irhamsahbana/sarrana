@@ -197,7 +197,7 @@ func (r *crownerRepo) UploadFile(ctx context.Context, req *dto.UploadFileRequest
 	return res, nil
 }
 
-func (c *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailPubEventRequest) (domain.DetailEventResult, error) {
+func (r *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailPubEventRequest) (domain.DetailEventResult, error) {
 	var (
 		res domain.DetailEventResult
 	)
@@ -231,6 +231,10 @@ func (c *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailPubEventRe
 		query += " AND cr.user_id = :user_id"
 	}
 
+	if !req.WithSoftDeleted {
+		query += " AND cr.deleted_at IS NULL"
+	}
+
 	type queryArgs struct {
 		Id     string `db:"id"`
 		UserId string `db:"user_id"`
@@ -240,7 +244,7 @@ func (c *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailPubEventRe
 		UserId: req.UserId,
 	}
 
-	nstmt, err := c.db.PrepareNamedContext(ctx, query)
+	nstmt, err := r.db.PrepareNamedContext(ctx, query)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-DetailEvent failed to prepare named context")
 		return res, err
@@ -268,11 +272,42 @@ func (c *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailPubEventRe
 			ct.crowner_id = $1
 	`
 
-	err = c.db.SelectContext(ctx, &res.Tags, query, res.Id)
+	err = r.db.SelectContext(ctx, &res.Tags, query, res.Id)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-DetailEvent failed to execute named context")
 		return res, err
 	}
 
 	return res, nil
+}
+
+func (r *crownerRepo) DeleteEvent(ctx context.Context, req *dto.DeletePubEventRequest) error {
+	query := `
+		UPDATE
+			crowners
+		SET
+			deleted_at = NOW()
+		WHERE
+			id = :id AND user_id = :user_id AND deleted_at IS NULL
+	`
+
+	nstmt, err := r.db.PrepareNamedContext(ctx, query)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-DeleteEvent failed to prepare named context")
+		return err
+	}
+	defer nstmt.Close()
+
+	arg := map[string]any{
+		"id":      req.EventId,
+		"user_id": req.UserId,
+	}
+
+	_, err = nstmt.ExecContext(ctx, arg)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-DeleteEvent failed to execute named context")
+		return err
+	}
+
+	return nil
 }

@@ -44,17 +44,17 @@ func (s *crownerService) CreatePubEvent(ctx context.Context, req *dto.CreatePubE
 	return nil
 }
 
-func (c *crownerService) ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) ([]dto.ListPubEventResponse, error) {
+func (s *crownerService) ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) ([]dto.ListPubEventResponse, error) {
 	panic("TODO: Implement")
 }
 
-func (c *crownerService) DetailEvent(ctx context.Context, req *dto.DetailPubEventRequest) (dto.DetailPubEventResponse, error) {
+func (s *crownerService) DetailEvent(ctx context.Context, req *dto.DetailPubEventRequest) (dto.DetailPubEventResponse, error) {
 	var (
 		res   = dto.DetailPubEventResponse{}
 		price string
 	)
 
-	result, err := c.repo.DetailEvent(ctx, req)
+	result, err := s.repo.DetailEvent(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-DetailEvent failed to get detail event")
 		return res, err
@@ -99,4 +99,14 @@ func (c *crownerService) DetailEvent(ctx context.Context, req *dto.DetailPubEven
 	}
 
 	return res, nil
+}
+
+func (s *crownerService) DeleteEvent(ctx context.Context, req *dto.DeletePubEventRequest) error {
+	err := s.repo.DeleteEvent(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-DeleteEvent failed to delete event")
+		return err
+	}
+
+	return nil
 }

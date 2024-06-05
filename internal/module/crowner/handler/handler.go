@@ -45,7 +45,7 @@ func (h *Crowner) Register(router fiber.Router) {
 
 func (h *Crowner) createEvent(c *fiber.Ctx) error {
 	var (
-		req    dto.CreatePubEventRequest
+		req    = dto.CreatePubEventRequest{}
 		ctx    = c.Context()
 		v      = adapter.Adapters.Validator
 		locals = m.Locals{}
@@ -130,5 +130,29 @@ func (h *Crowner) updateEvent(c *fiber.Ctx) error {
 }
 
 func (h *Crowner) deleteEvent(c *fiber.Ctx) error {
-	return nil
+	var (
+		req    = dto.DeletePubEventRequest{}
+		ctx    = c.Context()
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+	)
+
+	l := locals.GetLocals(c)
+
+	req.EventId = c.Params("id")
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-deleteEvent failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.DeleteEvent(ctx, &req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Your event has been deleted"))
+
 }

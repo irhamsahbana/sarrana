@@ -12,7 +12,7 @@ type CreatePubEventRequest struct {
 	UserId string
 
 	CityId      string                `form:"city_id" validate:"required,ulid,exist=cities.id"`
-	CommunityId *string               `form:"community_id" validate:"omitnil,ulid,exist=crowners_community_listings.id"`
+	CommunityId *string               `form:"community_id" validate:"omitnil,ulid,exist=crowners.id"`
 	Title       string                `form:"title" validate:"required,max=255"`
 	Address     string                `form:"address" validate:"required,max=255"`
 	Lat         float64               `form:"latitude" validate:"required,latitude"`
@@ -96,6 +96,8 @@ type DetailPubEventRequest struct {
 	Role   string
 
 	EventId string `params:"id" validate:"required,ulid"`
+
+	WithSoftDeleted bool
 }
 
 type DetailPubEventResponse struct {
@@ -153,7 +155,7 @@ type UpdatePubEventRequest struct {
 type DeletePubEventRequest struct {
 	UserId string
 
-	EventId string `params:"id" validate:"required,ulid"`
+	EventId string `params:"id" validate:"required,ulid,exist=crowners.id"`
 }
 
 type ListPubEventRsvpsRequest struct {
