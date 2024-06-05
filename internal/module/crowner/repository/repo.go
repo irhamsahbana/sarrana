@@ -87,9 +87,9 @@ func (r *crownerRepo) CreatePubEvent(ctx context.Context, req *dto.CreatePubEven
 
 	query = `
 		INSERT INTO crowners_event_listings (
-			id, crowner_id, user_id, timezone_id, date_time, price
+			id, crowner_id, user_id, community_id, timezone_id, date_time, price
 		) VALUES (
-			:id, :crowner_id, :user_id, :timezone_id, :date_time, :price
+			:id, :crowner_id, :user_id, :community_id, :timezone_id, :date_time, :price
 		) RETURNING *
 	`
 
@@ -102,6 +102,7 @@ func (r *crownerRepo) CreatePubEvent(ctx context.Context, req *dto.CreatePubEven
 	crownerEvent.Id = crownerEventId
 	crownerEvent.CrownerId = crownerId
 	crownerEvent.UserId = req.UserId
+	crownerEvent.CommunityId = req.CommunityId
 	crownerEvent.TimezoneId = req.TimezoneId
 	crownerEvent.Datetime = parsedDatetime
 	crownerEvent.Price = req.Price
@@ -218,8 +219,12 @@ func (c *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailPubEventRe
 		LEFT JOIN
 			timezones tz ON ce.timezone_id = tz.id
 		WHERE
-			cr.id = :id AND cr.user_id = :user_id
+			cr.listing_type = 1 AND cr.id = :id
 	`
+
+	if req.Role != "admin" && req.Role != "superadmin" {
+		query += " AND cr.user_id = :user_id"
+	}
 
 	type queryArgs struct {
 		Id     string `db:"id"`

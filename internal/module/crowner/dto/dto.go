@@ -25,7 +25,7 @@ type CreatePubEventRequest struct {
 	Price      float64 `form:"price"`
 	TagsJSON   string  `form:"tags" validate:"json"`
 
-	Tags []string `json:"tags" validate:"min=1,dive,ulid,exist=tags.id"`
+	Tags []string `json:"tags" validate:"min=3,dive,ulid,exist=tags.id"`
 
 	ImgUrl      *string
 	ImgFilename *string
@@ -93,6 +93,7 @@ type ListPubEventResponse struct {
 
 type DetailPubEventRequest struct {
 	UserId string
+	Role   string
 
 	EventId string `params:"id" validate:"required,ulid"`
 }

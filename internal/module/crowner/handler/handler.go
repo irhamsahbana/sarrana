@@ -99,6 +99,7 @@ func (h *Crowner) getEvent(c *fiber.Ctx) error {
 	l := locals.GetLocals(c)
 
 	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
 	req.EventId = c.Params("id")
 
 	if err := v.Validate(&req); err != nil {
