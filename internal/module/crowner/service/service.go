@@ -101,6 +101,16 @@ func (s *crownerService) DetailEvent(ctx context.Context, req *dto.DetailPubEven
 	return res, nil
 }
 
+func (s *crownerService) UpdateEventVisibility(ctx context.Context, req *dto.UpdatePubEventVisibilityRequest) error {
+	err := s.repo.UpdateEventVisibility(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdateEventVisibility failed to update event visibility")
+		return err
+	}
+
+	return nil
+}
+
 func (s *crownerService) DeleteEvent(ctx context.Context, req *dto.DeletePubEventRequest) error {
 	err := s.repo.DeleteEvent(ctx, req)
 	if err != nil {

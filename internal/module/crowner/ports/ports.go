@@ -11,6 +11,7 @@ type CrownerRepository interface {
 	ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) ([]domain.ListPubEventResult, error)
 	DetailEvent(ctx context.Context, req *dto.DetailPubEventRequest) (domain.DetailEventResult, error)
 	DeleteEvent(ctx context.Context, req *dto.DeletePubEventRequest) error
+	UpdateEventVisibility(ctx context.Context, req *dto.UpdatePubEventVisibilityRequest) error
 
 	UploadFile(ctx context.Context, req *dto.UploadFileRequest) (domain.UploadFileResult, error)
 	DeleteFile(ctx context.Context, req *dto.DeleteFileRequest) error
@@ -21,4 +22,5 @@ type CrownerService interface {
 	ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) ([]dto.ListPubEventResponse, error)
 	DetailEvent(ctx context.Context, req *dto.DetailPubEventRequest) (dto.DetailPubEventResponse, error)
 	DeleteEvent(ctx context.Context, req *dto.DeletePubEventRequest) error
+	UpdateEventVisibility(ctx context.Context, req *dto.UpdatePubEventVisibilityRequest) error
 }

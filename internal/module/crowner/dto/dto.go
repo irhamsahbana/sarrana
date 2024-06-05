@@ -186,8 +186,8 @@ type ListPubEventInterestsResponse struct {
 
 type UpdatePubEventVisibilityRequest struct {
 	UserId     string
-	EventId    string `params:"id" validate:"required,ulid"`
-	Visibility bool   `form:"visibility"`
+	EventId    string `params:"id" validate:"required,ulid,exist=crowners.id"`
+	Visibility bool   `json:"visibility"`
 }
 
 type DeleteEventRequest struct {
