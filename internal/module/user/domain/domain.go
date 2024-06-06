@@ -67,10 +67,12 @@ type ForgotPasswordResult struct {
 }
 
 type MeResult struct {
-	User   User
-	Detail UserDetail
-	City   *string `db:"city_name"`
-	State  *string `db:"state_name"`
+	User    User
+	Detail  UserDetail
+	CityId  *string `db:"city_id"`
+	StateId *string `db:"state_id"`
+	City    *string `db:"city_name"`
+	State   *string `db:"state_name"`
 }
 
 type LoginResult struct {

@@ -57,6 +57,8 @@ type MeResponse struct {
 
 type MeResponseClient struct {
 	Id              string     `json:"id"`
+	CityId          *string    `json:"city_id"`
+	ProvinceId      *string    `json:"province_id"`
 	Fname           string     `json:"first_name"`
 	Lname           string     `json:"last_name"`
 	Email           string     `json:"email"`
@@ -66,7 +68,7 @@ type MeResponseClient struct {
 	Phone           *string    `json:"phone_number"`
 	PhoneVerifiedAt *time.Time `json:"phone_number_verified_at"`
 	City            *string    `json:"city"`
-	State           *string    `json:"state"`
+	Province        *string    `json:"province"`
 	About           *string    `json:"about"`
 	CreatedAt       time.Time  `json:"created_at"`
 }
