@@ -63,3 +63,57 @@ type UploadFileResult struct {
 	Filename string `json:"filename"`
 	Url      string `json:"url"`
 }
+
+type EventInterestResult struct {
+	Data []EventInterestResultList
+
+	TotalData int
+	TotalPage int
+	Page      int
+	Paginate  int
+}
+
+func (e *EventInterestResult) CountTotalPage() {
+	if e.Paginate == 0 {
+		e.Paginate = 1
+	}
+
+	totalPage := e.TotalData / e.Paginate
+	if e.TotalData%e.Paginate != 0 {
+		totalPage++
+	}
+
+	e.TotalPage = totalPage
+}
+
+type EventInterestResultList struct {
+	UserId string `db:"user_id"`
+	Email  string `db:"email"`
+	Fname  string `db:"first_name"`
+	Lname  string `db:"last_name"`
+}
+
+type EventRsvpResult struct {
+	Data []struct {
+		UserId string `db:"user_id"`
+		Email  string `db:"email"`
+		Fname  string `db:"first_name"`
+		Lname  string `db:"last_name"`
+	}
+
+	TotalData int `db:"total_data"`
+	TotalPage int
+}
+
+func (e *EventRsvpResult) CountTotalPage(paginate int) {
+	if paginate == 0 {
+		paginate = 1
+	}
+
+	totalPage := e.TotalData / paginate
+	if e.TotalData%paginate != 0 {
+		totalPage++
+	}
+
+	e.TotalPage = totalPage
+}

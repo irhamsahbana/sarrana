@@ -158,32 +158,6 @@ type DeletePubEventRequest struct {
 	EventId string `params:"id" validate:"required,ulid,exist=crowners.id"`
 }
 
-type ListPubEventRsvpsRequest struct {
-	UserId string
-
-	EventId string `params:"id" validate:"required,ulid"`
-}
-
-type ListPubEventRsvpsResponse struct {
-	UserId string `json:"user_id"`
-	Fname  string `json:"first_name"`
-	Lname  string `json:"last_name"`
-	Email  string `json:"email"`
-}
-
-type ListPubEventInterestsRequest struct {
-	UserId string
-
-	EventId string `params:"id" validate:"required,ulid"`
-}
-
-type ListPubEventInterestsResponse struct {
-	UserId string `json:"user_id"`
-	Fname  string `json:"first_name"`
-	Lname  string `json:"last_name"`
-	Email  string `json:"email"`
-}
-
 type UpdatePubEventVisibilityRequest struct {
 	UserId     string
 	EventId    string `params:"id" validate:"required,ulid,exist=crowners.id"`

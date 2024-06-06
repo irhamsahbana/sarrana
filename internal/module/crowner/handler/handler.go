@@ -123,7 +123,37 @@ func (h *Crowner) getEventRsvps(c *fiber.Ctx) error {
 }
 
 func (h *Crowner) getEventInterests(c *fiber.Ctx) error {
-	return nil
+	var (
+		req    = dto.ListPubEventInterestRequest{}
+		ctx    = c.Context()
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+	)
+
+	l := locals.GetLocals(c)
+	req.UserId = l.GetUserId()
+	req.EventId = c.Params("id")
+
+	if err := c.QueryParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::Crowner-getEventInterests failed to parse query params")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.SetDefault()
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-getEventInterests failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	res, err := h.service.ListEventInterests(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(res, ""))
 }
 
 func (h *Crowner) updateEvent(c *fiber.Ctx) error {

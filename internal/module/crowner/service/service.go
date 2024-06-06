@@ -120,3 +120,33 @@ func (s *crownerService) DeleteEvent(ctx context.Context, req *dto.DeletePubEven
 
 	return nil
 }
+
+func (s *crownerService) ListEventInterests(ctx context.Context, req *dto.ListPubEventInterestRequest) (dto.ListPubEventInterestsResponse, error) {
+	var (
+		res = dto.ListPubEventInterestsResponse{}
+	)
+
+	res.Data = make([]dto.ListPubEventInterests, 0)
+
+	result, err := s.repo.ListEventInterests(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-ListEventInterests failed to list event interests")
+		return res, err
+	}
+
+	for _, data := range result.Data {
+		res.Data = append(res.Data, dto.ListPubEventInterests{
+			UserId: data.UserId,
+			Email:  data.Email,
+			Fname:  data.Fname,
+			Lname:  data.Lname,
+		})
+	}
+
+	res.Meta.Page = result.Page
+	res.Meta.Paginate = result.Paginate
+	res.Meta.TotalData = result.TotalData
+	res.Meta.TotalPage = result.TotalPage
+
+	return res, nil
+}

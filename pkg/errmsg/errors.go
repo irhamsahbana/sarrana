@@ -17,7 +17,7 @@ func Errors[T any](err error, payloads ...*T) (code int, errors map[string][]str
 	// REQUEST VALIDATION ERRORS
 	if payload != nil {
 		if errValidator, ok := err.(validator.ValidationErrors); ok {
-			code, errors = errorValidationHandlerV2(errValidator, payload)
+			code, errors = errorValidationHandler(errValidator, payload)
 		}
 	}
 

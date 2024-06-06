@@ -6,24 +6,24 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/go-playground/locales/en"
-	ut "github.com/go-playground/universal-translator"
+	// "github.com/go-playground/locales/en"
+	// ut "github.com/go-playground/universal-translator"
 	"github.com/go-playground/validator/v10"
-	en_translations "github.com/go-playground/validator/v10/translations/en"
+	// en_translations "github.com/go-playground/validator/v10/translations/en"
 	"github.com/rs/zerolog/log"
 )
 
 type Validator struct {
-	trans     ut.Translator
+	// trans     ut.Translator
 	validator *validator.Validate
 }
 
 func NewValidator() *Validator {
 	validatorCustom := &Validator{}
 
-	en := en.New()
-	uni := ut.New(en, en)
-	trans, _ := uni.GetTranslator("en")
+	// en := en.New()
+	// uni := ut.New(en, en)
+	// trans, _ := uni.GetTranslator("en")
 
 	v := validator.New()
 	v.RegisterTagNameFunc(func(fld reflect.StructField) string {
@@ -50,7 +50,7 @@ func NewValidator() *Validator {
 		return name
 	})
 
-	en_translations.RegisterDefaultTranslations(v, trans)
+	// en_translations.RegisterDefaultTranslations(v, trans)
 	if err := v.RegisterValidation("email_blacklist", isEmailBlacklist); err != nil {
 		log.Fatal().Err(err).Msg("Error while registering email_blacklist validator")
 	}
@@ -62,7 +62,7 @@ func NewValidator() *Validator {
 	}
 
 	validatorCustom.validator = v
-	validatorCustom.trans = trans
+	// validatorCustom.trans = trans
 
 	return validatorCustom
 }
