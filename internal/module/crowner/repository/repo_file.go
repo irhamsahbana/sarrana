@@ -16,7 +16,16 @@ import (
 )
 
 func (r *crownerRepo) DeleteFile(ctx context.Context, req *dto.DeleteFileRequest) error {
-	panic("TODO: Implement")
+	_, err := r.storage.DeleteObject(ctx, &s3.DeleteObjectInput{
+		Bucket: aws.String(infrastructure.Envs.CrownersStorage.Bucket),
+		Key:    aws.String(req.FileName),
+	})
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-DeleteFile Error while deleting file")
+		return err
+	}
+
+	return nil
 }
 
 func (r *crownerRepo) UploadFile(ctx context.Context, req *dto.UploadFileRequest) (domain.UploadFileResult, error) {

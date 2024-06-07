@@ -30,6 +30,12 @@ const (
 	AcceptanceStatusRejectedString = "rejected"
 )
 
+const (
+	RoleSuperAdmin = "superadmin"
+	RoleAdmin      = "admin"
+	RoleClient     = "client"
+)
+
 func AcceptanceStatusString(i int) string {
 	switch i {
 	case AcceptanceStatusIdle:

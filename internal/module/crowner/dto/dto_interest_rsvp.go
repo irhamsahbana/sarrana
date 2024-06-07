@@ -35,8 +35,7 @@ func (p *ListPubEventInterestRequest) SetDefaults() {
 
 type ListPubEventInterestsResponse struct {
 	Data []ListPubEventInterests `json:"items"`
-
-	Meta Meta `json:"meta"`
+	Meta Meta                    `json:"meta"`
 }
 
 type ListPubEventInterests struct {

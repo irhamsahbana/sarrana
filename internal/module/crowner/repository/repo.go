@@ -146,6 +146,6 @@ func (r *crownerRepo) CreatePubEvent(ctx context.Context, req *dto.CreatePubEven
 	return res, nil
 }
 
-func (r *crownerRepo) ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) ([]domain.ListPubEventResult, error) {
+func (r *crownerRepo) ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) (domain.PubEventsResult, error) {
 	panic("TODO: Implement")
 }

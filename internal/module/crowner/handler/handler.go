@@ -95,9 +95,8 @@ func (h *Crowner) getEvent(c *fiber.Ctx) error {
 		ctx    = c.Context()
 		v      = adapter.Adapters.Validator
 		locals = m.Locals{}
+		l      = locals.GetLocals(c)
 	)
-
-	l := locals.GetLocals(c)
 
 	req.UserId = l.GetUserId()
 	req.Role = l.GetRole()
@@ -124,9 +123,9 @@ func (h *Crowner) getEventInterests(c *fiber.Ctx) error {
 		ctx    = c.Context()
 		v      = adapter.Adapters.Validator
 		locals = m.Locals{}
+		l      = locals.GetLocals(c)
 	)
 
-	l := locals.GetLocals(c)
 	req.UserId = l.GetUserId()
 	req.EventId = c.Params("id")
 
@@ -158,9 +157,8 @@ func (h *Crowner) getEventRsvps(c *fiber.Ctx) error {
 		ctx    = c.Context()
 		v      = adapter.Adapters.Validator
 		locals = m.Locals{}
+		l      = locals.GetLocals(c)
 	)
-
-	l := locals.GetLocals(c)
 
 	req.UserId = l.GetUserId()
 	req.EventId = c.Params("id")
@@ -188,7 +186,44 @@ func (h *Crowner) getEventRsvps(c *fiber.Ctx) error {
 }
 
 func (h *Crowner) updateEvent(c *fiber.Ctx) error {
-	return nil
+	var (
+		req    = dto.UpdatePubEventRequest{}
+		ctx    = c.Context()
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+		l      = locals.GetLocals(c)
+	)
+
+	if err := c.BodyParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::Crowner-updateEvent failed to parse request body")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	file, err := c.FormFile("image")
+	if err != nil {
+		if err != fasthttp.ErrMissingFile {
+			log.Warn().Err(err).Msg("handler::Crowner-createEvent failed to get image file from request")
+			return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+		}
+	}
+
+	req.Image = file
+	req.UserId = l.GetUserId()
+	req.EventId = c.Params("id")
+	req.SetDefaults()
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-updateEvent failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.UpdatePubEvent(ctx, &req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Your event has been updated, please wait for admin acceptance"))
 }
 
 func (h *Crowner) updateEventVisibility(c *fiber.Ctx) error {
@@ -197,9 +232,8 @@ func (h *Crowner) updateEventVisibility(c *fiber.Ctx) error {
 		ctx    = c.Context()
 		v      = adapter.Adapters.Validator
 		locals = m.Locals{}
+		l      = locals.GetLocals(c)
 	)
-
-	l := locals.GetLocals(c)
 
 	req.UserId = l.GetUserId()
 	req.EventId = c.Params("id")
@@ -229,9 +263,8 @@ func (h *Crowner) deleteEvent(c *fiber.Ctx) error {
 		ctx    = c.Context()
 		v      = adapter.Adapters.Validator
 		locals = m.Locals{}
+		l      = locals.GetLocals(c)
 	)
-
-	l := locals.GetLocals(c)
 
 	req.EventId = c.Params("id")
 	req.UserId = l.GetUserId()

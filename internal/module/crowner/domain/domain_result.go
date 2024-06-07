@@ -2,7 +2,32 @@ package domain
 
 import "time"
 
-type ListPubEventResult struct {
+type PubEventsResult struct {
+	Data []PubEventResultList
+
+	Page      int
+	Paginate  int
+	TotalData int
+	TotalPage int
+}
+
+// CountTotalPage is a method to count the total page of the data.
+// It will divide the total data with the paginate (limit data per page) value.
+// this function must be called after the TotalData value is set.
+func (p *PubEventsResult) CountTotalPage() {
+	if p.Paginate == 0 {
+		p.Paginate = 1
+	}
+
+	totalPage := p.TotalData / p.Paginate
+	if p.TotalData%p.Paginate != 0 {
+		totalPage++
+	}
+
+	p.TotalPage = totalPage
+}
+
+type PubEventResultList struct {
 	Id               string    `db:"id"`
 	CommunityId      *string   `db:"community_id"`
 	CommunityName    *string   `db:"community_name"`
@@ -74,6 +99,9 @@ type EventInterestResult struct {
 	TotalPage int
 }
 
+// CountTotalPage is a method to count the total page of the data.
+// It will divide the total data with the paginate (limit data per page) value.
+// this function must be called after the TotalData value is set.
 func (e *EventInterestResult) CountTotalPage() {
 	if e.Paginate == 0 {
 		e.Paginate = 1
@@ -103,6 +131,9 @@ type EventRsvpResult struct {
 	TotalPage int
 }
 
+// CountTotalPage is a method to count the total page of the data.
+// It will divide the total data with the paginate (limit data per page) value.
+// this function must be called after the TotalData value is set.
 func (e *EventRsvpResult) CountTotalPage() {
 	if e.Paginate == 0 {
 		e.Paginate = 1

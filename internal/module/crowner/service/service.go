@@ -44,7 +44,7 @@ func (s *crownerService) CreatePubEvent(ctx context.Context, req *dto.CreatePubE
 	return nil
 }
 
-func (s *crownerService) ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) ([]dto.ListPubEventResponse, error) {
+func (s *crownerService) ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) (dto.ListPubEventResponse, error) {
 	panic("TODO: Implement")
 }
 
@@ -106,6 +106,47 @@ func (s *crownerService) UpdateEventVisibility(ctx context.Context, req *dto.Upd
 	err := s.repo.UpdateEventVisibility(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdateEventVisibility failed to update event visibility")
+		return err
+	}
+
+	return nil
+}
+
+func (s *crownerService) UpdatePubEvent(ctx context.Context, req *dto.UpdatePubEventRequest) error {
+	if req.Image != nil {
+		detailReq := &dto.DetailPubEventRequest{
+			UserId:  req.UserId,
+			Role:    domain.RoleClient,
+			EventId: req.EventId,
+		}
+
+		detailRes, err := s.repo.DetailEvent(ctx, detailReq)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdatePubEvent failed to get detail event")
+			return err
+		}
+
+		if detailRes.ImgFilename != nil {
+			err := s.repo.DeleteFile(ctx, &dto.DeleteFileRequest{FileName: *detailRes.ImgFilename})
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdatePubEvent failed to delete file")
+				return err
+			}
+		}
+
+		uploadResult, err := s.repo.UploadFile(ctx, &dto.UploadFileRequest{File: req.Image})
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdatePubEvent failed to upload file")
+			return err
+		}
+
+		req.ImgUrl = &uploadResult.Url
+		req.ImgFilename = &uploadResult.Filename
+	}
+
+	err := s.repo.UpdatePubEvent(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdatePubEvent failed to update pub event")
 		return err
 	}
 

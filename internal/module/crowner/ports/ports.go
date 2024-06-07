@@ -8,10 +8,11 @@ import (
 
 type CrownerRepository interface {
 	CreatePubEvent(ctx context.Context, req *dto.CreatePubEventRequest) (domain.CreatePubEventResult, error)
-	ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) ([]domain.ListPubEventResult, error)
+	ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) (domain.PubEventsResult, error)
 	DetailEvent(ctx context.Context, req *dto.DetailPubEventRequest) (domain.DetailEventResult, error)
 	DeleteEvent(ctx context.Context, req *dto.DeletePubEventRequest) error
 	UpdateEventVisibility(ctx context.Context, req *dto.UpdatePubEventVisibilityRequest) error
+	UpdatePubEvent(ctx context.Context, req *dto.UpdatePubEventRequest) error
 	ListEventInterests(ctx context.Context, req *dto.ListPubEventInterestRequest) (domain.EventInterestResult, error)
 	ListEventRsvps(ctx context.Context, req *dto.ListPubEventRsvpsRequest) (domain.EventRsvpResult, error)
 
@@ -21,7 +22,8 @@ type CrownerRepository interface {
 
 type CrownerService interface {
 	CreatePubEvent(ctx context.Context, req *dto.CreatePubEventRequest) error
-	ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) ([]dto.ListPubEventResponse, error)
+	UpdatePubEvent(ctx context.Context, req *dto.UpdatePubEventRequest) error
+	ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) (dto.ListPubEventResponse, error)
 	DetailEvent(ctx context.Context, req *dto.DetailPubEventRequest) (dto.DetailPubEventResponse, error)
 	DeleteEvent(ctx context.Context, req *dto.DeletePubEventRequest) error
 	UpdateEventVisibility(ctx context.Context, req *dto.UpdatePubEventVisibilityRequest) error

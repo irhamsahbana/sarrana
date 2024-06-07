@@ -21,7 +21,7 @@ type CreatePubEventRequest struct {
 	Image       *multipart.FileHeader `form:"image"`
 
 	TimezoneId string  `form:"timezone_id" validate:"required,ulid,exist=timezones.id"`
-	Datetime   string  `form:"datetime" validate:"required,datetime=2006-01-02T15:04:05Z"`
+	Datetime   string  `form:"date_time" validate:"required,datetime=2006-01-02T15:04:05Z"`
 	Price      float64 `form:"price"`
 	TagsJSON   string  `form:"tags" validate:"json"`
 
@@ -76,6 +76,11 @@ func (r *ListPubEventRequest) SetDefaults() {
 }
 
 type ListPubEventResponse struct {
+	Data []ListPubEvent `json:"items"`
+	Meta Meta           `json:"meta"`
+}
+
+type ListPubEvent struct {
 	Id               string    `json:"id"`
 	CommunityId      *string   `json:"community_id"`
 	CommunityName    *string   `json:"community_name"`
@@ -120,7 +125,7 @@ type DetailPubEventResponse struct {
 	TimezoneId  string `json:"timezone_id"`
 	TzId        string `json:"tz_identifier"`
 	GmtOffset   string `json:"gmt_offset"`
-	Datetime    string `json:"datetime"`
+	Datetime    string `json:"date_time"`
 	RsvpCounter int    `json:"rsvp_counter"`
 	IntCounter  int    `json:"interest_counter"`
 	Price       string `json:"price"`
@@ -136,8 +141,8 @@ type DetailPubEventTag struct {
 type UpdatePubEventRequest struct {
 	UserId string
 
-	EventId string                `params:"id" validate:"required,ulid"`
-	CityId  string                `form:"city_id" validate:"omitempty,ulid,exist=city.id"`
+	EventId string                `params:"id" validate:"required,ulid,exist=crowners.id"`
+	CityId  string                `form:"city_id" validate:"required,ulid,exist=cities.id"`
 	Title   string                `form:"title" validate:"required,max=255"`
 	Address string                `form:"address" validate:"required,max=255"`
 	Lat     float64               `form:"latitude" validate:"required,latitude"`
@@ -146,11 +151,27 @@ type UpdatePubEventRequest struct {
 	Image   *multipart.FileHeader `form:"image"`
 
 	TimezoneId string  `form:"timezone_id" validate:"required,ulid,exist=timezones.id"`
-	Datetime   string  `form:"datetime" validate:"required,datetime=2006-01-02T15:04:05Z"`
+	Datetime   string  `form:"date_time" validate:"required,datetime=2006-01-02T15:04:05Z"`
 	Price      float64 `form:"price"`
-	TagsJSON   string  `form:"tags" validate:"omitempty,json"`
+	TagsJSON   string  `form:"tags" validate:"required,json"`
 
-	Tags []string `validate:"omitempty,dive,required,exist=tags.id"`
+	Tags []string `validate:"min=3,unique_in_slice,dive,ulid,exist=tags.id"`
+
+	ImgUrl      *string
+	ImgFilename *string
+}
+
+// SetDefaults set default values for the request.
+// this function will be called after the request is binded and before the validation.
+func (r *UpdatePubEventRequest) SetDefaults() {
+	if r.TagsJSON != "" {
+		if err := json.Unmarshal([]byte(r.TagsJSON), &r.Tags); err != nil {
+			log.Error().Err(err).Any("json", r.TagsJSON).Msg("failed to unmarshal tags jsonpayload")
+			r.Tags = make([]string, 0)
+		}
+	} else {
+		r.Tags = make([]string, 0)
+	}
 }
 
 type DeletePubEventRequest struct {
