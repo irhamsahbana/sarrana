@@ -14,9 +14,10 @@ import (
 
 func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.LoginResult, error) {
 	var (
-		user = domain.User{}
-		role = domain.Role{}
-		res  = domain.LoginResult{}
+		user   = domain.User{}
+		detail = domain.UserDetail{}
+		role   = domain.Role{}
+		res    = domain.LoginResult{}
 	)
 
 	query := `
@@ -53,6 +54,23 @@ func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.Log
 
 	query = `
 		SELECT
+			profile_picture_url
+		FROM
+			user_details
+		WHERE
+			user_id = $1
+	`
+
+	err = r.db.GetContext(ctx, &detail, query, user.Id)
+	if err != nil {
+		if err != sql.ErrNoRows {
+			log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Login Error while executing query")
+			return res, err
+		}
+	}
+
+	query = `
+		SELECT
 			name
 		FROM
 			roles
@@ -82,6 +100,7 @@ func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.Log
 	}
 
 	res.User = user
+	res.Detail = detail
 	res.Role = role
 
 	return res, nil

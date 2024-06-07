@@ -76,8 +76,9 @@ type MeResult struct {
 }
 
 type LoginResult struct {
-	User User
-	Role Role
+	User   User
+	Detail UserDetail
+	Role   Role
 }
 
 type UploadFileResult struct {

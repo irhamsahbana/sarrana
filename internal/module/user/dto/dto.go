@@ -41,6 +41,7 @@ type LoginResponse struct {
 	Fname           string     `json:"first_name"`
 	Lname           string     `json:"last_name"`
 	Email           string     `json:"email"`
+	ProfilePicURL   *string    `json:"profile_picture_url"`
 	EmailVerifiedAt *time.Time `json:"email_verified_at"`
 	CreatedAt       time.Time  `json:"created_at"`
 }
@@ -70,6 +71,7 @@ type MeResponseClient struct {
 	City            *string    `json:"city"`
 	Province        *string    `json:"province"`
 	About           *string    `json:"about"`
+	ProfilePicURL   *string    `json:"profile_picture_url"`
 	CreatedAt       time.Time  `json:"created_at"`
 }
 
@@ -79,6 +81,7 @@ type MeResponseAdmin struct {
 	Lname           string     `json:"last_name"`
 	Email           string     `json:"email"`
 	EmailVerifiedAt *time.Time `json:"email_verified_at"`
+	ProfilePicURL   *string    `json:"profile_picture_url"`
 	CreatedAt       time.Time  `json:"created_at"`
 }
 

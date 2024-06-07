@@ -31,6 +31,7 @@ func (s *userService) Me(ctx context.Context, req *dto.MeRequest) (dto.MeRespons
 	response.Client.PhoneVerifiedAt = result.Detail.PhoneVerifiedAt
 	response.Client.Subscribe = result.Detail.Subscribe
 	response.Client.About = result.Detail.About
+	response.Client.ProfilePicURL = result.Detail.ProfilePicURL
 	response.Client.EmailVerifiedAt = result.User.EmailVerifiedAt
 	response.Client.CreatedAt = result.User.CreatedAt
 
@@ -38,6 +39,7 @@ func (s *userService) Me(ctx context.Context, req *dto.MeRequest) (dto.MeRespons
 	response.Admin.Fname = result.User.Fname
 	response.Admin.Lname = result.User.Lname
 	response.Admin.Email = result.User.Email
+	response.Admin.ProfilePicURL = result.Detail.ProfilePicURL
 	response.Admin.EmailVerifiedAt = result.User.EmailVerifiedAt
 	response.Admin.CreatedAt = result.User.CreatedAt
 
