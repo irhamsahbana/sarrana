@@ -151,3 +151,33 @@ func (s *crownerService) ListEventInterests(ctx context.Context, req *dto.ListPu
 
 	return res, nil
 }
+
+func (s *crownerService) ListEventRsvps(ctx context.Context, req *dto.ListPubEventRsvpsRequest) (dto.ListPubEventRsvpsResponse, error) {
+	var (
+		res = dto.ListPubEventRsvpsResponse{}
+	)
+
+	res.Data = make([]dto.ListPubEventRsvps, 0)
+
+	result, err := s.repo.ListEventRsvps(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-ListEventRsvps failed to list event rsvps")
+		return res, err
+	}
+
+	for _, data := range result.Data {
+		res.Data = append(res.Data, dto.ListPubEventRsvps{
+			UserId: data.UserId,
+			Email:  data.Email,
+			Fname:  data.Fname,
+			Lname:  data.Lname,
+		})
+	}
+
+	res.Meta.Page = result.Page
+	res.Meta.Paginate = result.Paginate
+	res.Meta.TotalData = result.TotalData
+	res.Meta.TotalPage = result.TotalPage
+
+	return res, nil
+}

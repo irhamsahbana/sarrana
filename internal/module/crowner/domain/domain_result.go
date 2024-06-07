@@ -68,10 +68,10 @@ type UploadFileResult struct {
 type EventInterestResult struct {
 	Data []EventInterestResultList
 
-	TotalData int
-	TotalPage int
 	Page      int
 	Paginate  int
+	TotalData int
+	TotalPage int
 }
 
 func (e *EventInterestResult) CountTotalPage() {
@@ -95,26 +95,30 @@ type EventInterestResultList struct {
 }
 
 type EventRsvpResult struct {
-	Data []struct {
-		UserId string `db:"user_id"`
-		Email  string `db:"email"`
-		Fname  string `db:"first_name"`
-		Lname  string `db:"last_name"`
-	}
+	Data []EventRsvpResultList
 
-	TotalData int `db:"total_data"`
+	Page      int
+	Paginate  int
+	TotalData int
 	TotalPage int
 }
 
-func (e *EventRsvpResult) CountTotalPage(paginate int) {
-	if paginate == 0 {
-		paginate = 1
+func (e *EventRsvpResult) CountTotalPage() {
+	if e.Paginate == 0 {
+		e.Paginate = 1
 	}
 
-	totalPage := e.TotalData / paginate
-	if e.TotalData%paginate != 0 {
+	totalPage := e.TotalData / e.Paginate
+	if e.TotalData%e.Paginate != 0 {
 		totalPage++
 	}
 
 	e.TotalPage = totalPage
+}
+
+type EventRsvpResultList struct {
+	UserId string `db:"user_id"`
+	Email  string `db:"email"`
+	Fname  string `db:"first_name"`
+	Lname  string `db:"last_name"`
 }
