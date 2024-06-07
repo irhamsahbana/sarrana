@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS crowners_event_listings (
   interest_counter INT NOT NULL DEFAULT 0,
   price DECIMAL(19, 4) NOT NULL DEFAULT 0,
 
-  FOREIGN KEY (crowner_id) REFERENCES crowners(id),
+  FOREIGN KEY (crowner_id) REFERENCES crowners(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(id),
   FOREIGN KEY (community_id) REFERENCES crowners(id),
   FOREIGN KEY (timezone_id) REFERENCES timezones(id)

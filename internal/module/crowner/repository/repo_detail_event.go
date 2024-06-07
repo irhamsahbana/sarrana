@@ -20,7 +20,7 @@ func (r *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailPubEventRe
 			cr.id, cr.title, cr.city_id, ci.state_id AS province_id, cr.user_id, ci.name as city, st.name as province, u.first_name, u.last_name,
 			cr.address, cr.latitude, cr.longitude, cr.about, cr.acceptance_status,
 			cr.is_visible, cr.image_url, cr.image_filename, cr.created_at, cr.updated_at,
-			ce.date_time, ce.timezone_id, CONCAT( tz.label, ' ', '(', tz.gmt_offset, ')') as timezone, ce.rsvp_counter, ce.interest_counter, ce.price,
+			ce.date_time, ce.timezone_id, tz.tz_identifier, tz.gmt_offset, ce.rsvp_counter, ce.interest_counter, ce.price,
 			cc.id as community_id, cc.title as community_name
 		FROM
 			crowners cr

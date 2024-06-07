@@ -60,6 +60,9 @@ func NewValidator() *Validator {
 	if err := v.RegisterValidation("exist", isExist); err != nil {
 		log.Fatal().Err(err).Msg("Error while registering exist validator")
 	}
+	if err := v.RegisterValidation("unique_in_slice", isUniqueInSlice); err != nil {
+		log.Fatal().Err(err).Msg("Error while registering unique validator")
+	}
 
 	validatorCustom.validator = v
 	// validatorCustom.trans = trans
@@ -139,5 +142,26 @@ func isExist(fl validator.FieldLevel) bool {
 
 	result = nil
 
+	return true
+}
+
+func isUniqueInSlice(fl validator.FieldLevel) bool {
+	// Get the slice from the FieldLevel interface
+	val := fl.Field()
+
+	// Ensure the field is a slice
+	if val.Kind() != reflect.Slice {
+		return false
+	}
+
+	// Use a map to check for duplicates
+	elements := make(map[interface{}]bool)
+	for i := 0; i < val.Len(); i++ {
+		elem := val.Index(i).Interface()
+		if _, found := elements[elem]; found {
+			return false // Duplicate found
+		}
+		elements[elem] = true
+	}
 	return true
 }

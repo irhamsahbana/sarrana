@@ -47,7 +47,8 @@ type DetailEventResult struct {
 	UpdatedAt        time.Time `db:"updated_at"`
 	DateTime         time.Time `db:"date_time"`
 	TimezoneId       string    `db:"timezone_id"`
-	Timezone         string    `db:"timezone"`
+	TzId             string    `db:"tz_identifier"`
+	GmtOffset        string    `db:"gmt_offset"`
 	RsvpCounter      int       `db:"rsvp_counter"`
 	InterestCounter  int       `db:"interest_counter"`
 	Price            float64   `db:"price"`

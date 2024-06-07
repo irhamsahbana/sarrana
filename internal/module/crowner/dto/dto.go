@@ -25,7 +25,7 @@ type CreatePubEventRequest struct {
 	Price      float64 `form:"price"`
 	TagsJSON   string  `form:"tags" validate:"json"`
 
-	Tags []string `json:"tags" validate:"min=3,dive,ulid,exist=tags.id"`
+	Tags []string `json:"tags" validate:"min=3,unique_in_slice,dive,ulid,exist=tags.id"`
 
 	ImgUrl      *string
 	ImgFilename *string
@@ -118,7 +118,8 @@ type DetailPubEventResponse struct {
 	UpdatedAt      string  `json:"updated_at"`
 
 	TimezoneId  string `json:"timezone_id"`
-	Timezone    string `json:"timezone"`
+	TzId        string `json:"tz_identifier"`
+	GmtOffset   string `json:"gmt_offset"`
 	Datetime    string `json:"datetime"`
 	RsvpCounter int    `json:"rsvp_counter"`
 	IntCounter  int    `json:"interest_counter"`

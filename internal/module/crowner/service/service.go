@@ -84,7 +84,8 @@ func (s *crownerService) DetailEvent(ctx context.Context, req *dto.DetailPubEven
 		UpdatedAt:      result.UpdatedAt.Format(time.RFC3339),
 
 		TimezoneId:  result.TimezoneId,
-		Timezone:    result.Timezone,
+		TzId:        result.TzId,
+		GmtOffset:   result.GmtOffset,
 		Datetime:    result.DateTime.Format(time.RFC3339),
 		RsvpCounter: result.RsvpCounter,
 		IntCounter:  result.InterestCounter,
