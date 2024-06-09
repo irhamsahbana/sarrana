@@ -62,8 +62,8 @@ func errorValidationHandler[T any](err error, payload *T) (int, map[string][]str
 			message = fmt.Sprintf("%s must be at least 12 characters and contain at least one uppercase letter, one lowercase letter, and one number.", fieldInMsg)
 		case "exist":
 			message = "resource is not exist."
-		case "date":
-			message = fmt.Sprintf("%s is not a valid date format (Y-m-d).", fieldInMsg)
+		case "datetime":
+			message = fmt.Sprintf("%s is not a valid datetime format (Ex: %s).", fieldInMsg, err.Param())
 		case "ulid":
 			message = fmt.Sprintf("%s is not a valid ULID.", fieldInMsg)
 		case "min":

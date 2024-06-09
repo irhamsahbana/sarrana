@@ -86,7 +86,40 @@ func (h *Crowner) createEvent(c *fiber.Ctx) error {
 }
 
 func (h *Crowner) listEvents(c *fiber.Ctx) error {
-	return nil
+	var (
+		req    = dto.ListPubEventRequest{}
+		ctx    = c.Context()
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+		l      = locals.GetLocals(c)
+	)
+
+	if err := c.QueryParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::Crowner-listEvents failed to parse query params")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+	req.SetDefaults()
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-listEvents failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if code, errs := req.CustomValidation(); errs != nil {
+		log.Warn().Any("payload", req).Msg("handler::Crowner-listEvents failed custom validation")
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	res, err := h.service.ListPubEvents(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(res, ""))
 }
 
 func (h *Crowner) getEvent(c *fiber.Ctx) error {

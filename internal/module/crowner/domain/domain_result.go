@@ -25,22 +25,30 @@ func (p *PubEventsResult) CountTotalPage() {
 	}
 
 	p.TotalPage = totalPage
+	if p.TotalPage == 0 {
+		p.TotalPage = 1
+	}
 }
 
 type PubEventResultList struct {
-	Id               string    `db:"id"`
-	CommunityId      *string   `db:"community_id"`
-	CommunityName    *string   `db:"community_name"`
-	Title            string    `db:"title"`
-	City             string    `db:"city"`
-	Province         string    `db:"province"`
-	AcceptanceStatus string    `db:"acceptance_status"`
-	IsVisible        bool      `db:"is_visible"`
-	Datetime         time.Time `db:"date_time"`
-	Price            float64   `db:"price"`
-	ImageUrl         *string   `db:"image_url"`
-	CreatedAt        time.Time `db:"created_at"`
-	UpdatedAt        time.Time `db:"updated_at"`
+	Id             string    `db:"id"`
+	CityId         string    `db:"city_id"`
+	ProvinceId     string    `db:"province_id"`
+	TimezoneId     string    `db:"timezone_id"`
+	CommunityId    *string   `db:"community_id"`
+	City           string    `db:"city"`
+	Province       string    `db:"province"`
+	TzId           string    `db:"tz_identifier"`
+	GmtOffset      string    `db:"gmt_offset"`
+	CommunityName  *string   `db:"community_name"`
+	Title          string    `db:"title"`
+	AcceptanceStat int       `db:"acceptance_status"`
+	IsVisible      bool      `db:"is_visible"`
+	Datetime       time.Time `db:"date_time"`
+	Price          float64   `db:"price"`
+	ImgUrl         *string   `db:"image_url"`
+	CreatedAt      time.Time `db:"created_at"`
+	UpdatedAt      time.Time `db:"updated_at"`
 }
 
 type CreatePubEventResult struct {
@@ -113,6 +121,9 @@ func (e *EventInterestResult) CountTotalPage() {
 	}
 
 	e.TotalPage = totalPage
+	if e.TotalPage == 0 {
+		e.TotalPage = 1
+	}
 }
 
 type EventInterestResultList struct {
@@ -145,6 +156,9 @@ func (e *EventRsvpResult) CountTotalPage() {
 	}
 
 	e.TotalPage = totalPage
+	if e.TotalPage == 0 {
+		e.TotalPage = 1
+	}
 }
 
 type EventRsvpResultList struct {

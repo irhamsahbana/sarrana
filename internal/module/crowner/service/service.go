@@ -45,7 +45,56 @@ func (s *crownerService) CreatePubEvent(ctx context.Context, req *dto.CreatePubE
 }
 
 func (s *crownerService) ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) (dto.ListPubEventResponse, error) {
-	panic("TODO: Implement")
+	var (
+		res = dto.ListPubEventResponse{}
+	)
+
+	res.Data = make([]dto.ListPubEvent, 0)
+
+	result, err := s.repo.ListPubEvents(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-ListPubEvents failed to list pub events")
+		return res, err
+	}
+
+	for _, data := range result.Data {
+		var price string
+
+		if data.Price == 0 {
+			price = "Free event"
+		} else {
+			price = fmt.Sprintf("$%.2f", data.Price)
+		}
+
+		res.Data = append(res.Data, dto.ListPubEvent{
+			Id:             data.Id,
+			Title:          data.Title,
+			CityId:         data.CityId,
+			ProvinceId:     data.ProvinceId,
+			TimezoneId:     data.TimezoneId,
+			CommunityId:    data.CommunityId,
+			City:           data.City,
+			Province:       data.Province,
+			TzId:           data.TzId,
+			GmtOffset:      data.GmtOffset,
+			CommunityName:  data.CommunityName,
+			AcceptanceStat: domain.AcceptanceStatusString(data.AcceptanceStat),
+			Datetime:       data.Datetime,
+			IsVisible:      data.IsVisible,
+			ImgUrl:         data.ImgUrl,
+			CreatedAt:      data.CreatedAt,
+			UpdatedAt:      data.UpdatedAt,
+			Price:          price,
+		})
+	}
+
+	res.Meta.Page = result.Page
+	res.Meta.Paginate = result.Paginate
+	res.Meta.TotalData = result.TotalData
+	res.Meta.TotalPage = result.TotalPage
+
+	return res, nil
+
 }
 
 func (s *crownerService) DetailEvent(ctx context.Context, req *dto.DetailPubEventRequest) (dto.DetailPubEventResponse, error) {
