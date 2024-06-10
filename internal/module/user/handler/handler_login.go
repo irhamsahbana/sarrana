@@ -74,15 +74,10 @@ func (h *User) loginWithGoogle(c *fiber.Ctx) error {
 
 func (h *User) loginWithGoogleCallback(c *fiber.Ctx) error {
 	var (
-		req   = &dto.LoginSocialRequest{}
-		state = c.Query("state")
-		code  = c.Query("code")
-		ctx   = c.Context()
+		req  = &dto.LoginSocialRequest{}
+		code = c.Query("code")
+		ctx  = c.Context()
 	)
-
-	if state == "" || code == "" {
-		return c.Status(fiber.StatusBadRequest).JSON(response.Error("Invalid state or code"))
-	}
 
 	token, err := googleOauthConfig.Exchange(ctx, code)
 	if err != nil {
