@@ -65,7 +65,11 @@ func (h *User) loginWithGoogle(c *fiber.Ctx) error {
 
 	url := googleOauthConfig.AuthCodeURL(from)
 
-	return c.Redirect(url, fiber.StatusTemporaryRedirect)
+	data := map[string]string{
+		"url": url,
+	}
+
+	return c.Status(fiber.StatusOK).JSON(response.Success(data, ""))
 }
 
 func (h *User) loginWithGoogleCallback(c *fiber.Ctx) error {
