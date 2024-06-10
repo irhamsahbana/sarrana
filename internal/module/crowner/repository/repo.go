@@ -110,7 +110,7 @@ func (r *crownerRepo) ListPubEvents(ctx context.Context, req *dto.ListPubEventRe
 
 		// if community_id is not null, then check if the user_id is the same as the community_id
 		// if community_id is null, then check if the user_id is the same as the crowners user_id
-		query += ` AND (CASE WHEN ce.community_id IS NULL THEN c.user_id = :user_id ELSE ce.community_id = :user_id END)`
+		query += ` AND (CASE WHEN ce.community_id IS NULL THEN c.user_id = :user_id ELSE co.user_id = :user_id END)`
 		arg["user_id"] = req.UserId
 	}
 
