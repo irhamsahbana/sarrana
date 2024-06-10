@@ -6,8 +6,10 @@ import (
 
 type ListPubEventRequest struct {
 	UserId string
+	Role   string
 
 	TimezoneId    string `query:"timezone_id" validate:"omitempty,ulid,exist=timezones.id"`
+	CommunityId   string `query:"community_id" validate:"omitempty,ulid,exist=crowners.id"`
 	Title         string `query:"title" validate:"omitempty,max=255"`
 	EventSchedule string `query:"event_schedule" validate:"required,oneof=upcoming past all"`
 	StartDate     string `query:"start_date" validate:"omitempty,datetime=2006-01-02"`

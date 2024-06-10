@@ -100,6 +100,7 @@ func (h *Crowner) listEvents(c *fiber.Ctx) error {
 	}
 
 	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
 	req.SetDefaults()
 
 	if err := v.Validate(&req); err != nil {
