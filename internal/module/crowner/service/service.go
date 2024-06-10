@@ -117,11 +117,13 @@ func (s *crownerService) DetailEvent(ctx context.Context, req *dto.DetailPubEven
 
 	res = dto.DetailPubEventResponse{
 		Id:             result.Id,
-		Title:          result.Title,
 		CityId:         result.CityId,
 		ProvinceId:     result.ProvinceId,
+		CommunityId:    result.CommunityId,
+		Title:          result.Title,
 		City:           result.City,
 		Province:       result.Province,
+		CommunityName:  result.CommunityName,
 		Address:        result.Address,
 		Lat:            result.Latitude,
 		Long:           result.Longitude,
