@@ -34,7 +34,11 @@ func (h *Crowner) Register(router fiber.Router) {
 	crowner := router.Group("/crowner")
 	publisher := crowner.Group("/user-publisher")
 
-	publisher.Post("/events", m.AuthBearer, h.createEvent)
+	publisher.Post("/events",
+		m.AuthBearer,
+		m.AuthRole([]string{"client"}),
+		h.createEvent,
+	)
 	publisher.Get("/events", m.AuthBearer, h.listEvents)
 	publisher.Get("/events/:id", m.AuthBearer, h.getEvent)
 	publisher.Get("/events/:id/rsvps", m.AuthBearer, h.getEventRsvps)
