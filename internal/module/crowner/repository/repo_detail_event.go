@@ -72,19 +72,13 @@ func (r *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailPubEventRe
 		// then can't see this crowner if this crowner is not visible and not accepted
 		// if client that login is have this crowner,
 		// then can see this crowner even if this crowner is not visible and not accepted
-
 		query += `
 		AND (
 			1 = (
 				CASE
-					WHEN cr.user_id != :user_id THEN
-						CASE
-							WHEN
-								cr.acceptance_status = 2 AND cr.is_visible = TRUE THEN 1
-							ELSE 0
-						END
-					ELSE
-						1
+					WHEN cr.user_id = :user_id THEN 1
+					WHEN cr.user_id != :user_id AND cr.is_visible = TRUE AND cr.acceptance_status = 2 THEN 1
+					ELSE 0
 				END
 			)
 		)`

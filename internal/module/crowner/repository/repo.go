@@ -106,11 +106,19 @@ func (r *crownerRepo) ListPubEvents(ctx context.Context, req *dto.ListPubEventRe
 	}
 
 	if req.Role != "admin" && req.Role != "superadmin" { // if not admin or superadmin
-		query += ` AND c.user_id = :user_id`
-
-		// if community_id is not null, then check if the user_id is the same as the community_id
-		// if community_id is null, then check if the user_id is the same as the crowners user_id
-		query += ` AND (CASE WHEN ce.community_id IS NULL THEN c.user_id = :user_id ELSE co.user_id = :user_id END)`
+		// this query is for client
+		// if user is not admin, then user_id is required (user role is client)
+		// if client that login is not have this crowner,
+		// then can't see this crowner if this crowner is not visible and not accepted
+		// if client that login is have this crowner,
+		// then can see this crowner if this crowner even if this crowner is not visible and not accepted
+		query += ` AND 1 = (
+			CASE
+				WHEN c.user_id = :user_id THEN 1
+				WHEN c.user_id != :user_id AND c.is_visible = TRUE AND c.acceptance_status = 2 THEN 1
+				ELSE 0
+			END
+		)`
 		arg["user_id"] = req.UserId
 	}
 
