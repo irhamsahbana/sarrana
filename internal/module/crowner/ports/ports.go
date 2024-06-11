@@ -19,4 +19,7 @@ type CrownerService interface {
 	CreatePubEvent(ctx context.Context, req *dto.CreatePubEventRequest) error
 	ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) ([]dto.ListPubEventResponse, error)
 	DetailEvent(ctx context.Context, req *dto.DetailPubEventRequest) (dto.DetailPubEventResponse, error)
+
+	//admin-management
+	// ListManagementEvents(ctx context.Context, req *dto.ListPubEventRequest) ([]dto.ListManagementEventResponse, error)
 }

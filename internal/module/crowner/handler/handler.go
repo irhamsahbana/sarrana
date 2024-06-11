@@ -33,6 +33,7 @@ func NewCrownerHandler() *Crowner {
 func (h *Crowner) Register(router fiber.Router) {
 	crowner := router.Group("/crowner")
 	publisher := crowner.Group("/user-publisher")
+	admin := crowner.Group("/admin-management")
 
 	publisher.Post("/events", m.AuthBearer, h.createEvent)
 	publisher.Get("/events", m.AuthBearer, h.listEvents)
@@ -41,6 +42,8 @@ func (h *Crowner) Register(router fiber.Router) {
 	publisher.Get("/events/:id/interests", m.AuthBearer, h.getEventInterests)
 	publisher.Patch("/events/:id", m.AuthBearer, h.updateEvent)
 	publisher.Delete("/events/:id", m.AuthBearer, h.deleteEvent)
+
+	admin.Get("/events/:id", m.AuthBearer, h.getEvent)
 }
 
 func (h *Crowner) createEvent(c *fiber.Ctx) error {
