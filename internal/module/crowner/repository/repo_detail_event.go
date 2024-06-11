@@ -13,15 +13,39 @@ import (
 func (r *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailPubEventRequest) (domain.DetailEventResult, error) {
 	var (
 		res domain.DetailEventResult
+		arg = make(map[string]any)
 	)
 
 	query := `
 		SELECT
-			cr.id, cr.title, cr.city_id, ci.state_id AS province_id, cr.user_id, ci.name as city, st.name as province, u.first_name, u.last_name,
-			cr.address, cr.latitude, cr.longitude, cr.about, cr.acceptance_status,
-			cr.is_visible, cr.image_url, cr.image_filename, cr.created_at, cr.updated_at,
-			ce.date_time, ce.timezone_id, tz.tz_identifier, tz.gmt_offset, ce.rsvp_counter, ce.interest_counter, ce.price,
-			cc.id as community_id, cc.title as community_name
+			cr.id,
+			cr.title,
+			cr.city_id,
+			cr.address,
+			cr.latitude,
+			cr.user_id,
+			cr.longitude,
+			cr.about,
+			cr.acceptance_status,
+			cr.is_visible,
+			cr.image_url,
+			cr.image_filename,
+			cr.created_at,
+			cr.updated_at,
+			ci.state_id AS province_id,
+			ci.name as city,
+			ce.date_time,
+			ce.timezone_id,
+			ce.rsvp_counter,
+			ce.interest_counter,
+			ce.price,
+			st.name as province,
+			u.first_name,
+			u.last_name,
+			tz.tz_identifier,
+			tz.gmt_offset,
+			cc.id as community_id,
+			cc.title as community_name
 		FROM
 			crowners cr
 		LEFT JOIN
@@ -37,24 +61,39 @@ func (r *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailPubEventRe
 		LEFT JOIN
 			timezones tz ON ce.timezone_id = tz.id
 		WHERE
-			cr.listing_type = 1 AND cr.id = :id
+			cr.listing_type = 1
+			AND cr.id = :id
 	`
+	arg["id"] = req.EventId
 
 	if req.Role != "admin" && req.Role != "superadmin" {
-		query += " AND cr.user_id = :user_id"
+		// if user is not admin, then user_id is required
+		// if user that login is not have this crowner,
+		// then can't see this crowner if this crowner is not visible and not accepted
+		// if user that login is have this crowner,
+		// then can see this crowner even if this crowner is not visible and not accepted
+
+		query += `
+		AND (
+			1 = (
+				CASE
+					WHEN cr.user_id != :user_id THEN
+						CASE
+							WHEN
+								cr.acceptance_status = 2 AND cr.is_visible = TRUE THEN 1
+							ELSE 0
+						END
+					ELSE
+						1
+				END
+			)
+		)`
+
+		arg["user_id"] = req.UserId
 	}
 
 	if !req.WithSoftDeleted {
 		query += " AND cr.deleted_at IS NULL"
-	}
-
-	type queryArgs struct {
-		Id     string `db:"id"`
-		UserId string `db:"user_id"`
-	}
-	arg := queryArgs{
-		Id:     req.EventId,
-		UserId: req.UserId,
 	}
 
 	nstmt, err := r.db.PrepareNamedContext(ctx, query)
