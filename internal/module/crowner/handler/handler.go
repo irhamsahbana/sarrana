@@ -165,6 +165,7 @@ func (h *Crowner) getEventInterests(c *fiber.Ctx) error {
 	)
 
 	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
 	req.EventId = c.Params("id")
 
 	if err := c.QueryParser(&req); err != nil {
@@ -199,6 +200,7 @@ func (h *Crowner) getEventRsvps(c *fiber.Ctx) error {
 	)
 
 	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
 	req.EventId = c.Params("id")
 
 	if err := c.QueryParser(&req); err != nil {

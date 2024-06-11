@@ -21,6 +21,7 @@ func (r *crownerRepo) ListEventInterests(ctx context.Context, req *dto.ListPubEv
 
 	var (
 		res = domain.EventInterestResult{}
+		arg = make(map[string]any)
 	)
 
 	res.Page = req.Page
@@ -42,22 +43,33 @@ func (r *crownerRepo) ListEventInterests(ctx context.Context, req *dto.ListPubEv
 		LEFT JOIN
 			crowners c ON c.id = ui.crowner_id
 		WHERE
-			ui.crowner_id = :crowner_id AND
-			c.user_id = :user_id
+			ui.crowner_id = :crowner_id
 	`
+	arg["crowner_id"] = req.EventId
+
+	if req.Role != "superadmin" && req.Role != "admin" {
+		// this query is only for client
+		// if client have this event(crowner), then they can see the interest even if the event is not visible and not accepted yet
+		// if client don't have this event(crowner), then they can only see the interest if the event is visible and accepted
+		query += `
+			AND 1 = (
+				CASE
+					WHEN c.user_id = :user_id THEN 1
+					WHEN c.user_id != :user_id AND c.is_visible = TRUE AND c.acceptance_status = 2 THEN 1
+					ELSE 0
+				END
+			)
+		`
+		arg["user_id"] = req.UserId
+	}
 
 	if !req.WithSoftDeleted {
 		query += " AND c.deleted_at IS NULL"
 	}
 
 	query += ` LIMIT :limit OFFSET :offset`
-
-	arg := map[string]any{
-		"crowner_id": req.EventId,
-		"user_id":    req.UserId,
-		"limit":      res.Paginate,
-		"offset":     (res.Page - 1) * res.Paginate,
-	}
+	arg["limit"] = res.Paginate
+	arg["offset"] = (res.Page - 1) * res.Paginate
 
 	nstmt, err := r.db.PrepareNamedContext(ctx, query)
 	if err != nil {
@@ -102,6 +114,7 @@ func (r *crownerRepo) ListEventRsvps(ctx context.Context, req *dto.ListPubEventR
 
 	var (
 		res = domain.EventRsvpResult{}
+		arg = make(map[string]any)
 	)
 
 	res.Page = req.Page
@@ -125,22 +138,33 @@ func (r *crownerRepo) ListEventRsvps(ctx context.Context, req *dto.ListPubEventR
 		LEFT JOIN
 			users u ON u.id = er.user_id
 		WHERE
-			c.id = :crowner_id AND
-			c.user_id = :user_id
+			c.id = :crowner_id
 	`
+	arg["crowner_id"] = req.EventId
+
+	if req.Role != "superadmin" && req.Role != "admin" {
+		// this query is only for client
+		// if client have this event(crowner), then they can see the rsvp even if the event is not visible and not accepted yet
+		// if client don't have this event(crowner), then they can only see the rsvp if the event is visible and accepted
+		query += `
+			AND 1 = (
+				CASE
+					WHEN c.user_id = :user_id THEN 1
+					WHEN c.user_id != :user_id AND c.is_visible = TRUE AND c.acceptance_status = 2 THEN 1
+					ELSE 0
+				END
+			)
+		`
+		arg["user_id"] = req.UserId
+	}
 
 	if !req.WithSoftDeleted {
 		query += " AND c.deleted_at IS NULL"
 	}
 
 	query += ` LIMIT :limit OFFSET :offset`
-
-	arg := map[string]any{
-		"crowner_id": req.EventId,
-		"user_id":    req.UserId,
-		"limit":      res.Paginate,
-		"offset":     (res.Page - 1) * res.Paginate,
-	}
+	arg["limit"] = res.Paginate
+	arg["offset"] = (res.Page - 1) * res.Paginate
 
 	nstmt, err := r.db.PrepareNamedContext(ctx, query)
 	if err != nil {
