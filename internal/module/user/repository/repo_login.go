@@ -108,9 +108,10 @@ func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.Log
 
 func (r *userRepo) LoginWithSocial(ctx context.Context, req *dto.LoginSocialRequest) (domain.LoginResult, error) {
 	var (
-		user = domain.User{}
-		role = domain.Role{}
-		res  = domain.LoginResult{}
+		user   = domain.User{}
+		detail = domain.UserDetail{}
+		role   = domain.Role{}
+		res    = domain.LoginResult{}
 	)
 
 	// start transaction
@@ -238,8 +239,26 @@ func (r *userRepo) LoginWithSocial(ctx context.Context, req *dto.LoginSocialRequ
 		return res, err
 	}
 
+	query = `
+		SELECT
+			profile_picture_url
+		FROM
+			user_details
+		WHERE
+			user_id = $1
+	`
+
+	err = tx.GetContext(ctx, &detail, query, user.Id)
+	if err != nil {
+		if err != sql.ErrNoRows {
+			log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-LoginWithSocial Error while executing query")
+			return res, err
+		}
+	}
+
 	res.User = user
 	res.Role = role
+	res.Detail = detail
 
 	err = tx.Commit()
 	if err != nil {

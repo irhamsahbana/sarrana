@@ -84,6 +84,7 @@ func (s *userService) LoginWithSocial(ctx context.Context, req *dto.LoginSocialR
 	response.Lname = result.User.Lname
 	response.Email = result.User.Email
 	response.EmailVerifiedAt = result.User.EmailVerifiedAt
+	response.ProfilePicURL = result.Detail.ProfilePicURL
 	response.CreatedAt = result.User.CreatedAt
 
 	return response, nil

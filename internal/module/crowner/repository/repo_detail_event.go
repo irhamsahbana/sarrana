@@ -67,10 +67,10 @@ func (r *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailPubEventRe
 	arg["id"] = req.EventId
 
 	if req.Role != "admin" && req.Role != "superadmin" {
-		// if user is not admin, then user_id is required
-		// if user that login is not have this crowner,
+		// if user is not admin, then user_id is required (user role is client)
+		// if client that login is not have this crowner,
 		// then can't see this crowner if this crowner is not visible and not accepted
-		// if user that login is have this crowner,
+		// if client that login is have this crowner,
 		// then can see this crowner even if this crowner is not visible and not accepted
 
 		query += `
