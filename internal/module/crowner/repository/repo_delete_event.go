@@ -8,14 +8,25 @@ import (
 )
 
 func (r *crownerRepo) DeleteEvent(ctx context.Context, req *dto.DeletePubEventRequest) error {
+	var (
+		arg = make(map[string]any)
+	)
+
 	query := `
 		UPDATE
 			crowners
 		SET
 			deleted_at = NOW()
 		WHERE
-			id = :id AND user_id = :user_id AND deleted_at IS NULL
+			id = :id
+			AND deleted_at IS NULL
 	`
+	arg["id"] = req.EventId
+
+	if req.Role != "superadmin" && req.Role != "admin" {
+		query += "AND user_id = :user_id"
+		arg["user_id"] = req.UserId
+	}
 
 	nstmt, err := r.db.PrepareNamedContext(ctx, query)
 	if err != nil {
@@ -23,11 +34,6 @@ func (r *crownerRepo) DeleteEvent(ctx context.Context, req *dto.DeletePubEventRe
 		return err
 	}
 	defer nstmt.Close()
-
-	arg := map[string]any{
-		"id":      req.EventId,
-		"user_id": req.UserId,
-	}
 
 	_, err = nstmt.ExecContext(ctx, arg)
 	if err != nil {

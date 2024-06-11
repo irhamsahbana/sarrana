@@ -247,6 +247,7 @@ func (h *Crowner) updateEvent(c *fiber.Ctx) error {
 
 	req.Image = file
 	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
 	req.EventId = c.Params("id")
 	req.SetDefaults()
 
@@ -274,6 +275,7 @@ func (h *Crowner) updateEventVisibility(c *fiber.Ctx) error {
 	)
 
 	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
 	req.EventId = c.Params("id")
 
 	if err := c.BodyParser(&req); err != nil {
@@ -306,6 +308,7 @@ func (h *Crowner) deleteEvent(c *fiber.Ctx) error {
 
 	req.EventId = c.Params("id")
 	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
 
 	if err := v.Validate(&req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-deleteEvent failed to validate request")

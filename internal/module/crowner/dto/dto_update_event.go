@@ -9,6 +9,7 @@ import (
 
 type UpdatePubEventRequest struct {
 	UserId string
+	Role   string
 
 	EventId string                `params:"id" validate:"required,ulid,exist=crowners.id"`
 	CityId  string                `form:"city_id" validate:"required,ulid,exist=cities.id"`

@@ -9,6 +9,10 @@ import (
 )
 
 func (r *crownerRepo) UpdateEventVisibility(ctx context.Context, req *dto.UpdatePubEventVisibilityRequest) error {
+	var (
+		arg = make(map[string]any)
+	)
+
 	query := `
 		UPDATE
 			crowners
@@ -16,8 +20,16 @@ func (r *crownerRepo) UpdateEventVisibility(ctx context.Context, req *dto.Update
 			is_visible = :is_visible,
 			updated_at = NOW()
 		WHERE
-			id = :id AND user_id = :user_id AND deleted_at IS NULL
+			id = :id
+			AND deleted_at IS NULL
 	`
+	arg["id"] = req.EventId
+	arg["is_visible"] = req.Visibility
+
+	if req.Role != "superadmin" && req.Role != "admin" {
+		query += "AND user_id = :user_id"
+		arg["user_id"] = req.UserId
+	}
 
 	nstmt, err := r.db.PrepareNamedContext(ctx, query)
 	if err != nil {
@@ -25,12 +37,6 @@ func (r *crownerRepo) UpdateEventVisibility(ctx context.Context, req *dto.Update
 		return err
 	}
 	defer nstmt.Close()
-
-	arg := map[string]any{
-		"id":         req.EventId,
-		"user_id":    req.UserId,
-		"is_visible": req.Visibility,
-	}
 
 	_, err = nstmt.ExecContext(ctx, arg)
 	if err != nil {
@@ -42,22 +48,15 @@ func (r *crownerRepo) UpdateEventVisibility(ctx context.Context, req *dto.Update
 }
 
 func (r *crownerRepo) UpdatePubEvent(ctx context.Context, req *dto.UpdatePubEventRequest) error {
+	var (
+		arg = make(map[string]any)
+	)
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
 		log.Error().Err(err).Msg("repository::crownerRepo-UpdatePubEvent failed to begin transaction")
 		return err
 	}
 	defer tx.Rollback()
-
-	arg := map[string]any{
-		"id":        req.EventId,
-		"user_id":   req.UserId,
-		"title":     req.Title,
-		"address":   req.Address,
-		"latitude":  req.Lat,
-		"longitude": req.Long,
-		"about":     req.About,
-	}
 
 	query := `
 		UPDATE
@@ -70,6 +69,11 @@ func (r *crownerRepo) UpdatePubEvent(ctx context.Context, req *dto.UpdatePubEven
 			about = :about,
 			updated_at = NOW()
 	`
+	arg["title"] = req.Title
+	arg["address"] = req.Address
+	arg["latitude"] = req.Lat
+	arg["longitude"] = req.Long
+	arg["about"] = req.About
 
 	if req.ImgUrl != nil && req.ImgFilename != nil {
 		query += `, image_url = :image_url, image_filename = :image_filename`
@@ -80,8 +84,15 @@ func (r *crownerRepo) UpdatePubEvent(ctx context.Context, req *dto.UpdatePubEven
 
 	query += `
 		WHERE
-			id = :id AND user_id = :user_id AND deleted_at IS NULL
+			id = :id
+			AND deleted_at IS NULL
 	`
+	arg["id"] = req.EventId
+
+	if req.Role != "superadmin" && req.Role != "admin" {
+		query += "AND user_id = :user_id"
+		arg["user_id"] = req.UserId
+	}
 
 	nstmt, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {
