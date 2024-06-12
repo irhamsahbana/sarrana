@@ -148,14 +148,16 @@ func (r *crownerRepo) UpdatePubEvent(ctx context.Context, req *dto.UpdatePubEven
 	DELETE FROM crowners_tags
 	USING crowners
 	WHERE
-		crowners_tags.crowner_id = crowners.id AND
-		crowners_tags.crowner_id = :crowner_id AND
-		crowners.user_id = :user_id;
+		crowners_tags.crowner_id = crowners.id
+		AND crowners_tags.crowner_id = :crowner_id
 	`
-
 	arg = map[string]any{
 		"crowner_id": req.EventId,
-		"user_id":    req.UserId,
+	}
+
+	if req.Role != "superadmin" && req.Role != "admin" {
+		query += "AND crowners.user_id = :user_id"
+		arg["user_id"] = req.UserId
 	}
 
 	nstmt3, err := tx.PrepareNamedContext(ctx, query)

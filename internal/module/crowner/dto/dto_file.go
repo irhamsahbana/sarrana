@@ -29,31 +29,3 @@ func (m *Meta) CountTotalPage() int {
 
 	return totalPage
 }
-
-type PubEventInterestResponse struct {
-	Data []struct {
-		UserId string `json:"user_id"`
-		Email  string `json:"email"`
-		Fname  string `json:"first_name"`
-		Lname  string `json:"last_name"`
-	} `json:"data"`
-
-	Meta Meta `json:"meta"`
-}
-
-type PubEventRsvpRequest struct {
-	UserId string
-
-	EventId string `params:"id" validate:"required,ulid,exist=crowners.id"`
-}
-
-type PubEventRsvpResponse struct {
-	Data struct {
-		UserId string `json:"user_id"`
-		Email  string `json:"email"`
-		Fname  string `json:"first_name"`
-		Lname  string `json:"last_name"`
-	} `json:"data"`
-
-	Meta Meta `json:"meta"`
-}
