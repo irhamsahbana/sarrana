@@ -1,6 +1,7 @@
 package service
 
 import (
+	"codebase-app/internal/module/crowner/domain"
 	"codebase-app/internal/module/crowner/dto"
 	"context"
 
@@ -95,22 +96,43 @@ func (c *crownerService) DetailCommunity(ctx context.Context, req *dto.DetailCom
 }
 
 func (c *crownerService) ListCommunities(ctx context.Context, req *dto.ListCommunityRequest) (dto.ListCommunityResponse, error) {
-	panic("TODO: Implement")
 	var (
 		res = dto.ListCommunityResponse{}
 	)
 
-	_, err := c.repo.ListCommunities(ctx, req)
+	res.Data = make([]dto.ListCommunity, 0)
+
+	result, err := c.repo.ListCommunities(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-ListCommunities failed to list communities")
-		return dto.ListCommunityResponse{}, err
+		return res, err
 	}
+
+	for _, item := range result.Data {
+		res.Data = append(res.Data, dto.ListCommunity{
+			Id:             item.Id,
+			CityId:         item.CityId,
+			ProvinceId:     item.ProvinceId,
+			Title:          item.Title,
+			City:           item.City,
+			Province:       item.Province,
+			AcceptanceStat: domain.AcceptanceStatusString(int(item.AcceptanceStat)),
+			IsVisible:      item.IsVisible,
+			ImgUrl:         item.ImgUrl,
+			CreatedAt:      item.CreatedAt,
+			UpdatedAt:      item.UpdatedAt,
+		})
+	}
+
+	res.Meta.TotalData = result.TotalData
+	res.Meta.Paginate = result.Paginate
+	res.Meta.Page = result.Page
+	res.Meta.TotalPage = result.TotalPage
 
 	return res, nil
 }
 
 func (c *crownerService) ListCommunityFollowers(ctx context.Context, req *dto.ListCommunityFollowersRequest) (dto.ListCommunityFollowersResponse, error) {
-	panic("TODO: Implement")
 	var (
 		res = dto.ListCommunityFollowersResponse{}
 	)

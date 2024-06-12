@@ -77,7 +77,7 @@ func (r *crownerRepo) ListEvents(ctx context.Context, req *dto.ListEventRequest)
 		LEFT JOIN
 			crowners co ON co.id = ce.community_id
 		WHERE
-			1 = 1
+			c.listing_type = 1
 	`
 
 	if req.EventType != "" {

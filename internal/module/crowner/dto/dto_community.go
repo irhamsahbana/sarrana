@@ -80,6 +80,8 @@ type ListCommunityRequest struct {
 	SortBy   string `query:"sort_by" validate:"required,oneof=title created_at"`
 	Page     int    `query:"page" validate:"required,min=1"`
 	Paginate int    `query:"paginate" validate:"required,min=1,max=100"`
+
+	WithSoftDeleted bool
 }
 
 // SetDefaults set default values for the request.
@@ -103,7 +105,7 @@ func (r *ListCommunityRequest) SetDefaults() {
 }
 
 type ListCommunityResponse struct {
-	Data []ListCommunity `json:"data"`
+	Data []ListCommunity `json:"items"`
 	Meta Meta            `json:"meta"`
 }
 
@@ -116,7 +118,7 @@ type ListCommunity struct {
 	Province       string    `json:"province"`
 	AcceptanceStat string    `json:"acceptance_status"`
 	IsVisible      bool      `json:"is_visible"`
-	ImageUrl       *string   `json:"image_url"`
+	ImgUrl         *string   `json:"image_url"`
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
 }

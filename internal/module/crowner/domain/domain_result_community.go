@@ -41,9 +41,9 @@ type CommunityResultList struct {
 	Title          string    `db:"title"`
 	City           string    `db:"city"`
 	Province       string    `db:"province"`
-	AcceptanceStat string    `db:"acceptance_status"`
+	AcceptanceStat int64     `db:"acceptance_status"`
 	IsVisible      bool      `db:"is_visible"`
-	ImageUrl       *string   `db:"image_url"`
+	ImgUrl         *string   `db:"image_url"`
 	CreatedAt      time.Time `db:"created_at"`
 	UpdatedAt      time.Time `db:"updated_at"`
 }

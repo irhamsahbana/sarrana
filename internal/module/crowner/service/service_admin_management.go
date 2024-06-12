@@ -10,7 +10,7 @@ import (
 func (s *crownerService) UpdateAcceptanceStatus(ctx context.Context, req *dto.UpdateAcceptanceStatusRequest) error {
 	err := s.repo.UpdateAcceptanceStatus(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdateAcceptanceStatus failed to update event visibility")
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdateAcceptanceStatus failed to update event acceptance status")
 		return err
 	}
 
