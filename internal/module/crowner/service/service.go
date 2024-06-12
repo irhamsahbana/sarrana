@@ -29,8 +29,6 @@ func (s *crownerService) CreatePubEvent(ctx context.Context, req *dto.CreatePubE
 			return err
 		}
 
-		log.Debug().Any("uploadResult", uploadResult).Msg("service::crownerService-CreatePubEvent file uploaded successfully")
-
 		req.ImgUrl = &uploadResult.Url
 		req.ImgFilename = &uploadResult.Filename
 	}
@@ -167,7 +165,7 @@ func (s *crownerService) UpdatePubEvent(ctx context.Context, req *dto.UpdatePubE
 	if req.Image != nil {
 		detailReq := &dto.DetailPubEventRequest{
 			UserId:  req.UserId,
-			Role:    domain.RoleClient,
+			Role:    req.Role,
 			EventId: req.EventId,
 		}
 

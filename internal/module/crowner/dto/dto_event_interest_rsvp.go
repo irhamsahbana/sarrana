@@ -2,6 +2,7 @@ package dto
 
 type ListPubEventInterestRequest struct {
 	UserId string
+	Role   string
 
 	EventId string `params:"id" validate:"required,ulid,exist=crowners.id"` // crowners.id
 
@@ -47,6 +48,7 @@ type ListPubEventInterests struct {
 
 type ListPubEventRsvpsRequest struct {
 	UserId string
+	Role   string
 
 	EventId string `params:"id" validate:"required,ulid"` // crowners_event_lisitngs.id
 

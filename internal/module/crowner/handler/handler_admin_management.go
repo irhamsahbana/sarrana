@@ -1,1 +1,62 @@
 package handler
+
+import (
+	"codebase-app/internal/adapter"
+	m "codebase-app/internal/middleware"
+	"codebase-app/internal/module/crowner/dto"
+	"codebase-app/pkg/errmsg"
+	"codebase-app/pkg/response"
+
+	"github.com/gofiber/fiber/v2"
+	"github.com/rs/zerolog/log"
+)
+
+func (h *Crowner) registerAdmin(crowner fiber.Router) {
+	admin := crowner.Group("/admin-management",
+		m.AuthBearer,
+		m.AuthRole([]string{"superadmin", "admin"}),
+	)
+
+	admin.Get("/events", h.listEvents)
+	admin.Get("/events/:id", h.getEvent)
+	admin.Get("/events/:id/rsvps", h.getEventRsvps)
+	admin.Get("/events/:id/interests", h.getEventInterests)
+	admin.Patch("/events/:id/visibility", h.updateEventVisibility)
+	admin.Patch("/events/:id", h.updateEvent)
+	admin.Delete("/events/:id", h.deleteEvent)
+
+	admin.Patch("/events/:id/acceptance-status", h.updateAcceptanceStatus)
+}
+
+func (h *Crowner) updateAcceptanceStatus(c *fiber.Ctx) error {
+	var (
+		req    = dto.UpdateAcceptanceStatusRequest{}
+		ctx    = c.Context()
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+		l      = locals.GetLocals(c)
+	)
+
+	if err := c.BodyParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::Crowner-updateAcceptanceStatus failed to parse request body")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
+	req.CrownerId = c.Params("id")
+	req.SetDefaults()
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-updateAcceptanceStatus failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.UpdateAcceptanceStatus(ctx, &req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Acceptance status has been updated"))
+}
