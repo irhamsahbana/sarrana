@@ -19,10 +19,12 @@ type CreatePubEventRequest struct {
 	About       string                `form:"about" validate:"required"`
 	Image       *multipart.FileHeader `form:"image"`
 
-	TimezoneId string  `form:"timezone_id" validate:"required,ulid,exist=timezones.id"`
-	Datetime   string  `form:"date_time" validate:"required,datetime=2006-01-02T15:04:05Z"`
-	Price      float64 `form:"price"`
-	TagsJSON   string  `form:"tags" validate:"json"`
+	TimezoneId     string  `form:"timezone_id" validate:"required,ulid,exist=timezones.id"`
+	Datetime       string  `form:"date_time" validate:"required,datetime=2006-01-02T15:04:05Z"`
+	Price          float64 `form:"price"`
+	TagsJSON       string  `form:"tags" validate:"json"`
+	AcceptanceStat string  `form:"acceptance_stat" validate:"required,oneof=accepted pending rejected"`
+	AccStat        int64   `form:"acceptance_stat" validate:"required,oneof=accepted pending rejected"`
 
 	Tags []string `json:"tags" validate:"min=3,unique_in_slice,dive,ulid,exist=tags.id"`
 
@@ -41,4 +43,16 @@ func (r *CreatePubEventRequest) SetDefaults() {
 	} else {
 		r.Tags = make([]string, 0)
 	}
+
+	switch r.AcceptanceStat {
+	case "idle":
+		r.AccStat = 1
+	case "accepted":
+		r.AccStat = 2
+	case "rejected":
+		r.AccStat = 3
+	default:
+		r.AccStat = 3
+	}
+
 }

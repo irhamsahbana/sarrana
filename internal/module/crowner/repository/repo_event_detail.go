@@ -77,7 +77,7 @@ func (r *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailPubEventRe
 			1 = (
 				CASE
 					WHEN cr.user_id = :user_id THEN 1
-					WHEN cr.user_id != :user_id AND cr.is_visible = TRUE AND cr.acceptance_status = 2 THEN 1
+					WHEN cr.user_id != :user_id AND cr.acceptance_status = 2 THEN 1
 					ELSE 0
 				END
 			)
