@@ -16,6 +16,8 @@ type CrownerRepository interface {
 	ListEventInterests(ctx context.Context, req *dto.ListPubEventInterestRequest) (domain.EventInterestResult, error)
 	ListEventRsvps(ctx context.Context, req *dto.ListPubEventRsvpsRequest) (domain.EventRsvpResult, error)
 
+	UpdateAcceptanceStatus(ctx context.Context, req *dto.UpdateAcceptanceStatusRequest) error
+
 	CreateCommunity(ctx context.Context, req *dto.CreateCommunityRequest) error
 	UpdateCommunity(ctx context.Context, req *dto.UpdateCommunityRequest) error
 	DeleteCommunity(ctx context.Context, req *dto.DeleteCommunityRequest) error
@@ -36,6 +38,8 @@ type CrownerService interface {
 	UpdateEventVisibility(ctx context.Context, req *dto.UpdatePubEventVisibilityRequest) error
 	ListEventInterests(ctx context.Context, req *dto.ListPubEventInterestRequest) (dto.ListPubEventInterestsResponse, error)
 	ListEventRsvps(ctx context.Context, req *dto.ListPubEventRsvpsRequest) (dto.ListPubEventRsvpsResponse, error)
+
+	UpdateAcceptanceStatus(ctx context.Context, req *dto.UpdateAcceptanceStatusRequest) error
 
 	CreateCommunity(ctx context.Context, req *dto.CreateCommunityRequest) error
 	UpdateCommunity(ctx context.Context, req *dto.UpdateCommunityRequest) error

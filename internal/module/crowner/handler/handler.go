@@ -53,6 +53,8 @@ func (h *Crowner) Register(router fiber.Router) {
 	publisher.Get("/communities/:id/followers", m.AuthBearer, h.getCommunityFollowers)
 	publisher.Patch("/communities/:id", m.AuthBearer, h.updateCommunity)
 	publisher.Delete("/communities/:id", m.AuthBearer, h.deleteCommunity)
+
+	h.registerAdmin(crowner)
 }
 
 func (h *Crowner) createEvent(c *fiber.Ctx) error {
