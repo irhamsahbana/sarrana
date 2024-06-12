@@ -8,52 +8,13 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func (r *crownerRepo) UpdateEventVisibility(ctx context.Context, req *dto.UpdatePubEventVisibilityRequest) error {
-	var (
-		arg = make(map[string]any)
-	)
-
-	query := `
-		UPDATE
-			crowners
-		SET
-			is_visible = :is_visible,
-			updated_at = NOW()
-		WHERE
-			id = :id
-			AND deleted_at IS NULL
-	`
-	arg["id"] = req.EventId
-	arg["is_visible"] = req.Visibility
-
-	if req.Role != "superadmin" && req.Role != "admin" {
-		query += "AND user_id = :user_id"
-		arg["user_id"] = req.UserId
-	}
-
-	nstmt, err := r.db.PrepareNamedContext(ctx, query)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateEventVisibility failed to prepare named context")
-		return err
-	}
-	defer nstmt.Close()
-
-	_, err = nstmt.ExecContext(ctx, arg)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateEventVisibility failed to execute named context")
-		return err
-	}
-
-	return nil
-}
-
-func (r *crownerRepo) UpdatePubEvent(ctx context.Context, req *dto.UpdatePubEventRequest) error {
+func (r *crownerRepo) UpdateEvent(ctx context.Context, req *dto.UpdateEventRequest) error {
 	var (
 		arg = make(map[string]any)
 	)
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::crownerRepo-UpdatePubEvent failed to begin transaction")
+		log.Error().Err(err).Msg("repository::crownerRepo-UpdateEvent failed to begin transaction")
 		return err
 	}
 	defer tx.Rollback()
@@ -96,14 +57,14 @@ func (r *crownerRepo) UpdatePubEvent(ctx context.Context, req *dto.UpdatePubEven
 
 	nstmt, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdatePubEvent failed to prepare named context")
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateEvent failed to prepare named context")
 		return err
 	}
 	defer nstmt.Close()
 
 	_, err = nstmt.ExecContext(ctx, arg)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdatePubEvent failed to execute named context")
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateEvent failed to execute named context")
 		return err
 	}
 
@@ -133,14 +94,14 @@ func (r *crownerRepo) UpdatePubEvent(ctx context.Context, req *dto.UpdatePubEven
 
 	nstmt2, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdatePubEvent failed to prepare named context")
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateEvent failed to prepare named context")
 		return err
 	}
 	defer nstmt2.Close()
 
 	_, err = nstmt2.ExecContext(ctx, arg)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdatePubEvent failed to execute named context")
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateEvent failed to execute named context")
 		return err
 	}
 
@@ -162,14 +123,14 @@ func (r *crownerRepo) UpdatePubEvent(ctx context.Context, req *dto.UpdatePubEven
 
 	nstmt3, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdatePubEvent failed to prepare named context")
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateEvent failed to prepare named context")
 		return err
 	}
 	defer nstmt3.Close()
 
 	_, err = nstmt3.ExecContext(ctx, arg)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdatePubEvent failed to execute named context")
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateEvent failed to execute named context")
 		return err
 	}
 
@@ -189,13 +150,13 @@ func (r *crownerRepo) UpdatePubEvent(ctx context.Context, req *dto.UpdatePubEven
 
 		_, err = tx.NamedExecContext(ctx, query, tagMaps)
 		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdatePubEvent failed to bulk insert tags")
+			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateEvent failed to bulk insert tags")
 			return err
 		}
 	}
 
 	if err := tx.Commit(); err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdatePubEvent failed to commit transaction")
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateEvent failed to commit transaction")
 		return err
 	}
 

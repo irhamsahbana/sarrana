@@ -43,7 +43,7 @@ func (h *Crowner) Register(router fiber.Router) {
 	publisher.Get("/events/:id", m.AuthBearer, h.getEvent)
 	publisher.Get("/events/:id/rsvps", m.AuthBearer, h.getEventRsvps)
 	publisher.Get("/events/:id/interests", m.AuthBearer, h.getEventInterests)
-	publisher.Patch("/events/:id/visibility", m.AuthBearer, h.updateEventVisibility)
+	publisher.Patch("/events/:id/visibility", m.AuthBearer, h.updateVisibility)
 	publisher.Patch("/events/:id", m.AuthBearer, h.updateEvent)
 	publisher.Delete("/events/:id", m.AuthBearer, h.deleteEvent)
 
@@ -59,7 +59,7 @@ func (h *Crowner) Register(router fiber.Router) {
 
 func (h *Crowner) createEvent(c *fiber.Ctx) error {
 	var (
-		req    = dto.CreatePubEventRequest{}
+		req    = dto.CreateEventRequest{}
 		ctx    = c.Context()
 		v      = adapter.Adapters.Validator
 		locals = m.Locals{}
@@ -90,7 +90,7 @@ func (h *Crowner) createEvent(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	if err := h.service.CreatePubEvent(ctx, &req); err != nil {
+	if err := h.service.CreateEvent(ctx, &req); err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -100,7 +100,7 @@ func (h *Crowner) createEvent(c *fiber.Ctx) error {
 
 func (h *Crowner) listEvents(c *fiber.Ctx) error {
 	var (
-		req    = dto.ListPubEventRequest{}
+		req    = dto.ListEventRequest{}
 		ctx    = c.Context()
 		v      = adapter.Adapters.Validator
 		locals = m.Locals{}
@@ -127,7 +127,7 @@ func (h *Crowner) listEvents(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	res, err := h.service.ListPubEvents(ctx, &req)
+	res, err := h.service.ListEvents(ctx, &req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
@@ -138,7 +138,7 @@ func (h *Crowner) listEvents(c *fiber.Ctx) error {
 
 func (h *Crowner) getEvent(c *fiber.Ctx) error {
 	var (
-		req    = dto.DetailPubEventRequest{}
+		req    = dto.DetailEventRequest{}
 		ctx    = c.Context()
 		v      = adapter.Adapters.Validator
 		locals = m.Locals{}
@@ -166,7 +166,7 @@ func (h *Crowner) getEvent(c *fiber.Ctx) error {
 
 func (h *Crowner) getEventInterests(c *fiber.Ctx) error {
 	var (
-		req    = dto.ListPubEventInterestRequest{}
+		req    = dto.ListEventInterestRequest{}
 		ctx    = c.Context()
 		v      = adapter.Adapters.Validator
 		locals = m.Locals{}
@@ -201,7 +201,7 @@ func (h *Crowner) getEventInterests(c *fiber.Ctx) error {
 
 func (h *Crowner) getEventRsvps(c *fiber.Ctx) error {
 	var (
-		req    = dto.ListPubEventRsvpsRequest{}
+		req    = dto.ListEventRsvpsRequest{}
 		ctx    = c.Context()
 		v      = adapter.Adapters.Validator
 		locals = m.Locals{}
@@ -236,7 +236,7 @@ func (h *Crowner) getEventRsvps(c *fiber.Ctx) error {
 
 func (h *Crowner) updateEvent(c *fiber.Ctx) error {
 	var (
-		req    = dto.UpdatePubEventRequest{}
+		req    = dto.UpdateEventRequest{}
 		ctx    = c.Context()
 		v      = adapter.Adapters.Validator
 		locals = m.Locals{}
@@ -268,7 +268,7 @@ func (h *Crowner) updateEvent(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	if err := h.service.UpdatePubEvent(ctx, &req); err != nil {
+	if err := h.service.UpdateEvent(ctx, &req); err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -276,9 +276,9 @@ func (h *Crowner) updateEvent(c *fiber.Ctx) error {
 	return c.JSON(response.Success(nil, "Your event has been updated, please wait for admin acceptance"))
 }
 
-func (h *Crowner) updateEventVisibility(c *fiber.Ctx) error {
+func (h *Crowner) updateVisibility(c *fiber.Ctx) error {
 	var (
-		req    = dto.UpdatePubEventVisibilityRequest{}
+		req    = dto.UpdateVisibilityRequest{}
 		ctx    = c.Context()
 		v      = adapter.Adapters.Validator
 		locals = m.Locals{}
@@ -300,7 +300,7 @@ func (h *Crowner) updateEventVisibility(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	if err := h.service.UpdateEventVisibility(ctx, &req); err != nil {
+	if err := h.service.UpdateVisibility(ctx, &req); err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -310,7 +310,7 @@ func (h *Crowner) updateEventVisibility(c *fiber.Ctx) error {
 
 func (h *Crowner) deleteEvent(c *fiber.Ctx) error {
 	var (
-		req    = dto.DeletePubEventRequest{}
+		req    = dto.DeleteEventRequest{}
 		ctx    = c.Context()
 		v      = adapter.Adapters.Validator
 		locals = m.Locals{}

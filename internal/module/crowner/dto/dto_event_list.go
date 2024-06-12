@@ -4,7 +4,7 @@ import (
 	"time"
 )
 
-type ListPubEventRequest struct {
+type ListEventRequest struct {
 	UserId string
 	Role   string
 
@@ -26,7 +26,7 @@ type ListPubEventRequest struct {
 
 // SetDefaults set default values for the request.
 // this function will be called after the request is binded and before the validation.
-func (r *ListPubEventRequest) SetDefaults() {
+func (r *ListEventRequest) SetDefaults() {
 	if r.EventSchedule == "" {
 		r.EventSchedule = "upcoming"
 	}
@@ -54,7 +54,7 @@ func (r *ListPubEventRequest) SetDefaults() {
 
 // CustomValidation custom validation for the request.
 // this function will be called after the default validation.
-func (r *ListPubEventRequest) CustomValidation() (int, map[string][]string) {
+func (r *ListEventRequest) CustomValidation() (int, map[string][]string) {
 	errors := make(map[string][]string)
 
 	if r.StartDate != "" && r.EndDate == "" {
@@ -84,12 +84,12 @@ func (r *ListPubEventRequest) CustomValidation() (int, map[string][]string) {
 	return 0, errors
 }
 
-type ListPubEventResponse struct {
-	Data []ListPubEvent `json:"items"`
-	Meta Meta           `json:"meta"`
+type ListEventResponse struct {
+	Data []ListEvent `json:"items"`
+	Meta Meta        `json:"meta"`
 }
 
-type ListPubEvent struct {
+type ListEvent struct {
 	Id             string    `json:"id"`
 	CityId         string    `json:"city_id"`
 	ProvinceId     string    `json:"province_id"`

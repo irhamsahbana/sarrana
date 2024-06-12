@@ -7,7 +7,7 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-type UpdatePubEventRequest struct {
+type UpdateEventRequest struct {
 	UserId string
 	Role   string
 
@@ -33,7 +33,7 @@ type UpdatePubEventRequest struct {
 
 // SetDefaults set default values for the request.
 // this function will be called after the request is binded and before the validation.
-func (r *UpdatePubEventRequest) SetDefaults() {
+func (r *UpdateEventRequest) SetDefaults() {
 	if r.TagsJSON != "" {
 		if err := json.Unmarshal([]byte(r.TagsJSON), &r.Tags); err != nil {
 			log.Error().Err(err).Any("json", r.TagsJSON).Msg("failed to unmarshal tags jsonpayload")

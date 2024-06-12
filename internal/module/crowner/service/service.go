@@ -21,7 +21,7 @@ func NewCrownerService(repo ports.CrownerRepository) ports.CrownerService {
 	}
 }
 
-func (s *crownerService) CreatePubEvent(ctx context.Context, req *dto.CreatePubEventRequest) error {
+func (s *crownerService) CreateEvent(ctx context.Context, req *dto.CreateEventRequest) error {
 	if req.Image != nil {
 		uploadResult, err := s.repo.UploadFile(ctx, &dto.UploadFileRequest{File: req.Image})
 		if err != nil {
@@ -33,25 +33,25 @@ func (s *crownerService) CreatePubEvent(ctx context.Context, req *dto.CreatePubE
 		req.ImgFilename = &uploadResult.Filename
 	}
 
-	_, err := s.repo.CreatePubEvent(ctx, req)
+	_, err := s.repo.CreateEvent(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-CreatePubEvent failed to create pub event")
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-CreatePubEvent failed to create event")
 		return err
 	}
 
 	return nil
 }
 
-func (s *crownerService) ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) (dto.ListPubEventResponse, error) {
+func (s *crownerService) ListEvents(ctx context.Context, req *dto.ListEventRequest) (dto.ListEventResponse, error) {
 	var (
-		res = dto.ListPubEventResponse{}
+		res = dto.ListEventResponse{}
 	)
 
-	res.Data = make([]dto.ListPubEvent, 0)
+	res.Data = make([]dto.ListEvent, 0)
 
-	result, err := s.repo.ListPubEvents(ctx, req)
+	result, err := s.repo.ListEvents(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-ListPubEvents failed to list pub events")
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-ListPubEvents failed to list events")
 		return res, err
 	}
 
@@ -64,7 +64,7 @@ func (s *crownerService) ListPubEvents(ctx context.Context, req *dto.ListPubEven
 			price = fmt.Sprintf("$%.2f", data.Price)
 		}
 
-		res.Data = append(res.Data, dto.ListPubEvent{
+		res.Data = append(res.Data, dto.ListEvent{
 			Id:             data.Id,
 			Title:          data.Title,
 			CityId:         data.CityId,
@@ -95,9 +95,9 @@ func (s *crownerService) ListPubEvents(ctx context.Context, req *dto.ListPubEven
 
 }
 
-func (s *crownerService) DetailEvent(ctx context.Context, req *dto.DetailPubEventRequest) (dto.DetailPubEventResponse, error) {
+func (s *crownerService) DetailEvent(ctx context.Context, req *dto.DetailEventRequest) (dto.DetailEventResponse, error) {
 	var (
-		res   = dto.DetailPubEventResponse{}
+		res   = dto.DetailEventResponse{}
 		price string
 	)
 
@@ -113,7 +113,7 @@ func (s *crownerService) DetailEvent(ctx context.Context, req *dto.DetailPubEven
 		price = fmt.Sprintf("$%.2f", result.Price)
 	}
 
-	res = dto.DetailPubEventResponse{
+	res = dto.DetailEventResponse{
 		Id:             result.Id,
 		CityId:         result.CityId,
 		ProvinceId:     result.ProvinceId,
@@ -151,19 +151,19 @@ func (s *crownerService) DetailEvent(ctx context.Context, req *dto.DetailPubEven
 	return res, nil
 }
 
-func (s *crownerService) UpdateEventVisibility(ctx context.Context, req *dto.UpdatePubEventVisibilityRequest) error {
-	err := s.repo.UpdateEventVisibility(ctx, req)
+func (s *crownerService) UpdateVisibility(ctx context.Context, req *dto.UpdateVisibilityRequest) error {
+	err := s.repo.UpdateVisibility(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdateEventVisibility failed to update event visibility")
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdateVisibility failed to update event visibility")
 		return err
 	}
 
 	return nil
 }
 
-func (s *crownerService) UpdatePubEvent(ctx context.Context, req *dto.UpdatePubEventRequest) error {
+func (s *crownerService) UpdateEvent(ctx context.Context, req *dto.UpdateEventRequest) error {
 	if req.Image != nil {
-		detailReq := &dto.DetailPubEventRequest{
+		detailReq := &dto.DetailEventRequest{
 			UserId:  req.UserId,
 			Role:    req.Role,
 			EventId: req.EventId,
@@ -193,16 +193,16 @@ func (s *crownerService) UpdatePubEvent(ctx context.Context, req *dto.UpdatePubE
 		req.ImgFilename = &uploadResult.Filename
 	}
 
-	err := s.repo.UpdatePubEvent(ctx, req)
+	err := s.repo.UpdateEvent(ctx, req)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdatePubEvent failed to update pub event")
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdatePubEvent failed to update event")
 		return err
 	}
 
 	return nil
 }
 
-func (s *crownerService) DeleteEvent(ctx context.Context, req *dto.DeletePubEventRequest) error {
+func (s *crownerService) DeleteEvent(ctx context.Context, req *dto.DeleteEventRequest) error {
 	err := s.repo.DeleteEvent(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-DeleteEvent failed to delete event")
@@ -212,12 +212,12 @@ func (s *crownerService) DeleteEvent(ctx context.Context, req *dto.DeletePubEven
 	return nil
 }
 
-func (s *crownerService) ListEventInterests(ctx context.Context, req *dto.ListPubEventInterestRequest) (dto.ListPubEventInterestsResponse, error) {
+func (s *crownerService) ListEventInterests(ctx context.Context, req *dto.ListEventInterestRequest) (dto.ListEventInterestsResponse, error) {
 	var (
-		res = dto.ListPubEventInterestsResponse{}
+		res = dto.ListEventInterestsResponse{}
 	)
 
-	res.Data = make([]dto.ListPubEventInterests, 0)
+	res.Data = make([]dto.ListEventInterests, 0)
 
 	result, err := s.repo.ListEventInterests(ctx, req)
 	if err != nil {
@@ -226,7 +226,7 @@ func (s *crownerService) ListEventInterests(ctx context.Context, req *dto.ListPu
 	}
 
 	for _, data := range result.Data {
-		res.Data = append(res.Data, dto.ListPubEventInterests{
+		res.Data = append(res.Data, dto.ListEventInterests{
 			UserId:        data.UserId,
 			Email:         data.Email,
 			Fname:         data.Fname,
@@ -243,12 +243,12 @@ func (s *crownerService) ListEventInterests(ctx context.Context, req *dto.ListPu
 	return res, nil
 }
 
-func (s *crownerService) ListEventRsvps(ctx context.Context, req *dto.ListPubEventRsvpsRequest) (dto.ListPubEventRsvpsResponse, error) {
+func (s *crownerService) ListEventRsvps(ctx context.Context, req *dto.ListEventRsvpsRequest) (dto.ListEventRsvpsResponse, error) {
 	var (
-		res = dto.ListPubEventRsvpsResponse{}
+		res = dto.ListEventRsvpsResponse{}
 	)
 
-	res.Data = make([]dto.ListPubEventRsvps, 0)
+	res.Data = make([]dto.ListEventRsvps, 0)
 
 	result, err := s.repo.ListEventRsvps(ctx, req)
 	if err != nil {
@@ -257,7 +257,7 @@ func (s *crownerService) ListEventRsvps(ctx context.Context, req *dto.ListPubEve
 	}
 
 	for _, data := range result.Data {
-		res.Data = append(res.Data, dto.ListPubEventRsvps{
+		res.Data = append(res.Data, dto.ListEventRsvps{
 			UserId:        data.UserId,
 			Email:         data.Email,
 			Fname:         data.Fname,

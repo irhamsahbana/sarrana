@@ -26,6 +26,45 @@ func NewCrownerRepo() ports.CrownerRepository {
 	}
 }
 
+func (r *crownerRepo) UpdateVisibility(ctx context.Context, req *dto.UpdateVisibilityRequest) error {
+	var (
+		arg = make(map[string]any)
+	)
+
+	query := `
+		UPDATE
+			crowners
+		SET
+			is_visible = :is_visible,
+			updated_at = NOW()
+		WHERE
+			id = :id
+			AND deleted_at IS NULL
+	`
+	arg["id"] = req.EventId
+	arg["is_visible"] = req.Visibility
+
+	if req.Role != "superadmin" && req.Role != "admin" {
+		query += "AND user_id = :user_id"
+		arg["user_id"] = req.UserId
+	}
+
+	nstmt, err := r.db.PrepareNamedContext(ctx, query)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateEventVisibility failed to prepare named context")
+		return err
+	}
+	defer nstmt.Close()
+
+	_, err = nstmt.ExecContext(ctx, arg)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateEventVisibility failed to execute named context")
+		return err
+	}
+
+	return nil
+}
+
 func (c *crownerRepo) CreateCommunity(ctx context.Context, req *dto.CreateCommunityRequest) error {
 	var (
 		crownerUlid          = ulid.Make().String()

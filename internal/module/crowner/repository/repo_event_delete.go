@@ -7,7 +7,7 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func (r *crownerRepo) DeleteEvent(ctx context.Context, req *dto.DeletePubEventRequest) error {
+func (r *crownerRepo) DeleteEvent(ctx context.Context, req *dto.DeleteEventRequest) error {
 	var (
 		arg = make(map[string]any)
 	)

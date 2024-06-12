@@ -1,6 +1,6 @@
 package dto
 
-type ListPubEventInterestRequest struct {
+type ListEventInterestRequest struct {
 	UserId string
 	Role   string
 
@@ -16,7 +16,7 @@ type ListPubEventInterestRequest struct {
 
 // SetDefault set default value for request.
 // this function will be called after the request is binded and before the validation.
-func (p *ListPubEventInterestRequest) SetDefaults() {
+func (p *ListEventInterestRequest) SetDefaults() {
 	if p.Page < 1 {
 		p.Page = 1
 	}
@@ -34,12 +34,12 @@ func (p *ListPubEventInterestRequest) SetDefaults() {
 	}
 }
 
-type ListPubEventInterestsResponse struct {
-	Data []ListPubEventInterests `json:"items"`
-	Meta Meta                    `json:"meta"`
+type ListEventInterestsResponse struct {
+	Data []ListEventInterests `json:"items"`
+	Meta Meta                 `json:"meta"`
 }
 
-type ListPubEventInterests struct {
+type ListEventInterests struct {
 	UserId        string  `json:"user_id"`
 	Fname         string  `json:"first_name"`
 	Lname         string  `json:"last_name"`
@@ -47,7 +47,7 @@ type ListPubEventInterests struct {
 	ProfilePicUrl *string `json:"profile_picture_url"`
 }
 
-type ListPubEventRsvpsRequest struct {
+type ListEventRsvpsRequest struct {
 	UserId string
 	Role   string
 
@@ -63,7 +63,7 @@ type ListPubEventRsvpsRequest struct {
 
 // SetDefaults set default values for the request.
 // this function will be called after the request is binded and before the validation.
-func (r *ListPubEventRsvpsRequest) SetDefaults() {
+func (r *ListEventRsvpsRequest) SetDefaults() {
 	if r.Page == 0 {
 		r.Page = 1
 	}
@@ -81,13 +81,13 @@ func (r *ListPubEventRsvpsRequest) SetDefaults() {
 	}
 }
 
-type ListPubEventRsvpsResponse struct {
-	Data []ListPubEventRsvps `json:"items"`
+type ListEventRsvpsResponse struct {
+	Data []ListEventRsvps `json:"items"`
 
 	Meta Meta `json:"meta"`
 }
 
-type ListPubEventRsvps struct {
+type ListEventRsvps struct {
 	UserId        string  `json:"user_id"`
 	Fname         string  `json:"first_name"`
 	Lname         string  `json:"last_name"`

@@ -21,7 +21,7 @@ func (h *Crowner) registerAdmin(crowner fiber.Router) {
 	admin.Get("/events/:id", h.getEvent)
 	admin.Get("/events/:id/rsvps", h.getEventRsvps)
 	admin.Get("/events/:id/interests", h.getEventInterests)
-	admin.Patch("/events/:id/visibility", h.updateEventVisibility)
+	admin.Patch("/events/:id/visibility", h.updateVisibility)
 	admin.Patch("/events/:id", h.updateEvent)
 	admin.Delete("/events/:id", h.deleteEvent)
 

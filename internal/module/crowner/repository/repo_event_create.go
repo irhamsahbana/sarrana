@@ -10,9 +10,9 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func (r *crownerRepo) CreatePubEvent(ctx context.Context, req *dto.CreatePubEventRequest) (domain.CreatePubEventResult, error) {
+func (r *crownerRepo) CreateEvent(ctx context.Context, req *dto.CreateEventRequest) (domain.CreateEventResult, error) {
 	var (
-		res            domain.CreatePubEventResult
+		res            domain.CreateEventResult
 		crownerId      = ulid.Make().String()
 		crownerEventId = ulid.Make().String()
 		crowner        domain.Crowner
@@ -21,7 +21,7 @@ func (r *crownerRepo) CreatePubEvent(ctx context.Context, req *dto.CreatePubEven
 
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::crownerRepo-CreatePubEvent failed to begin transaction")
+		log.Error().Err(err).Msg("repository::crownerRepo-CreateEvent failed to begin transaction")
 		return res, err
 	}
 	defer tx.Rollback()
@@ -50,14 +50,14 @@ func (r *crownerRepo) CreatePubEvent(ctx context.Context, req *dto.CreatePubEven
 
 	nstmt, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreatePubEvent failed to prepare named context")
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateEvent failed to prepare named context")
 		return res, err
 	}
 	defer nstmt.Close()
 
 	err = nstmt.QueryRowxContext(ctx, crowner).StructScan(&crowner)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreatePubEvent failed to execute named context")
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateEvent failed to execute named context")
 		return res, err
 	}
 
@@ -72,7 +72,7 @@ func (r *crownerRepo) CreatePubEvent(ctx context.Context, req *dto.CreatePubEven
 	layout := "2006-01-02T15:04:05Z" // Adjust the layout according to your datetime format
 	parsedDatetime, err := time.Parse(layout, req.Datetime)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreatePubEvent failed to parse datetime")
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateEvent failed to parse datetime")
 		return res, err
 	}
 	crownerEvent.Id = crownerEventId
@@ -85,14 +85,14 @@ func (r *crownerRepo) CreatePubEvent(ctx context.Context, req *dto.CreatePubEven
 
 	nstmt2, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreatePubEvent failed to prepare named context")
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateEvent failed to prepare named context")
 		return res, err
 	}
 	defer nstmt2.Close()
 
 	err = nstmt2.QueryRowxContext(ctx, crownerEvent).StructScan(&crownerEvent)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreatePubEvent failed to execute named context")
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateEvent failed to execute named context")
 		return res, err
 	}
 
@@ -113,13 +113,13 @@ func (r *crownerRepo) CreatePubEvent(ctx context.Context, req *dto.CreatePubEven
 
 		_, err = tx.NamedExecContext(ctx, query, tagMaps)
 		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreatePubEvent failed to bulk insert tags")
+			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateEvent failed to bulk insert tags")
 			return res, err
 		}
 	}
 
 	if err := tx.Commit(); err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreatePubEvent failed to commit transaction")
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateEvent failed to commit transaction")
 		return res, err
 	}
 

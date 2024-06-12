@@ -21,7 +21,7 @@ func (r *crownerRepo) DeleteFile(ctx context.Context, req *dto.DeleteFileRequest
 		Key:    aws.String(req.FileName),
 	})
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-DeleteFile Error while deleting file")
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-DeleteFile Error while deleting file")
 		return err
 	}
 
@@ -42,7 +42,7 @@ func (r *crownerRepo) UploadFile(ctx context.Context, req *dto.UploadFileRequest
 
 	f, err := req.File.Open()
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UploadFile Error while opening file")
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UploadFile Error while opening file")
 		return res, err
 	}
 	defer f.Close()
@@ -54,7 +54,7 @@ func (r *crownerRepo) UploadFile(ctx context.Context, req *dto.UploadFileRequest
 		ACL:    types.ObjectCannedACLPublicRead,
 	})
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UploadFile Error while uploading file")
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UploadFile Error while uploading file")
 		return res, err
 	}
 

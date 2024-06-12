@@ -8,7 +8,7 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func (r *crownerRepo) ListEventInterests(ctx context.Context, req *dto.ListPubEventInterestRequest) (domain.EventInterestResult, error) {
+func (r *crownerRepo) ListEventInterests(ctx context.Context, req *dto.ListEventInterestRequest) (domain.EventInterestResult, error) {
 	type (
 		Interest struct {
 			TotalData     int     `db:"total_data"`
@@ -106,7 +106,7 @@ func (r *crownerRepo) ListEventInterests(ctx context.Context, req *dto.ListPubEv
 	return res, nil
 }
 
-func (r *crownerRepo) ListEventRsvps(ctx context.Context, req *dto.ListPubEventRsvpsRequest) (domain.EventRsvpResult, error) {
+func (r *crownerRepo) ListEventRsvps(ctx context.Context, req *dto.ListEventRsvpsRequest) (domain.EventRsvpResult, error) {
 	type (
 		Rsvp struct {
 			TotalData     int     `db:"total_data"`

@@ -7,7 +7,7 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-type CreatePubEventRequest struct {
+type CreateEventRequest struct {
 	UserId string
 
 	CityId      string                `form:"city_id" validate:"required,ulid,exist=cities.id"`
@@ -34,7 +34,7 @@ type CreatePubEventRequest struct {
 
 // SetDefaults set default values for the request.
 // this function will be called after the request is binded and before the validation.
-func (r *CreatePubEventRequest) SetDefaults() {
+func (r *CreateEventRequest) SetDefaults() {
 	if r.TagsJSON != "" {
 		if err := json.Unmarshal([]byte(r.TagsJSON), &r.Tags); err != nil {
 			log.Error().Err(err).Any("json", r.TagsJSON).Msg("failed to unmarshal tags jsonpayload")

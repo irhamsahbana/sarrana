@@ -1,23 +1,18 @@
 package dto
 
-type DeletePubEventRequest struct {
+type DeleteEventRequest struct {
 	UserId string
 	Role   string
 
 	EventId string `params:"id" validate:"required,ulid,exist=crowners.id"`
 }
 
-type UpdatePubEventVisibilityRequest struct {
+type UpdateVisibilityRequest struct {
 	UserId string
 	Role   string
 
 	EventId    string `params:"id" validate:"required,ulid,exist=crowners.id"`
 	Visibility bool   `json:"visibility"`
-}
-
-type DeleteEventRequest struct {
-	UserId  string
-	EventId string `params:"id" validate:"required,ulid"`
 }
 
 type UpdateAcceptanceStatusRequest struct {

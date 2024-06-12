@@ -10,7 +10,7 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func (r *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailPubEventRequest) (domain.DetailEventResult, error) {
+func (r *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailEventRequest) (domain.DetailEventResult, error) {
 	var (
 		res domain.DetailEventResult
 		arg = make(map[string]any)

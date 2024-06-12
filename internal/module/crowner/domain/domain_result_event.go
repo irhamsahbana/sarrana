@@ -2,8 +2,8 @@ package domain
 
 import "time"
 
-type PubEventsResult struct {
-	Data []PubEventResultList
+type EventsResult struct {
+	Data []EventResultList
 
 	Page      int
 	Paginate  int
@@ -14,7 +14,7 @@ type PubEventsResult struct {
 // CountTotalPage is a method to count the total page of the data.
 // It will divide the total data with the paginate (limit data per page) value.
 // this function must be called after the TotalData value is set.
-func (p *PubEventsResult) CountTotalPage() {
+func (p *EventsResult) CountTotalPage() {
 	if p.Paginate == 0 {
 		p.Paginate = 1
 	}
@@ -30,7 +30,7 @@ func (p *PubEventsResult) CountTotalPage() {
 	}
 }
 
-type PubEventResultList struct {
+type EventResultList struct {
 	Id             string    `db:"id"`
 	CityId         string    `db:"city_id"`
 	ProvinceId     string    `db:"province_id"`
@@ -51,7 +51,7 @@ type PubEventResultList struct {
 	UpdatedAt      time.Time `db:"updated_at"`
 }
 
-type CreatePubEventResult struct {
+type CreateEventResult struct {
 	Crowner Crowner
 	Detail  CrownerEventListing
 }

@@ -9,7 +9,7 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func (r *crownerRepo) ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) (domain.PubEventsResult, error) {
+func (r *crownerRepo) ListEvents(ctx context.Context, req *dto.ListEventRequest) (domain.EventsResult, error) {
 	type (
 		Result struct {
 			TotalData      int       `db:"total_data"`
@@ -35,7 +35,7 @@ func (r *crownerRepo) ListPubEvents(ctx context.Context, req *dto.ListPubEventRe
 	)
 
 	var (
-		res    = domain.PubEventsResult{}
+		res    = domain.EventsResult{}
 		offset = (req.Page - 1) * req.Paginate
 		arg    = make(map[string]any)
 		result = make([]Result, 0)
@@ -155,19 +155,19 @@ func (r *crownerRepo) ListPubEvents(ctx context.Context, req *dto.ListPubEventRe
 
 	nstmt, err := r.db.PrepareNamedContext(ctx, query)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ListPubEvents failed to prepare named context")
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ListEvents failed to prepare named context")
 		return res, err
 	}
 	defer nstmt.Close()
 
 	err = nstmt.SelectContext(ctx, &result, arg)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ListPubEvents failed to execute named context")
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ListEvents failed to execute named context")
 		return res, err
 	}
 
 	for _, item := range result {
-		d := domain.PubEventResultList{
+		d := domain.EventResultList{
 			Id:             item.Id,
 			CityId:         item.CityId,
 			ProvinceId:     item.ProvinceId,

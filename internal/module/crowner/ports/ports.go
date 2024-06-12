@@ -7,15 +7,15 @@ import (
 )
 
 type CrownerRepository interface {
-	CreatePubEvent(ctx context.Context, req *dto.CreatePubEventRequest) (domain.CreatePubEventResult, error)
-	ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) (domain.PubEventsResult, error)
-	DetailEvent(ctx context.Context, req *dto.DetailPubEventRequest) (domain.DetailEventResult, error)
-	DeleteEvent(ctx context.Context, req *dto.DeletePubEventRequest) error
-	UpdateEventVisibility(ctx context.Context, req *dto.UpdatePubEventVisibilityRequest) error
-	UpdatePubEvent(ctx context.Context, req *dto.UpdatePubEventRequest) error
-	ListEventInterests(ctx context.Context, req *dto.ListPubEventInterestRequest) (domain.EventInterestResult, error)
-	ListEventRsvps(ctx context.Context, req *dto.ListPubEventRsvpsRequest) (domain.EventRsvpResult, error)
+	CreateEvent(ctx context.Context, req *dto.CreateEventRequest) (domain.CreateEventResult, error)
+	ListEvents(ctx context.Context, req *dto.ListEventRequest) (domain.EventsResult, error)
+	DetailEvent(ctx context.Context, req *dto.DetailEventRequest) (domain.DetailEventResult, error)
+	DeleteEvent(ctx context.Context, req *dto.DeleteEventRequest) error
+	UpdateEvent(ctx context.Context, req *dto.UpdateEventRequest) error
+	ListEventInterests(ctx context.Context, req *dto.ListEventInterestRequest) (domain.EventInterestResult, error)
+	ListEventRsvps(ctx context.Context, req *dto.ListEventRsvpsRequest) (domain.EventRsvpResult, error)
 
+	UpdateVisibility(ctx context.Context, req *dto.UpdateVisibilityRequest) error
 	UpdateAcceptanceStatus(ctx context.Context, req *dto.UpdateAcceptanceStatusRequest) error
 
 	CreateCommunity(ctx context.Context, req *dto.CreateCommunityRequest) error
@@ -30,15 +30,15 @@ type CrownerRepository interface {
 }
 
 type CrownerService interface {
-	CreatePubEvent(ctx context.Context, req *dto.CreatePubEventRequest) error
-	UpdatePubEvent(ctx context.Context, req *dto.UpdatePubEventRequest) error
-	ListPubEvents(ctx context.Context, req *dto.ListPubEventRequest) (dto.ListPubEventResponse, error)
-	DetailEvent(ctx context.Context, req *dto.DetailPubEventRequest) (dto.DetailPubEventResponse, error)
-	DeleteEvent(ctx context.Context, req *dto.DeletePubEventRequest) error
-	UpdateEventVisibility(ctx context.Context, req *dto.UpdatePubEventVisibilityRequest) error
-	ListEventInterests(ctx context.Context, req *dto.ListPubEventInterestRequest) (dto.ListPubEventInterestsResponse, error)
-	ListEventRsvps(ctx context.Context, req *dto.ListPubEventRsvpsRequest) (dto.ListPubEventRsvpsResponse, error)
+	CreateEvent(ctx context.Context, req *dto.CreateEventRequest) error
+	UpdateEvent(ctx context.Context, req *dto.UpdateEventRequest) error
+	ListEvents(ctx context.Context, req *dto.ListEventRequest) (dto.ListEventResponse, error)
+	DetailEvent(ctx context.Context, req *dto.DetailEventRequest) (dto.DetailEventResponse, error)
+	DeleteEvent(ctx context.Context, req *dto.DeleteEventRequest) error
+	ListEventInterests(ctx context.Context, req *dto.ListEventInterestRequest) (dto.ListEventInterestsResponse, error)
+	ListEventRsvps(ctx context.Context, req *dto.ListEventRsvpsRequest) (dto.ListEventRsvpsResponse, error)
 
+	UpdateVisibility(ctx context.Context, req *dto.UpdateVisibilityRequest) error
 	UpdateAcceptanceStatus(ctx context.Context, req *dto.UpdateAcceptanceStatusRequest) error
 
 	CreateCommunity(ctx context.Context, req *dto.CreateCommunityRequest) error

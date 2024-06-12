@@ -1,6 +1,6 @@
 package dto
 
-type DetailPubEventRequest struct {
+type DetailEventRequest struct {
 	UserId string
 	Role   string
 
@@ -9,7 +9,7 @@ type DetailPubEventRequest struct {
 	WithSoftDeleted bool
 }
 
-type DetailPubEventResponse struct {
+type DetailEventResponse struct {
 	Id             string  `json:"id"`
 	CityId         string  `json:"city_id"`
 	ProvinceId     string  `json:"province_id"`
