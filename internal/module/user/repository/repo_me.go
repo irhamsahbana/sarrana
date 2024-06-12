@@ -29,6 +29,8 @@ func (r *userRepo) Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult,
 				ud.profile_picture_url,
 				ud.profile_picture_filename,
 				ud.about,
+				c.id as city_id,
+				c.state_id,
 				c.name as city_name,
 				s.name as state_name
 			FROM users u
@@ -52,6 +54,8 @@ func (r *userRepo) Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult,
 			&result.Detail.ProfilePicURL,
 			&result.Detail.ProfilePicName,
 			&result.Detail.About,
+			&result.CityId,
+			&result.StateId,
 			&result.City,
 			&result.State,
 		)

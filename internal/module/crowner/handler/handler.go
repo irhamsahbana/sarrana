@@ -33,22 +33,38 @@ func NewCrownerHandler() *Crowner {
 func (h *Crowner) Register(router fiber.Router) {
 	crowner := router.Group("/crowner")
 	publisher := crowner.Group("/user-publisher")
-	admin := crowner.Group("/admin-management")
+	admin := crowner.Group("/admin-management",
+		m.AuthBearer,
+		m.AuthRole([]string{"superadmin", "admin"}),
+	)
 
-	publisher.Post("/events", m.AuthBearer, h.createEvent)
+	publisher.Post("/events",
+		m.AuthBearer,
+		m.AuthRole([]string{"client"}),
+		h.createEvent,
+	)
 	publisher.Get("/events", m.AuthBearer, h.listEvents)
 	publisher.Get("/events/:id", m.AuthBearer, h.getEvent)
-	publisher.Get("/events/:id/rsvps", h.getEventRsvps)
+	publisher.Get("/events/:id/rsvps", m.AuthBearer, h.getEventRsvps)
 	publisher.Get("/events/:id/interests", m.AuthBearer, h.getEventInterests)
+	publisher.Patch("/events/:id/visibility", m.AuthBearer, h.updateEventVisibility)
 	publisher.Patch("/events/:id", m.AuthBearer, h.updateEvent)
 	publisher.Delete("/events/:id", m.AuthBearer, h.deleteEvent)
 
-	admin.Get("/events/:id", m.AuthBearer, h.getEvent)
+	// admin management
+	admin.Get("/events", h.listEvents)
+	admin.Get("/events/:id", h.getEvent)
+	admin.Get("/events/:id/rsvps", h.getEventRsvps)
+	admin.Get("/events/:id/interests", h.getEventInterests)
+	admin.Patch("/events/:id/visibility", h.updateEventVisibility)
+	admin.Patch("/events/:id", h.updateEvent)
+	admin.Patch("/events/:id", h.updateAcceptanceEvent)
+	admin.Delete("/events/:id", h.deleteEvent)
 }
 
 func (h *Crowner) createEvent(c *fiber.Ctx) error {
 	var (
-		req    dto.CreatePubEventRequest
+		req    = dto.CreatePubEventRequest{}
 		ctx    = c.Context()
 		v      = adapter.Adapters.Validator
 		locals = m.Locals{}
@@ -88,7 +104,41 @@ func (h *Crowner) createEvent(c *fiber.Ctx) error {
 }
 
 func (h *Crowner) listEvents(c *fiber.Ctx) error {
-	return nil
+	var (
+		req    = dto.ListPubEventRequest{}
+		ctx    = c.Context()
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+		l      = locals.GetLocals(c)
+	)
+
+	if err := c.QueryParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::Crowner-listEvents failed to parse query params")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
+	req.SetDefaults()
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-listEvents failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if code, errs := req.CustomValidation(); errs != nil {
+		log.Warn().Any("payload", req).Msg("handler::Crowner-listEvents failed custom validation")
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	res, err := h.service.ListPubEvents(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(res, ""))
 }
 
 func (h *Crowner) getEvent(c *fiber.Ctx) error {
@@ -97,9 +147,8 @@ func (h *Crowner) getEvent(c *fiber.Ctx) error {
 		ctx    = c.Context()
 		v      = adapter.Adapters.Validator
 		locals = m.Locals{}
+		l      = locals.GetLocals(c)
 	)
-
-	l := locals.GetLocals(c)
 
 	req.UserId = l.GetUserId()
 	req.Role = l.GetRole()
@@ -120,18 +169,176 @@ func (h *Crowner) getEvent(c *fiber.Ctx) error {
 	return c.JSON(response.Success(res, ""))
 }
 
-func (h *Crowner) getEventRsvps(c *fiber.Ctx) error {
-	return nil
+func (h *Crowner) getEventInterests(c *fiber.Ctx) error {
+	var (
+		req    = dto.ListPubEventInterestRequest{}
+		ctx    = c.Context()
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+		l      = locals.GetLocals(c)
+	)
+
+	req.UserId = l.GetUserId()
+	req.EventId = c.Params("id")
+
+	if err := c.QueryParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::Crowner-getEventInterests failed to parse query params")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.SetDefaults()
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-getEventInterests failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	res, err := h.service.ListEventInterests(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(res, ""))
 }
 
-func (h *Crowner) getEventInterests(c *fiber.Ctx) error {
-	return nil
+func (h *Crowner) getEventRsvps(c *fiber.Ctx) error {
+	var (
+		req    = dto.ListPubEventRsvpsRequest{}
+		ctx    = c.Context()
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+		l      = locals.GetLocals(c)
+	)
+
+	req.UserId = l.GetUserId()
+	req.EventId = c.Params("id")
+
+	if err := c.QueryParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::Crowner-getEventRsvps failed to parse query params")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.SetDefaults()
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-getEventRsvps failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	res, err := h.service.ListEventRsvps(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(res, ""))
 }
 
 func (h *Crowner) updateEvent(c *fiber.Ctx) error {
-	return nil
+	var (
+		req    = dto.UpdatePubEventRequest{}
+		ctx    = c.Context()
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+		l      = locals.GetLocals(c)
+	)
+
+	if err := c.BodyParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::Crowner-updateEvent failed to parse request body")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	file, err := c.FormFile("image")
+	if err != nil {
+		if err != fasthttp.ErrMissingFile {
+			log.Warn().Err(err).Msg("handler::Crowner-createEvent failed to get image file from request")
+			return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+		}
+	}
+
+	req.Image = file
+	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
+	req.EventId = c.Params("id")
+	req.SetDefaults()
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-updateEvent failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.UpdatePubEvent(ctx, &req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Your event has been updated, please wait for admin acceptance"))
+}
+
+func (h *Crowner) updateEventVisibility(c *fiber.Ctx) error {
+	var (
+		req    = dto.UpdatePubEventVisibilityRequest{}
+		ctx    = c.Context()
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+		l      = locals.GetLocals(c)
+	)
+
+	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
+	req.EventId = c.Params("id")
+
+	if err := c.BodyParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::Crowner-updateEventVisibility failed to parse request body")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-updateEventVisibility failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.UpdateEventVisibility(ctx, &req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Your event has been updated, please wait for admin acceptance"))
 }
 
 func (h *Crowner) deleteEvent(c *fiber.Ctx) error {
+	var (
+		req    = dto.DeletePubEventRequest{}
+		ctx    = c.Context()
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+		l      = locals.GetLocals(c)
+	)
+
+	req.EventId = c.Params("id")
+	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-deleteEvent failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.DeleteEvent(ctx, &req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Your event has been deleted"))
+
+}
+
+func (h *Crowner) updateAcceptanceEvent(c *fiber.Ctx) error {
 	return nil
 }

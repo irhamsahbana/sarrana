@@ -6,24 +6,24 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/go-playground/locales/en"
-	ut "github.com/go-playground/universal-translator"
+	// "github.com/go-playground/locales/en"
+	// ut "github.com/go-playground/universal-translator"
 	"github.com/go-playground/validator/v10"
-	en_translations "github.com/go-playground/validator/v10/translations/en"
+	// en_translations "github.com/go-playground/validator/v10/translations/en"
 	"github.com/rs/zerolog/log"
 )
 
 type Validator struct {
-	trans     ut.Translator
+	// trans     ut.Translator
 	validator *validator.Validate
 }
 
 func NewValidator() *Validator {
 	validatorCustom := &Validator{}
 
-	en := en.New()
-	uni := ut.New(en, en)
-	trans, _ := uni.GetTranslator("en")
+	// en := en.New()
+	// uni := ut.New(en, en)
+	// trans, _ := uni.GetTranslator("en")
 
 	v := validator.New()
 	v.RegisterTagNameFunc(func(fld reflect.StructField) string {
@@ -50,7 +50,7 @@ func NewValidator() *Validator {
 		return name
 	})
 
-	en_translations.RegisterDefaultTranslations(v, trans)
+	// en_translations.RegisterDefaultTranslations(v, trans)
 	if err := v.RegisterValidation("email_blacklist", isEmailBlacklist); err != nil {
 		log.Fatal().Err(err).Msg("Error while registering email_blacklist validator")
 	}
@@ -60,9 +60,12 @@ func NewValidator() *Validator {
 	if err := v.RegisterValidation("exist", isExist); err != nil {
 		log.Fatal().Err(err).Msg("Error while registering exist validator")
 	}
+	if err := v.RegisterValidation("unique_in_slice", isUniqueInSlice); err != nil {
+		log.Fatal().Err(err).Msg("Error while registering unique validator")
+	}
 
 	validatorCustom.validator = v
-	validatorCustom.trans = trans
+	// validatorCustom.trans = trans
 
 	return validatorCustom
 }
@@ -128,14 +131,37 @@ func isExist(fl validator.FieldLevel) bool {
 
 	// Check if the value exists in the column
 	query := fmt.Sprintf("SELECT %s FROM %s WHERE %s = $1", column, table, column)
-	fmt.Println(query)
 	result := make(map[string]any)
 
 	err := db.QueryRowx(query, fieldValue).MapScan(result)
 	if err != nil {
+		result = nil
 		log.Warn().Err(err).Any("query", query).Msg("Error while querying the database")
 		return false
 	}
 
+	result = nil
+
+	return true
+}
+
+func isUniqueInSlice(fl validator.FieldLevel) bool {
+	// Get the slice from the FieldLevel interface
+	val := fl.Field()
+
+	// Ensure the field is a slice
+	if val.Kind() != reflect.Slice {
+		return false
+	}
+
+	// Use a map to check for duplicates
+	elements := make(map[interface{}]bool)
+	for i := 0; i < val.Len(); i++ {
+		elem := val.Index(i).Interface()
+		if _, found := elements[elem]; found {
+			return false // Duplicate found
+		}
+		elements[elem] = true
+	}
 	return true
 }

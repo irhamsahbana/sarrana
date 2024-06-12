@@ -2,6 +2,8 @@
 
 version: '3'
 
+dotenv: ['.env']
+
 vars:
   GREETING: Hello, World!
 
@@ -10,19 +12,45 @@ tasks:
     cmds:
       - echo "{{.GREETING}}"
     silent: true
+  migrate:
+    cmds:
+      - migrate -path db/migrations -database "postgres://${CROWNERS_POSTGRES_USER}:${CROWNERS_POSTGRES_PASSWORD}@${CROWNERS_POSTGRES_HOST}:${CROWNERS_POSTGRES_PORT}/${CROWNERS_POSTGRES_DB}?sslmode=${CROWNERS_POSTGRES_SSL_MODE}" {{.cmd}}
+  create-migration:
+    cmds:
+      - migrate create -ext sql -dir db/migrations/ -seq {{.name}}
   dev:
     cmds:
       - go run ./cmd/bin/main.go
-    silent: true
+  build-win:
+    platforms: [windows/amd64]
+    cmds:
+      - go build -o ./crowners-app.exe ./cmd/bin/main.go
+  build-linux:
+    platforms: [linux/amd64]
+    cmds:
+      - go build -o ./crowners-app ./cmd/bin/main.go
+  build:
+    cmds:
+      - task build-win
+      - task build-linux
+  run-win:
+    cmds:
+      - task build-win
+      - ./crowners-app.exe
+  run-linux:
+    cmds:
+      - task build-linux
+      - ./crowners-app
+  run:
+    cmds:
+      - task run-win
+      - task run-linux
   consumer:
     cmds:
       - go run ./cmd/bin/main.go consumer
-    silent: true
   lint-fix:
     cmds:
       - gofmt -w .
-    silent: true
   lint-ci:
     cmds:
       - golangci-lint run
-    silent: true

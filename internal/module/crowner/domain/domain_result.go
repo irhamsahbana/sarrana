@@ -2,20 +2,53 @@ package domain
 
 import "time"
 
-type ListPubEventResult struct {
-	Id               string    `db:"id"`
-	CommunityId      *string   `db:"community_id"`
-	CommunityName    *string   `db:"community_name"`
-	Title            string    `db:"title"`
-	City             string    `db:"city"`
-	Province         string    `db:"province"`
-	AcceptanceStatus string    `db:"acceptance_status"`
-	IsVisible        bool      `db:"is_visible"`
-	Datetime         time.Time `db:"date_time"`
-	Price            float64   `db:"price"`
-	ImageUrl         *string   `db:"image_url"`
-	CreatedAt        time.Time `db:"created_at"`
-	UpdatedAt        time.Time `db:"updated_at"`
+type PubEventsResult struct {
+	Data []PubEventResultList
+
+	Page      int
+	Paginate  int
+	TotalData int
+	TotalPage int
+}
+
+// CountTotalPage is a method to count the total page of the data.
+// It will divide the total data with the paginate (limit data per page) value.
+// this function must be called after the TotalData value is set.
+func (p *PubEventsResult) CountTotalPage() {
+	if p.Paginate == 0 {
+		p.Paginate = 1
+	}
+
+	totalPage := p.TotalData / p.Paginate
+	if p.TotalData%p.Paginate != 0 {
+		totalPage++
+	}
+
+	p.TotalPage = totalPage
+	if p.TotalPage == 0 {
+		p.TotalPage = 1
+	}
+}
+
+type PubEventResultList struct {
+	Id             string    `db:"id"`
+	CityId         string    `db:"city_id"`
+	ProvinceId     string    `db:"province_id"`
+	TimezoneId     string    `db:"timezone_id"`
+	CommunityId    *string   `db:"community_id"`
+	City           string    `db:"city"`
+	Province       string    `db:"province"`
+	TzId           string    `db:"tz_identifier"`
+	GmtOffset      string    `db:"gmt_offset"`
+	CommunityName  *string   `db:"community_name"`
+	Title          string    `db:"title"`
+	AcceptanceStat int       `db:"acceptance_status"`
+	IsVisible      bool      `db:"is_visible"`
+	Datetime       time.Time `db:"date_time"`
+	Price          float64   `db:"price"`
+	ImgUrl         *string   `db:"image_url"`
+	CreatedAt      time.Time `db:"created_at"`
+	UpdatedAt      time.Time `db:"updated_at"`
 }
 
 type CreatePubEventResult struct {
@@ -28,8 +61,13 @@ type DetailEventResult struct {
 	Title            string    `db:"title"`
 	CityId           string    `db:"city_id"`
 	ProvinceId       string    `db:"province_id"`
+	CommunityId      *string   `db:"community_id"` // nullable
+	UserId           string    `db:"user_id"`
 	City             string    `db:"city"`
 	Province         string    `db:"province"`
+	CommunityName    *string   `db:"community_name"` // nullable
+	Fname            string    `db:"first_name"`
+	Lname            string    `db:"last_name"`
 	Address          string    `db:"address"`
 	Latitude         float64   `db:"latitude"`
 	Longitude        float64   `db:"longitude"`
@@ -42,7 +80,8 @@ type DetailEventResult struct {
 	UpdatedAt        time.Time `db:"updated_at"`
 	DateTime         time.Time `db:"date_time"`
 	TimezoneId       string    `db:"timezone_id"`
-	Timezone         string    `db:"timezone"`
+	TzId             string    `db:"tz_identifier"`
+	GmtOffset        string    `db:"gmt_offset"`
 	RsvpCounter      int       `db:"rsvp_counter"`
 	InterestCounter  int       `db:"interest_counter"`
 	Price            float64   `db:"price"`
@@ -57,4 +96,74 @@ type DetailEventTag struct {
 type UploadFileResult struct {
 	Filename string `json:"filename"`
 	Url      string `json:"url"`
+}
+
+type EventInterestResult struct {
+	Data []EventInterestResultList
+
+	Page      int
+	Paginate  int
+	TotalData int
+	TotalPage int
+}
+
+// CountTotalPage is a method to count the total page of the data.
+// It will divide the total data with the paginate (limit data per page) value.
+// this function must be called after the TotalData value is set.
+func (e *EventInterestResult) CountTotalPage() {
+	if e.Paginate == 0 {
+		e.Paginate = 1
+	}
+
+	totalPage := e.TotalData / e.Paginate
+	if e.TotalData%e.Paginate != 0 {
+		totalPage++
+	}
+
+	e.TotalPage = totalPage
+	if e.TotalPage == 0 {
+		e.TotalPage = 1
+	}
+}
+
+type EventInterestResultList struct {
+	UserId string `db:"user_id"`
+	Email  string `db:"email"`
+	Fname  string `db:"first_name"`
+	Lname  string `db:"last_name"`
+}
+
+type EventRsvpResult struct {
+	Data []EventRsvpResultList
+
+	Page      int
+	Paginate  int
+	TotalData int
+	TotalPage int
+}
+
+// CountTotalPage is a method to count the total page of the data.
+// It will divide the total data with the paginate (limit data per page) value.
+// this function must be called after the TotalData value is set.
+func (e *EventRsvpResult) CountTotalPage() {
+	if e.Paginate == 0 {
+		e.Paginate = 1
+	}
+
+	totalPage := e.TotalData / e.Paginate
+	if e.TotalData%e.Paginate != 0 {
+		totalPage++
+	}
+
+	e.TotalPage = totalPage
+	if e.TotalPage == 0 {
+		e.TotalPage = 1
+	}
+}
+
+type EventRsvpResultList struct {
+	UserId string `db:"user_id"`
+	Email  string `db:"email"`
+	Fname  string `db:"first_name"`
+	Lname  string `db:"last_name"`
 }
