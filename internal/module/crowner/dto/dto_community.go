@@ -1,8 +1,11 @@
 package dto
 
 import (
+	"encoding/json"
 	"mime/multipart"
 	"time"
+
+	"github.com/rs/zerolog/log"
 )
 
 type CreateCommunityRequest struct {
@@ -15,10 +18,24 @@ type CreateCommunityRequest struct {
 	Long    float64               `form:"longitude" validate:"required,longitude"`
 	About   string                `form:"about" validate:"required"`
 	Image   *multipart.FileHeader `form:"image"`
-	TagJson string                `form:"tags" validate:"minn"`
+	TagJson string                `form:"tags" validate:"json"`
+	Tags    []string              `json:"tags" validate:"min=3,unique_in_slice,dive,ulid,exist=tags.id"`
 
 	ImgUrl      *string
 	ImgFilename *string
+}
+
+// SetDefaults set default values for the request.
+// this function will be called after the request is binded and before the validation.
+func (r *CreateCommunityRequest) SetDefaults() {
+	if r.TagJson != "" {
+		if err := json.Unmarshal([]byte(r.TagJson), &r.Tags); err != nil {
+			log.Warn().Err(err).Any("json", r.TagJson).Msg("failed to unmarshal tags jsonpayload")
+			r.Tags = make([]string, 0)
+		}
+	} else {
+		r.Tags = make([]string, 0)
+	}
 }
 
 type UpdateCommunityRequest struct {
@@ -33,9 +50,24 @@ type UpdateCommunityRequest struct {
 	Long    float64               `form:"longitude" validate:"omitempty,longitude"`
 	About   string                `form:"about" validate:"omitempty"`
 	Image   *multipart.FileHeader `form:"image"`
+	TagJson string                `form:"tags" validate:"json"`
+	Tags    []string              `json:"tags" validate:"min=3,unique_in_slice,dive,ulid,exist=tags.id"`
 
 	ImgUrl      *string
 	ImgFilename *string
+}
+
+// SetDefaults set default values for the request.
+// this function will be called after the request is binded and before the validation.
+func (r *UpdateCommunityRequest) SetDefaults() {
+	if r.TagJson != "" {
+		if err := json.Unmarshal([]byte(r.TagJson), &r.Tags); err != nil {
+			log.Warn().Err(err).Any("json", r.TagJson).Msg("failed to unmarshal tags jsonpayload")
+			r.Tags = make([]string, 0)
+		}
+	} else {
+		r.Tags = make([]string, 0)
+	}
 }
 
 type ListCommunityRequest struct {

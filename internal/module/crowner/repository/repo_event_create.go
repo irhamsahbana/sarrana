@@ -102,7 +102,7 @@ func (r *crownerRepo) CreatePubEvent(ctx context.Context, req *dto.CreatePubEven
 			INSERT INTO crowners_tags (id, crowner_id, tag_id) VALUES (:id, :crowner_id, :tag_id)
 		`
 
-		tagMaps := make([]map[string]interface{}, 0)
+		tagMaps := make([]map[string]any, 0)
 		for _, tagId := range req.Tags {
 			tagMaps = append(tagMaps, map[string]any{
 				"id":         ulid.Make().String(),

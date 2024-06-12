@@ -36,6 +36,7 @@ func (h *Crowner) createCommunity(c *fiber.Ctx) error {
 
 	req.UserId = l.GetUserId()
 	req.Image = file
+	req.SetDefaults()
 
 	if err := v.Validate(&req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-createCommunity failed to validate request")

@@ -11,11 +11,12 @@ import (
 func (r *crownerRepo) ListEventInterests(ctx context.Context, req *dto.ListPubEventInterestRequest) (domain.EventInterestResult, error) {
 	type (
 		Interest struct {
-			TotalData int    `db:"total_data"`
-			UserId    string `db:"user_id"`
-			Fname     string `db:"first_name"`
-			Lname     string `db:"last_name"`
-			Email     string `db:"email"`
+			TotalData     int     `db:"total_data"`
+			UserId        string  `db:"user_id"`
+			Fname         string  `db:"first_name"`
+			Lname         string  `db:"last_name"`
+			Email         string  `db:"email"`
+			ProfilePicUrl *string `db:"profile_picture_url"`
 		}
 	)
 
@@ -35,11 +36,14 @@ func (r *crownerRepo) ListEventInterests(ctx context.Context, req *dto.ListPubEv
 			ui.user_id,
 			u.first_name,
 			u.last_name,
-			u.email
+			u.email,
+			ud.profile_picture_url
 		FROM
 			crowners_users_interests ui
 		LEFT JOIN
 			users u ON u.id = ui.user_id
+		LEFT JOIN
+			user_details ud ON ud.user_id = ui.user_id
 		LEFT JOIN
 			crowners c ON c.id = ui.crowner_id
 		WHERE
@@ -85,10 +89,11 @@ func (r *crownerRepo) ListEventInterests(ctx context.Context, req *dto.ListPubEv
 
 	for _, d := range data {
 		res.Data = append(res.Data, domain.EventInterestResultList{
-			UserId: d.UserId,
-			Email:  d.Email,
-			Fname:  d.Fname,
-			Lname:  d.Lname,
+			UserId:        d.UserId,
+			Email:         d.Email,
+			Fname:         d.Fname,
+			Lname:         d.Lname,
+			ProfilePicUrl: d.ProfilePicUrl,
 		})
 	}
 
@@ -104,11 +109,12 @@ func (r *crownerRepo) ListEventInterests(ctx context.Context, req *dto.ListPubEv
 func (r *crownerRepo) ListEventRsvps(ctx context.Context, req *dto.ListPubEventRsvpsRequest) (domain.EventRsvpResult, error) {
 	type (
 		Rsvp struct {
-			TotalData int    `db:"total_data"`
-			UserId    string `db:"user_id"`
-			Fname     string `db:"first_name"`
-			Lname     string `db:"last_name"`
-			Email     string `db:"email"`
+			TotalData     int     `db:"total_data"`
+			UserId        string  `db:"user_id"`
+			Fname         string  `db:"first_name"`
+			Lname         string  `db:"last_name"`
+			Email         string  `db:"email"`
+			ProfilePicUrl *string `db:"profile_picture_url"`
 		}
 	)
 
@@ -128,7 +134,8 @@ func (r *crownerRepo) ListEventRsvps(ctx context.Context, req *dto.ListPubEventR
 			er.user_id,
 			u.first_name,
 			u.last_name,
-			u.email
+			u.email,
+			ud.profile_picture_url
 		FROM
 			crowners_event_rsvps er
 		LEFT JOIN
@@ -137,6 +144,8 @@ func (r *crownerRepo) ListEventRsvps(ctx context.Context, req *dto.ListPubEventR
 			crowners c ON c.id = el.crowner_id
 		LEFT JOIN
 			users u ON u.id = er.user_id
+		LEFT JOIN
+			user_details ud ON ud.user_id = er.user_id
 		WHERE
 			c.id = :crowner_id
 	`
@@ -180,10 +189,11 @@ func (r *crownerRepo) ListEventRsvps(ctx context.Context, req *dto.ListPubEventR
 
 	for _, d := range data {
 		res.Data = append(res.Data, domain.EventRsvpResultList{
-			UserId: d.UserId,
-			Email:  d.Email,
-			Fname:  d.Fname,
-			Lname:  d.Lname,
+			UserId:        d.UserId,
+			Email:         d.Email,
+			Fname:         d.Fname,
+			Lname:         d.Lname,
+			ProfilePicUrl: d.ProfilePicUrl,
 		})
 	}
 

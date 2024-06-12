@@ -40,10 +40,11 @@ type ListPubEventInterestsResponse struct {
 }
 
 type ListPubEventInterests struct {
-	UserId string `json:"user_id"`
-	Fname  string `json:"first_name"`
-	Lname  string `json:"last_name"`
-	Email  string `json:"email"`
+	UserId        string  `json:"user_id"`
+	Fname         string  `json:"first_name"`
+	Lname         string  `json:"last_name"`
+	Email         string  `json:"email"`
+	ProfilePicUrl *string `json:"profile_picture_url"`
 }
 
 type ListPubEventRsvpsRequest struct {
@@ -87,8 +88,9 @@ type ListPubEventRsvpsResponse struct {
 }
 
 type ListPubEventRsvps struct {
-	UserId string `json:"user_id"`
-	Fname  string `json:"first_name"`
-	Lname  string `json:"last_name"`
-	Email  string `json:"email"`
+	UserId        string  `json:"user_id"`
+	Fname         string  `json:"first_name"`
+	Lname         string  `json:"last_name"`
+	Email         string  `json:"email"`
+	ProfilePicUrl *string `json:"profile_picture_url"`
 }

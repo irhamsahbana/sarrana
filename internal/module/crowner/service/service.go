@@ -227,10 +227,11 @@ func (s *crownerService) ListEventInterests(ctx context.Context, req *dto.ListPu
 
 	for _, data := range result.Data {
 		res.Data = append(res.Data, dto.ListPubEventInterests{
-			UserId: data.UserId,
-			Email:  data.Email,
-			Fname:  data.Fname,
-			Lname:  data.Lname,
+			UserId:        data.UserId,
+			Email:         data.Email,
+			Fname:         data.Fname,
+			Lname:         data.Lname,
+			ProfilePicUrl: data.ProfilePicUrl,
 		})
 	}
 
@@ -257,10 +258,11 @@ func (s *crownerService) ListEventRsvps(ctx context.Context, req *dto.ListPubEve
 
 	for _, data := range result.Data {
 		res.Data = append(res.Data, dto.ListPubEventRsvps{
-			UserId: data.UserId,
-			Email:  data.Email,
-			Fname:  data.Fname,
-			Lname:  data.Lname,
+			UserId:        data.UserId,
+			Email:         data.Email,
+			Fname:         data.Fname,
+			Lname:         data.Lname,
+			ProfilePicUrl: data.ProfilePicUrl,
 		})
 	}
 

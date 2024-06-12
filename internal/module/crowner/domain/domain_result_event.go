@@ -127,10 +127,11 @@ func (e *EventInterestResult) CountTotalPage() {
 }
 
 type EventInterestResultList struct {
-	UserId string `db:"user_id"`
-	Email  string `db:"email"`
-	Fname  string `db:"first_name"`
-	Lname  string `db:"last_name"`
+	UserId        string  `db:"user_id"`
+	Email         string  `db:"email"`
+	Fname         string  `db:"first_name"`
+	Lname         string  `db:"last_name"`
+	ProfilePicUrl *string `db:"profile_picture_url"`
 }
 
 type EventRsvpResult struct {
@@ -162,8 +163,9 @@ func (e *EventRsvpResult) CountTotalPage() {
 }
 
 type EventRsvpResultList struct {
-	UserId string `db:"user_id"`
-	Email  string `db:"email"`
-	Fname  string `db:"first_name"`
-	Lname  string `db:"last_name"`
+	UserId        string  `db:"user_id"`
+	Email         string  `db:"email"`
+	Fname         string  `db:"first_name"`
+	Lname         string  `db:"last_name"`
+	ProfilePicUrl *string `db:"profile_picture_url"`
 }
