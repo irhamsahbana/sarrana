@@ -80,12 +80,10 @@ func (r *crownerRepo) ListEvents(ctx context.Context, req *dto.ListEventRequest)
 			c.listing_type = 1
 	`
 
-	if req.EventType != "" {
-		if req.EventType == "personal" {
-			query += ` AND ce.community_id IS NULL`
-		} else if req.EventType == "community" {
-			query += ` AND ce.community_id IS NOT NULL`
-		}
+	if req.EventType == "personal" {
+		query += ` AND ce.community_id IS NULL`
+	} else if req.EventType == "community" {
+		query += ` AND ce.community_id IS NOT NULL`
 	}
 
 	if req.Role != "admin" && req.Role != "superadmin" { // if not admin or superadmin
@@ -108,6 +106,11 @@ func (r *crownerRepo) ListEvents(ctx context.Context, req *dto.ListEventRequest)
 	if req.Title != "" {
 		query += ` AND c.title ILIKE '%' || :title || '%'`
 		arg["title"] = req.Title
+	}
+
+	if req.CommunityId != "" {
+		query += ` AND ce.community_id = :community_id`
+		arg["community_id"] = req.CommunityId
 	}
 
 	if req.TimezoneId != "" {
