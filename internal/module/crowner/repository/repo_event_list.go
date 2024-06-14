@@ -80,6 +80,20 @@ func (r *crownerRepo) ListEvents(ctx context.Context, req *dto.ListEventRequest)
 			c.listing_type = 1
 	`
 
+	if !req.WithSoftDeleted {
+		query += ` AND c.deleted_at IS NULL`
+	}
+
+	if req.AcceptanceStat != "" {
+		query += ` AND c.acceptance_status = :acceptance_status`
+		arg["acceptance_status"] = req.AcceptanceStatInt
+	}
+
+	if req.IsVisible != "" {
+		query += ` AND c.is_visible = :is_visible`
+		arg["is_visible"] = req.IsVisible
+	}
+
 	if req.EventType == "personal" {
 		query += ` AND ce.community_id IS NULL`
 	} else if req.EventType == "community" {
@@ -131,10 +145,6 @@ func (r *crownerRepo) ListEvents(ctx context.Context, req *dto.ListEventRequest)
 
 		arg["start_date"] = req.StartDate
 		arg["end_date"] = req.EndDate
-	}
-
-	if !req.WithSoftDeleted {
-		query += ` AND c.deleted_at IS NULL`
 	}
 
 	if req.SortBy != "" {

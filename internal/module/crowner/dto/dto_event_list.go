@@ -8,20 +8,24 @@ type ListEventRequest struct {
 	UserId string
 	Role   string
 
-	TimezoneId    string `query:"timezone_id" validate:"omitempty,ulid,exist=timezones.id"`
-	CommunityId   string `query:"community_id" validate:"omitempty,ulid,exist=crowners.id"`
-	Title         string `query:"title" validate:"omitempty,max=255"`
-	EventSchedule string `query:"event_schedule" validate:"required,oneof=upcoming past all"`
-	StartDate     string `query:"start_date" validate:"omitempty,datetime=2006-01-02"`
-	EndDate       string `query:"end_date" validate:"omitempty,datetime=2006-01-02"`
-	EventType     string `query:"event_type" validate:"required,oneof=community personal"`
-	SortType      string `query:"sort_type" validate:"required,oneof=asc desc"`
-	SortBy        string `query:"sort_by" validate:"required,oneof=title timezone_id date_time price"`
+	TimezoneId     string `query:"timezone_id" validate:"omitempty,ulid,exist=timezones.id"`
+	CommunityId    string `query:"community_id" validate:"omitempty,ulid,exist=crowners.id"`
+	Title          string `query:"title" validate:"omitempty,max=255"`
+	EventSchedule  string `query:"event_schedule" validate:"required,oneof=upcoming past all"`
+	StartDate      string `query:"start_date" validate:"omitempty,datetime=2006-01-02"`
+	EndDate        string `query:"end_date" validate:"omitempty,datetime=2006-01-02"`
+	EventType      string `query:"event_type" validate:"required,oneof=community personal"`
+	AcceptanceStat string `query:"acceptance_status" validate:"omitempty,oneof=idle accepted rejected"`
+	IsVisible      string `query:"is_visible" validate:"omitempty,oneof=true false"`
+	SortType       string `query:"sort_type" validate:"required,oneof=asc desc"`
+	SortBy         string `query:"sort_by" validate:"required,oneof=title timezone_id date_time price"`
 
 	Page     int `query:"page" validate:"required,min=1"`
 	Paginate int `query:"paginate" validate:"required,min=1,max=100"`
 
 	WithSoftDeleted bool
+
+	AcceptanceStatInt int
 }
 
 // SetDefaults set default values for the request.
@@ -33,6 +37,10 @@ func (r *ListEventRequest) SetDefaults() {
 
 	if r.EventType == "" {
 		r.EventType = "personal"
+	}
+
+	if AcceptanceStatInt, ok := map[string]int{"idle": 1, "accepted": 2, "rejected": 3}[r.AcceptanceStat]; ok {
+		r.AcceptanceStatInt = AcceptanceStatInt
 	}
 
 	if r.SortType == "" {
