@@ -4,6 +4,7 @@ import "time"
 
 type DetailCommunityResult struct {
 	Id              string    `db:"id"`
+	UserId          string    `db:"user_id"`
 	CityId          string    `db:"city_id"`
 	ProvinceId      string    `db:"province_id"`
 	Title           string    `db:"title"`

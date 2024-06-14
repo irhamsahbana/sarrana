@@ -4,6 +4,7 @@ import (
 	"codebase-app/internal/module/crowner/domain"
 	"codebase-app/internal/module/crowner/dto"
 	"codebase-app/internal/module/crowner/ports"
+	"codebase-app/pkg/errmsg"
 	"context"
 	"fmt"
 	"time"
@@ -162,18 +163,24 @@ func (s *crownerService) UpdateVisibility(ctx context.Context, req *dto.UpdateVi
 }
 
 func (s *crownerService) UpdateEvent(ctx context.Context, req *dto.UpdateEventRequest) error {
-	if req.Image != nil {
-		detailReq := &dto.DetailEventRequest{
-			UserId:  req.UserId,
-			Role:    req.Role,
-			EventId: req.EventId,
-		}
+	detailReq := &dto.DetailEventRequest{
+		UserId:  req.UserId,
+		Role:    req.Role,
+		EventId: req.EventId,
+	}
 
-		detailRes, err := s.repo.DetailEvent(ctx, detailReq)
-		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdatePubEvent failed to get detail event")
-			return err
-		}
+	detailRes, err := s.repo.DetailEvent(ctx, detailReq)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdatePubEvent failed to get detail event")
+		return err
+	}
+
+	if detailRes.UserId != req.UserId && req.Role != "superadmin" && req.Role != "admin" {
+		log.Warn().Any("payload", req).Msg("service::crownerService-UpdatePubEvent user not authorized to update event")
+		return errmsg.NewHttpErrors(403, "id", "user not authorized to update event.")
+	}
+
+	if req.Image != nil {
 
 		if detailRes.ImgFilename != nil {
 			err := s.repo.DeleteFile(ctx, &dto.DeleteFileRequest{FileName: *detailRes.ImgFilename})
@@ -193,7 +200,7 @@ func (s *crownerService) UpdateEvent(ctx context.Context, req *dto.UpdateEventRe
 		req.ImgFilename = &uploadResult.Filename
 	}
 
-	err := s.repo.UpdateEvent(ctx, req)
+	err = s.repo.UpdateEvent(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdatePubEvent failed to update event")
 		return err

@@ -12,7 +12,7 @@ import (
 
 func (r *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailEventRequest) (domain.DetailEventResult, error) {
 	var (
-		res domain.DetailEventResult
+		res = domain.DetailEventResult{}
 		arg = make(map[string]any)
 	)
 

@@ -3,6 +3,7 @@ package service
 import (
 	"codebase-app/internal/module/crowner/domain"
 	"codebase-app/internal/module/crowner/dto"
+	"codebase-app/pkg/errmsg"
 	"context"
 
 	"github.com/rs/zerolog/log"
@@ -30,18 +31,25 @@ func (c *crownerService) CreateCommunity(ctx context.Context, req *dto.CreateCom
 }
 
 func (c *crownerService) UpdateCommunity(ctx context.Context, req *dto.UpdateCommunityRequest) error {
-	if req.Image != nil {
-		detailReq := dto.DetailCommunityRequest{
-			UserId: req.UserId,
-			Id:     req.Id,
-			Role:   req.Role,
-		}
-		detailRes, err := c.repo.DetailCommunity(ctx, &detailReq)
-		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdateCommunity failed to get community detail")
-			return err
-		}
+	detailReq := dto.DetailCommunityRequest{
+		UserId: req.UserId,
+		Id:     req.Id,
+		Role:   req.Role,
+	}
 
+	detailRes, err := c.repo.DetailCommunity(ctx, &detailReq)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdateCommunity failed to get community detail")
+		return err
+	}
+
+	// check if user is not superadmin or admin, then check if user is not the owner of the community
+	if detailRes.UserId != req.UserId && req.Role != "superadmin" && req.Role != "admin" {
+		log.Error().Any("payload", req).Msg("service::crownerService-UpdateCommunity failed to validate user")
+		return errmsg.NewHttpErrors(403, "id", "user not authorized to update community.")
+	}
+
+	if req.Image != nil {
 		if detailRes.ImgFilename != nil {
 			err := c.repo.DeleteFile(ctx, &dto.DeleteFileRequest{FileName: *detailRes.ImgFilename})
 			if err != nil {
@@ -61,7 +69,7 @@ func (c *crownerService) UpdateCommunity(ctx context.Context, req *dto.UpdateCom
 		req.ImgFilename = &uploadResult.Filename
 	}
 
-	err := c.repo.UpdateCommunity(ctx, req)
+	err = c.repo.UpdateCommunity(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdateCommunity failed to update community")
 		return err

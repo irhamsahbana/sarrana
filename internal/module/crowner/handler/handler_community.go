@@ -172,6 +172,7 @@ func (h *Crowner) updateCommunity(c *fiber.Ctx) error {
 	req.Role = l.GetRole()
 	req.Id = c.Params("id")
 	req.Image = file
+	req.SetDefaults()
 
 	if err := v.Validate(&req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-updateCommunity failed to validate request")
