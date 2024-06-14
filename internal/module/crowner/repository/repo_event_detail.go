@@ -66,6 +66,10 @@ func (r *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailEventReque
 	`
 	arg["id"] = req.EventId
 
+	if !req.WithSoftDeleted {
+		query += " AND cr.deleted_at IS NULL"
+	}
+
 	if req.Role != "admin" && req.Role != "superadmin" {
 		// if user is not admin, then user_id is required (user role is client)
 		// if client that login is not have this crowner,
@@ -84,10 +88,6 @@ func (r *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailEventReque
 		)`
 
 		arg["user_id"] = req.UserId
-	}
-
-	if !req.WithSoftDeleted {
-		query += " AND cr.deleted_at IS NULL"
 	}
 
 	nstmt, err := r.db.PrepareNamedContext(ctx, query)

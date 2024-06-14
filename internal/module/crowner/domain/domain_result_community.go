@@ -3,7 +3,29 @@ package domain
 import "time"
 
 type DetailCommunityResult struct {
-	ImgFilename *string `db:"img_filename"`
+	Id              string    `db:"id"`
+	CityId          string    `db:"city_id"`
+	ProvinceId      string    `db:"province_id"`
+	Title           string    `db:"title"`
+	City            string    `db:"city"`
+	Province        string    `db:"province"`
+	Address         string    `db:"address"`
+	Lat             float64   `db:"latitude"`
+	Long            float64   `db:"longitude"`
+	About           string    `db:"about"`
+	AcceptanceStat  int64     `db:"acceptance_status"`
+	IsVisible       bool      `db:"is_visible"`
+	ImgUrl          *string   `db:"image_url"`
+	ImgFilename     *string   `db:"image_filename"`
+	CreatedAt       time.Time `db:"created_at"`
+	UpdatedAt       time.Time `db:"updated_at"`
+	FollowerCounter int64     `db:"follower_counter"`
+	Tags            []DetailCommunityTag
+}
+
+type DetailCommunityTag struct {
+	Id    string `db:"id"`
+	Title string `db:"title"`
 }
 
 type CommunitiesResult struct {

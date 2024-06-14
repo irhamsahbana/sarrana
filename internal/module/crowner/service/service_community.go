@@ -81,15 +81,40 @@ func (c *crownerService) DeleteCommunity(ctx context.Context, req *dto.DeleteCom
 }
 
 func (c *crownerService) DetailCommunity(ctx context.Context, req *dto.DetailCommunityRequest) (dto.DetailCommunityResponse, error) {
-	panic("TODO: Implement")
 	var (
 		res = dto.DetailCommunityResponse{}
 	)
 
-	_, err := c.repo.DetailCommunity(ctx, req)
+	res.Tags = make([]dto.DetailCommunityTag, 0)
+
+	result, err := c.repo.DetailCommunity(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-DetailCommunity failed to get community detail")
 		return dto.DetailCommunityResponse{}, err
+	}
+
+	res.Id = result.Id
+	res.CityId = result.CityId
+	res.ProvinceId = result.ProvinceId
+	res.Title = result.Title
+	res.City = result.City
+	res.Province = result.Province
+	res.Address = result.Address
+	res.Lat = result.Lat
+	res.Long = result.Long
+	res.AcceptanceStat = domain.AcceptanceStatusString(int(result.AcceptanceStat))
+	res.IsVisible = result.IsVisible
+	res.About = result.About
+	res.ImgUrl = result.ImgUrl
+	res.FollowerCounter = result.FollowerCounter
+	res.CreatedAt = result.CreatedAt
+	res.UpdatedAt = result.UpdatedAt
+
+	for _, item := range result.Tags {
+		res.Tags = append(res.Tags, dto.DetailCommunityTag{
+			Id:    item.Id,
+			Title: item.Title,
+		})
 	}
 
 	return res, nil

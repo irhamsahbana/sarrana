@@ -144,26 +144,28 @@ type DetailCommunityRequest struct {
 	Role   string
 
 	Id string `param:"id" validate:"required,ulid,exist=crowners.id"`
+
+	WithSoftDeleted bool
 }
 
 type DetailCommunityResponse struct {
-	Id             string    `json:"id"`
-	CityId         string    `json:"city_id"`
-	ProvinceId     string    `json:"province_id"`
-	City           string    `json:"city"`
-	Province       string    `json:"province"`
-	Title          string    `json:"title"`
-	Address        string    `json:"address"`
-	Lat            float64   `json:"latitude"`
-	Long           float64   `json:"longitude"`
-	About          string    `json:"about"`
-	AcceptanceStat string    `json:"acceptance_status"`
-	IsVisible      bool      `json:"is_visible"`
-	ImageUrl       *string   `json:"image_url"`
-	CreatedAt      time.Time `json:"created_at"`
-	UpdatedAt      time.Time `json:"updated_at"`
-
-	Tags []DetailCommunityTag `json:"tags"`
+	Id              string               `json:"id"`
+	CityId          string               `json:"city_id"`
+	ProvinceId      string               `json:"province_id"`
+	City            string               `json:"city"`
+	Province        string               `json:"province"`
+	Title           string               `json:"title"`
+	Address         string               `json:"address"`
+	Lat             float64              `json:"latitude"`
+	Long            float64              `json:"longitude"`
+	About           string               `json:"about"`
+	AcceptanceStat  string               `json:"acceptance_status"`
+	IsVisible       bool                 `json:"is_visible"`
+	ImgUrl          *string              `json:"image_url"`
+	FollowerCounter int64                `json:"follower_counter"`
+	Tags            []DetailCommunityTag `json:"tags"`
+	CreatedAt       time.Time            `json:"created_at"`
+	UpdatedAt       time.Time            `json:"updated_at"`
 }
 
 type DetailCommunityTag struct {
