@@ -74,7 +74,9 @@ type ListCommunityRequest struct {
 	UserId string
 	Role   string
 
-	Title string `query:"title" validate:"omitempty,max=255"`
+	Title          string `query:"title" validate:"omitempty,max=255"`
+	AcceptanceStat string `query:"acceptance_status" validate:"omitempty,oneof=idle accepted rejected"`
+	IsVisible      string `query:"is_visible" validate:"omitempty,oneof=true false"`
 
 	SortType string `query:"sort_type" validate:"required,oneof=asc desc"`
 	SortBy   string `query:"sort_by" validate:"required,oneof=title created_at"`
@@ -82,11 +84,18 @@ type ListCommunityRequest struct {
 	Paginate int    `query:"paginate" validate:"required,min=1,max=100"`
 
 	WithSoftDeleted bool
+
+	AcceptanceStatInt int
 }
 
 // SetDefaults set default values for the request.
 // this function will be called after the request is binded and before the validation.
 func (r *ListCommunityRequest) SetDefaults() {
+
+	if AcceptanceStatInt, ok := map[string]int{"idle": 1, "accepted": 2, "rejected": 3}[r.AcceptanceStat]; ok {
+		r.AcceptanceStatInt = AcceptanceStatInt
+	}
+
 	if r.SortType == "" {
 		r.SortType = "asc"
 	}
