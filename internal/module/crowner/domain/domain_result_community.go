@@ -71,4 +71,37 @@ type CommunityResultList struct {
 }
 
 type CommunityFollowersResult struct {
+	Data []CommunityFollowerResult
+
+	Page      int
+	Paginate  int
+	TotalData int
+	TotalPage int
+}
+
+// CountTotalPage is a method to count the total page of the data.
+// It will divide the total data with the paginate (limit data per page) value.
+// this function must be called after the TotalData value is set.
+func (e *CommunityFollowersResult) CountTotalPage() {
+	if e.Paginate == 0 {
+		e.Paginate = 1
+	}
+
+	totalPage := e.TotalData / e.Paginate
+	if e.TotalData%e.Paginate != 0 {
+		totalPage++
+	}
+
+	e.TotalPage = totalPage
+	if e.TotalPage == 0 {
+		e.TotalPage = 1
+	}
+}
+
+type CommunityFollowerResult struct {
+	UserId string  `db:"user_id"`
+	Fname  string  `db:"fname"`
+	Lname  string  `db:"lname"`
+	Email  string  `db:"email"`
+	ImgUrl *string `db:"image_url"`
 }

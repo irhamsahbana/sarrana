@@ -161,6 +161,28 @@ func (c *crownerService) ListCommunityFollowers(ctx context.Context, req *dto.Li
 	var (
 		res = dto.ListCommunityFollowersResponse{}
 	)
+	res.Data = make([]dto.ListCommunityFollower, 0)
+
+	result, err := c.repo.ListCommunityFollowers(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-ListCommunityFollowers failed to list community followers")
+		return res, err
+	}
+
+	for _, item := range result.Data {
+		res.Data = append(res.Data, dto.ListCommunityFollower{
+			UserId: item.UserId,
+			Fname:  item.Fname,
+			Lname:  item.Lname,
+			Email:  item.Email,
+			ImgUrl: item.ImgUrl,
+		})
+	}
+
+	res.Meta.TotalData = result.TotalData
+	res.Meta.Paginate = result.Paginate
+	res.Meta.Page = result.Page
+	res.Meta.TotalPage = result.TotalPage
 
 	return res, nil
 }

@@ -181,6 +181,8 @@ type ListCommunityFollowersRequest struct {
 
 	Page     int `query:"page" validate:"required,min=1"`
 	Paginate int `query:"paginate" validate:"required,min=1,max=100"`
+
+	WithSoftDeleted bool
 }
 
 // SetDefaults set default values for the request.
@@ -196,13 +198,14 @@ func (r *ListCommunityFollowersRequest) SetDefaults() {
 }
 
 type ListCommunityFollowersResponse struct {
-	Data []ListCommunityFollower `json:"data"`
+	Data []ListCommunityFollower `json:"items"`
 	Meta Meta                    `json:"meta"`
 }
 
 type ListCommunityFollower struct {
-	UserId string `json:"user_id"`
-	Fname  string `json:"first_name"`
-	Lname  string `json:"last_name"`
-	Email  string `json:"email"`
+	UserId string  `json:"user_id"`
+	Fname  string  `json:"first_name"`
+	Lname  string  `json:"last_name"`
+	Email  string  `json:"email"`
+	ImgUrl *string `json:"image_url"`
 }

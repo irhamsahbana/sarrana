@@ -43,7 +43,7 @@ func (h *Crowner) Register(router fiber.Router) {
 	publisher.Get("/events/:id", m.AuthBearer, h.getEvent)
 	publisher.Get("/events/:id/rsvps", m.AuthBearer, h.getEventRsvps)
 	publisher.Get("/events/:id/interests", m.AuthBearer, h.getEventInterests)
-	publisher.Patch("/events/:id/visibility", m.AuthBearer, h.updateVisibility)
+	publisher.Patch("/events/:id/visibility", m.AuthBearer, h.updateVisibility("event"))
 	publisher.Patch("/events/:id", m.AuthBearer, h.updateEvent)
 	publisher.Delete("/events/:id", m.AuthBearer, h.deleteEvent)
 
@@ -51,6 +51,7 @@ func (h *Crowner) Register(router fiber.Router) {
 	publisher.Get("/communities", m.AuthBearer, h.listCommunities)
 	publisher.Get("/communities/:id", m.AuthBearer, h.getCommunity)
 	publisher.Get("/communities/:id/followers", m.AuthBearer, h.getCommunityFollowers)
+	publisher.Patch("/communities/:id/visibility", m.AuthBearer, h.updateVisibility("community"))
 	publisher.Patch("/communities/:id", m.AuthBearer, h.updateCommunity)
 	publisher.Delete("/communities/:id", m.AuthBearer, h.deleteCommunity)
 
@@ -276,36 +277,46 @@ func (h *Crowner) updateEvent(c *fiber.Ctx) error {
 	return c.JSON(response.Success(nil, "Your event has been updated, please wait for admin acceptance"))
 }
 
-func (h *Crowner) updateVisibility(c *fiber.Ctx) error {
-	var (
-		req    = dto.UpdateVisibilityRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
-	)
+// kind = event | community
+func (h *Crowner) updateVisibility(kind string) func(c *fiber.Ctx) error {
+	return func(c *fiber.Ctx) error {
+		var (
+			req    = dto.UpdateVisibilityRequest{}
+			ctx    = c.Context()
+			v      = adapter.Adapters.Validator
+			locals = m.Locals{}
+			l      = locals.GetLocals(c)
+			msg    string
+		)
 
-	req.UserId = l.GetUserId()
-	req.Role = l.GetRole()
-	req.EventId = c.Params("id")
+		req.UserId = l.GetUserId()
+		req.Role = l.GetRole()
+		req.EventId = c.Params("id")
 
-	if err := c.BodyParser(&req); err != nil {
-		log.Warn().Err(err).Msg("handler::Crowner-updateEventVisibility failed to parse request body")
-		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+		if err := c.BodyParser(&req); err != nil {
+			log.Warn().Err(err).Msg("handler::Crowner-updateVisibility failed to parse request body")
+			return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+		}
+
+		if err := v.Validate(&req); err != nil {
+			log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-updateVisibility failed to validate request")
+			code, errs := errmsg.Errors(err, &req)
+			return c.Status(code).JSON(response.Error(errs))
+		}
+
+		if err := h.service.UpdateVisibility(ctx, &req); err != nil {
+			code, errs := errmsg.Errors[error](err)
+			return c.Status(code).JSON(response.Error(errs))
+		}
+
+		if kind == "event" {
+			msg = "Your event has been updated"
+		} else {
+			msg = "Your community has been updated"
+		}
+
+		return c.JSON(response.Success(nil, msg))
 	}
-
-	if err := v.Validate(&req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-updateEventVisibility failed to validate request")
-		code, errs := errmsg.Errors(err, &req)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	if err := h.service.UpdateVisibility(ctx, &req); err != nil {
-		code, errs := errmsg.Errors[error](err)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	return c.JSON(response.Success(nil, "Your event has been updated"))
 }
 
 func (h *Crowner) deleteEvent(c *fiber.Ctx) error {

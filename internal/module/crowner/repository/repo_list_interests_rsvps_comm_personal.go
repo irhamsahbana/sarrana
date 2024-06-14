@@ -100,7 +100,6 @@ func (r *crownerRepo) ListEventInterests(ctx context.Context, req *dto.ListEvent
 	if len(data) > 0 {
 		res.TotalData = data[0].TotalData
 	}
-
 	res.CountTotalPage()
 
 	return res, nil
@@ -200,7 +199,6 @@ func (r *crownerRepo) ListEventRsvps(ctx context.Context, req *dto.ListEventRsvp
 	if len(data) > 0 {
 		res.TotalData = data[0].TotalData
 	}
-
 	res.CountTotalPage()
 
 	return res, nil
