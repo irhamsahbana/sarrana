@@ -63,8 +63,8 @@ func (c *crownerRepo) DetailCommunity(ctx context.Context, req *dto.DetailCommun
 		AND (
 			1 = (
 				CASE
-					WHEN cr.user_id = :user_id THEN 1
-					WHEN cr.user_id != :user_id AND cr.acceptance_status = 2 THEN 1
+					WHEN c.user_id = :user_id THEN 1
+					WHEN c.user_id != :user_id AND c.acceptance_status = 2 THEN 1
 					ELSE 0
 				END
 			)

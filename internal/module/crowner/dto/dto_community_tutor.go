@@ -118,28 +118,6 @@ type ListCommunityTutor struct {
 	UpdatedAt      time.Time `json:"updated_at"`
 }
 
-type ListCommunityTutorInterestsRequest struct {
-	UserId string
-	Role   string
-
-	Id string `params:"id" validate:"required,ulid"` // crowners.id
-
-	Page     int `query:"page" validate:"required,min=1"`
-	Paginate int `query:"paginate" validate:"required,min=1,max=100"`
-}
-
-// SetDefaults set default values for the request.
-// this function will be called after the request is binded and before the validation.
-func (r *ListCommunityTutorInterestsRequest) SetDefaults() {
-	if r.Page < 1 {
-		r.Page = 1
-	}
-
-	if r.Paginate < 1 {
-		r.Paginate = 10
-	}
-}
-
 type ListCommunityTutorInterestsResponse struct {
 	Data []ListCommunityTutorInterests `json:"items"`
 	Meta Meta                          `json:"meta"`
@@ -160,7 +138,7 @@ type DeleteCommunityTutorRequest struct {
 	Id string `params:"id" validate:"required,ulid"` // crowners.id
 }
 
-type ListCommunityTutorInterestRequest struct {
+type ListCommunityTutorInterestsRequest struct {
 	UserId string
 	Role   string
 
@@ -174,7 +152,7 @@ type ListCommunityTutorInterestRequest struct {
 
 // SetDefaults set default values for the request.
 // this function will be called after the request is binded and before the validation.
-func (r *ListCommunityTutorInterestRequest) SetDefaults() {
+func (r *ListCommunityTutorInterestsRequest) SetDefaults() {
 	if r.Page < 1 {
 		r.Page = 1
 	}

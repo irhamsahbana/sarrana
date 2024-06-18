@@ -299,7 +299,7 @@ func (s *crownerService) ListCommunityTutors(ctx context.Context, req *dto.ListC
 	panic("TODO: Implement")
 }
 
-func (s *crownerService) ListCommunityTutorInterests(ctx context.Context, req *dto.ListCommunityTutorInterestRequest) (dto.ListCommunityTutorInterestsResponse, error) {
+func (s *crownerService) ListCommunityTutorInterests(ctx context.Context, req *dto.ListCommunityTutorInterestsRequest) (dto.ListCommunityTutorInterestsResponse, error) {
 	panic("TODO: Implement")
 }
 

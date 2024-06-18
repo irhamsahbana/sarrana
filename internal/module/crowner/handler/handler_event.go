@@ -127,15 +127,14 @@ func (h *Crowner) getEventInterests(c *fiber.Ctx) error {
 		l      = locals.GetLocals(c)
 	)
 
-	req.UserId = l.GetUserId()
-	req.Role = l.GetRole()
-	req.EventId = c.Params("id")
-
 	if err := c.QueryParser(&req); err != nil {
 		log.Warn().Err(err).Msg("handler::Crowner-getEventInterests failed to parse query params")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
+	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
+	req.EventId = c.Params("id")
 	req.SetDefaults()
 
 	if err := v.Validate(&req); err != nil {

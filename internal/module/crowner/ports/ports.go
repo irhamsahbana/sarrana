@@ -30,7 +30,7 @@ type CrownerRepository interface {
 	DeleteCommunityTutor(ctx context.Context, req *dto.DeleteCommunityTutorRequest) error
 	DetailCommunityTutor(ctx context.Context, req *dto.DetailCommunityTutorRequest) (domain.DetailCommunityTutorResult, error)
 	ListCommunityTutors(ctx context.Context, req *dto.ListCommunityTutorRequest) (domain.CommunityTutorsResult, error)
-	ListCommunityTutorInterests(ctx context.Context, req *dto.ListCommunityTutorInterestRequest) (domain.InterestResult, error)
+	ListCommunityTutorInterests(ctx context.Context, req *dto.ListCommunityTutorInterestsRequest) (domain.InterestResult, error)
 
 	UploadFile(ctx context.Context, req *dto.UploadFileRequest) (domain.UploadFileResult, error)
 	DeleteFile(ctx context.Context, req *dto.DeleteFileRequest) error
@@ -60,5 +60,5 @@ type CrownerService interface {
 	DeleteCommunityTutor(ctx context.Context, req *dto.DeleteCommunityTutorRequest) error
 	DetailCommunityTutor(ctx context.Context, req *dto.DetailCommunityTutorRequest) (dto.DetailCommunityTutorResponse, error)
 	ListCommunityTutors(ctx context.Context, req *dto.ListCommunityTutorRequest) (dto.ListCommunityTutorResponse, error)
-	ListCommunityTutorInterests(ctx context.Context, req *dto.ListCommunityTutorInterestRequest) (dto.ListCommunityTutorInterestsResponse, error)
+	ListCommunityTutorInterests(ctx context.Context, req *dto.ListCommunityTutorInterestsRequest) (dto.ListCommunityTutorInterestsResponse, error)
 }

@@ -105,27 +105,3 @@ func (h *Crowner) updateVisibility(kind string) func(c *fiber.Ctx) error {
 		return c.JSON(response.Success(nil, msg))
 	}
 }
-
-func (h *Crowner) createCommunityTutor(c *fiber.Ctx) error {
-	return nil
-}
-
-func (h *Crowner) listCommunityTutors(c *fiber.Ctx) error {
-	return nil
-}
-
-func (h *Crowner) getCommunityTutor(c *fiber.Ctx) error {
-	return nil
-}
-
-func (h *Crowner) updateCommunityTutor(c *fiber.Ctx) error {
-	return nil
-}
-
-func (h *Crowner) deleteCommunityTutor(c *fiber.Ctx) error {
-	return nil
-}
-
-func (h *Crowner) getCommunityTutorInterests(c *fiber.Ctx) error {
-	return nil
-}
