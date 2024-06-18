@@ -84,8 +84,12 @@ type ListCommunityTutorRequest struct {
 	AcceptanceStat string `query:"acceptance_status" validate:"omitempty,oneof=idle accepted rejected"`
 	IsVisible      string `query:"is_visible" validate:"omitempty,oneof=true false"`
 
-	Page     int `query:"page" validate:"required,min=1"`
-	Paginate int `query:"paginate" validate:"required,min=1,max=100"`
+	SortType string `query:"sort_type" validate:"required,oneof=asc desc"`
+	SortBy   string `query:"sort_by" validate:"required,oneof=title created_at"`
+	Page     int    `query:"page" validate:"required,min=1"`
+	Paginate int    `query:"paginate" validate:"required,min=1,max=100"`
+
+	WithSoftDeleted bool
 }
 
 // SetDefaults set default values for the request.
@@ -97,6 +101,14 @@ func (r *ListCommunityTutorRequest) SetDefaults() {
 
 	if r.Paginate < 1 {
 		r.Paginate = 10
+	}
+
+	if r.SortType == "" {
+		r.SortType = "asc"
+	}
+
+	if r.SortBy == "" {
+		r.SortBy = "title"
 	}
 }
 
@@ -114,6 +126,7 @@ type ListCommunityTutor struct {
 	Province       string    `json:"province"`
 	AcceptanceStat string    `json:"acceptance_status"`
 	IsVisible      bool      `json:"is_visible"`
+	ImgUrl         *string   `json:"image_url"`
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
 }

@@ -78,7 +78,7 @@ func (s *crownerService) ListEvents(ctx context.Context, req *dto.ListEventReque
 			GmtOffset:      data.GmtOffset,
 			CommunityName:  data.CommunityName,
 			AcceptanceStat: domain.AcceptanceStatusString(data.AcceptanceStat),
-			Datetime:       data.Datetime,
+			Datetime:       data.Datetime.Format(time.DateTime),
 			IsVisible:      data.IsVisible,
 			ImgUrl:         data.ImgUrl,
 			CreatedAt:      data.CreatedAt,
@@ -314,7 +314,39 @@ func (s *crownerService) DetailCommunityTutor(ctx context.Context, req *dto.Deta
 }
 
 func (s *crownerService) ListCommunityTutors(ctx context.Context, req *dto.ListCommunityTutorRequest) (dto.ListCommunityTutorResponse, error) {
-	panic("TODO: Implement")
+	var (
+		res = dto.ListCommunityTutorResponse{}
+	)
+	res.Data = make([]dto.ListCommunityTutor, 0)
+
+	result, err := s.repo.ListCommunityTutors(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-ListCommunityTutors failed to list community tutors")
+		return res, err
+	}
+
+	for _, data := range result.Data {
+		res.Data = append(res.Data, dto.ListCommunityTutor{
+			Id:             data.Id,
+			CityId:         data.CityId,
+			ProvinceId:     data.ProvinceId,
+			City:           data.City,
+			Province:       data.Province,
+			Title:          data.Title,
+			AcceptanceStat: domain.AcceptanceStatusString(int(data.AcceptanceStat)),
+			IsVisible:      data.IsVisible,
+			ImgUrl:         data.ImgUrl,
+			CreatedAt:      data.CreatedAt,
+			UpdatedAt:      data.UpdatedAt,
+		})
+	}
+
+	res.Meta.Page = result.Page
+	res.Meta.Paginate = result.Paginate
+	res.Meta.TotalData = result.TotalData
+	res.Meta.TotalPage = result.TotalPage
+
+	return res, nil
 }
 
 func (s *crownerService) ListCommunityTutorInterests(ctx context.Context, req *dto.ListCommunityTutorInterestsRequest) (dto.ListCommunityTutorInterestsResponse, error) {

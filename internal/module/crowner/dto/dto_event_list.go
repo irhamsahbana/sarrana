@@ -111,7 +111,7 @@ type ListEvent struct {
 	Title          string    `json:"title"`
 	AcceptanceStat string    `json:"acceptance_status"`
 	IsVisible      bool      `json:"is_visible"`
-	Datetime       time.Time `json:"date_time"`
+	Datetime       string    `json:"date_time"`
 	Price          string    `json:"price"`
 	ImgUrl         *string   `json:"image_url"`
 	CreatedAt      time.Time `json:"created_at"`
