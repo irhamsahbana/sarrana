@@ -24,6 +24,7 @@ func (r *crownerRepo) UpdateEvent(ctx context.Context, req *dto.UpdateEventReque
 			crowners
 		SET
 			title = :title,
+			city_id = :city_id,
 			address = :address,
 			latitude = :latitude,
 			longitude = :longitude,
@@ -31,6 +32,7 @@ func (r *crownerRepo) UpdateEvent(ctx context.Context, req *dto.UpdateEventReque
 			updated_at = NOW()
 	`
 	arg["title"] = req.Title
+	arg["city_id"] = req.CityId
 	arg["address"] = req.Address
 	arg["latitude"] = req.Lat
 	arg["longitude"] = req.Long
