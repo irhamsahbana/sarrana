@@ -81,6 +81,10 @@ func (c *crownerRepo) ListCommunities(ctx context.Context, req *dto.ListCommunit
 				END
 			)
 		`
+		if req.OnlyOwnerOccupied { // for client that act as owner
+			query += "AND c.user_id = :user_id "
+		}
+
 		arg["user_id"] = req.UserId
 	}
 

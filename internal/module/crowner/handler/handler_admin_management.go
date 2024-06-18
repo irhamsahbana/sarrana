@@ -12,12 +12,13 @@ import (
 )
 
 func (h *Crowner) registerAdmin(crowner fiber.Router) {
-	admin := crowner.Group("/admin-management",
+	admin := crowner.Group(
+		"/admin-management",
 		m.AuthBearer,
 		m.AuthRole([]string{"superadmin", "admin"}),
 	)
 
-	admin.Get("/events", h.listEvents)
+	admin.Get("/events", h.listEvents(false))
 	admin.Get("/events/:id", h.getEvent)
 	admin.Get("/events/:id/rsvps", h.getEventRsvps)
 	admin.Get("/events/:id/interests", h.getEventInterests)
@@ -25,12 +26,18 @@ func (h *Crowner) registerAdmin(crowner fiber.Router) {
 	admin.Patch("/events/:id", h.updateEvent)
 	admin.Delete("/events/:id", h.deleteEvent)
 
-	admin.Get("/communities", h.listCommunities)
+	admin.Get("/communities", h.listCommunities(false))
 	admin.Get("/communities/:id", h.getCommunity)
 	admin.Get("/communities/:id/followers", h.getCommunityFollowers)
 	admin.Patch("/communities/:id/visibility", h.updateVisibility("community"))
 	admin.Patch("/communities/:id", h.updateCommunity)
 	admin.Delete("/communities/:id", h.deleteCommunity)
+
+	admin.Get("/community-tutors", h.listCommunityTutors(false))
+	admin.Get("/community-tutors/:id", h.getCommunityTutor)
+	admin.Patch("/community-tutors/:id", h.updateCommunityTutor)
+	admin.Delete("/community-tutors/:id", h.deleteCommunityTutor)
+	admin.Get("/community-tutors/:id/interests", h.getCommunityTutorInterests)
 
 	// acceptance status
 	admin.Patch("/events/:id/acceptance-status", h.updateAcceptanceStatus)

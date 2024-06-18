@@ -52,42 +52,45 @@ func (h *Crowner) createEvent(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusCreated).JSON(response.Success(nil, "Your event has been created, please wait for admin acceptance"))
 }
 
-func (h *Crowner) listEvents(c *fiber.Ctx) error {
-	var (
-		req    = dto.ListEventRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
-	)
+func (h *Crowner) listEvents(OnlyOwnerOccupied bool) func(*fiber.Ctx) error {
+	return func(c *fiber.Ctx) error {
+		var (
+			req    = dto.ListEventRequest{}
+			ctx    = c.Context()
+			v      = adapter.Adapters.Validator
+			locals = m.Locals{}
+			l      = locals.GetLocals(c)
+		)
 
-	if err := c.QueryParser(&req); err != nil {
-		log.Warn().Err(err).Msg("handler::Crowner-listEvents failed to parse query params")
-		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+		if err := c.QueryParser(&req); err != nil {
+			log.Warn().Err(err).Msg("handler::Crowner-listEvents failed to parse query params")
+			return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+		}
+
+		req.UserId = l.GetUserId()
+		req.Role = l.GetRole()
+		req.OnlyOwnerOccupied = OnlyOwnerOccupied
+		req.SetDefaults()
+
+		if err := v.Validate(&req); err != nil {
+			log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-listEvents failed to validate request")
+			code, errs := errmsg.Errors(err, &req)
+			return c.Status(code).JSON(response.Error(errs))
+		}
+
+		if code, errs := req.CustomValidation(); errs != nil {
+			log.Warn().Any("payload", req).Msg("handler::Crowner-listEvents failed custom validation")
+			return c.Status(code).JSON(response.Error(errs))
+		}
+
+		res, err := h.service.ListEvents(ctx, &req)
+		if err != nil {
+			code, errs := errmsg.Errors[error](err)
+			return c.Status(code).JSON(response.Error(errs))
+		}
+
+		return c.JSON(response.Success(res, ""))
 	}
-
-	req.UserId = l.GetUserId()
-	req.Role = l.GetRole()
-	req.SetDefaults()
-
-	if err := v.Validate(&req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-listEvents failed to validate request")
-		code, errs := errmsg.Errors(err, &req)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	if code, errs := req.CustomValidation(); errs != nil {
-		log.Warn().Any("payload", req).Msg("handler::Crowner-listEvents failed custom validation")
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	res, err := h.service.ListEvents(ctx, &req)
-	if err != nil {
-		code, errs := errmsg.Errors[error](err)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	return c.JSON(response.Success(res, ""))
 }
 
 func (h *Crowner) getEvent(c *fiber.Ctx) error {

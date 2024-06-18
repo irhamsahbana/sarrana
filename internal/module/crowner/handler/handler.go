@@ -31,35 +31,35 @@ func NewCrownerHandler() *Crowner {
 
 func (h *Crowner) Register(router fiber.Router) {
 	crowner := router.Group("/crowner")
-	publisher := crowner.Group("/user-publisher")
-
-	publisher.Post("/events",
+	publisher := crowner.Group(
+		"/user-publisher",
 		m.AuthBearer,
-		m.AuthRole([]string{"client"}),
-		h.createEvent,
+		// m.AuthRole([]string{"client"}),
 	)
-	publisher.Get("/events", m.AuthBearer, h.listEvents)
-	publisher.Get("/events/:id", m.AuthBearer, h.getEvent)
-	publisher.Get("/events/:id/rsvps", m.AuthBearer, h.getEventRsvps)
-	publisher.Get("/events/:id/interests", m.AuthBearer, h.getEventInterests)
-	publisher.Patch("/events/:id/visibility", m.AuthBearer, h.updateVisibility("event"))
-	publisher.Patch("/events/:id", m.AuthBearer, h.updateEvent)
-	publisher.Delete("/events/:id", m.AuthBearer, h.deleteEvent)
 
-	publisher.Post("/communities", m.AuthBearer, h.createCommunity)
-	publisher.Get("/communities", m.AuthBearer, h.listCommunities)
-	publisher.Get("/communities/:id", m.AuthBearer, h.getCommunity)
-	publisher.Get("/communities/:id/followers", m.AuthBearer, h.getCommunityFollowers)
-	publisher.Patch("/communities/:id/visibility", m.AuthBearer, h.updateVisibility("community"))
-	publisher.Patch("/communities/:id", m.AuthBearer, h.updateCommunity)
-	publisher.Delete("/communities/:id", m.AuthBearer, h.deleteCommunity)
+	publisher.Post("/events", h.createEvent)
+	publisher.Get("/events", h.listEvents(true))
+	publisher.Get("/events/:id", h.getEvent)
+	publisher.Get("/events/:id/rsvps", h.getEventRsvps)
+	publisher.Get("/events/:id/interests", h.getEventInterests)
+	publisher.Patch("/events/:id/visibility", h.updateVisibility("event"))
+	publisher.Patch("/events/:id", h.updateEvent)
+	publisher.Delete("/events/:id", h.deleteEvent)
 
-	publisher.Post("/community-tutors", m.AuthBearer, h.createCommunityTutor)
-	publisher.Get("/community-tutors", m.AuthBearer, h.listCommunityTutors)
-	publisher.Get("/community-tutors/:id", m.AuthBearer, h.getCommunityTutor)
-	publisher.Patch("/community-tutors/:id", m.AuthBearer, h.updateCommunityTutor)
-	publisher.Delete("/community-tutors/:id", m.AuthBearer, h.deleteCommunityTutor)
-	publisher.Get("/community-tutors/:id/interests", m.AuthBearer, h.getCommunityTutorInterests)
+	publisher.Post("/communities", h.createCommunity)
+	publisher.Get("/communities", h.listCommunities(true))
+	publisher.Get("/communities/:id", h.getCommunity)
+	publisher.Get("/communities/:id/followers", h.getCommunityFollowers)
+	publisher.Patch("/communities/:id/visibility", h.updateVisibility("community"))
+	publisher.Patch("/communities/:id", h.updateCommunity)
+	publisher.Delete("/communities/:id", h.deleteCommunity)
+
+	publisher.Post("/community-tutors", h.createCommunityTutor)
+	publisher.Get("/community-tutors", h.listCommunityTutors(true))
+	publisher.Get("/community-tutors/:id", h.getCommunityTutor)
+	publisher.Patch("/community-tutors/:id", h.updateCommunityTutor)
+	publisher.Delete("/community-tutors/:id", h.deleteCommunityTutor)
+	publisher.Get("/community-tutors/:id/interests", h.getCommunityTutorInterests)
 
 	h.registerAdmin(crowner)
 }

@@ -89,7 +89,8 @@ type ListCommunityTutorRequest struct {
 	Page     int    `query:"page" validate:"required,min=1"`
 	Paginate int    `query:"paginate" validate:"required,min=1,max=100"`
 
-	WithSoftDeleted bool
+	WithSoftDeleted   bool
+	OnlyOwnerOccupied bool
 }
 
 // SetDefaults set default values for the request.
@@ -185,18 +186,21 @@ type DetailCommunityTutorRequest struct {
 }
 
 type DetailCommunityTutorResponse struct {
-	Id             string    `json:"id"`
-	CityId         string    `json:"city_id"`
-	ProvinceId     string    `json:"province_id"`
-	Title          string    `json:"title"`
-	Address        string    `json:"address"`
-	Lat            float64   `json:"latitude"`
-	Long           float64   `json:"longitude"`
-	About          string    `json:"about"`
-	AcceptanceStat string    `json:"acceptance_status"`
-	IsVisible      bool      `json:"is_visible"`
-	ImageUrl       *string   `json:"image_url"`
-	HourlyRate     float64   `json:"hourly_rate"`
-	CreatedAt      time.Time `json:"created_at"`
-	UpdatedAt      time.Time `json:"updated_at"`
+	Id             string       `json:"id"`
+	CityId         string       `json:"city_id"`
+	ProvinceId     string       `json:"province_id"`
+	City           string       `json:"city"`
+	Province       string       `json:"province"`
+	Title          string       `json:"title"`
+	Address        string       `json:"address"`
+	Lat            float64      `json:"latitude"`
+	Long           float64      `json:"longitude"`
+	About          string       `json:"about"`
+	AcceptanceStat string       `json:"acceptance_status"`
+	IsVisible      bool         `json:"is_visible"`
+	ImgUrl         *string      `json:"image_url"`
+	HourlyRate     float64      `json:"hourly_rate"`
+	Tags           []CrownerTag `json:"tags"`
+	CreatedAt      time.Time    `json:"created_at"`
+	UpdatedAt      time.Time    `json:"updated_at"`
 }

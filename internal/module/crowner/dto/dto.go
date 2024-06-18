@@ -34,3 +34,8 @@ func (r *UpdateAcceptanceStatusRequest) SetDefaults() {
 		r.AcceptanceStatusInt = 3
 	}
 }
+
+type CrownerTag struct {
+	Id    string `json:"id"`
+	Title string `json:"title"`
+}

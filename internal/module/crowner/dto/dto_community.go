@@ -84,6 +84,7 @@ type ListCommunityRequest struct {
 	Paginate int    `query:"paginate" validate:"required,min=1,max=100"`
 
 	WithSoftDeleted bool
+	OnlyOwnerOccupied bool
 
 	AcceptanceStatInt int
 }
@@ -149,28 +150,23 @@ type DetailCommunityRequest struct {
 }
 
 type DetailCommunityResponse struct {
-	Id              string               `json:"id"`
-	CityId          string               `json:"city_id"`
-	ProvinceId      string               `json:"province_id"`
-	City            string               `json:"city"`
-	Province        string               `json:"province"`
-	Title           string               `json:"title"`
-	Address         string               `json:"address"`
-	Lat             float64              `json:"latitude"`
-	Long            float64              `json:"longitude"`
-	About           string               `json:"about"`
-	AcceptanceStat  string               `json:"acceptance_status"`
-	IsVisible       bool                 `json:"is_visible"`
-	ImgUrl          *string              `json:"image_url"`
-	FollowerCounter int64                `json:"follower_counter"`
-	Tags            []DetailCommunityTag `json:"tags"`
-	CreatedAt       time.Time            `json:"created_at"`
-	UpdatedAt       time.Time            `json:"updated_at"`
-}
-
-type DetailCommunityTag struct {
-	Id    string `json:"id"`
-	Title string `json:"title"`
+	Id              string       `json:"id"`
+	CityId          string       `json:"city_id"`
+	ProvinceId      string       `json:"province_id"`
+	City            string       `json:"city"`
+	Province        string       `json:"province"`
+	Title           string       `json:"title"`
+	Address         string       `json:"address"`
+	Lat             float64      `json:"latitude"`
+	Long            float64      `json:"longitude"`
+	About           string       `json:"about"`
+	AcceptanceStat  string       `json:"acceptance_status"`
+	IsVisible       bool         `json:"is_visible"`
+	ImgUrl          *string      `json:"image_url"`
+	FollowerCounter int64        `json:"follower_counter"`
+	Tags            []CrownerTag `json:"tags"`
+	CreatedAt       time.Time    `json:"created_at"`
+	UpdatedAt       time.Time    `json:"updated_at"`
 }
 
 type ListCommunityFollowersRequest struct {

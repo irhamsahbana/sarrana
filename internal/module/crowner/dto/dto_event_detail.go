@@ -39,10 +39,5 @@ type DetailEventResponse struct {
 	Price         float64 `json:"price"`
 	PriceFormated string  `json:"price_formated"` // crowners_event_listings
 
-	Tags []DetailPubEventTag `json:"tags"`
-}
-
-type DetailPubEventTag struct {
-	Id    string `json:"id"`
-	Title string `json:"title"`
+	Tags []CrownerTag `json:"tags"`
 }

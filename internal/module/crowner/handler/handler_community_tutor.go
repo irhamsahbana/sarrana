@@ -52,37 +52,40 @@ func (h *Crowner) createCommunityTutor(c *fiber.Ctx) error {
 	return c.JSON(response.Success(nil, "Your community tutor has been created, please wait for admin acceptance"))
 }
 
-func (h *Crowner) listCommunityTutors(c *fiber.Ctx) error {
-	var (
-		req    = dto.ListCommunityTutorRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
-	)
+func (h *Crowner) listCommunityTutors(OnlyOwnerOccupied bool) func(c *fiber.Ctx) error {
+	return func(c *fiber.Ctx) error {
+		var (
+			req    = dto.ListCommunityTutorRequest{}
+			ctx    = c.Context()
+			v      = adapter.Adapters.Validator
+			locals = m.Locals{}
+			l      = locals.GetLocals(c)
+		)
 
-	if err := c.QueryParser(&req); err != nil {
-		log.Warn().Err(err).Msg("handler::Crowner-listCommunityTutors failed to parse request query")
-		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+		if err := c.QueryParser(&req); err != nil {
+			log.Warn().Err(err).Msg("handler::Crowner-listCommunityTutors failed to parse request query")
+			return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+		}
+
+		req.UserId = l.GetUserId()
+		req.Role = l.GetRole()
+		req.OnlyOwnerOccupied = OnlyOwnerOccupied
+		req.SetDefaults()
+
+		if err := v.Validate(&req); err != nil {
+			log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-listCommunityTutors failed to validate request")
+			code, errs := errmsg.Errors(err, &req)
+			return c.Status(code).JSON(response.Error(errs))
+		}
+
+		data, err := h.service.ListCommunityTutors(ctx, &req)
+		if err != nil {
+			code, errs := errmsg.Errors[error](err)
+			return c.Status(code).JSON(response.Error(errs))
+		}
+
+		return c.JSON(response.Success(data, ""))
 	}
-
-	req.UserId = l.GetUserId()
-	req.Role = l.GetRole()
-	req.SetDefaults()
-
-	if err := v.Validate(&req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-listCommunityTutors failed to validate request")
-		code, errs := errmsg.Errors(err, &req)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	data, err := h.service.ListCommunityTutors(ctx, &req)
-	if err != nil {
-		code, errs := errmsg.Errors[error](err)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	return c.JSON(response.Success(data, ""))
 }
 
 func (h *Crowner) getCommunityTutor(c *fiber.Ctx) error {

@@ -85,7 +85,7 @@ func (c *crownerService) DetailCommunity(ctx context.Context, req *dto.DetailCom
 		res = dto.DetailCommunityResponse{}
 	)
 
-	res.Tags = make([]dto.DetailCommunityTag, 0)
+	res.Tags = make([]dto.CrownerTag, 0)
 
 	result, err := c.repo.DetailCommunity(ctx, req)
 	if err != nil {
@@ -111,7 +111,7 @@ func (c *crownerService) DetailCommunity(ctx context.Context, req *dto.DetailCom
 	res.UpdatedAt = result.UpdatedAt
 
 	for _, item := range result.Tags {
-		res.Tags = append(res.Tags, dto.DetailCommunityTag{
+		res.Tags = append(res.Tags, dto.CrownerTag{
 			Id:    item.Id,
 			Title: item.Title,
 		})

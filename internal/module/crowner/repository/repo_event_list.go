@@ -114,6 +114,11 @@ func (r *crownerRepo) ListEvents(ctx context.Context, req *dto.ListEventRequest)
 				ELSE 0
 			END
 		)`
+
+		if req.OnlyOwnerOccupied { // for client that act as owner
+			query += "AND c.user_id = :user_id "
+		}
+
 		arg["user_id"] = req.UserId
 	}
 
