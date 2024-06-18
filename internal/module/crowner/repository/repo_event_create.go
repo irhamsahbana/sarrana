@@ -69,8 +69,7 @@ func (r *crownerRepo) CreateEvent(ctx context.Context, req *dto.CreateEventReque
 		) RETURNING *
 	`
 
-	layout := "2006-01-02T15:04:05Z" // Adjust the layout according to your datetime format
-	parsedDatetime, err := time.Parse(layout, req.Datetime)
+	parsedDatetime, err := time.Parse(time.DateTime, req.Datetime)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateEvent failed to parse datetime")
 		return res, err
