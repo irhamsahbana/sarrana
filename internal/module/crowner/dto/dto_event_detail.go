@@ -33,11 +33,11 @@ type DetailEventResponse struct {
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
 
-	Datetime      time.Time `json:"date_time"`        // crowners_event_listings
-	RsvpCounter   int       `json:"rsvp_counter"`     // crowners_event_listings
-	IntCounter    int       `json:"interest_counter"` // crowners_event_listings
-	Price         float64   `json:"price"`
-	PriceFormated string    `json:"price_formated"` // crowners_event_listings
+	Datetime      string  `json:"date_time"`        // crowners_event_listings
+	RsvpCounter   int     `json:"rsvp_counter"`     // crowners_event_listings
+	IntCounter    int     `json:"interest_counter"` // crowners_event_listings
+	Price         float64 `json:"price"`
+	PriceFormated string  `json:"price_formated"` // crowners_event_listings
 
 	Tags []DetailPubEventTag `json:"tags"`
 }

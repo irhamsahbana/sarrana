@@ -7,6 +7,7 @@ import (
 	"codebase-app/pkg/errmsg"
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/rs/zerolog/log"
 )
@@ -135,7 +136,7 @@ func (s *crownerService) DetailEvent(ctx context.Context, req *dto.DetailEventRe
 		TimezoneId:    result.TimezoneId,
 		TzId:          result.TzId,
 		GmtOffset:     result.GmtOffset,
-		Datetime:      result.DateTime,
+		Datetime:      result.DateTime.Format(time.DateTime),
 		RsvpCounter:   result.RsvpCounter,
 		IntCounter:    result.InterestCounter,
 		Price:         result.Price,
