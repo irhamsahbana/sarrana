@@ -25,7 +25,16 @@ func (h *Crowner) registerAdmin(crowner fiber.Router) {
 	admin.Patch("/events/:id", h.updateEvent)
 	admin.Delete("/events/:id", h.deleteEvent)
 
+	admin.Get("/communities", h.listCommunities)
+	admin.Get("/communities/:id", h.getCommunity)
+	admin.Get("/communities/:id/followers", h.getCommunityFollowers)
+	admin.Patch("/communities/:id", h.updateCommunity)
+	admin.Delete("/communities/:id", h.deleteCommunity)
+
+	// acceptance status
 	admin.Patch("/events/:id/acceptance-status", h.updateAcceptanceStatus)
+	admin.Patch("/communities/:id/acceptance-status", h.updateAcceptanceStatus)
+	admin.Patch("/community-tutors/:id/acceptance-status", h.updateAcceptanceStatus)
 }
 
 func (h *Crowner) updateAcceptanceStatus(c *fiber.Ctx) error {
