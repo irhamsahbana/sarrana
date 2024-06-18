@@ -21,7 +21,7 @@ type UpdateEventRequest struct {
 	Image   *multipart.FileHeader `form:"image"`
 
 	TimezoneId string  `form:"timezone_id" validate:"required,ulid,exist=timezones.id"`
-	Datetime   string  `form:"date_time" validate:"required,datetime=2006-01-02T15:04:05Z"`
+	Datetime   string  `form:"date_time" validate:"required,datetime=2006-01-02 15:04:05"`
 	Price      float64 `form:"price"`
 	TagsJSON   string  `form:"tags" validate:"required,json"`
 
