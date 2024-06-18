@@ -85,53 +85,7 @@ type DetailEventResult struct {
 	RsvpCounter      int       `db:"rsvp_counter"`
 	InterestCounter  int       `db:"interest_counter"`
 	Price            float64   `db:"price"`
-	Tags             []DetailEventTag
-}
-
-type DetailEventTag struct {
-	Id    string `db:"id"`
-	Title string `db:"title"`
-}
-
-type UploadFileResult struct {
-	Filename string `json:"filename"`
-	Url      string `json:"url"`
-}
-
-type EventInterestResult struct {
-	Data []EventInterestResultList
-
-	Page      int
-	Paginate  int
-	TotalData int
-	TotalPage int
-}
-
-// CountTotalPage is a method to count the total page of the data.
-// It will divide the total data with the paginate (limit data per page) value.
-// this function must be called after the TotalData value is set.
-func (e *EventInterestResult) CountTotalPage() {
-	if e.Paginate == 0 {
-		e.Paginate = 1
-	}
-
-	totalPage := e.TotalData / e.Paginate
-	if e.TotalData%e.Paginate != 0 {
-		totalPage++
-	}
-
-	e.TotalPage = totalPage
-	if e.TotalPage == 0 {
-		e.TotalPage = 1
-	}
-}
-
-type EventInterestResultList struct {
-	UserId        string  `db:"user_id"`
-	Email         string  `db:"email"`
-	Fname         string  `db:"first_name"`
-	Lname         string  `db:"last_name"`
-	ProfilePicUrl *string `db:"profile_picture_url"`
+	Tags             []TagResult
 }
 
 type EventRsvpResult struct {

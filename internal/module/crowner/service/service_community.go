@@ -31,22 +31,9 @@ func (c *crownerService) CreateCommunity(ctx context.Context, req *dto.CreateCom
 }
 
 func (c *crownerService) UpdateCommunity(ctx context.Context, req *dto.UpdateCommunityRequest) error {
-	detailReq := dto.DetailCommunityRequest{
-		UserId: req.UserId,
-		Id:     req.Id,
-		Role:   req.Role,
-	}
-
-	detailRes, err := c.repo.DetailCommunity(ctx, &detailReq)
+	detailRes, err := c.CommunityAuthorized(ctx, &dto.DetailCommunityRequest{Id: req.Id, UserId: req.UserId, Role: req.Role})
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdateCommunity failed to get community detail")
 		return err
-	}
-
-	// check if user is not superadmin or admin, then check if user is not the owner of the community
-	if detailRes.UserId != req.UserId && req.Role != "superadmin" && req.Role != "admin" {
-		log.Error().Any("payload", req).Msg("service::crownerService-UpdateCommunity failed to validate user")
-		return errmsg.NewHttpErrors(403, "id", "user not authorized to update community.")
 	}
 
 	if req.Image != nil {
@@ -79,7 +66,12 @@ func (c *crownerService) UpdateCommunity(ctx context.Context, req *dto.UpdateCom
 }
 
 func (c *crownerService) DeleteCommunity(ctx context.Context, req *dto.DeleteCommunityRequest) error {
-	err := c.repo.DeleteCommunity(ctx, req)
+	_, err := c.CommunityAuthorized(ctx, &dto.DetailCommunityRequest{Id: req.Id, UserId: req.UserId, Role: req.Role})
+	if err != nil {
+		return err
+	}
+
+	err = c.repo.DeleteCommunity(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-DeleteCommunity failed to delete community")
 		return err
@@ -193,4 +185,21 @@ func (c *crownerService) ListCommunityFollowers(ctx context.Context, req *dto.Li
 	res.Meta.TotalPage = result.TotalPage
 
 	return res, nil
+}
+
+// helper function to check if user is authorized to update/delete community
+func (c *crownerService) CommunityAuthorized(ctx context.Context, req *dto.DetailCommunityRequest) (domain.DetailCommunityResult, error) {
+	result, err := c.repo.DetailCommunity(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-CommunityAuthorized failed to get community detail")
+		return result, err
+	}
+
+	// check if user is not superadmin or admin, then check if user is not the owner of the community
+	if result.UserId != req.UserId && req.Role != "superadmin" && req.Role != "admin" {
+		log.Error().Any("payload", req).Msg("service::crownerService-CommunityAuthorized failed to validate user")
+		return result, errmsg.NewHttpErrors(403, "id", "user not authorized to modify community.")
+	}
+
+	return result, nil
 }

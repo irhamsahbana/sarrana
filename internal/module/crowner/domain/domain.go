@@ -133,8 +133,48 @@ type CrownerEventListing struct {
 	Datetime        time.Time `db:"date_time"`
 }
 
-type CrownerTag struct {
-	Id        string `db:"id"`
-	CrownerId string `db:"crowner_id"`
-	TagId     string `db:"tag_id"`
+type TagResult struct {
+	Id    string `db:"id"`
+	Title string `db:"title"`
+}
+
+type UploadFileResult struct {
+	Filename string `json:"filename"`
+	Url      string `json:"url"`
+}
+
+type InterestResult struct {
+	Data []InterestResultList
+
+	Page      int
+	Paginate  int
+	TotalData int
+	TotalPage int
+}
+
+// CountTotalPage is a method to count the total page of the data.
+// It will divide the total data with the paginate (limit data per page) value.
+// this function must be called after the TotalData value is set.
+func (e *InterestResult) CountTotalPage() {
+	if e.Paginate == 0 {
+		e.Paginate = 1
+	}
+
+	totalPage := e.TotalData / e.Paginate
+	if e.TotalData%e.Paginate != 0 {
+		totalPage++
+	}
+
+	e.TotalPage = totalPage
+	if e.TotalPage == 0 {
+		e.TotalPage = 1
+	}
+}
+
+type InterestResultList struct {
+	UserId        string  `db:"user_id"`
+	Email         string  `db:"email"`
+	Fname         string  `db:"first_name"`
+	Lname         string  `db:"last_name"`
+	ProfilePicUrl *string `db:"profile_picture_url"`
 }

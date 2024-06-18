@@ -7,7 +7,6 @@ import (
 	"codebase-app/pkg/errmsg"
 	"context"
 	"fmt"
-	"time"
 
 	"github.com/rs/zerolog/log"
 )
@@ -98,8 +97,8 @@ func (s *crownerService) ListEvents(ctx context.Context, req *dto.ListEventReque
 
 func (s *crownerService) DetailEvent(ctx context.Context, req *dto.DetailEventRequest) (dto.DetailEventResponse, error) {
 	var (
-		res   = dto.DetailEventResponse{}
-		price string
+		res           = dto.DetailEventResponse{}
+		formatedPrice string
 	)
 
 	result, err := s.repo.DetailEvent(ctx, req)
@@ -109,9 +108,9 @@ func (s *crownerService) DetailEvent(ctx context.Context, req *dto.DetailEventRe
 	}
 
 	if result.Price == 0 {
-		price = "Free event"
+		formatedPrice = "Free event"
 	} else {
-		price = fmt.Sprintf("$%.2f", result.Price)
+		formatedPrice = fmt.Sprintf("$%.2f", result.Price)
 	}
 
 	res = dto.DetailEventResponse{
@@ -130,16 +129,17 @@ func (s *crownerService) DetailEvent(ctx context.Context, req *dto.DetailEventRe
 		AcceptanceStat: domain.AcceptanceStatusString(result.AcceptanceStatus),
 		IsVisible:      result.IsVisible,
 		ImageUrl:       result.ImgURL,
-		CreatedAt:      result.CreatedAt.Format(time.RFC3339),
-		UpdatedAt:      result.UpdatedAt.Format(time.RFC3339),
+		CreatedAt:      result.CreatedAt,
+		UpdatedAt:      result.UpdatedAt,
 
-		TimezoneId:  result.TimezoneId,
-		TzId:        result.TzId,
-		GmtOffset:   result.GmtOffset,
-		Datetime:    result.DateTime.Format(time.RFC3339),
-		RsvpCounter: result.RsvpCounter,
-		IntCounter:  result.InterestCounter,
-		Price:       price,
+		TimezoneId:    result.TimezoneId,
+		TzId:          result.TzId,
+		GmtOffset:     result.GmtOffset,
+		Datetime:      result.DateTime,
+		RsvpCounter:   result.RsvpCounter,
+		IntCounter:    result.InterestCounter,
+		Price:         result.Price,
+		PriceFormated: formatedPrice,
 	}
 
 	for _, tag := range result.Tags {
@@ -169,19 +169,12 @@ func (s *crownerService) UpdateEvent(ctx context.Context, req *dto.UpdateEventRe
 		EventId: req.EventId,
 	}
 
-	detailRes, err := s.repo.DetailEvent(ctx, detailReq)
+	detailRes, err := s.EventAuthorized(ctx, detailReq)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdatePubEvent failed to get detail event")
 		return err
 	}
 
-	if detailRes.UserId != req.UserId && req.Role != "superadmin" && req.Role != "admin" {
-		log.Warn().Any("payload", req).Msg("service::crownerService-UpdatePubEvent user not authorized to update event")
-		return errmsg.NewHttpErrors(403, "id", "user not authorized to update event.")
-	}
-
 	if req.Image != nil {
-
 		if detailRes.ImgFilename != nil {
 			err := s.repo.DeleteFile(ctx, &dto.DeleteFileRequest{FileName: *detailRes.ImgFilename})
 			if err != nil {
@@ -210,7 +203,12 @@ func (s *crownerService) UpdateEvent(ctx context.Context, req *dto.UpdateEventRe
 }
 
 func (s *crownerService) DeleteEvent(ctx context.Context, req *dto.DeleteEventRequest) error {
-	err := s.repo.DeleteEvent(ctx, req)
+	_, err := s.EventAuthorized(ctx, &dto.DetailEventRequest{UserId: req.UserId, Role: req.Role, EventId: req.EventId})
+	if err != nil {
+		return err
+	}
+
+	err = s.repo.DeleteEvent(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-DeleteEvent failed to delete event")
 		return err
@@ -279,4 +277,44 @@ func (s *crownerService) ListEventRsvps(ctx context.Context, req *dto.ListEventR
 	res.Meta.TotalPage = result.TotalPage
 
 	return res, nil
+}
+
+func (s *crownerService) CreateCommunityTutor(ctx context.Context, req *dto.CreateCommunityTutorRequest) error {
+	panic("TODO: Implement")
+}
+
+func (s *crownerService) UpdateCommunityTutor(ctx context.Context, req *dto.UpdateCommunityTutorRequest) error {
+	panic("TODO: Implement")
+}
+
+func (s *crownerService) DeleteCommunityTutor(ctx context.Context, req *dto.DeleteCommunityTutorRequest) error {
+	panic("TODO: Implement")
+}
+
+func (s *crownerService) DetailCommunityTutor(ctx context.Context, req *dto.DetailCommunityTutorRequest) (dto.DetailCommunityTutorResponse, error) {
+	panic("TODO: Implement")
+}
+
+func (s *crownerService) ListCommunityTutors(ctx context.Context, req *dto.ListCommunityTutorRequest) (dto.ListCommunityTutorResponse, error) {
+	panic("TODO: Implement")
+}
+
+func (s *crownerService) ListCommunityTutorInterests(ctx context.Context, req *dto.ListCommunityTutorInterestRequest) (dto.ListCommunityTutorInterestsResponse, error) {
+	panic("TODO: Implement")
+}
+
+// helper function to check if user is authorized to update/delete event
+func (s *crownerService) EventAuthorized(ctx context.Context, req *dto.DetailEventRequest) (domain.DetailEventResult, error) {
+	result, err := s.repo.DetailEvent(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-EventAuthorized failed to get detail event")
+		return result, err
+	}
+
+	if result.UserId != req.UserId && req.Role != "superadmin" && req.Role != "admin" {
+		log.Warn().Any("payload", req).Msg("service::crownerService-EventAuthorized user not authorized to update event")
+		return result, errmsg.NewHttpErrors(403, "id", "user not authorized to modify event.")
+	}
+
+	return result, nil
 }

@@ -12,7 +12,7 @@ type CrownerRepository interface {
 	DetailEvent(ctx context.Context, req *dto.DetailEventRequest) (domain.DetailEventResult, error)
 	DeleteEvent(ctx context.Context, req *dto.DeleteEventRequest) error
 	UpdateEvent(ctx context.Context, req *dto.UpdateEventRequest) error
-	ListEventInterests(ctx context.Context, req *dto.ListEventInterestRequest) (domain.EventInterestResult, error)
+	ListEventInterests(ctx context.Context, req *dto.ListEventInterestRequest) (domain.InterestResult, error)
 	ListEventRsvps(ctx context.Context, req *dto.ListEventRsvpsRequest) (domain.EventRsvpResult, error)
 
 	UpdateVisibility(ctx context.Context, req *dto.UpdateVisibilityRequest) error
@@ -24,6 +24,13 @@ type CrownerRepository interface {
 	DetailCommunity(ctx context.Context, req *dto.DetailCommunityRequest) (domain.DetailCommunityResult, error)
 	ListCommunities(ctx context.Context, req *dto.ListCommunityRequest) (domain.CommunitiesResult, error)
 	ListCommunityFollowers(ctx context.Context, req *dto.ListCommunityFollowersRequest) (domain.CommunityFollowersResult, error)
+
+	CreateCommunityTutor(ctx context.Context, req *dto.CreateCommunityTutorRequest) error
+	UpdateCommunityTutor(ctx context.Context, req *dto.UpdateCommunityTutorRequest) error
+	DeleteCommunityTutor(ctx context.Context, req *dto.DeleteCommunityTutorRequest) error
+	DetailCommunityTutor(ctx context.Context, req *dto.DetailCommunityTutorRequest) (domain.DetailCommunityTutorResult, error)
+	ListCommunityTutors(ctx context.Context, req *dto.ListCommunityTutorRequest) (domain.CommunityTutorsResult, error)
+	ListCommunityTutorInterests(ctx context.Context, req *dto.ListCommunityTutorInterestRequest) (domain.InterestResult, error)
 
 	UploadFile(ctx context.Context, req *dto.UploadFileRequest) (domain.UploadFileResult, error)
 	DeleteFile(ctx context.Context, req *dto.DeleteFileRequest) error
@@ -47,4 +54,11 @@ type CrownerService interface {
 	DetailCommunity(ctx context.Context, req *dto.DetailCommunityRequest) (dto.DetailCommunityResponse, error)
 	ListCommunities(ctx context.Context, req *dto.ListCommunityRequest) (dto.ListCommunityResponse, error)
 	ListCommunityFollowers(ctx context.Context, req *dto.ListCommunityFollowersRequest) (dto.ListCommunityFollowersResponse, error)
+
+	CreateCommunityTutor(ctx context.Context, req *dto.CreateCommunityTutorRequest) error
+	UpdateCommunityTutor(ctx context.Context, req *dto.UpdateCommunityTutorRequest) error
+	DeleteCommunityTutor(ctx context.Context, req *dto.DeleteCommunityTutorRequest) error
+	DetailCommunityTutor(ctx context.Context, req *dto.DetailCommunityTutorRequest) (dto.DetailCommunityTutorResponse, error)
+	ListCommunityTutors(ctx context.Context, req *dto.ListCommunityTutorRequest) (dto.ListCommunityTutorResponse, error)
+	ListCommunityTutorInterests(ctx context.Context, req *dto.ListCommunityTutorInterestRequest) (dto.ListCommunityTutorInterestsResponse, error)
 }

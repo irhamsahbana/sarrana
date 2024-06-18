@@ -8,7 +8,7 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func (r *crownerRepo) ListEventInterests(ctx context.Context, req *dto.ListEventInterestRequest) (domain.EventInterestResult, error) {
+func (r *crownerRepo) ListEventInterests(ctx context.Context, req *dto.ListEventInterestRequest) (domain.InterestResult, error) {
 	type (
 		Interest struct {
 			TotalData     int     `db:"total_data"`
@@ -21,13 +21,13 @@ func (r *crownerRepo) ListEventInterests(ctx context.Context, req *dto.ListEvent
 	)
 
 	var (
-		res = domain.EventInterestResult{}
+		res = domain.InterestResult{}
 		arg = make(map[string]any)
 	)
 
 	res.Page = req.Page
 	res.Paginate = req.Paginate
-	res.Data = make([]domain.EventInterestResultList, 0)
+	res.Data = make([]domain.InterestResultList, 0)
 	data := make([]Interest, 0)
 
 	query := `
@@ -88,7 +88,7 @@ func (r *crownerRepo) ListEventInterests(ctx context.Context, req *dto.ListEvent
 	}
 
 	for _, d := range data {
-		res.Data = append(res.Data, domain.EventInterestResultList{
+		res.Data = append(res.Data, domain.InterestResultList{
 			UserId:        d.UserId,
 			Email:         d.Email,
 			Fname:         d.Fname,

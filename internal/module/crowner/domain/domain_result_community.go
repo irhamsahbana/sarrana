@@ -21,12 +21,7 @@ type DetailCommunityResult struct {
 	CreatedAt       time.Time `db:"created_at"`
 	UpdatedAt       time.Time `db:"updated_at"`
 	FollowerCounter int64     `db:"follower_counter"`
-	Tags            []DetailCommunityTag
-}
-
-type DetailCommunityTag struct {
-	Id    string `db:"id"`
-	Title string `db:"title"`
+	Tags            []TagResult
 }
 
 type CommunitiesResult struct {

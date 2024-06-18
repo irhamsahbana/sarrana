@@ -7,6 +7,8 @@ import (
 	"codebase-app/internal/module/crowner/dto"
 	"context"
 
+	"codebase-app/internal/module/crowner/domain"
+
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/jmoiron/sqlx"
 	"github.com/rs/zerolog/log"
@@ -61,4 +63,28 @@ func (r *crownerRepo) UpdateVisibility(ctx context.Context, req *dto.UpdateVisib
 	}
 
 	return nil
+}
+
+func (r *crownerRepo) CreateCommunityTutor(ctx context.Context, req *dto.CreateCommunityTutorRequest) error {
+	panic("TODO: Implement")
+}
+
+func (r *crownerRepo) UpdateCommunityTutor(ctx context.Context, req *dto.UpdateCommunityTutorRequest) error {
+	panic("TODO: Implement")
+}
+
+func (r *crownerRepo) DeleteCommunityTutor(ctx context.Context, req *dto.DeleteCommunityTutorRequest) error {
+	panic("TODO: Implement")
+}
+
+func (r *crownerRepo) DetailCommunityTutor(ctx context.Context, req *dto.DetailCommunityTutorRequest) (domain.DetailCommunityTutorResult, error) {
+	panic("TODO: Implement")
+}
+
+func (r *crownerRepo) ListCommunityTutors(ctx context.Context, req *dto.ListCommunityTutorRequest) (domain.CommunityTutorsResult, error) {
+	panic("TODO: Implement")
+}
+
+func (r *crownerRepo) ListCommunityTutorInterests(ctx context.Context, req *dto.ListCommunityTutorInterestRequest) (domain.InterestResult, error) {
+	panic("TODO: Implement")
 }
