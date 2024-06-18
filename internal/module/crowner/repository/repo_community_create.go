@@ -75,10 +75,8 @@ func (c *crownerRepo) CreateCommunity(ctx context.Context, req *dto.CreateCommun
 
 	query = `
 		INSERT INTO
-			crowners_community_listings (
-				id,
-				crowner_id
-			) VALUES ($1, $2)
+			crowners_community_listings (id, crowner_id)
+		VALUES ($1, $2)
 	`
 
 	_, err = tx.ExecContext(ctx, query, crownerCommunityUlid, crownerUlid)
@@ -90,11 +88,8 @@ func (c *crownerRepo) CreateCommunity(ctx context.Context, req *dto.CreateCommun
 	if len(req.Tags) > 0 {
 		query = `
 			INSERT INTO
-				crowners_tags (
-					id,
-					crowner_id,
-					tag_id
-				) VALUES (:id, :crowner_id, :tag_id)
+				crowners_tags (id, crowner_id, tag_id)
+			VALUES (:id, :crowner_id, :tag_id)
 		`
 
 		tagMaps := make([]map[string]any, 0)

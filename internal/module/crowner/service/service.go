@@ -280,7 +280,24 @@ func (s *crownerService) ListEventRsvps(ctx context.Context, req *dto.ListEventR
 }
 
 func (s *crownerService) CreateCommunityTutor(ctx context.Context, req *dto.CreateCommunityTutorRequest) error {
-	panic("TODO: Implement")
+	if req.Image != nil {
+		uploadResult, err := s.repo.UploadFile(ctx, &dto.UploadFileRequest{File: req.Image})
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("service::crownerService-CreateCommunityTutor failed to upload file")
+			return err
+		}
+
+		req.ImgUrl = &uploadResult.Url
+		req.ImgFilename = &uploadResult.Filename
+	}
+
+	err := s.repo.CreateCommunityTutor(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-CreateCommunityTutor failed to create community tutor")
+		return err
+	}
+
+	return nil
 }
 
 func (s *crownerService) UpdateCommunityTutor(ctx context.Context, req *dto.UpdateCommunityTutorRequest) error {
