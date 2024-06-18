@@ -28,6 +28,7 @@ func (h *Crowner) registerAdmin(crowner fiber.Router) {
 	admin.Get("/communities", h.listCommunities)
 	admin.Get("/communities/:id", h.getCommunity)
 	admin.Get("/communities/:id/followers", h.getCommunityFollowers)
+	admin.Patch("/communities/:id/visibility", h.updateVisibility("community"))
 	admin.Patch("/communities/:id", h.updateCommunity)
 	admin.Delete("/communities/:id", h.deleteCommunity)
 
