@@ -52,7 +52,35 @@ func (s *crownerService) CreateCommunityTutor(ctx context.Context, req *dto.Crea
 }
 
 func (s *crownerService) UpdateCommunityTutor(ctx context.Context, req *dto.UpdateCommunityTutorRequest) error {
-	panic("TODO: Implement")
+	reqDetail := &dto.DetailCommunityTutorRequest{
+		Id:     req.Id,
+		UserId: req.UserId,
+		Role:   req.Role,
+	}
+
+	_, err := s.AuthorizedCommunityTutor(ctx, reqDetail)
+	if err != nil {
+		return err
+	}
+
+	if req.Image != nil {
+		uploadResult, err := s.repo.UploadFile(ctx, &dto.UploadFileRequest{File: req.Image})
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdateCommunityTutor failed to upload file")
+			return err
+		}
+
+		req.ImgUrl = &uploadResult.Url
+		req.ImgFilename = &uploadResult.Filename
+	}
+
+	err = s.repo.UpdateCommunityTutor(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdateCommunityTutor failed to update community tutor")
+		return err
+	}
+
+	return nil
 }
 
 func (s *crownerService) DeleteCommunityTutor(ctx context.Context, req *dto.DeleteCommunityTutorRequest) error {

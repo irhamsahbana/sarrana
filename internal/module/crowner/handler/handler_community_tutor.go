@@ -155,7 +155,7 @@ func (h *Crowner) updateCommunityTutor(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	return c.JSON(response.Success(nil, "Your community tutor has been created, please wait for admin acceptance"))
+	return c.JSON(response.Success(nil, "Your community tutor has been updated, please wait for admin acceptance"))
 }
 
 func (h *Crowner) deleteCommunityTutor(c *fiber.Ctx) error {
