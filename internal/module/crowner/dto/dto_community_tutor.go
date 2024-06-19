@@ -89,6 +89,8 @@ type ListCommunityTutorRequest struct {
 	Page     int    `query:"page" validate:"required,min=1"`
 	Paginate int    `query:"paginate" validate:"required,min=1,max=100"`
 
+	AcceptanceStatInt int
+
 	WithSoftDeleted   bool
 	OnlyOwnerOccupied bool
 }
@@ -110,6 +112,17 @@ func (r *ListCommunityTutorRequest) SetDefaults() {
 
 	if r.SortBy == "" {
 		r.SortBy = "title"
+	}
+
+	if r.AcceptanceStat != "" {
+		switch r.AcceptanceStat {
+		case "idle":
+			r.AcceptanceStatInt = 1
+		case "accepted":
+			r.AcceptanceStatInt = 2
+		case "rejected":
+			r.AcceptanceStatInt = 3
+		}
 	}
 }
 
@@ -186,21 +199,22 @@ type DetailCommunityTutorRequest struct {
 }
 
 type DetailCommunityTutorResponse struct {
-	Id             string       `json:"id"`
-	CityId         string       `json:"city_id"`
-	ProvinceId     string       `json:"province_id"`
-	City           string       `json:"city"`
-	Province       string       `json:"province"`
-	Title          string       `json:"title"`
-	Address        string       `json:"address"`
-	Lat            float64      `json:"latitude"`
-	Long           float64      `json:"longitude"`
-	About          string       `json:"about"`
-	AcceptanceStat string       `json:"acceptance_status"`
-	IsVisible      bool         `json:"is_visible"`
-	ImgUrl         *string      `json:"image_url"`
-	HourlyRate     float64      `json:"hourly_rate"`
-	Tags           []CrownerTag `json:"tags"`
-	CreatedAt      time.Time    `json:"created_at"`
-	UpdatedAt      time.Time    `json:"updated_at"`
+	Id                  string       `json:"id"`
+	CityId              string       `json:"city_id"`
+	ProvinceId          string       `json:"province_id"`
+	City                string       `json:"city"`
+	Province            string       `json:"province"`
+	Title               string       `json:"title"`
+	Address             string       `json:"address"`
+	Lat                 float64      `json:"latitude"`
+	Long                float64      `json:"longitude"`
+	About               string       `json:"about"`
+	AcceptanceStat      string       `json:"acceptance_status"`
+	IsVisible           bool         `json:"is_visible"`
+	ImgUrl              *string      `json:"image_url"`
+	HourlyRate          float64      `json:"hourly_rate"`
+	HourlyRateFormatted string       `json:"hourly_rate_formatted"`
+	Tags                []CrownerTag `json:"tags"`
+	CreatedAt           time.Time    `json:"created_at"`
+	UpdatedAt           time.Time    `json:"updated_at"`
 }

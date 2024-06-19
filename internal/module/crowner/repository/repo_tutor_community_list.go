@@ -58,7 +58,7 @@ func (r *crownerRepo) ListCommunityTutors(ctx context.Context, req *dto.ListComm
 	`
 
 	if !req.WithSoftDeleted {
-		query += "AND c.deleted_at IS NULL"
+		query += " AND c.deleted_at IS NULL"
 	}
 
 	if req.Role != "superadmin" && req.Role != "admin" {
@@ -72,7 +72,7 @@ func (r *crownerRepo) ListCommunityTutors(ctx context.Context, req *dto.ListComm
 			)
 		`
 		if req.OnlyOwnerOccupied { // for client that act as owner
-			query += "AND c.user_id = :user_id "
+			query += " AND c.user_id = :user_id "
 		}
 
 		arg["user_id"] = req.UserId
@@ -80,17 +80,17 @@ func (r *crownerRepo) ListCommunityTutors(ctx context.Context, req *dto.ListComm
 	}
 
 	if req.Title != "" {
-		query += "AND c.title ILIKE '%' || :title || '%' "
+		query += " AND c.title ILIKE '%' || :title || '%' "
 		arg["title"] = req.Title
 	}
 
 	if req.AcceptanceStat != "" {
-		query += "AND c.acceptance_status = :acceptance_status "
-		arg["acceptance_status"] = req.AcceptanceStat
+		query += " AND c.acceptance_status = :acceptance_status "
+		arg["acceptance_status"] = req.AcceptanceStatInt
 	}
 
 	if req.IsVisible != "" {
-		query += "AND c.is_visible = :is_visible "
+		query += " AND c.is_visible = :is_visible "
 		arg["is_visible"] = req.IsVisible
 	}
 
