@@ -42,6 +42,8 @@ func (r *crownerRepo) UpdateCommunityTutor(ctx context.Context, req *dto.UpdateC
 
 	if req.ImgUrl != nil && req.ImgFilename != nil {
 		query += `, image_url = :image_url, image_filename = :image_filename`
+		arg["image_url"] = req.ImgUrl
+		arg["image_filename"] = req.ImgFilename
 	}
 
 	query += `
