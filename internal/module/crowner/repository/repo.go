@@ -69,10 +69,6 @@ func (r *crownerRepo) UpdateCommunityTutor(ctx context.Context, req *dto.UpdateC
 	panic("TODO: Implement")
 }
 
-func (r *crownerRepo) DeleteCommunityTutor(ctx context.Context, req *dto.DeleteCommunityTutorRequest) error {
-	panic("TODO: Implement")
-}
-
 func (r *crownerRepo) ListCommunityTutorInterests(ctx context.Context, req *dto.ListCommunityTutorInterestsRequest) (domain.InterestResult, error) {
 	panic("TODO: Implement")
 }

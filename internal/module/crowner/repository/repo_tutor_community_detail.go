@@ -3,7 +3,9 @@ package repository
 import (
 	"codebase-app/internal/module/crowner/domain"
 	"codebase-app/internal/module/crowner/dto"
+	"codebase-app/pkg/errmsg"
 	"context"
+	"database/sql"
 
 	"github.com/rs/zerolog/log"
 )
@@ -65,6 +67,7 @@ func (r *crownerRepo) DetailCommunityTutor(ctx context.Context, req *dto.DetailC
 						WHEN c.user_id = :user_id THEN 1
 						WHEN c.user_id != :user_id AND c.acceptance_status = 2 THEN 1
 						ELSE 0
+					END
 				)
 			)
 		`
@@ -80,6 +83,10 @@ func (r *crownerRepo) DetailCommunityTutor(ctx context.Context, req *dto.DetailC
 
 	err = nstmt.GetContext(ctx, &res, arg)
 	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Any("payload", req).Msg("repository::crownerRepo-DetailCommunityTutor crowner not found")
+			return res, errmsg.NewHttpErrors(404, "id", "community tutor not found.")
+		}
 		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-DetailCommunityTutor failed to get named context")
 		return res, err
 	}

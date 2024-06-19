@@ -4,6 +4,7 @@ import (
 	"codebase-app/internal/module/crowner/domain"
 	"codebase-app/internal/module/crowner/dto"
 	"codebase-app/internal/module/crowner/ports"
+	"codebase-app/pkg/errmsg"
 	"context"
 
 	"github.com/rs/zerolog/log"
@@ -55,7 +56,18 @@ func (s *crownerService) UpdateCommunityTutor(ctx context.Context, req *dto.Upda
 }
 
 func (s *crownerService) DeleteCommunityTutor(ctx context.Context, req *dto.DeleteCommunityTutorRequest) error {
-	panic("TODO: Implement")
+	reqDetail := &dto.DetailCommunityTutorRequest{
+		Id:     req.Id,
+		UserId: req.UserId,
+		Role:   req.Role,
+	}
+
+	_, err := s.AuthorizedCommunityTutor(ctx, reqDetail)
+	if err != nil {
+		return err
+	}
+
+	return s.repo.DeleteCommunityTutor(ctx, req)
 }
 
 func (s *crownerService) DetailCommunityTutor(ctx context.Context, req *dto.DetailCommunityTutorRequest) (dto.DetailCommunityTutorResponse, error) {
@@ -134,4 +146,19 @@ func (s *crownerService) ListCommunityTutors(ctx context.Context, req *dto.ListC
 
 func (s *crownerService) ListCommunityTutorInterests(ctx context.Context, req *dto.ListCommunityTutorInterestsRequest) (dto.ListCommunityTutorInterestsResponse, error) {
 	panic("TODO: Implement")
+}
+
+func (s *crownerService) AuthorizedCommunityTutor(ctx context.Context, req *dto.DetailCommunityTutorRequest) (domain.DetailCommunityTutorResult, error) {
+	result, err := s.repo.DetailCommunityTutor(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-AuthorizedCommunityTutor failed to authorized community tutor")
+		return result, err
+	}
+
+	if result.UserId != req.UserId && req.Role != "superadmin" && req.Role != "admin" {
+		log.Warn().Any("payload", req).Msg("service::crownerService-AuthorizedCommunityTutor unauthorized")
+		return result, errmsg.NewHttpErrors(403, "id", "user not authorized to modify community tutor.")
+	}
+
+	return result, nil
 }
