@@ -173,7 +173,42 @@ func (s *crownerService) ListCommunityTutors(ctx context.Context, req *dto.ListC
 }
 
 func (s *crownerService) ListCommunityTutorInterests(ctx context.Context, req *dto.ListCommunityTutorInterestsRequest) (dto.ListCommunityTutorInterestsResponse, error) {
-	panic("TODO: Implement")
+	res := dto.ListCommunityTutorInterestsResponse{}
+	res.Data = make([]dto.ListCommunityTutorInterests, 0)
+
+	reqDetail := &dto.DetailCommunityTutorRequest{
+		UserId: req.UserId,
+		Role:   req.Role,
+		Id:     req.Id,
+	}
+
+	_, err := s.AuthorizedCommunityTutor(ctx, reqDetail)
+	if err != nil {
+		return res, err
+	}
+
+	result, err := s.repo.ListCommunityTutorInterests(ctx, req)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-ListCommunityTutorInterests failed to list community tutor interests")
+		return res, err
+	}
+
+	for _, data := range result.Data {
+		res.Data = append(res.Data, dto.ListCommunityTutorInterests{
+			UserId:        data.UserId,
+			Email:         data.Email,
+			Fname:         data.Fname,
+			Lname:         data.Lname,
+			ProfilePicUrl: data.ProfilePicUrl,
+		})
+	}
+
+	res.Meta.Page = result.Page
+	res.Meta.Paginate = result.Paginate
+	res.Meta.TotalPage = result.TotalPage
+	res.Meta.TotalData = result.TotalData
+
+	return res, nil
 }
 
 func (s *crownerService) AuthorizedCommunityTutor(ctx context.Context, req *dto.DetailCommunityTutorRequest) (domain.DetailCommunityTutorResult, error) {

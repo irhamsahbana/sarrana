@@ -58,6 +58,7 @@ func (h *Crowner) Register(router fiber.Router) {
 	publisher.Get("/community-tutors", h.listCommunityTutors(true))
 	publisher.Get("/community-tutors/:id", h.getCommunityTutor)
 	publisher.Patch("/community-tutors/:id", h.updateCommunityTutor)
+	publisher.Patch("/community-tutors/:id/visibility", h.updateVisibility("community-tutor"))
 	publisher.Delete("/community-tutors/:id", h.deleteCommunityTutor)
 	publisher.Get("/community-tutors/:id/interests", h.getCommunityTutorInterests)
 
@@ -98,8 +99,12 @@ func (h *Crowner) updateVisibility(kind string) func(c *fiber.Ctx) error {
 
 		if kind == "event" {
 			msg = "Your event has been updated"
-		} else {
+		} else if kind == "community" {
 			msg = "Your community has been updated"
+		} else if kind == "community-tutor" {
+			msg = "Your community tutor has been updated"
+		} else {
+			msg = "Your data has been updated"
 		}
 
 		return c.JSON(response.Success(nil, msg))
