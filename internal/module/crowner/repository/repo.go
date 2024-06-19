@@ -76,6 +76,7 @@ func (r *crownerRepo) UpdateCommunityTutor(ctx context.Context, req *dto.UpdateC
 		log.Error().Err(err).Msg("repository::crownerRepo-UpdateCommunityTutor failed to begin transaction")
 		return err
 	}
+	defer tx.Rollback()
 
 	query := `
 		UPDATE
@@ -148,6 +149,11 @@ func (r *crownerRepo) UpdateCommunityTutor(ctx context.Context, req *dto.UpdateC
 			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateCommunityTutor failed to execute named context")
 			return err
 		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		log.Error().Err(err).Msg("repository::crownerRepo-UpdateCommunityTutor failed to commit transaction")
+		return err
 	}
 
 	return nil
