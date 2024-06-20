@@ -111,6 +111,7 @@ func (s *crownerService) DetailCommunityTutor(ctx context.Context, req *dto.Deta
 	res.ImgUrl = result.ImgUrl
 	res.HourlyRate = result.HourlyRate
 	res.HourlyRateFormatted = hourlyRateFormatted
+	res.InterestCount = result.InterestCount
 	res.CreatedAt = result.CreatedAt
 	res.UpdatedAt = result.UpdatedAt
 

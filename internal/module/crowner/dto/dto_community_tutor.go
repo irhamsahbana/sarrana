@@ -214,6 +214,7 @@ type DetailCommunityTutorResponse struct {
 	ImgUrl              *string      `json:"image_url"`
 	HourlyRate          float64      `json:"hourly_rate"`
 	HourlyRateFormatted string       `json:"hourly_rate_formatted"`
+	InterestCount       int64        `json:"interest_counter"`
 	Tags                []CrownerTag `json:"tags"`
 	CreatedAt           time.Time    `json:"created_at"`
 	UpdatedAt           time.Time    `json:"updated_at"`

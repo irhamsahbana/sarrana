@@ -21,6 +21,7 @@ type DetailCommunityTutorResult struct {
 	CreatedAt      time.Time `db:"created_at"`
 	UpdatedAt      time.Time `db:"updated_at"`
 	HourlyRate     float64   `db:"hourly_rate"`
+	InterestCount  int64     `db:"interest_counter"`
 	Tags           []TagResult
 }
 

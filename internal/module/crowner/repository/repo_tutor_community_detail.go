@@ -34,6 +34,7 @@ func (r *crownerRepo) DetailCommunityTutor(ctx context.Context, req *dto.DetailC
 			c.image_url,
 			c.image_filename,
 			ct.hourly_rate,
+			ct.interest_counter,
 			c.created_at,
 			c.updated_at
 		FROM
