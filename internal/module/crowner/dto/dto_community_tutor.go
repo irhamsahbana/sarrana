@@ -132,17 +132,19 @@ type ListCommunityTutorResponse struct {
 }
 
 type ListCommunityTutor struct {
-	Id             string    `json:"id"`
-	CityId         string    `json:"city_id"`
-	ProvinceId     string    `json:"province_id"`
-	Title          string    `json:"title"`
-	City           string    `json:"city"`
-	Province       string    `json:"province"`
-	AcceptanceStat string    `json:"acceptance_status"`
-	IsVisible      bool      `json:"is_visible"`
-	ImgUrl         *string   `json:"image_url"`
-	CreatedAt      time.Time `json:"created_at"`
-	UpdatedAt      time.Time `json:"updated_at"`
+	Id                  string    `json:"id"`
+	CityId              string    `json:"city_id"`
+	ProvinceId          string    `json:"province_id"`
+	Title               string    `json:"title"`
+	City                string    `json:"city"`
+	Province            string    `json:"province"`
+	AcceptanceStat      string    `json:"acceptance_status"`
+	IsVisible           bool      `json:"is_visible"`
+	ImgUrl              *string   `json:"image_url"`
+	HourlyRate          float64   `json:"hourly_rate"`
+	HourlyRateFormatted string    `json:"hourly_rate_formatted"`
+	CreatedAt           time.Time `json:"created_at"`
+	UpdatedAt           time.Time `json:"updated_at"`
 }
 
 type ListCommunityTutorInterestsResponse struct {

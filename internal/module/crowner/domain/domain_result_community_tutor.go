@@ -63,6 +63,7 @@ type CommunityTutorResultList struct {
 	AcceptanceStat int64     `db:"acceptance_status"`
 	IsVisible      bool      `db:"is_visible"`
 	ImgUrl         *string   `db:"image_url"`
+	HourlyRate     float64   `db:"hourly_rate"`
 	CreatedAt      time.Time `db:"created_at"`
 	UpdatedAt      time.Time `db:"updated_at"`
 }

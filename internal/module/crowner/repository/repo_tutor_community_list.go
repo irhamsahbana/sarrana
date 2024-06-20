@@ -22,6 +22,7 @@ func (r *crownerRepo) ListCommunityTutors(ctx context.Context, req *dto.ListComm
 			ImgUrl         *string   `db:"image_url"`
 			AcceptanceStat int64     `db:"acceptance_status"`
 			IsVisible      bool      `db:"is_visible"`
+			HourlyRate     float64   `db:"hourly_rate"`
 			CreatedAt      time.Time `db:"created_at"`
 			UpdatedAt      time.Time `db:"updated_at"`
 		}
@@ -45,10 +46,13 @@ func (r *crownerRepo) ListCommunityTutors(ctx context.Context, req *dto.ListComm
 			c.image_url,
 			c.acceptance_status,
 			c.is_visible,
+			ct.hourly_rate,
 			c.created_at,
 			c.updated_at
 		FROM
 			crowners c
+		LEFT JOIN
+			crowners_community_tutor_listings ct ON c.id = ct.crowner_id
 		LEFT JOIN
 			cities ci ON c.city_id = ci.id
 		LEFT JOIN
@@ -132,6 +136,7 @@ func (r *crownerRepo) ListCommunityTutors(ctx context.Context, req *dto.ListComm
 			ImgUrl:         d.ImgUrl,
 			AcceptanceStat: d.AcceptanceStat,
 			IsVisible:      d.IsVisible,
+			HourlyRate:     d.HourlyRate,
 			CreatedAt:      d.CreatedAt,
 			UpdatedAt:      d.UpdatedAt,
 		})

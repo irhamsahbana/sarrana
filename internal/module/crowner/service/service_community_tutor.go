@@ -138,18 +138,25 @@ func (s *crownerService) ListCommunityTutors(ctx context.Context, req *dto.ListC
 	}
 
 	for _, data := range result.Data {
+		var hourlyRateFormatted string = "Free Tutor"
+		if data.HourlyRate > 0 {
+			hourlyRateFormatted = fmt.Sprintf("$%.2f", data.HourlyRate)
+		}
+
 		res.Data = append(res.Data, dto.ListCommunityTutor{
-			Id:             data.Id,
-			CityId:         data.CityId,
-			ProvinceId:     data.ProvinceId,
-			City:           data.City,
-			Province:       data.Province,
-			Title:          data.Title,
-			AcceptanceStat: domain.AcceptanceStatusString(int(data.AcceptanceStat)),
-			IsVisible:      data.IsVisible,
-			ImgUrl:         data.ImgUrl,
-			CreatedAt:      data.CreatedAt,
-			UpdatedAt:      data.UpdatedAt,
+			Id:                  data.Id,
+			CityId:              data.CityId,
+			ProvinceId:          data.ProvinceId,
+			City:                data.City,
+			Province:            data.Province,
+			Title:               data.Title,
+			AcceptanceStat:      domain.AcceptanceStatusString(int(data.AcceptanceStat)),
+			IsVisible:           data.IsVisible,
+			ImgUrl:              data.ImgUrl,
+			HourlyRate:          data.HourlyRate,
+			HourlyRateFormatted: hourlyRateFormatted,
+			CreatedAt:           data.CreatedAt,
+			UpdatedAt:           data.UpdatedAt,
 		})
 	}
 
