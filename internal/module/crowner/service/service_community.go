@@ -198,7 +198,7 @@ func (c *crownerService) CommunityAuthorized(ctx context.Context, req *dto.Detai
 	// check if user is not superadmin or admin, then check if user is not the owner of the community
 	if result.UserId != req.UserId && req.Role != "superadmin" && req.Role != "admin" {
 		log.Warn().Any("payload", req).Msg("service::crownerService-CommunityAuthorized failed to validate user")
-		return result, errmsg.NewHttpErrors(403, "id", "user not authorized to modify community.")
+		return result, errmsg.NewHttpErrors(403, errmsg.WithMessage("User not authorized to modify community"))
 	}
 
 	return result, nil

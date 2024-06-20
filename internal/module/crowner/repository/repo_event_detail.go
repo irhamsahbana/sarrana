@@ -101,7 +101,7 @@ func (r *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailEventReque
 	if err != nil {
 		if err == sql.ErrNoRows {
 			log.Warn().Any("payload", req).Msg("repository::crownerRepo-DetailEvent event not found")
-			return res, errmsg.NewHttpErrors(404, "id", "event not found.")
+			return res, errmsg.NewHttpErrors(404, errmsg.WithErrors("id", "event not found."))
 		}
 		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-DetailEvent failed to execute named context")
 		return res, err

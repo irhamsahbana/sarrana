@@ -1,5 +1,7 @@
 package response
 
+import "codebase-app/pkg/errmsg"
+
 type Response map[string]any
 
 func Success(data any, message string) Response {
@@ -28,6 +30,14 @@ func Error(errorMsg any) Response {
 			"success": false,
 			"errors":  errorMsg,
 			"message": "Your request has been failed to process",
+		}
+	}
+
+	if errHttp, ok := errorMsg.(*errmsg.HttpError); ok {
+		return Response{
+			"errors":  errHttp.Errors,
+			"success": false,
+			"message": errHttp.Msg,
 		}
 	}
 

@@ -24,7 +24,7 @@ func (h *User) me(c *fiber.Ctx) error {
 	data, err := h.service.Me(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
-		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "User not found."))
+		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	if req.Role == "client" {

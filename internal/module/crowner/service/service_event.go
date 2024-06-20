@@ -268,7 +268,7 @@ func (s *crownerService) EventAuthorized(ctx context.Context, req *dto.DetailEve
 
 	if result.UserId != req.UserId && req.Role != "superadmin" && req.Role != "admin" {
 		log.Warn().Any("payload", req).Msg("service::crownerService-EventAuthorized user not authorized to update event")
-		return result, errmsg.NewHttpErrors(403, "id", "user not authorized to modify event.")
+		return result, errmsg.NewHttpErrors(403, errmsg.WithMessage("User not authorized to modify event"))
 	}
 
 	return result, nil

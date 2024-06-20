@@ -39,7 +39,7 @@ func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.Log
 	err := r.db.GetContext(ctx, &user, query, req.Email)
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return res, errmsg.NewHttpErrors(400, "email", "invalid credentials.")
+			return res, errmsg.NewHttpErrors(400, errmsg.WithMessage("Invalid credentials"))
 		}
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Login Error while executing query")
 		return res, err
@@ -49,7 +49,7 @@ func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.Log
 	isValidPassword := pkg.ComparePassword(user.Pass, req.Pass)
 	if !isValidPassword {
 		log.Warn().Any("payload", req).Msg("repository::userRepo-Login Invalid credentials")
-		return res, errmsg.NewHttpErrors(400, "email", "Invalid credentials")
+		return res, errmsg.NewHttpErrors(400, errmsg.WithMessage("Invalid credentials"))
 	}
 
 	query = `

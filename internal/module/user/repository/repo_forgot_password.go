@@ -113,7 +113,7 @@ func (r *userRepo) ValidateResetPasswordToken(ctx context.Context, req *dto.Vali
 	if err != nil {
 		if err == sql.ErrNoRows {
 			log.Warn().Any("payload", req).Msg("repository::userRepo-ValidateResetPasswordToken Invalid token")
-			return errmsg.NewHttpErrors(400, "token", "invalid token.")
+			return errmsg.NewHttpErrors(400, errmsg.WithMessage("Your token is invalid or expired, please request new password reset token"))
 		}
 		log.Error().Err(err).Msg("repository::userRepo-ValidateResetPasswordToken Error while fetching token")
 		return err
@@ -121,7 +121,7 @@ func (r *userRepo) ValidateResetPasswordToken(ctx context.Context, req *dto.Vali
 
 	if time.Now().UTC().After(token.ExpirationDate) {
 		log.Warn().Any("payload", req).Any("payload", req).Msg("repository::userRepo-ValidateResetPasswordToken Token expired")
-		return errmsg.NewHttpErrors(400, "token", "token expired.")
+		return errmsg.NewHttpErrors(400, errmsg.WithMessage("Your token is invalid or expired, please request new password reset token"))
 	}
 
 	return nil
@@ -151,7 +151,7 @@ func (r *userRepo) ResetPassword(ctx context.Context, req *dto.ResetPasswordRequ
 	if err != nil {
 		if err == sql.ErrNoRows {
 			log.Warn().Any("payload", req).Msg("repository::userRepo-ResetPassword Invalid token")
-			return errmsg.NewHttpErrors(400, "token", "invalid token.")
+			return errmsg.NewHttpErrors(400, errmsg.WithMessage("Your token is invalid or expired, please request new password reset token"))
 		}
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ResetPassword Error while fetching token")
 		return err
@@ -159,7 +159,7 @@ func (r *userRepo) ResetPassword(ctx context.Context, req *dto.ResetPasswordRequ
 
 	if time.Now().UTC().After(token.ExpirationDate) {
 		log.Warn().Any("payload", req).Msg("repository::userRepo-ResetPassword Token expired")
-		return errmsg.NewHttpErrors(400, "token", "token expired.")
+		return errmsg.NewHttpErrors(400, errmsg.WithMessage("Your token is invalid or expired, please request new password reset token"))
 	}
 
 	query = `
@@ -210,7 +210,7 @@ func (r *userRepo) UpdatePassword(ctx context.Context, req *dto.UpdatePasswordRe
 	err := r.db.GetContext(ctx, &user, query, req.UserId)
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return errmsg.NewHttpErrors(400, "user_id", "user not found.")
+			return errmsg.NewHttpErrors(400, errmsg.WithMessage("User not found"))
 		}
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdatePassword Error while fetching user")
 		return err
@@ -219,7 +219,7 @@ func (r *userRepo) UpdatePassword(ctx context.Context, req *dto.UpdatePasswordRe
 	valid := pkg.ComparePassword(user.Pass, req.CurrentPass)
 	if !valid {
 		log.Warn().Any("payload", req).Msg("repository::userRepo-UpdatePassword Invalid current password")
-		return errmsg.NewHttpErrors(400, "current_password", "invalid current password.")
+		return errmsg.NewHttpErrors(400, errmsg.WithErrors("current_password", "Invalid current password"))
 	}
 
 	query = `

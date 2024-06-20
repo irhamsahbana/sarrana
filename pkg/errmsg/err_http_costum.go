@@ -1,45 +1,43 @@
 package errmsg
 
-import (
-	"fmt"
-	"regexp"
-)
-
 type HttpError struct {
-	Code  int
-	Field string
-	Msg   string
+	Code   int
+	Errors map[string][]string
+	Msg    string
 }
 
 func (e *HttpError) Error() string {
-	return fmt.Sprintf("x-[%s][%s]", e.Field, e.Msg)
+	return e.Msg
 }
 
-func NewHttpErrors(errCode int, field, msg string) error {
-	return &HttpError{
-		Code:  errCode,
-		Field: field,
-		Msg:   msg,
+func NewHttpErrors(errCode int, opts ...Option) *HttpError {
+	err := &HttpError{
+		Code:   errCode,
+		Errors: make(map[string][]string),
+		Msg:    "Your request has been failed to process",
+	}
+
+	for _, opt := range opts {
+		opt(err)
+	}
+
+	return err
+}
+
+type Option func(*HttpError)
+
+func WithMessage(msg string) Option {
+	return func(err *HttpError) {
+		err.Msg = msg
 	}
 }
 
-func errorCustomHandler(err *HttpError) (int, map[string][]string) {
-	var (
-		errors = make(map[string][]string)
-	)
-
-	// Define the pattern using regular expression
-	pattern := `x-\[(.*)\]\[(.*)\]` // x-[field][message]
-
-	// Compile the regular expression
-	regex := regexp.MustCompile(pattern)
-
-	// Find the submatch
-	matches := regex.FindStringSubmatch(err.Error())
-
-	if len(matches) >= 3 {
-		errors[matches[1]] = append(errors[matches[1]], matches[2])
+func WithErrors(field string, msg string) Option {
+	return func(err *HttpError) {
+		err.Errors[field] = append(err.Errors[field], msg)
 	}
+}
 
-	return err.Code, errors
+func errorCustomHandler(err *HttpError) (int, *HttpError) {
+	return err.Code, err
 }

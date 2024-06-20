@@ -32,7 +32,7 @@ func (h *User) verifyEmail(c *fiber.Ctx) error {
 	_, err := h.service.VerifyEmail(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
-		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "Your token is invalid or expired, please request new email verification token."))
+		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	return c.Status(fiber.StatusOK).JSON(response.Success(nil, "Email verified successfully."))
@@ -50,7 +50,7 @@ func (h *User) resendEmailVerification(c *fiber.Ctx) error {
 	err := h.service.ResendEmailVerification(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
-		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "User not found."))
+		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	return c.JSON(response.Success(nil, ""))

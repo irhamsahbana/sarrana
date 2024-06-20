@@ -58,7 +58,7 @@ func (h *User) validateResetPasswordToken(c *fiber.Ctx) error {
 	err := h.service.ValidateResetPasswordToken(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
-		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "Your token is invalid or expired, please request new password reset token."))
+		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	return c.JSON(response.Success(nil, "Your token is valid."))

@@ -34,7 +34,7 @@ func (h *User) login(c *fiber.Ctx) error {
 	data, err := h.service.Login(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
-		return c.Status(code).JSON(response.ErrorsWithMessage(errs, "Invalid credentials."))
+		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	return c.Status(fiber.StatusOK).JSON(response.Success(data, ""))

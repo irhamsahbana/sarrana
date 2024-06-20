@@ -80,14 +80,11 @@ func (r *crownerRepo) UpdateEvent(ctx context.Context, req *dto.UpdateEventReque
 		FROM
 			crowners
 		WHERE
-			crowners_event_listings.crowner_id = crowners.id AND
 			crowners_event_listings.crowner_id = :crowner_id AND
-			crowners.user_id = :user_id AND
 			crowners.deleted_at IS NULL
 	`
 
 	arg = map[string]any{
-		"user_id":     req.UserId,
 		"crowner_id":  req.EventId,
 		"timezone_id": req.TimezoneId,
 		"date_time":   req.Datetime,
@@ -113,6 +110,7 @@ func (r *crownerRepo) UpdateEvent(ctx context.Context, req *dto.UpdateEventReque
 	WHERE
 		crowners_tags.crowner_id = crowners.id
 		AND crowners_tags.crowner_id = :crowner_id
+		AND crowners.deleted_at IS NULL
 	`
 	arg = map[string]any{
 		"crowner_id": req.EventId,

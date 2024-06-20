@@ -208,7 +208,7 @@ func (s *crownerService) AuthorizedCommunityTutor(ctx context.Context, req *dto.
 
 	if result.UserId != req.UserId && req.Role != "superadmin" && req.Role != "admin" {
 		log.Warn().Any("payload", req).Msg("service::crownerService-AuthorizedCommunityTutor unauthorized")
-		return result, errmsg.NewHttpErrors(403, "id", "user not authorized to modify community tutor.")
+		return result, errmsg.NewHttpErrors(403, errmsg.WithMessage("User not authorized to modify community tutor"))
 	}
 
 	return result, nil

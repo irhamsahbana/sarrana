@@ -3,7 +3,9 @@ package repository
 import (
 	"codebase-app/internal/module/user/domain"
 	"codebase-app/internal/module/user/dto"
+	"codebase-app/pkg/errmsg"
 	"context"
+	"database/sql"
 
 	"github.com/rs/zerolog/log"
 )
@@ -60,6 +62,10 @@ func (r *userRepo) Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult,
 			&result.State,
 		)
 		if err != nil {
+			if err == sql.ErrNoRows {
+				return result, errmsg.NewHttpErrors(404, errmsg.WithMessage("User not found"))
+			}
+
 			log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Me Error while fetching user")
 			return result, err
 		}
@@ -79,6 +85,9 @@ func (r *userRepo) Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult,
 
 		err := r.db.GetContext(ctx, &result.User, query, req.UserId)
 		if err != nil {
+			if err == sql.ErrNoRows {
+				return result, errmsg.NewHttpErrors(404, errmsg.WithMessage("User not found"))
+			}
 			log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Me Error while fetching user")
 			return result, err
 		}

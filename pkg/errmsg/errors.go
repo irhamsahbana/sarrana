@@ -5,7 +5,7 @@ import (
 	"github.com/lib/pq"
 )
 
-func Errors[T any](err error, payloads ...*T) (code int, errors map[string][]string) {
+func Errors[T any](err error, payloads ...*T) (code int, errors any) {
 	var payload *T
 	errors = make(map[string][]string)
 	code = 500

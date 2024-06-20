@@ -23,13 +23,13 @@ func (r *userRepo) VerifyEmail(ctx context.Context, req *dto.EmailVerificationRe
 
 	if len(tokenParts) != 2 {
 		log.Warn().Any("payload", req).Msg("repository::userRepo-VerifyEmail Invalid token")
-		return errmsg.NewHttpErrors(400, "token", "invalid token.")
+		return errmsg.NewHttpErrors(400, errmsg.WithMessage("Your token is invalid or expired, please request new email verification token"))
 	}
 
 	ulidParts := strings.Split(tokenParts[0], "=")
 	if len(ulidParts) != 2 {
 		log.Warn().Any("payload", req).Msg("repository::userRepo-VerifyEmail Invalid token")
-		return errmsg.NewHttpErrors(400, "token", "invalid token.")
+		return errmsg.NewHttpErrors(400, errmsg.WithMessage("Your token is invalid or expired, please request new email verification token"))
 	}
 
 	userId := ulidParts[1]
@@ -50,7 +50,7 @@ func (r *userRepo) VerifyEmail(ctx context.Context, req *dto.EmailVerificationRe
 	if err != nil {
 		if err == sql.ErrNoRows {
 			log.Warn().Any("payload", req).Msg("repository::userRepo-VerifyEmail Invalid token")
-			return errmsg.NewHttpErrors(400, "token", "invalid token.")
+			return errmsg.NewHttpErrors(400, errmsg.WithMessage("Your token is invalid or expired, please request new email verification token"))
 		}
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-VerifyEmail Error while executing query")
 		return err
@@ -66,7 +66,7 @@ func (r *userRepo) VerifyEmail(ctx context.Context, req *dto.EmailVerificationRe
 	if err != nil {
 		if err == sql.ErrNoRows {
 			log.Warn().Msg("repository::userRepo-VerifyEmail Invalid token")
-			return errmsg.NewHttpErrors(400, "token", "invalid token.")
+			return errmsg.NewHttpErrors(400, errmsg.WithMessage("Your token is invalid or expired, please request new email verification token"))
 		}
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-VerifyEmail Error while executing query")
 		return err
@@ -74,12 +74,12 @@ func (r *userRepo) VerifyEmail(ctx context.Context, req *dto.EmailVerificationRe
 
 	if user.EmailVerifiedAt != nil {
 		log.Warn().Any("payload", req).Msg("repository::userRepo-VerifyEmail Email already verified")
-		return errmsg.NewHttpErrors(400, "email", "email already verified.")
+		return errmsg.NewHttpErrors(400, errmsg.WithMessage("Email already verified"))
 	}
 
 	if tokenInDB.ExpirationDate.Before(time.Now().UTC()) {
 		log.Warn().Any("payload", req).Msg("repository::userRepo-VerifyEmail Token expired")
-		return errmsg.NewHttpErrors(400, "token", "token expired.")
+		return errmsg.NewHttpErrors(400, errmsg.WithMessage("Your token is invalid or expired, please request new email verification token"))
 	}
 
 	// start transaction
@@ -154,7 +154,7 @@ func (r *userRepo) ResendEmailVerification(ctx context.Context, req *dto.ResendE
 	if err != nil {
 		if err == sql.ErrNoRows {
 			log.Warn().Any("payload", req).Msg("repository::userRepo-ResendEmailVerification User not found")
-			return result, errmsg.NewHttpErrors(404, "user_id", "user not found.")
+			return result, errmsg.NewHttpErrors(404, errmsg.WithMessage("User not found"))
 		}
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ResendEmailVerification Error while fetching user")
 		return result, err
