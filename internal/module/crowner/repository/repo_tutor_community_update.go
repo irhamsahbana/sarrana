@@ -95,6 +95,20 @@ func (r *crownerRepo) UpdateCommunityTutor(ctx context.Context, req *dto.UpdateC
 		}
 	}
 
+	query = `
+		UPDATE
+			crowners_community_tutor_listings
+		SET
+			hourly_rate = $1
+		WHERE
+			crowner_id = $2
+	`
+	_, err = tx.ExecContext(ctx, query, req.HourlyRate, req.Id)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateCommunityTutor failed to execute")
+		return err
+	}
+
 	if err := tx.Commit(); err != nil {
 		log.Error().Err(err).Msg("repository::crownerRepo-UpdateCommunityTutor failed to commit transaction")
 		return err

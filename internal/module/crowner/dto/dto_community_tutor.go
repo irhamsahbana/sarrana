@@ -19,7 +19,7 @@ type CreateCommunityTutorRequest struct {
 	About   string                `form:"about" validate:"required"`
 	Image   *multipart.FileHeader `form:"image"`
 
-	HourlyRate float64 `form:"hourly_rate" validate:"required"`
+	HourlyRate float64 `form:"hourly_rate"`
 	TagsJSON   string  `form:"tags" validate:"json"`
 
 	Tags []string `json:"tags" validate:"min=3,unique_in_slice,dive,ulid,exist=tags.id"`
@@ -54,7 +54,7 @@ type UpdateCommunityTutorRequest struct {
 	About   string                `form:"about" validate:"required"`
 	Image   *multipart.FileHeader `form:"image"`
 
-	HourlyRate float64 `form:"hourly_rate" validate:"required"`
+	HourlyRate float64 `form:"hourly_rate"`
 	TagsJSON   string  `form:"tags" validate:"json"`
 
 	Tags []string `json:"tags" validate:"min=3,unique_in_slice,dive,ulid,exist=tags.id"`
