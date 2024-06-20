@@ -102,7 +102,7 @@ func (c *crownerRepo) UpdateCommunity(ctx context.Context, req *dto.UpdateCommun
 	if len(req.Tags) > 0 {
 		query = `INSERT INTO crowners_tags (id, crowner_id, tag_id) VALUES (:id, :crowner_id, :tag_id)`
 
-		tagMaps := make([]map[string]any, len(req.Tags))
+		tagMaps := make([]map[string]any, 0)
 		for _, tag := range req.Tags {
 			tagMaps = append(tagMaps, map[string]any{
 				"id":         ulid.Make().String(),
