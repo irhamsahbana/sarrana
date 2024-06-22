@@ -49,7 +49,7 @@ func (h *Crowner) Register(router fiber.Router) {
 	publisher.Post("/communities", h.createCommunity)
 	publisher.Get("/communities", h.listCommunities(true))
 	publisher.Get("/communities/:id", h.getCommunity)
-	publisher.Get("/communities/:id/followers", h.getCommunityFollowers)
+	// publisher.Get("/communities/:id/followers", h.getCommunityFollowers)
 	publisher.Patch("/communities/:id/visibility", h.updateVisibility("community"))
 	publisher.Patch("/communities/:id", h.updateCommunity)
 	publisher.Delete("/communities/:id", h.deleteCommunity)

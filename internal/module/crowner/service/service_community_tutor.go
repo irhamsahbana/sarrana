@@ -107,6 +107,7 @@ func (s *crownerService) DetailCommunityTutor(ctx context.Context, req *dto.Deta
 	res.Lat = result.Lat
 	res.Long = result.Long
 	res.AcceptanceStat = domain.AcceptanceStatusString(int(result.AcceptanceStat))
+	res.IsVisible = result.IsVisible
 	res.About = result.About
 	res.ImgUrl = result.ImgUrl
 	res.HourlyRate = result.HourlyRate
