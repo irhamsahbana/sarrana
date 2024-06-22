@@ -36,6 +36,7 @@ func (h *Crowner) registerAdmin(crowner fiber.Router) {
 	admin.Get("/community-tutors", h.listCommunityTutors(false))
 	admin.Get("/community-tutors/:id", h.getCommunityTutor)
 	admin.Patch("/community-tutors/:id", h.updateCommunityTutor)
+	admin.Patch("/community-tutors/:id/visibility", h.updateVisibility("community-tutor"))
 	admin.Delete("/community-tutors/:id", h.deleteCommunityTutor)
 	admin.Get("/community-tutors/:id/interests", h.getCommunityTutorInterests)
 
