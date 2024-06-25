@@ -11,7 +11,7 @@ import (
 
 func (r *crownerRepo) ListEvents(ctx context.Context, req *dto.ListEventRequest) (domain.EventsResult, error) {
 	type (
-		Result struct {
+		dao struct {
 			TotalData      int       `db:"total_data"`
 			Id             string    `db:"id"`
 			CityId         string    `db:"city_id"`
@@ -38,7 +38,7 @@ func (r *crownerRepo) ListEvents(ctx context.Context, req *dto.ListEventRequest)
 		res    = domain.EventsResult{}
 		offset = (req.Page - 1) * req.Paginate
 		arg    = make(map[string]any)
-		result = make([]Result, 0)
+		result = make([]dao, 0)
 	)
 
 	res.Paginate = req.Paginate

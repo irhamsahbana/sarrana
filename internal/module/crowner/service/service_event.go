@@ -72,7 +72,8 @@ func (s *crownerService) ListEvents(ctx context.Context, req *dto.ListEventReque
 			ImgUrl:         data.ImgUrl,
 			CreatedAt:      data.CreatedAt,
 			UpdatedAt:      data.UpdatedAt,
-			Price:          price,
+			Price:          data.Price,
+			PriceFormatted: price,
 		})
 	}
 
