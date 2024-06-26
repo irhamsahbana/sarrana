@@ -79,3 +79,7 @@ func (s *crownerService) ListPublicEvents(ctx context.Context, req *dto.ListPubl
 
 	return res, nil
 }
+
+func (s *crownerService) Dashboard(ctx context.Context, req *dto.DashboardRequest) (dto.DashboardResponse, error) {
+	return s.repo.Dashboard(ctx, req)
+}

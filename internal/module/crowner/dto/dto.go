@@ -39,3 +39,53 @@ type CrownerTag struct {
 	Id    string `json:"id"`
 	Title string `json:"title"`
 }
+
+type DashboardRequest struct {
+	UserId string
+
+	Events          int `query:"events" validate:"omitempty,max=10"`
+	CommunityEvents int `query:"community_events" validate:"omitempty,max=10"`
+	Communities     int `query:"communities" validate:"omitempty,max=10"`
+	CommunityTutors int `query:"community_tutors" validate:"omitempty,max=10"`
+}
+
+type DashboardResponse struct {
+	Events          []DashboardEvent          `json:"events"`
+	Communities     []DashboardCommunity      `json:"communities"`
+	CommunityEvents []DashboardEvent          `json:"community_events"`
+	CommunityTutors []DashboardCommunityTutor `json:"community_tutors"`
+}
+
+type DashboardEvent struct {
+	Id             string  `json:"id" db:"id"`
+	ProvinceId     string  `json:"province_id" db:"province_id"`
+	CityId         string  `json:"city_id" db:"city_id"`
+	Title          string  `json:"title" db:"title"`
+	City           string  `json:"city" db:"city"`
+	Province       string  `json:"province" db:"province"`
+	ImgUrl         *string `json:"img_url" db:"image_url"`
+	Price          float64 `json:"price" db:"price"`
+	PriceFormatted string  `json:"price_formatted"`
+}
+
+type DashboardCommunity struct {
+	Id         string  `json:"id" db:"id"`
+	ProvinceId string  `json:"province_id" db:"province_id"`
+	CityId     string  `json:"city_id" db:"city_id"`
+	Title      string  `json:"title" db:"title"`
+	City       string  `json:"city" db:"city"`
+	Province   string  `json:"province" db:"province"`
+	ImgUrl     *string `json:"img_url" db:"image_url"`
+}
+
+type DashboardCommunityTutor struct {
+	Id                  string  `json:"id" db:"id"`
+	ProvinceId          string  `json:"province_id" db:"province_id"`
+	CityId              string  `json:"city_id" db:"city_id"`
+	Title               string  `json:"title" db:"title"`
+	City                string  `json:"city" db:"city"`
+	Province            string  `json:"province" db:"province"`
+	ImgUrl              *string `json:"img_url" db:"image_url"`
+	HourlyRate          float64 `json:"hourly_rate" db:"hourly_rate"`
+	HourlyRateFormatted string  `json:"hourly_rate_formatted"`
+}

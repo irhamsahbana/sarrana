@@ -48,6 +48,7 @@ func (h *Crowner) Register(router fiber.Router) {
 	publisher.Patch("/events/:id/visibility", h.updateVisibility("event"))
 	publisher.Patch("/events/:id", h.updateEvent)
 	publisher.Delete("/events/:id", h.deleteEvent)
+	publisher.Get("/dashboard", h.dashboard)
 
 	publisher.Post("/communities", h.createCommunity)
 	publisher.Get("/communities", h.listCommunities(true))
@@ -135,6 +136,37 @@ func (h *Crowner) getPublicEvents(c *fiber.Ctx) error {
 	}
 
 	result, err := h.service.ListPublicEvents(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *Crowner) dashboard(c *fiber.Ctx) error {
+	var (
+		req    = dto.DashboardRequest{}
+		ctx    = c.Context()
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+		l      = locals.GetLocals(c)
+	)
+
+	req.UserId = l.GetUserId()
+
+	if err := c.QueryParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::Crowner-Dashboard failed to parse request query")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-Dashboard failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.Dashboard(ctx, &req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))

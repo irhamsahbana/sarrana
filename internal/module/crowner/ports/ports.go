@@ -8,6 +8,7 @@ import (
 
 type CrownerRepository interface {
 	ListPublicEvents(ctx context.Context, req *dto.ListPublicEventRequest) (domain.EventsResult, error)
+	Dashboard(ctx context.Context, req *dto.DashboardRequest) (dto.DashboardResponse, error)
 
 	CreateEvent(ctx context.Context, req *dto.CreateEventRequest) (domain.CreateEventResult, error)
 	ListEvents(ctx context.Context, req *dto.ListEventRequest) (domain.EventsResult, error)
@@ -40,6 +41,7 @@ type CrownerRepository interface {
 
 type CrownerService interface {
 	ListPublicEvents(ctx context.Context, req *dto.ListPublicEventRequest) (dto.ListEventPublicResponse, error)
+	Dashboard(ctx context.Context, req *dto.DashboardRequest) (dto.DashboardResponse, error)
 
 	CreateEvent(ctx context.Context, req *dto.CreateEventRequest) error
 	UpdateEvent(ctx context.Context, req *dto.UpdateEventRequest) error
