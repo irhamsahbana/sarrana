@@ -278,9 +278,10 @@ func (c *crownerRepo) Dashboard(ctx context.Context, req *dto.DashboardRequest) 
 				AND ce.date_time >= NOW()
 				AND ce.community_id IS NULL
 				AND c.user_id = $1
+			LIMIT $2
 		`
 
-		rows, err := c.db.QueryxContext(ctx, query, req.UserId)
+		rows, err := c.db.QueryxContext(ctx, query, req.UserId, req.Events)
 		if err != nil {
 			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-Dashboard failed to query row context")
 			return res, err
@@ -329,9 +330,10 @@ func (c *crownerRepo) Dashboard(ctx context.Context, req *dto.DashboardRequest) 
 				AND ce.date_time >= NOW()
 				AND ce.community_id IS NOT NULL
 				AND c.user_id = $1
+			LIMIT $2
 		`
 
-		rows, err := c.db.QueryxContext(ctx, query, req.UserId)
+		rows, err := c.db.QueryxContext(ctx, query, req.UserId, req.CommunityEvents)
 		if err != nil {
 			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-Dashboard failed to query row context")
 			return res, err
@@ -375,9 +377,10 @@ func (c *crownerRepo) Dashboard(ctx context.Context, req *dto.DashboardRequest) 
 				c.deleted_at IS NULL
 				AND c.listing_type = 2
 				AND c.user_id = $1
+			LIMIT $2
 		`
 
-		rows, err := c.db.QueryxContext(ctx, query, req.UserId)
+		rows, err := c.db.QueryxContext(ctx, query, req.UserId, req.Communities)
 		if err != nil {
 			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-Dashboard failed to query row context")
 			return res, err
@@ -418,9 +421,10 @@ func (c *crownerRepo) Dashboard(ctx context.Context, req *dto.DashboardRequest) 
 				c.deleted_at IS NULL
 				AND c.listing_type = 3
 				AND c.user_id = $1
+			LIMIT $2
 		`
 
-		rows, err := c.db.QueryxContext(ctx, query, req.UserId)
+		rows, err := c.db.QueryxContext(ctx, query, req.UserId, req.CommunityTutors)
 		if err != nil {
 			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-Dashboard failed to query row context")
 			return res, err
