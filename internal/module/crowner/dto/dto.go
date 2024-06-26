@@ -63,6 +63,8 @@ type DashboardEvent struct {
 	Title          string  `json:"title" db:"title"`
 	City           string  `json:"city" db:"city"`
 	Province       string  `json:"province" db:"province"`
+	DateTime       string  `json:"date_time" db:"date_time"`
+	GmtOffset      string  `json:"gmt_offset" db:"gmt_offset"`
 	ImgUrl         *string `json:"image_url" db:"image_url"`
 	Price          float64 `json:"price" db:"price"`
 	PriceFormatted string  `json:"price_formatted"`

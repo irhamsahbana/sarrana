@@ -263,11 +263,15 @@ func (c *crownerRepo) Dashboard(ctx context.Context, req *dto.DashboardRequest) 
 				ci.name AS city,
 				st.name AS province,
 				c.image_url,
-				ce.price
+				ce.price,
+				ce.date_time,
+				tz.gmt_offset
 			FROM
 				crowners c
 			LEFT JOIN
 				crowners_event_listings ce ON ce.crowner_id = c.id
+			LEFT JOIN
+				timezones tz ON tz.id = ce.timezone_id
 			LEFT JOIN
 				cities ci ON ci.id = c.city_id
 			LEFT JOIN
@@ -315,11 +319,15 @@ func (c *crownerRepo) Dashboard(ctx context.Context, req *dto.DashboardRequest) 
 				ci.name AS city,
 				st.name AS province,
 				c.image_url,
-				ce.price
+				ce.price,
+				ce.date_time,
+				tz.gmt_offset
 			FROM
 				crowners c
 			LEFT JOIN
 				crowners_event_listings ce ON ce.crowner_id = c.id
+			LEFT JOIN
+				timezones tz ON tz.id = ce.timezone_id
 			LEFT JOIN
 				cities ci ON ci.id = c.city_id
 			LEFT JOIN
