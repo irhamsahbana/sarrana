@@ -63,7 +63,7 @@ type DashboardEvent struct {
 	Title          string  `json:"title" db:"title"`
 	City           string  `json:"city" db:"city"`
 	Province       string  `json:"province" db:"province"`
-	ImgUrl         *string `json:"img_url" db:"image_url"`
+	ImgUrl         *string `json:"image_url" db:"image_url"`
 	Price          float64 `json:"price" db:"price"`
 	PriceFormatted string  `json:"price_formatted"`
 }
@@ -75,7 +75,7 @@ type DashboardCommunity struct {
 	Title      string  `json:"title" db:"title"`
 	City       string  `json:"city" db:"city"`
 	Province   string  `json:"province" db:"province"`
-	ImgUrl     *string `json:"img_url" db:"image_url"`
+	ImgUrl     *string `json:"image_url" db:"image_url"`
 }
 
 type DashboardCommunityTutor struct {
@@ -85,7 +85,7 @@ type DashboardCommunityTutor struct {
 	Title               string  `json:"title" db:"title"`
 	City                string  `json:"city" db:"city"`
 	Province            string  `json:"province" db:"province"`
-	ImgUrl              *string `json:"img_url" db:"image_url"`
+	ImgUrl              *string `json:"image_url" db:"image_url"`
 	HourlyRate          float64 `json:"hourly_rate" db:"hourly_rate"`
 	HourlyRateFormatted string  `json:"hourly_rate_formatted"`
 }
