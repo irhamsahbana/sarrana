@@ -293,6 +293,7 @@ func (c *crownerRepo) Dashboard(ctx context.Context, req *dto.DashboardRequest) 
 
 		for rows.Next() {
 			var event dto.DashboardEvent
+
 			err := rows.StructScan(&event)
 			if err != nil {
 				log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-Dashboard failed to struct scan")
@@ -304,6 +305,13 @@ func (c *crownerRepo) Dashboard(ctx context.Context, req *dto.DashboardRequest) 
 			} else {
 				event.PriceFormatted = fmt.Sprintf("$%.2f", event.Price)
 			}
+
+			t, err := time.Parse(time.RFC3339, event.DateTime)
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-Dashboard failed to parse time")
+				return res, err
+			}
+			event.DateTime = t.Format(time.DateTime)
 
 			res.Events = append(res.Events, event)
 		}
@@ -360,6 +368,13 @@ func (c *crownerRepo) Dashboard(ctx context.Context, req *dto.DashboardRequest) 
 			} else {
 				event.PriceFormatted = fmt.Sprintf("$%.2f", event.Price)
 			}
+
+			t, err := time.Parse(time.RFC3339, event.DateTime)
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-Dashboard failed to parse time")
+				return res, err
+			}
+			event.DateTime = t.Format(time.DateTime)
 
 			res.CommunityEvents = append(res.CommunityEvents, event)
 		}
