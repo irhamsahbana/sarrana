@@ -73,6 +73,12 @@ type MeResult struct {
 	StateId *string `db:"state_id"`
 	City    *string `db:"city_name"`
 	State   *string `db:"state_name"`
+	Tags    []Tags  `db:"tags"`
+}
+
+type Tags struct {
+	Id    string `db:"id"`
+	Title string `db:"title"`
 }
 
 type LoginResult struct {

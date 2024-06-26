@@ -73,6 +73,12 @@ type MeResponseClient struct {
 	About           *string    `json:"about"`
 	ProfilePicURL   *string    `json:"profile_picture_url"`
 	CreatedAt       time.Time  `json:"created_at"`
+	Tags            []Tags     `json:"tags"`
+}
+
+type Tags struct {
+	Id    string `json:"id"`
+	Title string `json:"title"`
 }
 
 type MeResponseAdmin struct {

@@ -15,6 +15,8 @@ func (r *userRepo) Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult,
 		result = domain.MeResult{}
 		query  string
 	)
+	result.Tags = make([]domain.Tags, 0)
+
 	if req.Role == "client" {
 		query = `
 			SELECT
@@ -91,6 +93,24 @@ func (r *userRepo) Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult,
 			log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Me Error while fetching user")
 			return result, err
 		}
+	}
+
+	query = `
+		SELECT
+			t.id,
+			t.title
+		FROM
+			users_tags ut
+		LEFT JOIN
+			tags t ON ut.tag_id = t.id
+		WHERE
+			ut.user_id = $1
+	`
+
+	err := r.db.SelectContext(ctx, &result.Tags, query, req.UserId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Me Error while fetching user tags")
+		return result, err
 	}
 
 	return result, nil

@@ -11,11 +11,21 @@ func (s *userService) Me(ctx context.Context, req *dto.MeRequest) (dto.MeRespons
 	var (
 		response = dto.MeResponse{}
 	)
+	response.Client.Tags = make([]dto.Tags, 0)
 
 	result, err := s.repo.Me(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-Me Error in Me")
 		return response, err
+	}
+
+	if req.Role == "client" {
+		for _, tag := range result.Tags {
+			response.Client.Tags = append(response.Client.Tags, dto.Tags{
+				Id:    tag.Id,
+				Title: tag.Title,
+			})
+		}
 	}
 
 	response.Client.Id = result.User.Id
