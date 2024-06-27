@@ -35,15 +35,15 @@ func (c *crownerRepo) ListCommunityFollowers(ctx context.Context, req *dto.ListC
 			u.email,
 			ud.profile_picture_url
 		FROM
-			crowners_community_followers ccf
+			crowners_users_interests ccf
 		LEFT JOIN
 			users u ON ccf.user_id = u.id
 		LEFT JOIN
 			user_details ud ON u.id = ud.user_id
 		LEFT JOIN
-			crowners c ON ccf.community_id = c.id
+			crowners c ON ccf.crowner_id = c.id
 		WHERE
-			ccf.community_id = :id
+			ccf.crowner_id = :id
 	`
 	arg["id"] = req.Id
 
