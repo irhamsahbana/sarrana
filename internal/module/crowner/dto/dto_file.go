@@ -27,5 +27,9 @@ func (m *Meta) CountTotalPage() int {
 		totalPage++
 	}
 
+	if totalPage == 0 {
+		totalPage = 1
+	}
+
 	return totalPage
 }

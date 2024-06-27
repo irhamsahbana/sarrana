@@ -91,3 +91,53 @@ type DashboardCommunityTutor struct {
 	HourlyRate          float64 `json:"hourly_rate" db:"hourly_rate"`
 	HourlyRateFormatted string  `json:"hourly_rate_formatted"`
 }
+
+type ListInterestRequest struct {
+	UserId string
+
+	ListingType string `query:"listing_type" validate:"oneof=events communities community_tutors"`
+	Sort        string `query:"sort" validate:"required,oneof=newest oldest"`
+
+	Page     int `query:"page" validate:"required,min=1"`
+	Paginate int `query:"paginate" validate:"required,min=1"`
+
+	ListingTypeInt int
+}
+
+func (r *ListInterestRequest) SetDefaults() {
+	if r.Sort == "" {
+		r.Sort = "newest"
+	}
+
+	if r.Page < 1 {
+		r.Page = 1
+	}
+
+	if r.Paginate < 1 {
+		r.Paginate = 1
+	}
+
+	switch r.ListingType {
+	case "events":
+		r.ListingTypeInt = 1
+	case "communities":
+		r.ListingTypeInt = 2
+	case "community_tutors":
+		r.ListingTypeInt = 3
+	}
+}
+
+type ListInterestResponse struct {
+	Items []InterestItem `json:"items"`
+	Meta  Meta           `json:"meta"`
+}
+
+type InterestItem struct {
+	Id         string  `json:"id" db:"id"`
+	ProvinceId string  `json:"province_id" db:"province_id"`
+	CityId     string  `json:"city_id" db:"city_id"`
+	City       string  `json:"city" db:"city"`
+	Province   string  `json:"province" db:"province"`
+	Title      string  `json:"title" db:"title"`
+	ImgUrl     *string `json:"image_url" db:"image_url"`
+}

@@ -34,11 +34,8 @@ func (h *Crowner) Register(router fiber.Router) {
 
 	crowner.Get("/events", h.getPublicEvents)
 
-	publisher := crowner.Group(
-		"/user-publisher",
-		m.AuthBearer,
-		m.AuthRole([]string{"client"}),
-	)
+	publisher := crowner.Group("/user-publisher", m.AuthBearer, m.AuthRole([]string{"client"}))
+	consumer := crowner.Group("/user-consumer", m.AuthBearer, m.AuthRole([]string{"client"}))
 
 	publisher.Post("/events", h.createEvent)
 	publisher.Get("/events", h.listEvents(true))
@@ -66,7 +63,42 @@ func (h *Crowner) Register(router fiber.Router) {
 	publisher.Delete("/community-tutors/:id", h.deleteCommunityTutor)
 	publisher.Get("/community-tutors/:id/interests", h.getCommunityTutorInterests)
 
+	consumer.Get("/interests", h.listInterests)
+
 	h.registerAdmin(crowner)
+}
+
+func (h *Crowner) listInterests(c *fiber.Ctx) error {
+	var (
+		req    = dto.ListInterestRequest{}
+		ctx    = c.Context()
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+		l      = locals.GetLocals(c)
+	)
+
+	req.UserId = l.GetUserId()
+
+	if err := c.QueryParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::Crowner-listInterests failed to parse request query")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.SetDefaults()
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-listInterests failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.ListInterests(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
 }
 
 // kind = event | community
