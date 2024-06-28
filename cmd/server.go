@@ -83,11 +83,6 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 	<-quit
 	log.Info().Msg("Server is shutting down ...")
 
-	// Give signal to the server to gracefully shutdown
-	if err := app.Shutdown(); err != nil {
-		log.Error().Msgf("Server shutdown error: %v", err)
-	}
-
 	err = adapter.Adapters.Unsync()
 	if err != nil {
 		log.Error().Msgf("Error while closing adapters: %v", err)

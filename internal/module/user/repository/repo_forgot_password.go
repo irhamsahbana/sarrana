@@ -129,6 +129,7 @@ func (r *userRepo) ValidateResetPasswordToken(ctx context.Context, req *dto.Vali
 
 func (r *userRepo) ResetPassword(ctx context.Context, req *dto.ResetPasswordRequest) error {
 	var (
+		err   error
 		token = domain.PasswordResetToken{}
 	)
 
@@ -138,7 +139,14 @@ func (r *userRepo) ResetPassword(ctx context.Context, req *dto.ResetPasswordRequ
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ResetPassword Error while starting transaction")
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ResetPassword Rolling back transaction")
+			if err = tx.Rollback(); err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ResetPassword Error while rolling back transaction")
+			}
+		}
+	}()
 
 	query := `
 		SELECT user_id, expiration_date
@@ -150,6 +158,7 @@ func (r *userRepo) ResetPassword(ctx context.Context, req *dto.ResetPasswordRequ
 	err = tx.GetContext(ctx, &token, query, req.Token)
 	if err != nil {
 		if err == sql.ErrNoRows {
+			err = nil
 			log.Warn().Any("payload", req).Msg("repository::userRepo-ResetPassword Invalid token")
 			return errmsg.NewHttpErrors(400, errmsg.WithMessage("Your token is invalid or expired, please request new password reset token"))
 		}

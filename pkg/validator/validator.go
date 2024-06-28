@@ -135,12 +135,9 @@ func isExist(fl validator.FieldLevel) bool {
 
 	err := db.QueryRowx(query, fieldValue).MapScan(result)
 	if err != nil {
-		result = nil
 		log.Warn().Err(err).Any("query", query).Msg("Error while querying the database")
 		return false
 	}
-
-	result = nil
 
 	return true
 }

@@ -10,6 +10,7 @@ import (
 
 func (r *crownerRepo) UpdateCommunityTutor(ctx context.Context, req *dto.UpdateCommunityTutorRequest) error {
 	var (
+		err error
 		arg = make(map[string]any)
 	)
 
@@ -18,7 +19,15 @@ func (r *crownerRepo) UpdateCommunityTutor(ctx context.Context, req *dto.UpdateC
 		log.Error().Err(err).Msg("repository::crownerRepo-UpdateCommunityTutor failed to begin transaction")
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		if err != nil {
+			log.Error().Err(err).Msg("repository::crownerRepo-UpdateCommunityTutor rolling back transaction")
+			err = tx.Rollback()
+			if err != nil {
+				log.Error().Err(err).Msg("repository::crownerRepo-UpdateCommunityTutor failed to rollback transaction")
+			}
+		}
+	}()
 
 	query := `
 		UPDATE
@@ -109,7 +118,8 @@ func (r *crownerRepo) UpdateCommunityTutor(ctx context.Context, req *dto.UpdateC
 		return err
 	}
 
-	if err := tx.Commit(); err != nil {
+	err = tx.Commit()
+	if err != nil {
 		log.Error().Err(err).Msg("repository::crownerRepo-UpdateCommunityTutor failed to commit transaction")
 		return err
 	}

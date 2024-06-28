@@ -10,16 +10,26 @@ import (
 
 func (r *crownerRepo) CreateCommunityTutor(ctx context.Context, req *dto.CreateCommunityTutorRequest) error {
 	var (
+		err                error
 		resourceUlid       = ulid.Make().String()
 		resourceUlidDetail = ulid.Make().String()
 		arg                = make(map[string]any)
 	)
+
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
 		log.Error().Err(err).Msg("repository::crownerRepo-CreateCommunityTutor failed to begin transaction")
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		if err != nil {
+			log.Error().Err(err).Msg("repository::crownerRepo-CreateCommunityTutor rolling back transaction")
+			err = tx.Rollback()
+			if err != nil {
+				log.Error().Err(err).Msg("repository::crownerRepo-CreateCommunityTutor failed to rollback transaction")
+			}
+		}
+	}()
 
 	query := `
 		INSERT INTO
@@ -108,7 +118,8 @@ func (r *crownerRepo) CreateCommunityTutor(ctx context.Context, req *dto.CreateC
 		}
 	}
 
-	if err := tx.Commit(); err != nil {
+	err = tx.Commit()
+	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateCommunityTutor failed to commit")
 		return err
 	}

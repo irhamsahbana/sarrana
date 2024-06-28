@@ -10,14 +10,24 @@ import (
 
 func (r *crownerRepo) UpdateEvent(ctx context.Context, req *dto.UpdateEventRequest) error {
 	var (
+		err error
 		arg = make(map[string]any)
 	)
+
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
 		log.Error().Err(err).Msg("repository::crownerRepo-UpdateEvent failed to begin transaction")
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		if err != nil {
+			log.Error().Err(err).Msg("repository::crownerRepo-UpdateEvent rolling back transaction")
+			err = tx.Rollback()
+			if err != nil {
+				log.Error().Err(err).Msg("repository::crownerRepo-UpdateEvent failed to rollback transaction")
+			}
+		}
+	}()
 
 	query := `
 		UPDATE
@@ -155,7 +165,8 @@ func (r *crownerRepo) UpdateEvent(ctx context.Context, req *dto.UpdateEventReque
 		}
 	}
 
-	if err := tx.Commit(); err != nil {
+	err = tx.Commit()
+	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateEvent failed to commit transaction")
 		return err
 	}

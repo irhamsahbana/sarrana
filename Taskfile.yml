@@ -57,3 +57,9 @@ tasks:
   nats:
     cmds:
       - nats-server --js
+  commit:
+    cmds:
+      - task lint-fix
+      - task lint-ci
+      - git add .
+      - git commit -m "{{.msg}}"

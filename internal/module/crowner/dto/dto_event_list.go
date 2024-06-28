@@ -96,22 +96,22 @@ func (r *ListEventRequest) CustomValidation() (int, map[string][]string) {
 }
 
 type ListPublicEventRequest struct {
-	CityId        string `query:"city_id" validate:"omitempty,ulid,exist=cities.id"`
-	TimezoneId    string `query:"timezone_id" validate:"omitempty,ulid,exist=timezones.id"`
-	CommunityId   string `query:"community_id" validate:"omitempty,ulid,exist=crowners.id"`
-	Title         string `query:"title" validate:"omitempty,max=255"`
-	StartDate     string `query:"start_date" validate:"omitempty,datetime=2006-01-02"`
-	EndDate       string `query:"end_date" validate:"omitempty,datetime=2006-01-02"`
-	PriceMin      string `query:"price_min" validate:"omitempty,numeric"`
-	PriceMax      string `query:"price_max" validate:"omitempty,numeric"`
-	EventType     string `query:"event_type" validate:"required,oneof=community personal"`
-	SortType      string `query:"sort_type" validate:"required,oneof=asc desc"`
-	SortBy        string `query:"sort_by" validate:"required,oneof=newest latest title"`
-	InterestsJSON string `query:"interests" validate:"omitempty,json"`
-	Page          int    `query:"page" validate:"required,min=1"`
-	Paginate      int    `query:"paginate" validate:"required,min=1,max=100"`
+	CityId      string `query:"city_id" validate:"omitempty,ulid,exist=cities.id"`
+	TimezoneId  string `query:"timezone_id" validate:"omitempty,ulid,exist=timezones.id"`
+	CommunityId string `query:"community_id" validate:"omitempty,ulid,exist=crowners.id"`
+	Title       string `query:"title" validate:"omitempty,max=255"`
+	StartDate   string `query:"start_date" validate:"omitempty,datetime=2006-01-02"`
+	EndDate     string `query:"end_date" validate:"omitempty,datetime=2006-01-02"`
+	PriceMin    string `query:"price_min" validate:"omitempty,numeric"`
+	PriceMax    string `query:"price_max" validate:"omitempty,numeric"`
+	EventType   string `query:"event_type" validate:"omitempty,oneof=community personal"`
+	SortType    string `query:"sort_type" validate:"required,oneof=asc desc"`
+	SortBy      string `query:"sort_by" validate:"required,oneof=oldest latest title"`
+	TagIdsJSON  string `query:"tags" validate:"omitempty,json"`
+	Page        int    `query:"page" validate:"required,min=1"`
+	Paginate    int    `query:"paginate" validate:"required,min=1,max=100"`
 
-	Interests   []string `json:"interests" validate:"omitempty,unique_in_slice,dive,ulid,exist=interests.id"`
+	TagIds      []string `json:"tag_ids" validate:"omitempty,unique_in_slice,dive,ulid"`
 	PriceMinNum float64
 	PriceMaxNum float64
 }
@@ -137,12 +137,12 @@ func (r *ListPublicEventRequest) SetDefaults() {
 		r.SortBy = "newest"
 	}
 
-	if r.InterestsJSON != "" {
-		if err := json.Unmarshal([]byte(r.InterestsJSON), &r.Interests); err != nil {
-			r.Interests = make([]string, 0)
+	if r.TagIdsJSON != "" {
+		if err := json.Unmarshal([]byte(r.TagIdsJSON), &r.TagIds); err != nil {
+			r.TagIds = make([]string, 0)
 		}
 	} else {
-		r.Interests = make([]string, 0)
+		r.TagIds = make([]string, 0)
 	}
 }
 
@@ -172,7 +172,7 @@ func (r *ListPublicEventRequest) CustomValidation() (int, map[string][]string) {
 	var (
 		priceMin = 0.0
 		priceMax = 0.0
-		err      = error(nil)
+		err      error
 	)
 
 	if r.PriceMin != "" {

@@ -108,6 +108,7 @@ func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.Log
 
 func (r *userRepo) LoginWithSocial(ctx context.Context, req *dto.LoginSocialRequest) (domain.LoginResult, error) {
 	var (
+		err    error
 		user   = domain.User{}
 		detail = domain.UserDetail{}
 		role   = domain.Role{}
@@ -120,7 +121,14 @@ func (r *userRepo) LoginWithSocial(ctx context.Context, req *dto.LoginSocialRequ
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-LoginWithSocial Error while starting transaction")
 		return res, err
 	}
-	defer tx.Rollback()
+	defer func() {
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-LoginWithSocial Error occurred, rolling back transaction")
+			if err = tx.Rollback(); err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-LoginWithSocial Error while rolling back transaction")
+			}
+		}
+	}()
 
 	query := `
 		SELECT
@@ -141,6 +149,7 @@ func (r *userRepo) LoginWithSocial(ctx context.Context, req *dto.LoginSocialRequ
 	err = tx.GetContext(ctx, &user, query, req.Email)
 	if err != nil {
 		if err == sql.ErrNoRows {
+			err = nil
 			userUlid := ulid.Make().String()
 			userDetailUlid := ulid.Make().String()
 

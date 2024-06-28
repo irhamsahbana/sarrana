@@ -12,6 +12,7 @@ import (
 
 func (r *crownerRepo) CreateEvent(ctx context.Context, req *dto.CreateEventRequest) (domain.CreateEventResult, error) {
 	var (
+		err            error
 		res            domain.CreateEventResult
 		crownerId      = ulid.Make().String()
 		crownerEventId = ulid.Make().String()
@@ -24,7 +25,14 @@ func (r *crownerRepo) CreateEvent(ctx context.Context, req *dto.CreateEventReque
 		log.Error().Err(err).Msg("repository::crownerRepo-CreateEvent failed to begin transaction")
 		return res, err
 	}
-	defer tx.Rollback()
+	defer func() {
+		if err != nil {
+			log.Error().Err(err).Msg("repository::crownerRepo-CreateEvent rolling back transaction")
+			if err := tx.Rollback(); err != nil {
+				log.Error().Err(err).Msg("repository::crownerRepo-CreateEvent failed to rollback transaction")
+			}
+		}
+	}()
 
 	query := `
 		INSERT INTO crowners (
@@ -117,7 +125,8 @@ func (r *crownerRepo) CreateEvent(ctx context.Context, req *dto.CreateEventReque
 		}
 	}
 
-	if err := tx.Commit(); err != nil {
+	err = tx.Commit()
+	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateEvent failed to commit transaction")
 		return res, err
 	}

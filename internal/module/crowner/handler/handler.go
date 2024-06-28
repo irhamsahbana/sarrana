@@ -35,7 +35,7 @@ func (h *Crowner) Register(router fiber.Router) {
 	crowner.Get("/events", h.getPublicEvents)
 
 	publisher := crowner.Group("/user-publisher", m.AuthBearer, m.AuthRole([]string{"client"}))
-	consumer := crowner.Group("/user-consumer", m.AuthBearer, m.AuthRole([]string{"client"}))
+	subscriber := crowner.Group("/user-subscriber", m.AuthBearer, m.AuthRole([]string{"client"}))
 
 	publisher.Post("/events", h.createEvent)
 	publisher.Get("/events", h.listEvents(true))
@@ -63,7 +63,7 @@ func (h *Crowner) Register(router fiber.Router) {
 	publisher.Delete("/community-tutors/:id", h.deleteCommunityTutor)
 	publisher.Get("/community-tutors/:id/interests", h.getCommunityTutorInterests)
 
-	consumer.Get("/interests", h.listInterests)
+	subscriber.Get("/interests", h.listInterests)
 
 	h.registerAdmin(crowner)
 }

@@ -78,7 +78,14 @@ func (r *userRepo) Register(ctx context.Context, req *dto.RegisterRequest) (doma
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Register Error while starting transaction")
 		return res, err
 	}
-	defer tx.Rollback()
+	defer func() {
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Register Error occurred, rolling back transaction")
+			if err = tx.Rollback(); err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-Register Error while rolling back transaction")
+			}
+		}
+	}()
 
 	nstmt, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {

@@ -19,7 +19,15 @@ func (c *crownerRepo) CreateCommunity(ctx context.Context, req *dto.CreateCommun
 		log.Error().Err(err).Msg("repo::crownerRepo-CreateCommunity failed to begin transaction")
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		if err != nil {
+			log.Error().Err(err).Msg("repo::crownerRepo-CreateCommunity rolling back transaction")
+			err = tx.Rollback()
+			if err != nil {
+				log.Error().Err(err).Msg("repo::crownerRepo-CreateCommunity failed to rollback transaction")
+			}
+		}
+	}()
 
 	query := `
 		INSERT INTO
@@ -108,7 +116,8 @@ func (c *crownerRepo) CreateCommunity(ctx context.Context, req *dto.CreateCommun
 		}
 	}
 
-	if err := tx.Commit(); err != nil {
+	err = tx.Commit()
+	if err != nil {
 		log.Error().Err(err).Msg("repo::crownerRepo-CreateCommunity failed to commit transaction")
 		return err
 	}

@@ -20,7 +20,7 @@ type UpdateAcceptanceStatusRequest struct {
 	Role   string
 
 	CrownerId           string `params:"id" validate:"required,ulid,exist=crowners.id"`
-	AcceptanceStatus    string `json:"acceptance_status" validate:"required,oneof=accepted rejected idle"`
+	AcceptanceStatus    string `json:"acceptance_status" validate:"required,oneof=idle accepted rejected"`
 	AcceptanceStatusInt int64
 }
 
@@ -57,27 +57,29 @@ type DashboardResponse struct {
 }
 
 type DashboardEvent struct {
-	Id             string  `json:"id" db:"id"`
-	ProvinceId     string  `json:"province_id" db:"province_id"`
-	CityId         string  `json:"city_id" db:"city_id"`
-	Title          string  `json:"title" db:"title"`
-	City           string  `json:"city" db:"city"`
-	Province       string  `json:"province" db:"province"`
-	DateTime       string  `json:"date_time" db:"date_time"`
-	GmtOffset      string  `json:"gmt_offset" db:"gmt_offset"`
-	ImgUrl         *string `json:"image_url" db:"image_url"`
-	Price          float64 `json:"price" db:"price"`
-	PriceFormatted string  `json:"price_formatted"`
+	Id               string  `json:"id" db:"id"`
+	ProvinceId       string  `json:"province_id" db:"province_id"`
+	CityId           string  `json:"city_id" db:"city_id"`
+	Title            string  `json:"title" db:"title"`
+	City             string  `json:"city" db:"city"`
+	Province         string  `json:"province" db:"province"`
+	DateTime         string  `json:"date_time" db:"date_time"`
+	GmtOffset        string  `json:"gmt_offset" db:"gmt_offset"`
+	ImgUrl           *string `json:"image_url" db:"image_url"`
+	Price            float64 `json:"price" db:"price"`
+	PriceFormatted   string  `json:"price_formatted"`
+	AcceptanceStatus string  `json:"acceptance_status" db:"acceptance_status"`
 }
 
 type DashboardCommunity struct {
-	Id         string  `json:"id" db:"id"`
-	ProvinceId string  `json:"province_id" db:"province_id"`
-	CityId     string  `json:"city_id" db:"city_id"`
-	Title      string  `json:"title" db:"title"`
-	City       string  `json:"city" db:"city"`
-	Province   string  `json:"province" db:"province"`
-	ImgUrl     *string `json:"image_url" db:"image_url"`
+	Id               string  `json:"id" db:"id"`
+	ProvinceId       string  `json:"province_id" db:"province_id"`
+	CityId           string  `json:"city_id" db:"city_id"`
+	Title            string  `json:"title" db:"title"`
+	City             string  `json:"city" db:"city"`
+	Province         string  `json:"province" db:"province"`
+	ImgUrl           *string `json:"image_url" db:"image_url"`
+	AcceptanceStatus string  `json:"acceptance_status" db:"acceptance_status"`
 }
 
 type DashboardCommunityTutor struct {
@@ -90,12 +92,13 @@ type DashboardCommunityTutor struct {
 	ImgUrl              *string `json:"image_url" db:"image_url"`
 	HourlyRate          float64 `json:"hourly_rate" db:"hourly_rate"`
 	HourlyRateFormatted string  `json:"hourly_rate_formatted"`
+	AcceptanceStatus    string  `json:"acceptance_status" db:"acceptance_status"`
 }
 
 type ListInterestRequest struct {
 	UserId string
 
-	ListingType string `query:"listing_type" validate:"oneof=events communities community_tutors"`
+	ListingType string `query:"listing_type" validate:"omitempty,oneof=events communities community_tutors"`
 	Sort        string `query:"sort" validate:"required,oneof=newest oldest"`
 
 	Page     int `query:"page" validate:"required,min=1"`
@@ -133,11 +136,12 @@ type ListInterestResponse struct {
 }
 
 type InterestItem struct {
-	Id         string  `json:"id" db:"id"`
-	ProvinceId string  `json:"province_id" db:"province_id"`
-	CityId     string  `json:"city_id" db:"city_id"`
-	City       string  `json:"city" db:"city"`
-	Province   string  `json:"province" db:"province"`
-	Title      string  `json:"title" db:"title"`
-	ImgUrl     *string `json:"image_url" db:"image_url"`
+	Id          string  `json:"id" db:"id"`
+	ProvinceId  string  `json:"province_id" db:"province_id"`
+	CityId      string  `json:"city_id" db:"city_id"`
+	ListingType string  `json:"listing_type" db:"listing_type"`
+	City        string  `json:"city" db:"city"`
+	Province    string  `json:"province" db:"province"`
+	Title       string  `json:"title" db:"title"`
+	ImgUrl      *string `json:"image_url" db:"image_url"`
 }

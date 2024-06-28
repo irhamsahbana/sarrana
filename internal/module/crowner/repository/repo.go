@@ -164,10 +164,12 @@ func (c *crownerRepo) ListPublicEvents(ctx context.Context, req *dto.ListPublicE
 		arg["price_max"] = req.PriceMaxNum
 	}
 
-	if req.EventType == "personal" {
-		query += ` AND ce.community_id IS NULL`
-	} else if req.EventType == "community" {
-		query += ` AND ce.community_id IS NOT NULL`
+	if req.EventType != "" {
+		if req.EventType == "personal" {
+			query += ` AND ce.community_id IS NULL`
+		} else if req.EventType == "community" {
+			query += ` AND ce.community_id IS NOT NULL`
+		}
 	}
 
 	if req.StartDate != "" && req.EndDate != "" {
@@ -187,7 +189,7 @@ func (c *crownerRepo) ListPublicEvents(ctx context.Context, req *dto.ListPublicE
 	}
 
 	sortByMap := map[string]string{
-		"newest": "ce.date_time ASC",
+		"latest": "ce.date_time ASC",
 		"oldest": "ce.date_time DESC",
 		"title":  "c.title " + req.SortType,
 	}
@@ -265,7 +267,13 @@ func (c *crownerRepo) Dashboard(ctx context.Context, req *dto.DashboardRequest) 
 				c.image_url,
 				ce.price,
 				ce.date_time,
-				tz.gmt_offset
+				tz.gmt_offset,
+				CASE
+					WHEN c.acceptance_status = 1 THEN 'idle'
+					WHEN c.acceptance_status = 2 THEN 'accepted'
+					WHEN c.acceptance_status = 3 THEN 'rejected'
+					ELSE 'unknown'
+				END AS acceptance_status
 			FROM
 				crowners c
 			LEFT JOIN
@@ -282,6 +290,8 @@ func (c *crownerRepo) Dashboard(ctx context.Context, req *dto.DashboardRequest) 
 				AND ce.date_time >= NOW()
 				AND ce.community_id IS NULL
 				AND c.user_id = $1
+			ORDER BY
+				ce.date_time ASC
 			LIMIT $2
 		`
 
@@ -329,7 +339,13 @@ func (c *crownerRepo) Dashboard(ctx context.Context, req *dto.DashboardRequest) 
 				c.image_url,
 				ce.price,
 				ce.date_time,
-				tz.gmt_offset
+				tz.gmt_offset,
+				CASE
+					WHEN c.acceptance_status = 1 THEN 'idle'
+					WHEN c.acceptance_status = 2 THEN 'accepted'
+					WHEN c.acceptance_status = 3 THEN 'rejected'
+					ELSE 'unknown'
+				END AS acceptance_status
 			FROM
 				crowners c
 			LEFT JOIN
@@ -346,6 +362,8 @@ func (c *crownerRepo) Dashboard(ctx context.Context, req *dto.DashboardRequest) 
 				AND ce.date_time >= NOW()
 				AND ce.community_id IS NOT NULL
 				AND c.user_id = $1
+			ORDER BY
+				ce.date_time ASC
 			LIMIT $2
 		`
 
@@ -389,7 +407,13 @@ func (c *crownerRepo) Dashboard(ctx context.Context, req *dto.DashboardRequest) 
 				c.title,
 				ci.name AS city,
 				st.name AS province,
-				c.image_url
+				c.image_url,
+				CASE
+					WHEN c.acceptance_status = 1 THEN 'idle'
+					WHEN c.acceptance_status = 2 THEN 'accepted'
+					WHEN c.acceptance_status = 3 THEN 'rejected'
+					ELSE 'unknown'
+				END AS acceptance_status
 			FROM
 				crowners c
 			LEFT JOIN
@@ -431,7 +455,13 @@ func (c *crownerRepo) Dashboard(ctx context.Context, req *dto.DashboardRequest) 
 				ci.name AS city,
 				st.name AS province,
 				c.image_url,
-				ct.hourly_rate
+				ct.hourly_rate,
+				CASE
+					WHEN c.acceptance_status = 1 THEN 'idle'
+					WHEN c.acceptance_status = 2 THEN 'accepted'
+					WHEN c.acceptance_status = 3 THEN 'rejected'
+					ELSE 'unknown'
+				END AS acceptance_status
 			FROM
 				crowners c
 			LEFT JOIN
@@ -498,7 +528,13 @@ func (c *crownerRepo) ListInterests(ctx context.Context, req *dto.ListInterestRe
 			ci.state_id AS province_id,
 			ci.name AS city,
 			st.name AS province,
-			c.title
+			c.title,
+			CASE
+				WHEN c.listing_type = 1 THEN 'events'
+				WHEN c.listing_type = 2 THEN 'communities'
+				WHEN c.listing_type = 3 THEN 'community_tutors'
+				ELSE 'unknown'
+			END AS listing_type
 		FROM
 			crowners_users_interests cui
 		LEFT JOIN
@@ -546,12 +582,13 @@ func (c *crownerRepo) ListInterests(ctx context.Context, req *dto.ListInterestRe
 
 	for _, d := range data {
 		res.Items = append(res.Items, dto.InterestItem{
-			Id:         d.Id,
-			ProvinceId: d.ProvinceId,
-			CityId:     d.CityId,
-			Title:      d.Title,
-			City:       d.City,
-			Province:   d.Province,
+			Id:          d.Id,
+			ProvinceId:  d.ProvinceId,
+			CityId:      d.CityId,
+			ListingType: d.ListingType,
+			Title:       d.Title,
+			City:        d.City,
+			Province:    d.Province,
 		})
 
 		res.Meta.TotalData = d.TotalData

@@ -42,7 +42,15 @@ func (r *userRepo) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRe
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateInterest Error while starting transaction")
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateInterest Error occurred, rolling back transaction")
+			err = tx.Rollback()
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateInterest Error while rolling back transaction")
+			}
+		}
+	}()
 
 	query := `
 		DELETE FROM users_tags
@@ -92,6 +100,7 @@ func (r *userRepo) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRe
 
 func (r *userRepo) UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequest) error {
 	var (
+		err  error
 		user = domain.User{
 			Id:    req.UserId,
 			Fname: req.Fname,
@@ -123,7 +132,14 @@ func (r *userRepo) UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequ
 		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error while starting transaction")
 		return err
 	}
-	defer tx.Rollback()
+	defer func() {
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error occurred, rolling back transaction")
+			if err = tx.Rollback(); err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error while rolling back transaction")
+			}
+		}
+	}()
 
 	nstmt, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {

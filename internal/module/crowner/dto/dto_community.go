@@ -83,7 +83,7 @@ type ListCommunityRequest struct {
 	Page     int    `query:"page" validate:"required,min=1"`
 	Paginate int    `query:"paginate" validate:"required,min=1,max=100"`
 
-	WithSoftDeleted bool
+	WithSoftDeleted   bool
 	OnlyOwnerOccupied bool
 
 	AcceptanceStatInt int
