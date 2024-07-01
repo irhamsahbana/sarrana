@@ -4,6 +4,7 @@ import (
 	"codebase-app/internal/module/crowner/dto"
 	"context"
 
+	"github.com/gosimple/slug"
 	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
 )
@@ -37,6 +38,7 @@ func (c *crownerRepo) CreateCommunity(ctx context.Context, req *dto.CreateCommun
 				user_id,
 				listing_type,
 				title,
+				slug,
 				address,
 				latitude,
 				longitude,
@@ -61,6 +63,7 @@ func (c *crownerRepo) CreateCommunity(ctx context.Context, req *dto.CreateCommun
 	arg["city_id"] = req.CityId
 	arg["user_id"] = req.UserId
 	arg["title"] = req.Title
+	arg["slug"] = slug.Make(req.Title)
 	arg["address"] = req.Address
 	arg["latitude"] = req.Lat
 	arg["longitude"] = req.Long

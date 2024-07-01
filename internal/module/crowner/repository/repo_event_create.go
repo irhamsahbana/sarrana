@@ -6,6 +6,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/gosimple/slug"
 	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
 )
@@ -36,9 +37,9 @@ func (r *crownerRepo) CreateEvent(ctx context.Context, req *dto.CreateEventReque
 
 	query := `
 		INSERT INTO crowners (
-			id, city_id, user_id, listing_type, title, address, latitude, longitude, about, acceptance_status, is_visible, image_url, image_filename
+			id, city_id, user_id, listing_type, title, slug, address, latitude, longitude, about, acceptance_status, is_visible, image_url, image_filename
 		) VALUES (
-			:id, :city_id, :user_id, :listing_type, :title, :address, :latitude, :longitude, :about, :acceptance_status, :is_visible, :image_url, :image_filename
+			:id, :city_id, :user_id, :listing_type, :title, :slug, :address, :latitude, :longitude, :about, :acceptance_status, :is_visible, :image_url, :image_filename
 		) RETURNING *
 	`
 
@@ -47,6 +48,7 @@ func (r *crownerRepo) CreateEvent(ctx context.Context, req *dto.CreateEventReque
 	crowner.UserId = req.UserId
 	crowner.ListingType = domain.ListingTypeEvent
 	crowner.Title = req.Title
+	crowner.Slug = slug.Make(req.Title)
 	crowner.Address = req.Address
 	crowner.Lat = req.Lat
 	crowner.Long = req.Long

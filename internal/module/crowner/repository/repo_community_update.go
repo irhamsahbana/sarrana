@@ -4,6 +4,7 @@ import (
 	"codebase-app/internal/module/crowner/dto"
 	"context"
 
+	"github.com/gosimple/slug"
 	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
 )
@@ -34,6 +35,7 @@ func (c *crownerRepo) UpdateCommunity(ctx context.Context, req *dto.UpdateCommun
 			crowners
 		SET
 			title = :title,
+			slug = :slug,
 			city_id = :city_id,
 			address = :address,
 			latitude = :latitude,
@@ -43,6 +45,7 @@ func (c *crownerRepo) UpdateCommunity(ctx context.Context, req *dto.UpdateCommun
 			updated_at = NOW()
 	`
 	arg["title"] = req.Title
+	arg["slug"] = slug.Make(req.Title)
 	arg["city_id"] = req.CityId
 	arg["address"] = req.Address
 	arg["latitude"] = req.Lat

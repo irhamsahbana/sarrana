@@ -84,6 +84,10 @@ func (s *crownerService) Dashboard(ctx context.Context, req *dto.DashboardReques
 	return s.repo.Dashboard(ctx, req)
 }
 
-func (s *crownerService) ListInterests(ctx context.Context, req *dto.ListInterestRequest) (dto.ListInterestResponse, error) {
-	return s.repo.ListInterests(ctx, req)
+func (c *crownerService) ListInterests(ctx context.Context, req *dto.ListInterestRequest) (dto.ListInterestResponse, error) {
+	return c.repo.ListInterests(ctx, req)
+}
+
+func (c *crownerService) ToggleInterest(ctx context.Context, req *dto.ToggleInterestRequest) error {
+	return c.repo.ToggleInterest(ctx, req)
 }

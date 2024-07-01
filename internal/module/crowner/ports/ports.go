@@ -38,8 +38,9 @@ type CrownerRepository interface {
 	UploadFile(ctx context.Context, req *dto.UploadFileRequest) (domain.UploadFileResult, error)
 	DeleteFile(ctx context.Context, req *dto.DeleteFileRequest) error
 
-	// consumer
+	// subscriber
 	ListInterests(ctx context.Context, req *dto.ListInterestRequest) (dto.ListInterestResponse, error)
+	ToggleInterest(ctx context.Context, req *dto.ToggleInterestRequest) error
 }
 
 type CrownerService interface {
@@ -71,6 +72,7 @@ type CrownerService interface {
 	ListCommunityTutors(ctx context.Context, req *dto.ListCommunityTutorRequest) (dto.ListCommunityTutorResponse, error)
 	ListCommunityTutorInterests(ctx context.Context, req *dto.ListCommunityTutorInterestsRequest) (dto.ListCommunityTutorInterestsResponse, error)
 
-	// consumer
+	// subscriber
 	ListInterests(ctx context.Context, req *dto.ListInterestRequest) (dto.ListInterestResponse, error)
+	ToggleInterest(ctx context.Context, req *dto.ToggleInterestRequest) error
 }

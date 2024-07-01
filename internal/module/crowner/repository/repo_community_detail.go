@@ -34,11 +34,9 @@ func (c *crownerRepo) DetailCommunity(ctx context.Context, req *dto.DetailCommun
 			c.image_filename,
 			c.created_at,
 			c.updated_at,
-			ccl.follower_counter
+			c.interest_counter AS follower_counter
 		FROM
 			crowners c
-		LEFT JOIN
-			crowners_community_listings ccl ON c.id = ccl.crowner_id
 		LEFT JOIN
 			cities ct ON c.city_id = ct.id
 		LEFT JOIN

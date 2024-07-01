@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/brianvoe/gofakeit/v7"
+	"github.com/gosimple/slug"
 	"github.com/jmoiron/sqlx"
 	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
@@ -32,6 +33,8 @@ func Execute(db *sqlx.DB, table string, total int) {
 func (s *Seed) run(table string, total int) {
 
 	switch table {
+	case "slug":
+		s.slugSeed()
 	case "roles":
 		s.rolesSeed()
 	case "users":
@@ -59,7 +62,37 @@ func (s *Seed) run(table string, total int) {
 		}
 		os.Exit(0)
 	}
+}
 
+func (s *Seed) slugSeed() {
+	type dao struct {
+		Id    string `db:"id"`
+		Title string `db:"title"`
+		Slug  string `db:"slug"`
+	}
+
+	var (
+		data = make([]dao, 0)
+	)
+
+	query := `
+		SELECT id, title, slug
+		FROM crowners
+	`
+
+	if err := s.db.Select(&data, query); err != nil {
+		log.Error().Err(err).Msg("Error selecting crowners")
+	}
+
+	for _, d := range data {
+		d.Slug = slug.Make(d.Title)
+		query := "UPDATE crowners SET slug = $1 WHERE id = $2"
+		_, err := s.db.Exec(query, d.Slug, d.Id)
+
+		if err != nil {
+			log.Error().Err(err).Msg("Error updating crowners")
+		}
+	}
 }
 
 // rolesSeed seeds the roles table.

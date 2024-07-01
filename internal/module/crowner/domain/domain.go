@@ -55,6 +55,7 @@ type Crowner struct {
 	UserId         string     `db:"user_id"`
 	ListingType    int        `db:"listing_type"`
 	Title          string     `db:"title"`
+	Slug           string     `db:"slug"`
 	Address        string     `db:"address"`
 	Lat            float64    `db:"latitude"`
 	Long           float64    `db:"longitude"`

@@ -1,0 +1,60 @@
+package handler
+
+import (
+	"codebase-app/internal/adapter"
+	"codebase-app/internal/module/crowner/dto"
+	"codebase-app/pkg/errmsg"
+	"codebase-app/pkg/response"
+
+	"github.com/gofiber/fiber/v2"
+	"github.com/rs/zerolog/log"
+)
+
+func (h *Crowner) getPublicEvents(c *fiber.Ctx) error {
+	var (
+		req = dto.ListPublicEventRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::Crowner-getPublicEvents failed to parse request query")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.SetDefaults()
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-getPublicEvents failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.ListPublicEvents(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *Crowner) getPublicEvent(c *fiber.Ctx) error {
+	return nil
+}
+
+func (h *Crowner) getPublicCommunities(c *fiber.Ctx) error {
+	return nil
+}
+
+func (h *Crowner) getPublicCommunity(c *fiber.Ctx) error {
+	return nil
+}
+
+func (h *Crowner) getPublicCommunityTutors(c *fiber.Ctx) error {
+	return nil
+}
+
+func (h *Crowner) getPublicCommunityTutor(c *fiber.Ctx) error {
+	return nil
+}

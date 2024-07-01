@@ -33,6 +33,13 @@ func (h *Crowner) Register(router fiber.Router) {
 	crowner := router.Group("/crowner")
 
 	crowner.Get("/events", h.getPublicEvents)
+	crowner.Get("/events/:id/:slug", h.getPublicEvent)
+
+	crowner.Get("/communities", h.getPublicCommunities)
+	crowner.Get("/communities/:id/:slug", h.getPublicCommunity)
+
+	crowner.Get("/community-tutors", h.getPublicCommunityTutors)
+	crowner.Get("/community-tutors/:id/:slug", h.getPublicCommunityTutor)
 
 	publisher := crowner.Group("/user-publisher", m.AuthBearer, m.AuthRole([]string{"client"}))
 	subscriber := crowner.Group("/user-subscriber", m.AuthBearer, m.AuthRole([]string{"client"}))
@@ -63,7 +70,8 @@ func (h *Crowner) Register(router fiber.Router) {
 	publisher.Delete("/community-tutors/:id", h.deleteCommunityTutor)
 	publisher.Get("/community-tutors/:id/interests", h.getCommunityTutorInterests)
 
-	subscriber.Get("/interests", h.listInterests)
+	subscriber.Get("/interests", h.listInterests) // interest of all crowner
+	subscriber.Post("/toggle-interests/:id", h.toggleInterest)
 
 	h.registerAdmin(crowner)
 }
@@ -147,35 +155,6 @@ func (h *Crowner) updateVisibility(kind string) func(c *fiber.Ctx) error {
 	}
 }
 
-func (h *Crowner) getPublicEvents(c *fiber.Ctx) error {
-	var (
-		req = dto.ListPublicEventRequest{}
-		ctx = c.Context()
-		v   = adapter.Adapters.Validator
-	)
-
-	if err := c.QueryParser(&req); err != nil {
-		log.Warn().Err(err).Msg("handler::Crowner-getPublicEvents failed to parse request query")
-		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
-	}
-
-	req.SetDefaults()
-
-	if err := v.Validate(&req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-getPublicEvents failed to validate request")
-		code, errs := errmsg.Errors(err, &req)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	result, err := h.service.ListPublicEvents(ctx, &req)
-	if err != nil {
-		code, errs := errmsg.Errors[error](err)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	return c.JSON(response.Success(result, ""))
-}
-
 func (h *Crowner) dashboard(c *fiber.Ctx) error {
 	var (
 		req    = dto.DashboardRequest{}
@@ -205,4 +184,30 @@ func (h *Crowner) dashboard(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(result, ""))
+}
+
+func (h *Crowner) toggleInterest(c *fiber.Ctx) error {
+	var (
+		req    = dto.ToggleInterestRequest{}
+		ctx    = c.Context()
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+		l      = locals.GetLocals(c)
+	)
+
+	req.UserId = l.GetUserId()
+	req.Id = c.Params("id")
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-toggleInterest failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.ToggleInterest(ctx, &req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, ""))
 }

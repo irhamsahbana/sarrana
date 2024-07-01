@@ -20,7 +20,12 @@ import (
 )
 
 func RunServer(cmd *flag.FlagSet, args []string) {
-	envs := infrastructure.Envs
+	var (
+		envs        = infrastructure.Envs
+		flagAppPort = cmd.String("port", "3000", "Application port")
+		SERVER_PORT string
+	)
+
 	logLevel, err := zerolog.ParseLevel(envs.App.LogLevel)
 	if err != nil {
 		logLevel = zerolog.InfoLevel
@@ -28,12 +33,14 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 
 	infrastructure.InitializeLogger(envs.App.Environtment, "app.log", logLevel)
 
-	var (
-		flagAppPort = cmd.String("port", "3000", "Application port")
-	)
-
 	if err := cmd.Parse(args); err != nil {
 		log.Fatal().Err(err).Msg("Error while parsing flags")
+	}
+
+	if flagAppPort != nil && *flagAppPort != "" {
+		SERVER_PORT = *flagAppPort
+	} else {
+		SERVER_PORT = envs.App.Port
 	}
 
 	app := fiber.New()
@@ -65,7 +72,8 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 
 	// Run server in goroutine
 	go func() {
-		if err := app.Listen(":" + *flagAppPort); err != nil {
+		log.Info().Msgf("Server is running on port %s", SERVER_PORT)
+		if err := app.Listen(":" + SERVER_PORT); err != nil {
 			log.Fatal().Msgf("Error while starting server: %v", err)
 		}
 	}()
