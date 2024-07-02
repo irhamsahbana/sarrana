@@ -204,10 +204,16 @@ func (h *Crowner) toggleInterest(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	if err := h.service.ToggleInterest(ctx, &req); err != nil {
+	isInterested, err := h.service.ToggleInterest(ctx, &req)
+	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	return c.JSON(response.Success(nil, ""))
+	msg := "Interest has been saved"
+	if !isInterested {
+		msg = "Interest has been removed"
+	}
+
+	return c.JSON(response.Success(nil, msg))
 }

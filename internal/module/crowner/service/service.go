@@ -88,6 +88,6 @@ func (c *crownerService) ListInterests(ctx context.Context, req *dto.ListInteres
 	return c.repo.ListInterests(ctx, req)
 }
 
-func (c *crownerService) ToggleInterest(ctx context.Context, req *dto.ToggleInterestRequest) error {
+func (c *crownerService) ToggleInterest(ctx context.Context, req *dto.ToggleInterestRequest) (bool, error) {
 	return c.repo.ToggleInterest(ctx, req)
 }
