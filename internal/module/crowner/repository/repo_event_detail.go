@@ -37,7 +37,7 @@ func (r *crownerRepo) DetailEvent(ctx context.Context, req *dto.DetailEventReque
 			ce.date_time,
 			ce.timezone_id,
 			ce.rsvp_counter,
-			c.interest_counter,
+			cr.interest_counter,
 			ce.price,
 			st.name as province,
 			u.first_name,

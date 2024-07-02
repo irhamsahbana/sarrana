@@ -51,6 +51,7 @@ func (c *crownerRepo) CreateCommunity(ctx context.Context, req *dto.CreateCommun
 				:user_id,
 				2,
 				:title,
+				:slug,
 				:address,
 				:latitude,
 				:longitude,
