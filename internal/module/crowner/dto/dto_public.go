@@ -18,7 +18,7 @@ type ListPublicEventRequest struct {
 	EventType   string `query:"event_type" validate:"omitempty,oneof=community personal"`
 	SortType    string `query:"sort_type" validate:"required,oneof=asc desc"`
 	SortBy      string `query:"sort_by" validate:"required,oneof=oldest latest title"`
-	TagIdsJSON  string `query:"tags" validate:"omitempty,json"`
+	TagIdsJSON  string `query:"tag_ids" validate:"omitempty,json"`
 	Page        int    `query:"page" validate:"required,min=1"`
 	Paginate    int    `query:"paginate" validate:"required,min=1,max=100"`
 
@@ -34,10 +34,6 @@ func (r *ListPublicEventRequest) SetDefaults() {
 
 	if r.Paginate < 1 {
 		r.Paginate = 10
-	}
-
-	if r.EventType == "" {
-		r.EventType = "personal"
 	}
 
 	if r.SortType == "" {

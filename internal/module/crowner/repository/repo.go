@@ -190,10 +190,30 @@ func (c *crownerRepo) ListPublicEvents(ctx context.Context, req *dto.ListPublicE
 		arg["community_id"] = req.CommunityId
 	}
 
+	if len(req.TagIds) > 0 {
+		var tagIds string
+		for i, tagId := range req.TagIds {
+			tagIds += "'" + tagId + "'"
+			if i < len(req.TagIds)-1 {
+				tagIds += ","
+			}
+		}
+		query += ` AND c.id IN (
+			SELECT
+				crowner_id
+			FROM
+				crowners_tags
+			WHERE
+				tag_id IN (` + tagIds + `)
+		)
+		`
+		arg["tag_ids"] = req.TagIds
+	}
+
 	sortByMap := map[string]string{
-		"latest": "ce.date_time ASC",
-		"oldest": "ce.date_time DESC",
-		"title":  "c.title " + req.SortType,
+		"latest": `ce.date_time ASC`,
+		"oldest": `ce.date_time DESC`,
+		"title":  `c.title ` + req.SortType,
 	}
 
 	if sortBy, ok := sortByMap[req.SortBy]; !ok {
