@@ -136,12 +136,13 @@ type ListInterestResponse struct {
 }
 
 type InterestItem struct {
-	Id          string  `json:"id" db:"id"`
-	ProvinceId  string  `json:"province_id" db:"province_id"`
-	CityId      string  `json:"city_id" db:"city_id"`
-	ListingType string  `json:"listing_type" db:"listing_type"`
-	City        string  `json:"city" db:"city"`
-	Province    string  `json:"province" db:"province"`
-	Title       string  `json:"title" db:"title"`
-	ImgUrl      *string `json:"image_url" db:"image_url"`
+	Id                   string  `json:"id" db:"id"`
+	ProvinceId           string  `json:"province_id" db:"province_id"`
+	CityId               string  `json:"city_id" db:"city_id"`
+	ListingType          string  `json:"listing_type" db:"listing_type"`
+	ListingTypeFormatted string  `json:"listing_type_formatted"`
+	City                 string  `json:"city" db:"city"`
+	Province             string  `json:"province" db:"province"`
+	Title                string  `json:"title" db:"title"`
+	ImgUrl               *string `json:"image_url" db:"image_url"`
 }

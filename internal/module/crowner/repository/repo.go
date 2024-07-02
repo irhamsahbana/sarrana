@@ -4,6 +4,7 @@ import (
 	"codebase-app/internal/adapter"
 	"codebase-app/internal/module/crowner/ports"
 	"fmt"
+	"strings"
 
 	"codebase-app/internal/module/crowner/dto"
 	"context"
@@ -582,16 +583,8 @@ func (c *crownerRepo) ListInterests(ctx context.Context, req *dto.ListInterestRe
 	}
 
 	for _, d := range data {
-		res.Items = append(res.Items, dto.InterestItem{
-			Id:          d.Id,
-			ProvinceId:  d.ProvinceId,
-			CityId:      d.CityId,
-			ListingType: d.ListingType,
-			Title:       d.Title,
-			City:        d.City,
-			Province:    d.Province,
-		})
-
+		d.InterestItem.ListingTypeFormatted = strings.ReplaceAll(d.InterestItem.ListingType, "_", " ")
+		res.Items = append(res.Items, d.InterestItem)
 		res.Meta.TotalData = d.TotalData
 	}
 
