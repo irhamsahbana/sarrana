@@ -50,23 +50,24 @@ func AcceptanceStatusString(i int) string {
 }
 
 type Crowner struct {
-	Id             string     `db:"id"`
-	CityId         string     `db:"city_id"`
-	UserId         string     `db:"user_id"`
-	ListingType    int        `db:"listing_type"`
-	Title          string     `db:"title"`
-	Slug           string     `db:"slug"`
-	Address        string     `db:"address"`
-	Lat            float64    `db:"latitude"`
-	Long           float64    `db:"longitude"`
-	About          string     `db:"about"`
-	ImgUrl         *string    `db:"image_url"`
-	ImgFilename    *string    `db:"image_filename"`
-	AcceptanceStat int        `db:"acceptance_status"`
-	IsVisible      bool       `db:"is_visible"`
-	CreatedAt      time.Time  `db:"created_at"`
-	UpdatedAt      time.Time  `db:"updated_at"`
-	DeletedAt      *time.Time `db:"deleted_at"`
+	Id              string     `db:"id"`
+	CityId          string     `db:"city_id"`
+	UserId          string     `db:"user_id"`
+	ListingType     int        `db:"listing_type"`
+	Title           string     `db:"title"`
+	Slug            string     `db:"slug"`
+	Address         string     `db:"address"`
+	Lat             float64    `db:"latitude"`
+	Long            float64    `db:"longitude"`
+	About           string     `db:"about"`
+	ImgUrl          *string    `db:"image_url"`
+	ImgFilename     *string    `db:"image_filename"`
+	AcceptanceStat  int        `db:"acceptance_status"`
+	InterestCounter int        `db:"interest_counter"`
+	IsVisible       bool       `db:"is_visible"`
+	CreatedAt       time.Time  `db:"created_at"`
+	UpdatedAt       time.Time  `db:"updated_at"`
+	DeletedAt       *time.Time `db:"deleted_at"`
 }
 
 func (c *Crowner) ListingTypeString() string {
