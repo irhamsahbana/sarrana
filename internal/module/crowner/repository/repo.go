@@ -3,6 +3,7 @@ package repository
 import (
 	"codebase-app/internal/adapter"
 	"codebase-app/internal/module/crowner/ports"
+	"codebase-app/pkg/errmsg"
 	"fmt"
 	"strings"
 
@@ -84,9 +85,12 @@ func (c *crownerRepo) ListPublicEvents(ctx context.Context, req *dto.ListPublicE
 			Province      string    `db:"province"`
 			TzId          string    `db:"tz_identifier"`
 			GmtOffset     string    `db:"gmt_offset"`
+			Lat           float64   `db:"latitude"`
+			Lng           float64   `db:"longitude"`
 			CommunityName *string   `db:"community_name"`
 			DateTime      time.Time `db:"date_time"`
 			Price         float64   `db:"price"`
+			Slug          string    `db:"slug"`
 			ImageUrl      *string   `db:"image_url"`
 			CreatedAt     time.Time `db:"created_at"`
 			UpdatedAt     time.Time `db:"updated_at"`
@@ -115,9 +119,12 @@ func (c *crownerRepo) ListPublicEvents(ctx context.Context, req *dto.ListPublicE
 			ce.timezone_id,
 			tz.tz_identifier,
 			tz.gmt_offset,
+			c.latitude,
+			c.longitude,
 			co.title AS community_name,
 			ce.date_time,
 			ce.price,
+			c.slug,
 			c.image_url,
 			c.created_at,
 			c.updated_at
@@ -172,6 +179,13 @@ func (c *crownerRepo) ListPublicEvents(ctx context.Context, req *dto.ListPublicE
 		} else if req.EventType == "community" {
 			query += ` AND ce.community_id IS NOT NULL`
 		}
+	}
+
+	if req.LatStr != "" && req.LngStr != "" && req.RadStr != "" {
+		query += ` AND ST_DWithin(ST_MakePoint(c.longitude, c.latitude)::geography, ST_MakePoint(:lng, :lat)::geography, :rad)`
+		arg["lat"] = req.Lat
+		arg["lng"] = req.Lng
+		arg["rad"] = req.Rad
 	}
 
 	if req.StartDate != "" && req.EndDate != "" {
@@ -251,9 +265,12 @@ func (c *crownerRepo) ListPublicEvents(ctx context.Context, req *dto.ListPublicE
 			Province:      d.Province,
 			TzId:          d.TzId,
 			GmtOffset:     d.GmtOffset,
+			Latitude:      d.Lat,
+			Longitude:     d.Lng,
 			CommunityName: d.CommunityName,
 			Datetime:      d.DateTime,
 			Price:         d.Price,
+			Slug:          d.Slug,
 			ImgUrl:        d.ImageUrl,
 			CreatedAt:     d.CreatedAt,
 			UpdatedAt:     d.UpdatedAt,
@@ -263,6 +280,60 @@ func (c *crownerRepo) ListPublicEvents(ctx context.Context, req *dto.ListPublicE
 	}
 
 	res.CountTotalPage()
+
+	return res, nil
+}
+
+func (c *crownerRepo) ListPublicEventTags(ctx context.Context, crownerIds []string) (map[string][]domain.EventResultTag, error) {
+	type (
+		dao struct {
+			CrownerId string `db:"crowner_id"`
+			TagId     string `db:"id"`
+			TagName   string `db:"title"`
+		}
+	)
+
+	var (
+		res  = make(map[string][]domain.EventResultTag)
+		data = make([]dao, 0)
+	)
+
+	query := `
+		SELECT
+			ct.crowner_id,
+			t.id,
+			t.title
+		FROM
+			crowners_tags ct
+		LEFT JOIN
+			tags t ON t.id = ct.tag_id
+		WHERE
+			ct.crowner_id IN (?)
+	`
+
+	query, args, err := sqlx.In(query, crownerIds)
+	if err != nil {
+		log.Error().Err(err).Any("payload", crownerIds).Msg("repository::crownerRepo-ListPublicEventTags failed to sqlx in")
+		return res, err
+	}
+
+	query = c.db.Rebind(query)
+
+	err = c.db.SelectContext(ctx, &data, query, args...)
+	if err != nil {
+		log.Error().Err(err).Any("payload", crownerIds).Msg("repository::crownerRepo-ListPublicEventTags failed to select context")
+		return res, err
+	}
+
+	for _, d := range data {
+		res[d.CrownerId] = append(res[d.CrownerId], domain.EventResultTag{
+			CrownerId: d.CrownerId,
+			TagResult: domain.TagResult{
+				Id:    d.TagId,
+				Title: d.TagName,
+			},
+		})
+	}
 
 	return res, nil
 }
@@ -704,6 +775,7 @@ func (c *crownerRepo) ToggleInterest(ctx context.Context, req *dto.ToggleInteres
 func (c *crownerRepo) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventRsvpRequest) (bool, error) {
 	type userRsvpCheck struct {
 		IsRsvp    bool       `db:"is_rsvp"`
+		IsEvent   bool       `db:"is_event"`
 		DeletedAt *time.Time `db:"deleted_at"`
 	}
 
@@ -722,6 +794,11 @@ func (c *crownerRepo) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventR
 			err = tx.Rollback()
 			if err != nil {
 				log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to rollback transaction")
+			}
+		} else {
+			err = tx.Commit()
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to commit transaction")
 			}
 		}
 	}()
@@ -744,6 +821,10 @@ func (c *crownerRepo) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventR
 				WHERE
 					c.id = $1 AND cer.user_id = $2
 			) AS is_rsvp,
+			CASE
+				WHEN listing_type = 1 THEN TRUE
+				ELSE FALSE
+			END AS is_event,
 			deleted_at
 		FROM
 			crowners
@@ -753,6 +834,11 @@ func (c *crownerRepo) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventR
 	err = tx.GetContext(ctx, &check, queryCheck, req.Id, req.UserId)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to get context")
+		return isRsvp, err
+	}
+
+	if !check.IsEvent {
+		err = errmsg.NewHttpErrors(400, errmsg.WithMessage("This is not an event"))
 		return isRsvp, err
 	}
 
@@ -787,12 +873,6 @@ func (c *crownerRepo) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventR
 			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to exec context")
 			return isRsvp, err
 		}
-	}
-
-	err = tx.Commit()
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to commit transaction")
-		return isRsvp, err
 	}
 
 	return !check.IsRsvp, nil

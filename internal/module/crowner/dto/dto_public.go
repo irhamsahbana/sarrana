@@ -22,9 +22,16 @@ type ListPublicEventRequest struct {
 	Page        int    `query:"page" validate:"required,min=1"`
 	Paginate    int    `query:"paginate" validate:"required,min=1,max=100"`
 
+	LatStr string `query:"lat" validate:"omitempty,latitude"`
+	LngStr string `query:"lng" validate:"omitempty,longitude"`
+	RadStr string `query:"rad" validate:"omitempty,numeric"`
+
 	TagIds      []string `json:"tag_ids" validate:"omitempty,unique_in_slice,dive,ulid"`
 	PriceMinNum float64
 	PriceMaxNum float64
+	Lat         float64
+	Lng         float64
+	Rad         float64
 }
 
 func (r *ListPublicEventRequest) SetDefaults() {
@@ -76,14 +83,8 @@ func (r *ListPublicEventRequest) CustomValidation() (int, map[string][]string) {
 	}
 
 	// convert price to float64
-	var (
-		priceMin = 0.0
-		priceMax = 0.0
-		err      error
-	)
-
 	if r.PriceMin != "" {
-		priceMin, err = strconv.ParseFloat(r.PriceMin, 64)
+		priceMin, err := strconv.ParseFloat(r.PriceMin, 64)
 		if err != nil {
 			errors["price_min"] = append(errors["price_min"], "price_min must be a number.")
 		}
@@ -91,16 +92,50 @@ func (r *ListPublicEventRequest) CustomValidation() (int, map[string][]string) {
 	}
 
 	if r.PriceMax != "" {
-		priceMax, err = strconv.ParseFloat(r.PriceMax, 64)
+		priceMax, err := strconv.ParseFloat(r.PriceMax, 64)
 		if err != nil {
 			errors["price_max"] = append(errors["price_max"], "price_max must be a number.")
 		}
 		r.PriceMaxNum = priceMax
 	}
 
-	if priceMin > priceMax {
-		errors["price_min"] = append(errors["price_min"], "price_min must be less than or equal to price_max.")
-		errors["price_max"] = append(errors["price_max"], "price_max must be greater than or equal to price_min.")
+	// convert lat, lng, and rad to float64
+	if r.LatStr != "" {
+		lat, err := strconv.ParseFloat(r.LatStr, 64)
+		if err != nil {
+			errors["lat"] = append(errors["lat"], "lat must be a number.")
+		}
+		r.Lat = lat
+	}
+
+	if r.LngStr != "" {
+		lng, err := strconv.ParseFloat(r.LngStr, 64)
+		if err != nil {
+			errors["lng"] = append(errors["lng"], "lng must be a number.")
+		}
+		r.Lng = lng
+	}
+
+	if r.RadStr != "" {
+		rad, err := strconv.ParseFloat(r.RadStr, 64)
+		if err != nil {
+			errors["rad"] = append(errors["rad"], "rad must be a number.")
+		}
+		r.Rad = rad
+	}
+
+	if r.LatStr != "" || r.LngStr != "" || r.RadStr != "" {
+		if r.LatStr == "" {
+			errors["lat"] = append(errors["lat"], "lat is required when lng and rad are provided.")
+		}
+
+		if r.LngStr == "" {
+			errors["lng"] = append(errors["lng"], "lng is required when lat and rad are provided.")
+		}
+
+		if r.RadStr == "" {
+			errors["rad"] = append(errors["rad"], "rad is required when lat and lng are provided.")
+		}
 	}
 
 	if len(errors) > 0 {

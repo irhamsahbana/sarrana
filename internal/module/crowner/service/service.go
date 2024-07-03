@@ -32,7 +32,8 @@ func (s *crownerService) UpdateVisibility(ctx context.Context, req *dto.UpdateVi
 
 func (s *crownerService) ListPublicEvents(ctx context.Context, req *dto.ListPublicEventRequest) (dto.ListEventPublicResponse, error) {
 	var (
-		res = dto.ListEventPublicResponse{}
+		res        = dto.ListEventPublicResponse{}
+		crownerIds []string
 	)
 	res.Data = make([]dto.ListEventPublic, 0)
 
@@ -63,19 +64,46 @@ func (s *crownerService) ListPublicEvents(ctx context.Context, req *dto.ListPubl
 			Province:       data.Province,
 			TzId:           data.TzId,
 			GmtOffset:      data.GmtOffset,
+			Latitude:       data.Latitude,
+			Longitude:      data.Longitude,
 			Datetime:       data.Datetime.Format(time.DateTime),
 			Price:          data.Price,
 			PriceFormatted: price,
+			Slug:           data.Slug,
 			ImgUrl:         data.ImgUrl,
 			CreatedAt:      data.CreatedAt,
 			UpdatedAt:      data.UpdatedAt,
 		})
+
+		crownerIds = append(crownerIds, data.Id)
 	}
 
 	res.Meta.Page = result.Page
 	res.Meta.Paginate = result.Paginate
 	res.Meta.TotalData = result.TotalData
 	res.Meta.TotalPage = result.TotalPage
+
+	tags, err := s.repo.ListPublicEventTags(ctx, crownerIds)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("service::crownerService-ListPublicEvents failed to list public event tags")
+		return res, err
+	}
+
+	for i, data := range res.Data {
+		tag, ok := tags[data.Id]
+		if !ok {
+			res.Data[i].Tags = make([]dto.EventPublicTag, 0)
+			continue
+		}
+
+		res.Data[i].Tags = make([]dto.EventPublicTag, 0)
+		for _, t := range tag {
+			res.Data[i].Tags = append(res.Data[i].Tags, dto.EventPublicTag{
+				Id:    t.Id,
+				Title: t.Title,
+			})
+		}
+	}
 
 	return res, nil
 }

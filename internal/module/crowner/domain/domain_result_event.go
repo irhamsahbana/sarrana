@@ -40,15 +40,24 @@ type EventResultList struct {
 	Province       string    `db:"province"`
 	TzId           string    `db:"tz_identifier"`
 	GmtOffset      string    `db:"gmt_offset"`
+	Latitude       float64   `db:"latitude"`
+	Longitude      float64   `db:"longitude"`
 	CommunityName  *string   `db:"community_name"`
 	Title          string    `db:"title"`
 	AcceptanceStat int       `db:"acceptance_status"`
 	IsVisible      bool      `db:"is_visible"`
 	Datetime       time.Time `db:"date_time"`
 	Price          float64   `db:"price"`
+	Slug           string    `db:"slug"`
+	Tags           []EventResultTag
 	ImgUrl         *string   `db:"image_url"`
 	CreatedAt      time.Time `db:"created_at"`
 	UpdatedAt      time.Time `db:"updated_at"`
+}
+
+type EventResultTag struct {
+	CrownerId string `db:"crowner_id"`
+	TagResult
 }
 
 type CreateEventResult struct {
