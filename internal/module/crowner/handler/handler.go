@@ -74,7 +74,7 @@ func (h *Crowner) Register(router fiber.Router) {
 
 	subscriber.Get("/interests", h.listInterests) // interest of all crowner
 	subscriber.Post("/toggle-interests/:id", h.toggleInterest)
-	subscriber.Post("/events/:id/rsvp", h.toggleEventRsvp)
+	subscriber.Post("/events/:id/rsvps", h.toggleEventRsvp)
 
 	h.registerAdmin(crowner)
 }
