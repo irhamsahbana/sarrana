@@ -151,5 +151,5 @@ type ListEventPublic struct {
 
 type EventPublicTag struct {
 	Id    string `json:"id"`
-	Title string `json:"tag"`
+	Title string `json:"title"`
 }
