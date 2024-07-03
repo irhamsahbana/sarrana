@@ -91,3 +91,7 @@ func (c *crownerService) ListInterests(ctx context.Context, req *dto.ListInteres
 func (c *crownerService) ToggleInterest(ctx context.Context, req *dto.ToggleInterestRequest) (bool, error) {
 	return c.repo.ToggleInterest(ctx, req)
 }
+
+func (c *crownerService) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventRsvpRequest) (bool, error) {
+	return c.repo.ToggleEventRsvp(ctx, req)
+}

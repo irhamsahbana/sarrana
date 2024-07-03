@@ -32,6 +32,7 @@ func NewCrownerHandler() *Crowner {
 func (h *Crowner) Register(router fiber.Router) {
 	crowner := router.Group("/crowner")
 
+	/* Public Endpoint START*/
 	crowner.Get("/events", h.getPublicEvents)
 	crowner.Get("/events/:id/:slug", h.getPublicEvent)
 
@@ -40,6 +41,7 @@ func (h *Crowner) Register(router fiber.Router) {
 
 	crowner.Get("/community-tutors", h.getPublicCommunityTutors)
 	crowner.Get("/community-tutors/:id/:slug", h.getPublicCommunityTutor)
+	/* Public Endpoint END*/
 
 	publisher := crowner.Group("/user-publisher", m.AuthBearer, m.AuthRole([]string{"client"}))
 	subscriber := crowner.Group("/user-subscriber", m.AuthBearer, m.AuthRole([]string{"client"}))
@@ -72,6 +74,7 @@ func (h *Crowner) Register(router fiber.Router) {
 
 	subscriber.Get("/interests", h.listInterests) // interest of all crowner
 	subscriber.Post("/toggle-interests/:id", h.toggleInterest)
+	subscriber.Post("/events/:id/rsvp", h.toggleEventRsvp)
 
 	h.registerAdmin(crowner)
 }
@@ -213,6 +216,38 @@ func (h *Crowner) toggleInterest(c *fiber.Ctx) error {
 	msg := "Interest has been saved"
 	if !isInterested {
 		msg = "Interest has been removed"
+	}
+
+	return c.JSON(response.Success(nil, msg))
+}
+
+func (h *Crowner) toggleEventRsvp(c *fiber.Ctx) error {
+	var (
+		req    = dto.ToggleEventRsvpRequest{}
+		ctx    = c.Context()
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+		l      = locals.GetLocals(c)
+	)
+
+	req.UserId = l.GetUserId()
+	req.Id = c.Params("id")
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-toggleEventRsvp failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	isRsvp, err := h.service.ToggleEventRsvp(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	msg := "Reservation has been saved"
+	if !isRsvp {
+		msg = "Reservation has been removed"
 	}
 
 	return c.JSON(response.Success(nil, msg))

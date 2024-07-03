@@ -41,6 +41,7 @@ type CrownerRepository interface {
 	// subscriber
 	ListInterests(ctx context.Context, req *dto.ListInterestRequest) (dto.ListInterestResponse, error)
 	ToggleInterest(ctx context.Context, req *dto.ToggleInterestRequest) (isInterested bool, err error)
+	ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventRsvpRequest) (isRsvp bool, err error)
 }
 
 type CrownerService interface {
@@ -75,4 +76,5 @@ type CrownerService interface {
 	// subscriber
 	ListInterests(ctx context.Context, req *dto.ListInterestRequest) (dto.ListInterestResponse, error)
 	ToggleInterest(ctx context.Context, req *dto.ToggleInterestRequest) (isInterested bool, err error)
+	ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventRsvpRequest) (isRsvp bool, err error)
 }

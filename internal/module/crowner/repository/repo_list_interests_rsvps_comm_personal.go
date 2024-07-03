@@ -138,9 +138,7 @@ func (r *crownerRepo) ListEventRsvps(ctx context.Context, req *dto.ListEventRsvp
 		FROM
 			crowners_event_rsvps er
 		LEFT JOIN
-			crowners_event_listings el ON el.id = er.event_id
-		LEFT JOIN
-			crowners c ON c.id = el.crowner_id
+			crowners c ON c.id = er.crowner_id
 		LEFT JOIN
 			users u ON u.id = er.user_id
 		LEFT JOIN
