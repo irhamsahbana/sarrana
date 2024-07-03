@@ -24,14 +24,15 @@ type ListPublicEventRequest struct {
 
 	LatStr string `query:"lat" validate:"omitempty,latitude"`
 	LngStr string `query:"lng" validate:"omitempty,longitude"`
-	RadStr string `query:"rad" validate:"omitempty,numeric"`
+	// Radius in kilometers
+	RadStr string `query:"rad" validate:"omitempty,numeric,gt=0"`
 
 	TagIds      []string `json:"tag_ids" validate:"omitempty,unique_in_slice,dive,ulid"`
 	PriceMinNum float64
 	PriceMaxNum float64
 	Lat         float64
 	Lng         float64
-	Rad         float64
+	Rad         int
 }
 
 func (r *ListPublicEventRequest) SetDefaults() {
@@ -117,23 +118,27 @@ func (r *ListPublicEventRequest) CustomValidation() (int, map[string][]string) {
 	}
 
 	if r.RadStr != "" {
-		rad, err := strconv.ParseFloat(r.RadStr, 64)
+		rad, err := strconv.Atoi(r.RadStr)
 		if err != nil {
 			errors["rad"] = append(errors["rad"], "rad must be a number.")
 		}
 		r.Rad = rad
+
+		if rad <= 0 {
+			errors["rad"] = append(errors["rad"], "rad must be greater than 0.")
+		}
 	}
 
 	if r.LatStr != "" || r.LngStr != "" || r.RadStr != "" {
 		if r.LatStr == "" {
-			errors["lat"] = append(errors["lat"], "lat is required when lng and rad are provided.")
+			errors["lat"] = append(errors["lat"], "lat is required when lng or rad are provided.")
 		}
 
 		if r.LngStr == "" {
-			errors["lng"] = append(errors["lng"], "lng is required when lat and rad are provided.")
+			errors["lng"] = append(errors["lng"], "lng is required when lat or rad are provided.")
 		}
 
-		if r.RadStr == "" {
+		if r.RadStr == "" || r.LatStr == "" || r.LngStr == "" {
 			errors["rad"] = append(errors["rad"], "rad is required when lat and lng are provided.")
 		}
 	}

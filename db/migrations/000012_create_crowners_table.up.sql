@@ -22,5 +22,16 @@ CREATE TABLE IF NOT EXISTS crowners (
   FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
+ALTER TABLE crowners
+ADD COLUMN coordinates geography GENERATED ALWAYS AS (
+    ST_GeographyFromText(
+        'SRID=4326;POINT(' || longitude || ' ' || latitude || ')'
+    )
+) STORED;
+
+CREATE INDEX idx_crowners_coordinates
+ON crowners
+USING GIST (coordinates);
+
 COMMENT ON COLUMN crowners.listing_type IS '1: Events, 2: Communities, 3: Community Tutors';
 COMMENT ON COLUMN crowners.acceptance_status IS '1: Idle, 2: Accepted, 3: Rejected';

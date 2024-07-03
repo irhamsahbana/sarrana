@@ -182,10 +182,10 @@ func (c *crownerRepo) ListPublicEvents(ctx context.Context, req *dto.ListPublicE
 	}
 
 	if req.LatStr != "" && req.LngStr != "" && req.RadStr != "" {
-		query += ` AND ST_DWithin(ST_MakePoint(c.longitude, c.latitude)::geography, ST_MakePoint(:lng, :lat)::geography, :rad)`
-		arg["lat"] = req.Lat
-		arg["lng"] = req.Lng
-		arg["rad"] = req.Rad
+		query += ` AND ST_DWithin(c.coordinates, ST_GeographyFromText('SRID=4326;POINT(' || :lng || ' ' || :lat || ')'), :rad)`
+		arg["lat"] = req.LatStr
+		arg["lng"] = req.LngStr
+		arg["rad"] = req.Rad * 1000 // convert km to m, because ST_DWithin uses meter
 	}
 
 	if req.StartDate != "" && req.EndDate != "" {
@@ -310,7 +310,6 @@ func (c *crownerRepo) ListPublicEventTags(ctx context.Context, crownerIds []stri
 		WHERE
 			ct.crowner_id IN (?)
 	`
-
 	query, args, err := sqlx.In(query, crownerIds)
 	if err != nil {
 		log.Error().Err(err).Any("payload", crownerIds).Msg("repository::crownerRepo-ListPublicEventTags failed to sqlx in")

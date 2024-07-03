@@ -40,7 +40,8 @@ func (r *crownerRepo) CreateEvent(ctx context.Context, req *dto.CreateEventReque
 			id, city_id, user_id, listing_type, title, slug, address, latitude, longitude, about, acceptance_status, is_visible, image_url, image_filename
 		) VALUES (
 			:id, :city_id, :user_id, :listing_type, :title, :slug, :address, :latitude, :longitude, :about, :acceptance_status, :is_visible, :image_url, :image_filename
-		) RETURNING *
+		) RETURNING
+		 id, city_id, user_id, listing_type, title, slug, address, latitude, longitude, about, acceptance_status, is_visible, image_url, image_filename
 	`
 
 	crowner.Id = crownerId

@@ -43,6 +43,10 @@ func NewValidator() *Validator {
 			name = strings.SplitN(fld.Tag.Get("params"), ",", 2)[0]
 		}
 
+		if name == "" {
+			name = strings.SplitN(fld.Tag.Get("prop"), ",", 2)[0]
+		}
+
 		if name == "-" {
 			return ""
 		}

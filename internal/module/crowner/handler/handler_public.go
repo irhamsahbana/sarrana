@@ -30,6 +30,12 @@ func (h *Crowner) getPublicEvents(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
+	code, errs := req.CustomValidation()
+	if errs != nil {
+		log.Warn().Any("payload", req).Msg("handler::Crowner-getPublicEvents failed to validate request")
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
 	result, err := h.service.ListPublicEvents(ctx, &req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)

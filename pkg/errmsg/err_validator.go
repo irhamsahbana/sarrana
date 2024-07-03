@@ -91,7 +91,20 @@ func errorValidationHandler[T any](err error, payload *T) (int, map[string][]str
 			if valueType.Kind() == reflect.Slice {
 				message = fmt.Sprintf("%s must not have more than %s items.", fieldInMsg, err.Param())
 			}
-
+		case "gt":
+			message = fmt.Sprintf("%s must be greater than %s.", fieldInMsg, err.Param())
+		case "gte":
+			message = fmt.Sprintf("%s must be greater than or equal to %s.", fieldInMsg, err.Param())
+		case "lt":
+			message = fmt.Sprintf("%s must be less than %s.", fieldInMsg, err.Param())
+		case "lte":
+			message = fmt.Sprintf("%s must be less than or equal to %s.", fieldInMsg, err.Param())
+		case "latitude":
+			message = fmt.Sprintf("%s must be a valid latitude.", fieldInMsg)
+		case "longitude":
+			message = fmt.Sprintf("%s must be a valid longitude.", fieldInMsg)
+		case "numeric":
+			message = fmt.Sprintf("%s must be a number.", fieldInMsg)
 		case "eqfield":
 			eqField := err.Param()
 			eqFieldName := ""
