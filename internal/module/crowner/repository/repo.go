@@ -385,6 +385,7 @@ func (c *crownerRepo) DetailPublicEvent(ctx context.Context, req *dto.DetailPubl
 	err := c.db.GetContext(ctx, &res, query, req.Id)
 	if err != nil {
 		if err == sql.ErrNoRows {
+			log.Warn().Err(err).Any("payload", req).Msg("repository::crownerRepo-DetailPublicEvent failed to get context")
 			return res, errmsg.NewHttpErrors(404, errmsg.WithMessage("Event not found"))
 		}
 
@@ -398,6 +399,14 @@ func (c *crownerRepo) DetailPublicEvent(ctx context.Context, req *dto.DetailPubl
 		res.PriceFormatted = fmt.Sprintf("$%.2f", res.Price)
 	}
 
+	datetimeTime, err := time.Parse(time.RFC3339, res.DateTime)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-DetailPublicEvent failed to parse datetime")
+		return res, err
+	}
+	res.DateTime = datetimeTime.Format(time.DateTime)
+
+	res.Tags = make([]dto.EventPublicTag, 0)
 	query = `
 		SELECT
 			t.id,
