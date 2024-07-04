@@ -75,6 +75,7 @@ func (h *Crowner) Register(router fiber.Router) {
 	subscriber.Get("/interests", h.listInterests) // interest of all crowner
 	subscriber.Post("/toggle-interests/:id", h.toggleInterest)
 	subscriber.Post("/events/:id/rsvps", h.toggleEventRsvp)
+	subscriber.Get("/reserved-events", h.listReservedEvents)
 
 	h.registerAdmin(crowner)
 }
@@ -251,4 +252,36 @@ func (h *Crowner) toggleEventRsvp(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(nil, msg))
+}
+
+func (h *Crowner) listReservedEvents(c *fiber.Ctx) error {
+	var (
+		req    = dto.ListReservedEventRequest{}
+		ctx    = c.Context()
+		v      = adapter.Adapters.Validator
+		locals = m.Locals{}
+		l      = locals.GetLocals(c)
+	)
+
+	req.UserId = l.GetUserId()
+
+	if err := c.QueryParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::Crowner-listReservedEvents failed to parse request query")
+		return c.JSON(response.Error(err))
+	}
+
+	req.SetDefaults()
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-listReservedEvents failed to validate request")
+		return c.JSON(response.Error(err))
+	}
+
+	resp, err := h.service.ListReservedEvents(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(resp, ""))
 }

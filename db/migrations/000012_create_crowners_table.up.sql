@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS crowners (
   FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
+CREATE EXTENSION IF NOT EXISTS postgis;
+
 ALTER TABLE crowners
 ADD COLUMN coordinates geography GENERATED ALWAYS AS (
     ST_GeographyFromText(
