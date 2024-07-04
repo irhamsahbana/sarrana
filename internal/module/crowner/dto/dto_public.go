@@ -152,9 +152,30 @@ func (r *ListPublicEventRequest) CustomValidation() (int, map[string][]string) {
 }
 
 type DetailPublicEventRequest struct {
-	Id   string `param:"id" validate:"required,ulid,exist=crowners.id"`
-	Slug string `param:"slug"`
+	Id string `param:"id" validate:"required,ulid"`
 }
 
 type DetailPublicEventResponse struct {
+	Id             string           `json:"id" db:"id"`
+	CityId         string           `json:"city_id" db:"city_id"`
+	ProvinceId     string           `json:"province_id" db:"province_id"`
+	CommunityId    *string          `json:"community_id" db:"community_id"`
+	CommunityName  *string          `json:"community_name" db:"community_name"`
+	Title          string           `json:"title" db:"title"`
+	City           string           `json:"city" db:"city"`
+	Province       string           `json:"province" db:"province"`
+	Address        string           `json:"address" db:"address"`
+	Latitude       float64          `json:"latitude" db:"latitude"`
+	Longitude      float64          `json:"longitude" db:"longitude"`
+	About          string           `json:"about" db:"about"`
+	ImgUrl         *string          `json:"image_url" db:"image_url"`
+	DateTime       string           `json:"date_time" db:"date_time"`
+	TzId           string           `json:"tz_identifier" db:"tz_identifier"`
+	GmtOffset      string           `json:"gmt_offset" db:"gmt_offset"`
+	Price          float64          `json:"price" db:"price"`
+	PriceFormatted string           `json:"price_formatted"`
+	Slug           string           `json:"slug" db:"slug"`
+	Tags           []EventPublicTag `json:"tags"`
+	CreatedAt      time.Time        `json:"created_at" db:"created_at"`
+	UpdatedAt      time.Time        `json:"updated_at" db:"updated_at"`
 }

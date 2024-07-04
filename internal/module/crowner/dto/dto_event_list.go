@@ -150,6 +150,6 @@ type ListEventPublic struct {
 }
 
 type EventPublicTag struct {
-	Id    string `json:"id"`
-	Title string `json:"title"`
+	Id    string `json:"id" db:"id"`
+	Title string `json:"title" db:"title"`
 }

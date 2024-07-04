@@ -34,7 +34,7 @@ func (h *Crowner) Register(router fiber.Router) {
 
 	/* Public Endpoint START*/
 	crowner.Get("/events", h.getPublicEvents)
-	crowner.Get("/events/:id/:slug", h.getPublicEvent)
+	crowner.Get("/events/:id", h.getPublicEvent)
 
 	crowner.Get("/communities", h.getPublicCommunities)
 	crowner.Get("/communities/:id/:slug", h.getPublicCommunity)

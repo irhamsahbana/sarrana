@@ -46,7 +46,27 @@ func (h *Crowner) getPublicEvents(c *fiber.Ctx) error {
 }
 
 func (h *Crowner) getPublicEvent(c *fiber.Ctx) error {
-	return nil
+	var (
+		req = dto.DetailPublicEventRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	req.Id = c.Params("id")
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-getPublicEvent failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.DetailPublicEvent(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
 }
 
 func (h *Crowner) getPublicCommunities(c *fiber.Ctx) error {
