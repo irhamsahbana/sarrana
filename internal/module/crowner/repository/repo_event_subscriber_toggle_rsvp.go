@@ -1,0 +1,117 @@
+package repository
+
+import (
+	"codebase-app/internal/module/crowner/dto"
+	"codebase-app/pkg/errmsg"
+	"context"
+	"time"
+
+	"github.com/oklog/ulid/v2"
+	"github.com/rs/zerolog/log"
+)
+
+func (c *crownerRepo) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventRsvpRequest) (bool, error) {
+	type userRsvpCheck struct {
+		IsRsvp    bool       `db:"is_rsvp"`
+		IsEvent   bool       `db:"is_event"`
+		DeletedAt *time.Time `db:"deleted_at"`
+	}
+
+	var (
+		isRsvp = false
+		check  userRsvpCheck
+	)
+
+	tx, err := c.db.BeginTxx(ctx, nil)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to begin transaction")
+		return isRsvp, err
+	}
+	defer func() {
+		if err != nil {
+			err = tx.Rollback()
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to rollback transaction")
+			}
+		} else {
+			err = tx.Commit()
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to commit transaction")
+			}
+		}
+	}()
+
+	queryLock := `SELECT 1 FROM crowners_event_listings WHERE crowner_id = $1 FOR UPDATE` // to lock the row, so no other transaction can update it
+	_, err = tx.ExecContext(ctx, queryLock, req.Id)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to exec context")
+		return isRsvp, err
+	}
+
+	queryCheck := `
+		SELECT
+			EXISTS(
+				SELECT 1
+				FROM
+					crowners_event_rsvps cer
+				LEFT JOIN
+					crowners c ON c.id = cer.crowner_id
+				WHERE
+					c.id = $1 AND cer.user_id = $2
+			) AS is_rsvp,
+			CASE
+				WHEN listing_type = 1 THEN TRUE
+				ELSE FALSE
+			END AS is_event,
+			deleted_at
+		FROM
+			crowners
+		WHERE
+			id = $1
+	`
+	err = tx.GetContext(ctx, &check, queryCheck, req.Id, req.UserId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to get context")
+		return isRsvp, err
+	}
+
+	if !check.IsEvent {
+		err = errmsg.NewHttpErrors(400, errmsg.WithMessage("This is not an event"))
+		return isRsvp, err
+	}
+
+	if check.DeletedAt == nil && check.IsRsvp { // if rsvp and not deleted
+		queryDelete := `DELETE FROM crowners_event_rsvps WHERE crowner_id = $1 AND user_id = $2`
+		_, err = tx.ExecContext(ctx, queryDelete, req.Id, req.UserId)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to exec context")
+			return isRsvp, err
+		}
+
+		// decrement rsvp count
+		queryDecrement := `UPDATE crowners_event_listings SET rsvp_counter = rsvp_counter - 1 WHERE crowner_id = $1 AND rsvp_counter > 0`
+		_, err = tx.ExecContext(ctx, queryDecrement, req.Id)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to exec context")
+			return isRsvp, err
+		}
+
+	} else if check.DeletedAt == nil && !check.IsRsvp { // if not rsvp and not deleted
+		queryInsert := `INSERT INTO crowners_event_rsvps (id, crowner_id, user_id) VALUES ($1, $2, $3)`
+		_, err = tx.ExecContext(ctx, queryInsert, ulid.Make().String(), req.Id, req.UserId)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to exec context")
+			return isRsvp, err
+		}
+
+		// increment rsvp count
+		queryIncrement := `UPDATE crowners_event_listings SET rsvp_counter = rsvp_counter + 1 WHERE crowner_id = $1`
+		_, err = tx.ExecContext(ctx, queryIncrement, req.Id)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to exec context")
+			return isRsvp, err
+		}
+	}
+
+	return !check.IsRsvp, nil
+}
