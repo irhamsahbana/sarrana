@@ -8,7 +8,7 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func (c *crownerRepo) ListPublicEventTags(ctx context.Context, crownerIds []string) (map[string][]domain.EventResultTag, error) {
+func (c *crownerRepo) ListPublicCrownerTags(ctx context.Context, crownerIds []string) (map[string][]domain.CrownerResultTag, error) {
 	type (
 		dao struct {
 			CrownerId string `db:"crowner_id"`
@@ -18,7 +18,7 @@ func (c *crownerRepo) ListPublicEventTags(ctx context.Context, crownerIds []stri
 	)
 
 	var (
-		res  = make(map[string][]domain.EventResultTag)
+		res  = make(map[string][]domain.CrownerResultTag)
 		data = make([]dao, 0)
 	)
 
@@ -49,7 +49,7 @@ func (c *crownerRepo) ListPublicEventTags(ctx context.Context, crownerIds []stri
 	}
 
 	for _, d := range data {
-		res[d.CrownerId] = append(res[d.CrownerId], domain.EventResultTag{
+		res[d.CrownerId] = append(res[d.CrownerId], domain.CrownerResultTag{
 			CrownerId: d.CrownerId,
 			TagResult: domain.TagResult{
 				Id:    d.TagId,

@@ -1,6 +1,7 @@
 package service
 
 import (
+	"codebase-app/internal/integration/digitaloceanspace/entity"
 	"codebase-app/internal/module/crowner/domain"
 	"codebase-app/internal/module/crowner/dto"
 	"codebase-app/pkg/errmsg"
@@ -11,14 +12,14 @@ import (
 
 func (c *crownerService) CreateCommunity(ctx context.Context, req *dto.CreateCommunityRequest) error {
 	if req.Image != nil {
-		uploadResult, err := c.repo.UploadFile(ctx, &dto.UploadFileRequest{File: req.Image})
+		uploadResult, err := c.storage.UploadFile(ctx, &entity.UploadFileRequest{File: req.Image})
 		if err != nil {
 			log.Error().Err(err).Any("payload", req).Msg("service::crownerService-CreateCommunity failed to upload file")
 			return err
 		}
 
 		req.ImgUrl = &uploadResult.Url
-		req.ImgFilename = &uploadResult.Filename
+		req.ImgFilename = &uploadResult.FileName
 	}
 
 	err := c.repo.CreateCommunity(ctx, req)
@@ -38,14 +39,14 @@ func (c *crownerService) UpdateCommunity(ctx context.Context, req *dto.UpdateCom
 
 	if req.Image != nil {
 		if detailRes.ImgFilename != nil {
-			err := c.repo.DeleteFile(ctx, &dto.DeleteFileRequest{FileName: *detailRes.ImgFilename})
+			err := c.storage.DeleteFile(ctx, &entity.DeleteFileRequest{FileName: *detailRes.ImgFilename})
 			if err != nil {
 				log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdateCommunity failed to delete file")
 				return err
 			}
 		}
 
-		uploadResult, err := c.repo.UploadFile(ctx, &dto.UploadFileRequest{File: req.Image})
+		uploadResult, err := c.storage.UploadFile(ctx, &entity.UploadFileRequest{File: req.Image})
 
 		if err != nil {
 			log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdateCommunity failed to upload file")
@@ -53,7 +54,7 @@ func (c *crownerService) UpdateCommunity(ctx context.Context, req *dto.UpdateCom
 		}
 
 		req.ImgUrl = &uploadResult.Url
-		req.ImgFilename = &uploadResult.Filename
+		req.ImgFilename = &uploadResult.FileName
 	}
 
 	err = c.repo.UpdateCommunity(ctx, req)

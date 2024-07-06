@@ -1,11 +1,11 @@
-package oauth2google
+package integration
 
 type Oauth2googleIntegrationContract interface {
 }
 
-type ouath2googleIntegration struct {
+type ouath2google struct {
 }
 
 func NewOauth2googleIntegration() Oauth2googleIntegrationContract {
-	return &ouath2googleIntegration{}
+	return &ouath2google{}
 }

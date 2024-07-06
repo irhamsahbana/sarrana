@@ -49,13 +49,13 @@ type EventResultList struct {
 	Datetime       time.Time `db:"date_time"`
 	Price          float64   `db:"price"`
 	Slug           string    `db:"slug"`
-	Tags           []EventResultTag
+	Tags           []CrownerResultTag
 	ImgUrl         *string   `db:"image_url"`
 	CreatedAt      time.Time `db:"created_at"`
 	UpdatedAt      time.Time `db:"updated_at"`
 }
 
-type EventResultTag struct {
+type CrownerResultTag struct {
 	CrownerId string `db:"crowner_id"`
 	TagResult
 }

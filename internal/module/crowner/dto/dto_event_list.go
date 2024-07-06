@@ -120,36 +120,7 @@ type ListEvent struct {
 	UpdatedAt      time.Time `json:"updated_at"`
 }
 
-type ListEventPublicResponse struct {
-	Data []ListEventPublic `json:"items"`
-	Meta Meta              `json:"meta"`
-}
-
-type ListEventPublic struct {
-	Id             string           `json:"id"`
-	CityId         string           `json:"city_id"`
-	ProvinceId     string           `json:"province_id"`
-	TimezoneId     string           `json:"timezone_id"`
-	CommunityId    *string          `json:"community_id"`
-	City           string           `json:"city"`
-	Province       string           `json:"province"`
-	TzId           string           `json:"timezone_identifier"`
-	GmtOffset      string           `json:"gmt_offset"`
-	Latitude       float64          `json:"latitude"`
-	Longitude      float64          `json:"longitude"`
-	CommunityName  *string          `json:"community_name"`
-	Title          string           `json:"title"`
-	Datetime       string           `json:"date_time"`
-	Price          float64          `json:"price"`
-	PriceFormatted string           `json:"price_formatted"`
-	Slug           string           `json:"slug"`
-	ImgUrl         *string          `json:"image_url"`
-	Tags           []EventPublicTag `json:"tags"`
-	CreatedAt      time.Time        `json:"created_at"`
-	UpdatedAt      time.Time        `json:"updated_at"`
-}
-
-type EventPublicTag struct {
+type PublicTag struct {
 	Id    string `json:"id" db:"id"`
 	Title string `json:"title" db:"title"`
 }

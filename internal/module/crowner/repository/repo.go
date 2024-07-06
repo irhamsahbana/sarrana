@@ -3,6 +3,8 @@ package repository
 import (
 	"codebase-app/internal/adapter"
 	"codebase-app/internal/module/crowner/ports"
+	"codebase-app/pkg/errmsg"
+	"database/sql"
 	"fmt"
 
 	"codebase-app/internal/module/crowner/dto"
@@ -281,6 +283,190 @@ func (c *crownerRepo) Dashboard(ctx context.Context, req *dto.DashboardRequest) 
 
 			res.CommunityTutors = append(res.CommunityTutors, communityTutor)
 		}
+	}
+
+	return res, nil
+}
+
+func (c *crownerRepo) ListPublicCommunities(ctx context.Context, req *dto.ListPublicCommunityRequest) (dto.ListPublicCommunityResponse, error) {
+	type dao struct {
+		TotalData int `db:"total_data"`
+		dto.ListCommunityPublic
+	}
+
+	var (
+		res  = dto.ListPublicCommunityResponse{}
+		arg  = make(map[string]any)
+		data = make([]dao, 0)
+	)
+	res.Meta.Page = req.Page
+	res.Meta.Paginate = req.Paginate
+	res.Items = make([]dto.ListCommunityPublic, 0)
+
+	query := `
+		SELECT
+			COUNT(*) OVER() AS total_data,
+			c.id,
+			c.city_id,
+			ci.state_id AS province_id,
+			c.slug,
+			c.title,
+			ci.name AS city,
+			st.name AS province,
+			c.image_url,
+			c.created_at,
+			c.updated_at
+		FROM
+			crowners c
+		LEFT JOIN
+			cities ci ON ci.id = c.city_id
+		LEFT JOIN
+			states st ON st.id = ci.state_id
+		WHERE
+			c.listing_type = 2
+			AND c.acceptance_status = 2
+			AND c.is_visible = true
+			AND c.deleted_at IS NULL
+	`
+
+	if req.CityId != "" {
+		query += ` AND c.city_id = :city_id`
+		arg["city_id"] = req.CityId
+	}
+
+	if req.Title != "" {
+		query += ` AND c.title ILIKE '%' || :title || '%'`
+		arg["title"] = req.Title
+	}
+
+	if req.LatStr != "" && req.LngStr != "" && req.RadStr != "" {
+		query += ` AND ST_DWithin(c.coordinates, ST_GeographyFromText('SRID=4326;POINT(' || :lng || ' ' || :lat || ')'), :rad)`
+		arg["lat"] = req.LatStr
+		arg["lng"] = req.LngStr
+		arg["rad"] = req.Rad * 1000 // convert km to m, because ST_DWithin use meter
+	}
+
+	if len(req.TagIds) > 0 {
+		var tagIds string
+		for i, tagId := range req.TagIds {
+			tagIds += "'" + tagId + "'"
+			if i < len(req.TagIds)-1 {
+				tagIds += ","
+			}
+		}
+		query += ` AND c.id IN (
+			SELECT
+				crowner_id
+			FROM
+				crowners_tags
+			WHERE
+				tag_id IN (` + tagIds + `)
+		)
+		`
+		arg["tag_ids"] = req.TagIds
+	}
+
+	sortByMap := map[string]string{
+		"latest": `c.id DESC`,
+		"oldest": `c.id ASC`,
+		"title":  `c.title ` + req.SortType,
+	}
+
+	if sortBy, ok := sortByMap[req.SortBy]; !ok {
+		query += ` ORDER BY c.created_at DESC`
+	} else {
+		query += ` ORDER BY ` + sortBy
+	}
+
+	query += ` LIMIT :limit OFFSET :offset`
+	arg["limit"] = req.Paginate
+	arg["offset"] = (req.Page - 1) * req.Paginate
+
+	nstmt, err := c.db.PrepareNamedContext(ctx, query)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ListPublicCommunities failed to prepare named context")
+		return res, err
+	}
+	defer nstmt.Close()
+
+	err = nstmt.SelectContext(ctx, &data, arg)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ListPublicCommunities failed to select context")
+		return res, err
+	}
+
+	for _, item := range data {
+		res.Items = append(res.Items, item.ListCommunityPublic)
+		res.Meta.TotalData = item.TotalData
+	}
+
+	res.Meta.CountTotalPage()
+
+	return res, nil
+}
+
+func (c *crownerRepo) DetailPublicCommunity(ctx context.Context, req *dto.DetailPublicCommunityRequest) (dto.DetailPublicCommunityResponse, error) {
+	var (
+		res = dto.DetailPublicCommunityResponse{}
+	)
+
+	query := `
+		SELECT
+			c.id,
+			c.city_id,
+			ci.state_id AS province_id,
+			st.name AS province,
+			c.slug,
+			c.title,
+			ci.name AS city,
+			st.name AS province,
+			c.address,
+			c.latitude,
+			c.longitude,
+			c.about,
+			c.image_url,
+			c.created_at,
+			c.updated_at
+		FROM
+			crowners c
+		LEFT JOIN
+			cities ci ON ci.id = c.city_id
+		LEFT JOIN
+			states st ON st.id = ci.state_id
+		WHERE
+			c.id = $1
+			AND c.deleted_at IS NULL
+			AND c.listing_type = 2
+			AND c.acceptance_status = 2
+			AND c.is_visible = true
+	`
+	err := c.db.GetContext(ctx, &res, query, req.Id)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Err(err).Any("payload", req).Msg("repository::crownerRepo-DetailPublicCommunity failed to get context")
+			return res, errmsg.NewHttpErrors(404, errmsg.WithMessage("Community not found"))
+		}
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-DetailPublicCommunity failed to get context")
+		return res, err
+	}
+
+	res.Tags = make([]dto.PublicTag, 0)
+	query = `
+		SELECT
+			t.id,
+			t.title
+		FROM
+			crowners_tags ct
+		LEFT JOIN
+			tags t ON t.id = ct.tag_id
+		WHERE
+			ct.crowner_id = $1
+	`
+
+	err = c.db.SelectContext(ctx, &res.Tags, query, req.Id)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-DetailPublicCommunity failed to select context")
+		return res, err
 	}
 
 	return res, nil

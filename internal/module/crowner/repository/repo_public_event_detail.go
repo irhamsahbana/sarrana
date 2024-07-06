@@ -79,7 +79,7 @@ func (c *crownerRepo) DetailPublicEvent(ctx context.Context, req *dto.DetailPubl
 	}
 	res.DateTime = datetimeTime.Format(time.DateTime)
 
-	res.Tags = make([]dto.EventPublicTag, 0)
+	res.Tags = make([]dto.PublicTag, 0)
 	query = `
 		SELECT
 			t.id,

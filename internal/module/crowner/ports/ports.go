@@ -7,9 +7,13 @@ import (
 )
 
 type CrownerRepository interface {
+	// public
 	ListPublicEvents(ctx context.Context, req *dto.ListPublicEventRequest) (domain.EventsResult, error)
-	ListPublicEventTags(ctx context.Context, crownerIds []string) (map[string][]domain.EventResultTag, error)
+	ListPublicCrownerTags(ctx context.Context, crownerIds []string) (map[string][]domain.CrownerResultTag, error)
 	DetailPublicEvent(ctx context.Context, req *dto.DetailPublicEventRequest) (dto.DetailPublicEventResponse, error)
+	ListPublicCommunities(ctx context.Context, req *dto.ListPublicCommunityRequest) (dto.ListPublicCommunityResponse, error)
+	DetailPublicCommunity(ctx context.Context, req *dto.DetailPublicCommunityRequest) (dto.DetailPublicCommunityResponse, error)
+
 	Dashboard(ctx context.Context, req *dto.DashboardRequest) (dto.DashboardResponse, error)
 
 	CreateEvent(ctx context.Context, req *dto.CreateEventRequest) (domain.CreateEventResult, error)
@@ -37,9 +41,6 @@ type CrownerRepository interface {
 	ListCommunityTutors(ctx context.Context, req *dto.ListCommunityTutorRequest) (domain.CommunityTutorsResult, error)
 	ListCommunityTutorInterests(ctx context.Context, req *dto.ListCommunityTutorInterestsRequest) (domain.InterestResult, error)
 
-	UploadFile(ctx context.Context, req *dto.UploadFileRequest) (domain.UploadFileResult, error)
-	DeleteFile(ctx context.Context, req *dto.DeleteFileRequest) error
-
 	// subscriber
 	ListInterests(ctx context.Context, req *dto.ListInterestRequest) (dto.ListInterestResponse, error)
 	ListReservedEvents(ctx context.Context, req *dto.ListReservedEventRequest) (dto.ListReservedEventResponse, error)
@@ -50,6 +51,9 @@ type CrownerRepository interface {
 type CrownerService interface {
 	ListPublicEvents(ctx context.Context, req *dto.ListPublicEventRequest) (dto.ListEventPublicResponse, error)
 	DetailPublicEvent(ctx context.Context, req *dto.DetailPublicEventRequest) (dto.DetailPublicEventResponse, error)
+	ListPublicCommunities(ctx context.Context, req *dto.ListPublicCommunityRequest) (dto.ListPublicCommunityResponse, error)
+	DetailPublicCommunity(ctx context.Context, req *dto.DetailPublicCommunityRequest) (dto.DetailPublicCommunityResponse, error)
+
 	Dashboard(ctx context.Context, req *dto.DashboardRequest) (dto.DashboardResponse, error)
 
 	CreateEvent(ctx context.Context, req *dto.CreateEventRequest) error

@@ -30,8 +30,6 @@ type ListPublicEventRequest struct {
 	TagIds      []string `json:"tag_ids" validate:"omitempty,unique_in_slice,dive,ulid"`
 	PriceMinNum float64
 	PriceMaxNum float64
-	Lat         float64
-	Lng         float64
 	Rad         int
 }
 
@@ -100,23 +98,6 @@ func (r *ListPublicEventRequest) CustomValidation() (int, map[string][]string) {
 		r.PriceMaxNum = priceMax
 	}
 
-	// convert lat, lng, and rad to float64
-	if r.LatStr != "" {
-		lat, err := strconv.ParseFloat(r.LatStr, 64)
-		if err != nil {
-			errors["lat"] = append(errors["lat"], "lat must be a number.")
-		}
-		r.Lat = lat
-	}
-
-	if r.LngStr != "" {
-		lng, err := strconv.ParseFloat(r.LngStr, 64)
-		if err != nil {
-			errors["lng"] = append(errors["lng"], "lng must be a number.")
-		}
-		r.Lng = lng
-	}
-
 	if r.RadStr != "" {
 		rad, err := strconv.Atoi(r.RadStr)
 		if err != nil {
@@ -151,31 +132,60 @@ func (r *ListPublicEventRequest) CustomValidation() (int, map[string][]string) {
 	return 0, errors
 }
 
+type ListEventPublicResponse struct {
+	Items []ListEventPublic `json:"items"`
+	Meta  Meta              `json:"meta"`
+}
+
+type ListEventPublic struct {
+	Id             string      `json:"id"`
+	CityId         string      `json:"city_id"`
+	ProvinceId     string      `json:"province_id"`
+	TimezoneId     string      `json:"timezone_id"`
+	CommunityId    *string     `json:"community_id"`
+	City           string      `json:"city"`
+	Province       string      `json:"province"`
+	TzId           string      `json:"timezone_identifier"`
+	GmtOffset      string      `json:"gmt_offset"`
+	Latitude       float64     `json:"latitude"`
+	Longitude      float64     `json:"longitude"`
+	CommunityName  *string     `json:"community_name"`
+	Title          string      `json:"title"`
+	Datetime       string      `json:"date_time"`
+	Price          float64     `json:"price"`
+	PriceFormatted string      `json:"price_formatted"`
+	Slug           string      `json:"slug"`
+	ImgUrl         *string     `json:"image_url"`
+	Tags           []PublicTag `json:"tags"`
+	CreatedAt      time.Time   `json:"created_at"`
+	UpdatedAt      time.Time   `json:"updated_at"`
+}
+
 type DetailPublicEventRequest struct {
-	Id string `param:"id" validate:"required,ulid"`
+	Id string `params:"id" validate:"required,ulid"`
 }
 
 type DetailPublicEventResponse struct {
-	Id             string           `json:"id" db:"id"`
-	CityId         string           `json:"city_id" db:"city_id"`
-	ProvinceId     string           `json:"province_id" db:"province_id"`
-	CommunityId    *string          `json:"community_id" db:"community_id"`
-	CommunityName  *string          `json:"community_name" db:"community_name"`
-	Title          string           `json:"title" db:"title"`
-	City           string           `json:"city" db:"city"`
-	Province       string           `json:"province" db:"province"`
-	Address        string           `json:"address" db:"address"`
-	Latitude       float64          `json:"latitude" db:"latitude"`
-	Longitude      float64          `json:"longitude" db:"longitude"`
-	About          string           `json:"about" db:"about"`
-	ImgUrl         *string          `json:"image_url" db:"image_url"`
-	DateTime       string           `json:"date_time" db:"date_time"`
-	TzId           string           `json:"tz_identifier" db:"tz_identifier"`
-	GmtOffset      string           `json:"gmt_offset" db:"gmt_offset"`
-	Price          float64          `json:"price" db:"price"`
-	PriceFormatted string           `json:"price_formatted"`
-	Slug           string           `json:"slug" db:"slug"`
-	Tags           []EventPublicTag `json:"tags"`
-	CreatedAt      time.Time        `json:"created_at" db:"created_at"`
-	UpdatedAt      time.Time        `json:"updated_at" db:"updated_at"`
+	Id             string      `json:"id" db:"id"`
+	CityId         string      `json:"city_id" db:"city_id"`
+	ProvinceId     string      `json:"province_id" db:"province_id"`
+	CommunityId    *string     `json:"community_id" db:"community_id"`
+	CommunityName  *string     `json:"community_name" db:"community_name"`
+	Title          string      `json:"title" db:"title"`
+	City           string      `json:"city" db:"city"`
+	Province       string      `json:"province" db:"province"`
+	Address        string      `json:"address" db:"address"`
+	Latitude       float64     `json:"latitude" db:"latitude"`
+	Longitude      float64     `json:"longitude" db:"longitude"`
+	About          string      `json:"about" db:"about"`
+	ImgUrl         *string     `json:"image_url" db:"image_url"`
+	DateTime       string      `json:"date_time" db:"date_time"`
+	TzId           string      `json:"tz_identifier" db:"tz_identifier"`
+	GmtOffset      string      `json:"gmt_offset" db:"gmt_offset"`
+	Price          float64     `json:"price" db:"price"`
+	PriceFormatted string      `json:"price_formatted"`
+	Slug           string      `json:"slug" db:"slug"`
+	Tags           []PublicTag `json:"tags"`
+	CreatedAt      time.Time   `json:"created_at" db:"created_at"`
+	UpdatedAt      time.Time   `json:"updated_at" db:"updated_at"`
 }

@@ -2,6 +2,7 @@ package handler
 
 import (
 	"codebase-app/internal/adapter"
+	integration "codebase-app/internal/integration/digitaloceanspace"
 	m "codebase-app/internal/middleware"
 	"codebase-app/internal/module/crowner/dto"
 	"codebase-app/internal/module/crowner/ports"
@@ -22,7 +23,8 @@ func NewCrownerHandler() *Crowner {
 	handler := &Crowner{}
 
 	repo := repository.NewCrownerRepo()
-	service := service.NewCrownerService(repo)
+	dospace := integration.NewDigitalOceanSpaceIntegration()
+	service := service.NewCrownerService(repo, dospace)
 
 	handler.service = service
 
@@ -37,7 +39,7 @@ func (h *Crowner) Register(router fiber.Router) {
 	crowner.Get("/events/:id", h.getPublicEvent)
 
 	crowner.Get("/communities", h.getPublicCommunities)
-	crowner.Get("/communities/:id/:slug", h.getPublicCommunity)
+	crowner.Get("/communities/:id", h.getPublicCommunity)
 
 	crowner.Get("/community-tutors", h.getPublicCommunityTutors)
 	crowner.Get("/community-tutors/:id/:slug", h.getPublicCommunityTutor)

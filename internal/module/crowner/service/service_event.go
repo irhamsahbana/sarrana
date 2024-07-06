@@ -1,6 +1,7 @@
 package service
 
 import (
+	"codebase-app/internal/integration/digitaloceanspace/entity"
 	"codebase-app/internal/module/crowner/domain"
 	"codebase-app/internal/module/crowner/dto"
 	"codebase-app/pkg/errmsg"
@@ -13,14 +14,14 @@ import (
 
 func (s *crownerService) CreateEvent(ctx context.Context, req *dto.CreateEventRequest) error {
 	if req.Image != nil {
-		uploadResult, err := s.repo.UploadFile(ctx, &dto.UploadFileRequest{File: req.Image})
+		uploadResult, err := s.storage.UploadFile(ctx, &entity.UploadFileRequest{File: req.Image})
 		if err != nil {
 			log.Error().Err(err).Any("payload", req).Msg("service::crownerService-CreatePubEvent failed to upload file")
 			return err
 		}
 
 		req.ImgUrl = &uploadResult.Url
-		req.ImgFilename = &uploadResult.Filename
+		req.ImgFilename = &uploadResult.FileName
 	}
 
 	_, err := s.repo.CreateEvent(ctx, req)
@@ -154,23 +155,23 @@ func (s *crownerService) UpdateEvent(ctx context.Context, req *dto.UpdateEventRe
 		return err
 	}
 
-	if req.Image != nil {
-		if detailRes.ImgFilename != nil {
-			err := s.repo.DeleteFile(ctx, &dto.DeleteFileRequest{FileName: *detailRes.ImgFilename})
+	if req.Image != nil { // update image
+		if detailRes.ImgFilename != nil { // delete old image
+			err := s.storage.DeleteFile(ctx, &entity.DeleteFileRequest{FileName: *detailRes.ImgFilename})
 			if err != nil {
 				log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdatePubEvent failed to delete file")
 				return err
 			}
 		}
 
-		uploadResult, err := s.repo.UploadFile(ctx, &dto.UploadFileRequest{File: req.Image})
+		uploadResult, err := s.storage.UploadFile(ctx, &entity.UploadFileRequest{File: req.Image}) // upload new image
 		if err != nil {
 			log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdatePubEvent failed to upload file")
 			return err
 		}
 
 		req.ImgUrl = &uploadResult.Url
-		req.ImgFilename = &uploadResult.Filename
+		req.ImgFilename = &uploadResult.FileName
 	}
 
 	err = s.repo.UpdateEvent(ctx, req)

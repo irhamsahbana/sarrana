@@ -1,6 +1,7 @@
 package service
 
 import (
+	"codebase-app/internal/integration/digitaloceanspace/entity"
 	"codebase-app/internal/module/crowner/domain"
 	"codebase-app/internal/module/crowner/dto"
 	"codebase-app/pkg/errmsg"
@@ -12,14 +13,14 @@ import (
 
 func (s *crownerService) CreateCommunityTutor(ctx context.Context, req *dto.CreateCommunityTutorRequest) error {
 	if req.Image != nil {
-		uploadResult, err := s.repo.UploadFile(ctx, &dto.UploadFileRequest{File: req.Image})
+		uploadResult, err := s.storage.UploadFile(ctx, &entity.UploadFileRequest{File: req.Image})
 		if err != nil {
 			log.Error().Err(err).Any("payload", req).Msg("service::crownerService-CreateCommunityTutor failed to upload file")
 			return err
 		}
 
 		req.ImgUrl = &uploadResult.Url
-		req.ImgFilename = &uploadResult.Filename
+		req.ImgFilename = &uploadResult.FileName
 	}
 
 	err := s.repo.CreateCommunityTutor(ctx, req)
@@ -44,14 +45,14 @@ func (s *crownerService) UpdateCommunityTutor(ctx context.Context, req *dto.Upda
 	}
 
 	if req.Image != nil {
-		uploadResult, err := s.repo.UploadFile(ctx, &dto.UploadFileRequest{File: req.Image})
+		uploadResult, err := s.storage.UploadFile(ctx, &entity.UploadFileRequest{File: req.Image})
 		if err != nil {
 			log.Error().Err(err).Any("payload", req).Msg("service::crownerService-UpdateCommunityTutor failed to upload file")
 			return err
 		}
 
 		req.ImgUrl = &uploadResult.Url
-		req.ImgFilename = &uploadResult.Filename
+		req.ImgFilename = &uploadResult.FileName
 	}
 
 	err = s.repo.UpdateCommunityTutor(ctx, req)
