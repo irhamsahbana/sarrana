@@ -124,9 +124,60 @@ func (h *Crowner) getPublicCommunity(c *fiber.Ctx) error {
 }
 
 func (h *Crowner) getPublicCommunityTutors(c *fiber.Ctx) error {
-	return nil
+	var (
+		req = dto.ListPublicCommunityTutorRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::Crowner-getPublicCommunityTutors failed to parse request query")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.SetDefaults()
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-getPublicCommunityTutors failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	code, errs := req.CustomValidation()
+	if errs != nil {
+		log.Warn().Any("payload", req).Msg("handler::Crowner-getPublicCommunityTutors failed to validate request")
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.ListPublicCommunityTutors(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
 }
 
 func (h *Crowner) getPublicCommunityTutor(c *fiber.Ctx) error {
-	return nil
+	var (
+		req = dto.DetailPublicCommunityTutorRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	req.Id = c.Params("id")
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-getPublicCommunityTutor failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.DetailPublicCommunityTutor(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
 }

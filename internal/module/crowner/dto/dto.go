@@ -1,5 +1,30 @@
 package dto
 
+type Meta struct {
+	Page      int `db:"page" json:"page"`
+	Paginate  int `db:"paginate" json:"paginate"`
+	TotalData int `db:"total_data" json:"total_data"`
+	TotalPage int `db:"total_page" json:"total_page"`
+}
+
+func (m *Meta) CountTotalPage() {
+	if m.TotalData == 0 {
+		m.TotalPage = 1
+		return
+	}
+
+	if m.TotalData%m.Paginate == 0 {
+		m.TotalPage = m.TotalData / m.Paginate
+		return
+	}
+
+	m.TotalPage = (m.TotalData / m.Paginate) + 1
+
+	if m.TotalPage == 0 {
+		m.TotalPage = 1
+	}
+}
+
 type DeleteEventRequest struct {
 	UserId string
 	Role   string

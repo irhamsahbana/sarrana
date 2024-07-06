@@ -58,3 +58,11 @@ func (c *crownerService) ListPublicCommunities(ctx context.Context, req *dto.Lis
 func (c *crownerService) DetailPublicCommunity(ctx context.Context, req *dto.DetailPublicCommunityRequest) (dto.DetailPublicCommunityResponse, error) {
 	return c.repo.DetailPublicCommunity(ctx, req)
 }
+
+func (c *crownerService) ListPublicCommunityTutors(ctx context.Context, req *dto.ListPublicCommunityTutorRequest) (dto.ListPublicCommunityTutorResponse, error) {
+	return c.repo.ListPublicCommunityTutors(ctx, req)
+}
+
+func (c *crownerService) DetailPublicCommunityTutor(ctx context.Context, req *dto.DetailPublicCommunityTutorRequest) (dto.DetailPublicCommunityTutorResponse, error) {
+	return c.repo.DetailPublicCommunityTutor(ctx, req)
+}

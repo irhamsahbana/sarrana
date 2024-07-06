@@ -24,8 +24,7 @@ type ListPublicEventRequest struct {
 
 	LatStr string `query:"lat" validate:"omitempty,latitude"`
 	LngStr string `query:"lng" validate:"omitempty,longitude"`
-	// Radius in kilometers
-	RadStr string `query:"rad" validate:"omitempty,numeric,gt=0"`
+	RadStr string `query:"rad" validate:"omitempty,numeric,gt=0"` // Radius in kilometers
 
 	TagIds      []string `json:"tag_ids" validate:"omitempty,unique_in_slice,dive,ulid"`
 	PriceMinNum float64
@@ -47,7 +46,7 @@ func (r *ListPublicEventRequest) SetDefaults() {
 	}
 
 	if r.SortBy == "" {
-		r.SortBy = "newest"
+		r.SortBy = "latest"
 	}
 
 	if r.TagIdsJSON != "" {

@@ -95,7 +95,6 @@ func (c *crownerRepo) DetailPublicEvent(ctx context.Context, req *dto.DetailPubl
 	err = c.db.SelectContext(ctx, &res.Tags, query, req.Id)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-DetailPublicEvent failed to select context")
-
 		return res, err
 	}
 
