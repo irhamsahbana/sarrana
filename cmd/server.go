@@ -3,6 +3,7 @@ package cmd
 import (
 	"codebase-app/internal/adapter"
 	"codebase-app/internal/infrastructure"
+	"codebase-app/internal/infrastructure/config"
 	"codebase-app/internal/route"
 	"codebase-app/pkg/validator"
 	"flag"
@@ -21,7 +22,7 @@ import (
 
 func RunServer(cmd *flag.FlagSet, args []string) {
 	var (
-		envs        = infrastructure.Envs
+		envs        = config.Envs
 		flagAppPort = cmd.String("port", "3000", "Application port")
 		SERVER_PORT string
 	)
@@ -30,8 +31,6 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 	if err != nil {
 		logLevel = zerolog.InfoLevel
 	}
-
-	infrastructure.InitializeLogger(envs.App.Environtment, "app.log", logLevel)
 
 	if err := cmd.Parse(args); err != nil {
 		log.Fatal().Err(err).Msg("Error while parsing flags")
@@ -61,6 +60,7 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 	// End Application Middlewares
 
 	adapter.Adapters.Sync(
+		adapter.WithVenamonGolog(),
 		adapter.WithRestServer(app),
 		adapter.WithCrownersPostgres(),
 		adapter.WithEmailNatsPublisher(),
@@ -69,6 +69,8 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 	)
 
 	route.SetupRoutes(app)
+
+	infrastructure.InitializeLogger(envs.App.Environtment, "app.log", logLevel)
 
 	// Run server in goroutine
 	go func() {

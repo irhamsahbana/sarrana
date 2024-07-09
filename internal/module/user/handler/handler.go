@@ -1,7 +1,7 @@
 package handler
 
 import (
-	"codebase-app/internal/infrastructure"
+	"codebase-app/internal/infrastructure/config"
 	m "codebase-app/internal/middleware"
 	"codebase-app/internal/module/user/ports"
 	"codebase-app/internal/module/user/repository"
@@ -23,9 +23,9 @@ var googleOauthConfig oauth2.Config
 
 func NewUserHandler() *User {
 	var googleOauthCfg = oauth2.Config{
-		ClientID:     infrastructure.Envs.Oauth.Google.ClientId,
-		ClientSecret: infrastructure.Envs.Oauth.Google.ClientSecret,
-		RedirectURL:  infrastructure.Envs.Oauth.Google.RedirectURL,
+		ClientID:     config.Envs.Oauth.Google.ClientId,
+		ClientSecret: config.Envs.Oauth.Google.ClientSecret,
+		RedirectURL:  config.Envs.Oauth.Google.RedirectURL,
 		Scopes:       []string{"email", "profile"},
 		Endpoint:     google.Endpoint,
 	}
@@ -46,7 +46,7 @@ func NewUserHandler() *User {
 // production: based on the max and expiration, if the limit is reached return 429,
 // development: no limit
 func userLimiter(max int, exp time.Duration) func(*fiber.Ctx) error {
-	env := infrastructure.Envs.App.Environtment
+	env := config.Envs.App.Environtment
 	if env == "production" {
 		limiterCfg := limiter.Config{
 			Max:        max,

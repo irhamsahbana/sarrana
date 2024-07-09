@@ -1,7 +1,7 @@
 package cmd
 
 import (
-	"codebase-app/internal/infrastructure"
+	"codebase-app/internal/infrastructure/config"
 	"codebase-app/internal/module/user/dto"
 	"encoding/json"
 
@@ -41,8 +41,8 @@ func EmailVerificationHandler(msg jetstream.Msg) {
 
 func sendEmailVerification(to []string, payload *dto.EmailVerificationEventPayload) error {
 	var (
-		mail             = infrastructure.Envs.Mail
-		feUrl            = infrastructure.Envs.FrontendURL
+		mail             = config.Envs.Mail
+		feUrl            = config.Envs.FrontendURL
 		mailSmtpHost     = mail.Host
 		mailSmtpPort     = mail.Port
 		mailSmtpUsername = mail.Username

@@ -1,7 +1,7 @@
 package adapter
 
 import (
-	"codebase-app/internal/infrastructure"
+	"codebase-app/internal/infrastructure/config"
 	"context"
 	"time"
 
@@ -15,7 +15,7 @@ func WithEmailNatsPublisher() Option {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 
-		nc, err := nats.Connect(infrastructure.Envs.EmailVerificationQueueNats.NatsURL)
+		nc, err := nats.Connect(config.Envs.EmailVerificationQueueNats.NatsURL)
 		if err != nil {
 			log.Fatal().Err(err).Msg("Error while connecting to nats server")
 		}
@@ -46,7 +46,7 @@ func WithExcelProductNatsPublisher() Option {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 
-		nc, err := nats.Connect(infrastructure.Envs.EmailVerificationQueueNats.NatsURL)
+		nc, err := nats.Connect(config.Envs.EmailVerificationQueueNats.NatsURL)
 		if err != nil {
 			log.Fatal().Err(err).Msg("Error while connecting to nats server")
 		}

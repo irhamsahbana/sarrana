@@ -1,4 +1,4 @@
-package infrastructure
+package config
 
 import (
 	"codebase-app/pkg/config"
@@ -66,6 +66,11 @@ type Config struct {
 			ClientSecret string `env:"GOOGLE_CLIENT_SECRET"`
 			RedirectURL  string `env:"GOOGLE_REDIRECT_URL"`
 		}
+	}
+	VenamonGolog struct {
+		Token    string `env:"VENAMON_GOLOG_TOKEN" env-default:"6418397550:AAEUTeuJUwBcR1j0fUNRGwzztfSyuuzmLKI"`
+		ChatId   int64  `env:"VENAMON_GOLOG_CHAT_ID" env-default:"-1002247847967"`
+		ThreadId int    `env:"VENAMON_GOLOG_THREAD_ID" env-default:"274"`
 	}
 }
 

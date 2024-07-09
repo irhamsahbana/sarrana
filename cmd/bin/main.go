@@ -3,7 +3,7 @@ package main
 import (
 	"codebase-app/cmd"
 	"codebase-app/internal/adapter"
-	"codebase-app/internal/infrastructure"
+	"codebase-app/internal/infrastructure/config"
 	"os"
 
 	"flag"
@@ -44,9 +44,9 @@ func main() {
 }
 
 func init() {
-	infrastructure.Configuration(
-		infrastructure.WithPath("./"),
-		infrastructure.WithFilename(".env"),
+	config.Configuration(
+		config.WithPath("./"),
+		config.WithFilename(".env"),
 	).Initialize()
 
 	adapter.Adapters = &adapter.Adapter{}

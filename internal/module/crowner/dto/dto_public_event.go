@@ -118,7 +118,7 @@ func (r *ListPublicEventRequest) CustomValidation() (int, map[string][]string) {
 			errors["lng"] = append(errors["lng"], "lng is required when lat or rad are provided.")
 		}
 
-		if r.RadStr == "" || r.LatStr == "" || r.LngStr == "" {
+		if r.RadStr == "" {
 			errors["rad"] = append(errors["rad"], "rad is required when lat and lng are provided.")
 		}
 	}

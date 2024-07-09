@@ -2,7 +2,7 @@ package integration
 
 import (
 	"codebase-app/internal/adapter"
-	"codebase-app/internal/infrastructure"
+	"codebase-app/internal/infrastructure/config"
 	"codebase-app/internal/integration/digitaloceanspace/entity"
 	"codebase-app/pkg"
 	"codebase-app/pkg/errmsg"
@@ -51,7 +51,7 @@ func (d *dospace) UploadFile(ctx context.Context, req *entity.UploadFileRequest)
 	defer f.Close()
 
 	result, err := uploader.Upload(ctx, &s3.PutObjectInput{
-		Bucket: aws.String(infrastructure.Envs.CrownersStorage.Bucket),
+		Bucket: aws.String(config.Envs.CrownersStorage.Bucket),
 		Key:    aws.String(filename),
 		Body:   f,
 		ACL:    types.ObjectCannedACLPublicRead,
@@ -69,7 +69,7 @@ func (d *dospace) UploadFile(ctx context.Context, req *entity.UploadFileRequest)
 
 func (d *dospace) DeleteFile(ctx context.Context, req *entity.DeleteFileRequest) error {
 	_, err := d.storage.DeleteObject(ctx, &s3.DeleteObjectInput{
-		Bucket: aws.String(infrastructure.Envs.CrownersStorage.Bucket),
+		Bucket: aws.String(config.Envs.CrownersStorage.Bucket),
 		Key:    aws.String(req.FileName),
 	})
 	if err != nil {
@@ -83,7 +83,7 @@ func (d *dospace) DeleteFile(ctx context.Context, req *entity.DeleteFileRequest)
 func (d *dospace) ListFiles(ctx context.Context) ([]types.Object, error) {
 	objects := []types.Object{}
 	input := &s3.ListObjectsV2Input{
-		Bucket: aws.String(infrastructure.Envs.CrownersStorage.Bucket),
+		Bucket: aws.String(config.Envs.CrownersStorage.Bucket),
 	}
 
 	paginator := s3.NewListObjectsV2Paginator(d.storage, input)

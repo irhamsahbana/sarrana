@@ -10,6 +10,7 @@ import (
 	"github.com/jmoiron/sqlx"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/rs/zerolog/log"
+	tele "gopkg.in/telebot.v3"
 )
 
 var (
@@ -23,14 +24,18 @@ type Validator interface {
 }
 
 type Adapter struct {
-	RestServer            *fiber.App
+	// Driving Adapters
+	RestServer           *fiber.App
+	EmailConsumerNats    jetstream.Consumer
+	EmailConsumerCtxNats jetstream.ConsumeContext
+
+	//Driven Adapters
 	CrownersPostgres      *sqlx.DB
 	Validator             Validator // *validator.Validator
 	EmailPublisher        jetstream.Publisher
 	ExcelProductPublisher jetstream.Publisher
-	EmailConsumerNats     jetstream.Consumer
-	EmailConsumerCtxNats  jetstream.ConsumeContext
 	CrownersStorage       *s3.Client
+	VenamonGolog          *tele.Bot
 }
 
 func (a *Adapter) Sync(opts ...Option) {
@@ -62,6 +67,11 @@ func (a *Adapter) Unsync() error {
 		consumerCtx.Stop()
 		log.Info().Msg("Email NATS consumer disconnected")
 	}
+
+	// if a.VenamonGolog != nil {
+	// 	a.VenamonGolog.Stop()
+	// 	log.Info().Msg("Venamon Golog disconnected")
+	// }
 
 	if len(errs) > 0 {
 		err := fmt.Errorf(strings.Join(errs, "\n"))

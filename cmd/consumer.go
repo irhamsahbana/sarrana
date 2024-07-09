@@ -3,6 +3,7 @@ package cmd
 import (
 	"codebase-app/internal/adapter"
 	"codebase-app/internal/infrastructure"
+	"codebase-app/internal/infrastructure/config"
 	"codebase-app/internal/module/user/dto"
 	"flag"
 	"os"
@@ -14,7 +15,7 @@ import (
 )
 
 func RunConsumer(cmd *flag.FlagSet, args []string) {
-	envs := infrastructure.Envs
+	envs := config.Envs
 	logLevel, err := zerolog.ParseLevel(envs.App.LogLevel)
 	if err != nil {
 		logLevel = zerolog.InfoLevel

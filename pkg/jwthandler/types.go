@@ -1,7 +1,7 @@
 package jwthandler
 
 import (
-	"codebase-app/internal/infrastructure"
+	"codebase-app/internal/infrastructure/config"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -37,7 +37,7 @@ func GenerateTokenString(payload CostumClaimsPayload) (string, error) {
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, &claims)
-	tokenString, err := token.SignedString([]byte(infrastructure.Envs.Guard.JwtPrivateKey))
+	tokenString, err := token.SignedString([]byte(config.Envs.Guard.JwtPrivateKey))
 	if err != nil {
 		log.Error().Err(err).Msg("jwthandler::GenerateTokenString - Error while signing token")
 		return "", err
@@ -49,7 +49,7 @@ func GenerateTokenString(payload CostumClaimsPayload) (string, error) {
 func ParseTokenString(tokenString string) (*CustomClaims, error) {
 	claims := &CustomClaims{}
 	token, err := jwt.ParseWithClaims(tokenString, claims, func(token *jwt.Token) (interface{}, error) {
-		return []byte(infrastructure.Envs.Guard.JwtPrivateKey), nil
+		return []byte(config.Envs.Guard.JwtPrivateKey), nil
 	})
 	if err != nil {
 		log.Error().Err(err).Msg("jwthandler::ParseTokenString - Error while parsing token")

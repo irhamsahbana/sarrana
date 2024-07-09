@@ -2,7 +2,7 @@ package repository
 
 import (
 	"codebase-app/internal/adapter"
-	"codebase-app/internal/infrastructure"
+	"codebase-app/internal/infrastructure/config"
 	"codebase-app/internal/module/user/domain"
 	"codebase-app/internal/module/user/dto"
 	"codebase-app/internal/module/user/ports"
@@ -271,7 +271,7 @@ func (r *userRepo) UpdateProfilePicture(ctx context.Context, req *dto.UpdateProf
 
 func (r *userRepo) DeleteFile(ctx context.Context, req *dto.DeleteFileRequest) error {
 	_, err := r.storage.DeleteObject(ctx, &s3.DeleteObjectInput{
-		Bucket: aws.String(infrastructure.Envs.CrownersStorage.Bucket),
+		Bucket: aws.String(config.Envs.CrownersStorage.Bucket),
 		Key:    aws.String(req.FileName),
 	})
 	if err != nil {
@@ -302,7 +302,7 @@ func (r *userRepo) UploadFile(ctx context.Context, req *dto.UploadFileRequest) (
 	defer f.Close()
 
 	result, err := uploader.Upload(ctx, &s3.PutObjectInput{
-		Bucket: aws.String(infrastructure.Envs.CrownersStorage.Bucket),
+		Bucket: aws.String(config.Envs.CrownersStorage.Bucket),
 		Key:    aws.String(filename),
 		Body:   f,
 		ACL:    types.ObjectCannedACLPublicRead,

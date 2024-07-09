@@ -1,7 +1,7 @@
 package adapter
 
 import (
-	"codebase-app/internal/infrastructure"
+	"codebase-app/internal/infrastructure/config"
 	"context"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -12,7 +12,7 @@ import (
 
 func WithCrownersStorage() Option {
 	return func(a *Adapter) {
-		env := infrastructure.Envs.CrownersStorage
+		env := config.Envs.CrownersStorage
 
 		a.CrownersStorage = s3.New(s3.Options{
 			BaseEndpoint: aws.String(env.Endpoint),
