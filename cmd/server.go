@@ -68,9 +68,8 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 		adapter.WithCrownersStorage(),
 	)
 
-	route.SetupRoutes(app)
-
 	infrastructure.InitializeLogger(envs.App.Environtment, "app.log", logLevel)
+	route.SetupRoutes(app)
 
 	// Run server in goroutine
 	go func() {

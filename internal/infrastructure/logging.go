@@ -121,6 +121,8 @@ func (h *TelegramHook) SendMessages(pr *io.PipeReader, messageQueue chan<- []byt
 		Level   string `json:"level"`
 		Caller  string `json:"caller"`
 		Msg     string `json:"message"`
+		Path    string `json:"path,omitempty"`
+		Query   string `json:"query,omitempty"`
 		Error   string `json:"error,omitempty"`
 		Payload any    `json:"payload,omitempty"`
 	}

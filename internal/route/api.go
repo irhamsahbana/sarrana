@@ -21,7 +21,13 @@ func SetupRoutes(app *fiber.App) {
 
 	// fallback route
 	app.Use(func(c *fiber.Ctx) error {
-		log.Info().Msg("Route not found.")
+		// get the request path
+		path := c.Path()
+
+		// get all query params
+		query := c.Context().QueryArgs().String()
+
+		log.Info().Str("path", path).Str("query", query).Msg("Route not found.")
 		return c.Status(fiber.StatusNotFound).JSON(response.Error("Route not found."))
 	})
 }
