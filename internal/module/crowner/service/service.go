@@ -52,7 +52,41 @@ func (c *crownerService) ListReservedEvents(ctx context.Context, req *dto.ListRe
 }
 
 func (c *crownerService) ListPublicCommunities(ctx context.Context, req *dto.ListPublicCommunityRequest) (dto.ListPublicCommunityResponse, error) {
-	return c.repo.ListPublicCommunities(ctx, req)
+	var crownerIds = make([]string, 0)
+
+	resp, err := c.repo.ListPublicCommunities(ctx, req)
+	if err != nil {
+		return resp, err
+	}
+
+	for _, data := range resp.Items {
+		crownerIds = append(crownerIds, data.Id)
+	}
+
+	if len(crownerIds) > 0 {
+		tags, err := c.repo.ListPublicCrownerTags(ctx, crownerIds)
+		if err != nil {
+			return resp, err
+		}
+
+		for i, data := range resp.Items {
+			tag, ok := tags[data.Id]
+			if !ok {
+				resp.Items[i].Tags = make([]dto.PublicTag, 0)
+				continue
+			}
+
+			resp.Items[i].Tags = make([]dto.PublicTag, 0)
+			for _, t := range tag {
+				resp.Items[i].Tags = append(resp.Items[i].Tags, dto.PublicTag{
+					Id:    t.Id,
+					Title: t.Title,
+				})
+			}
+		}
+	}
+
+	return resp, nil
 }
 
 func (c *crownerService) DetailPublicCommunity(ctx context.Context, req *dto.DetailPublicCommunityRequest) (dto.DetailPublicCommunityResponse, error) {
@@ -60,7 +94,41 @@ func (c *crownerService) DetailPublicCommunity(ctx context.Context, req *dto.Det
 }
 
 func (c *crownerService) ListPublicCommunityTutors(ctx context.Context, req *dto.ListPublicCommunityTutorRequest) (dto.ListPublicCommunityTutorResponse, error) {
-	return c.repo.ListPublicCommunityTutors(ctx, req)
+	var crownerIds = make([]string, 0)
+
+	resp, err := c.repo.ListPublicCommunityTutors(ctx, req)
+	if err != nil {
+		return resp, err
+	}
+
+	for _, data := range resp.Items {
+		crownerIds = append(crownerIds, data.Id)
+	}
+
+	if len(crownerIds) > 0 {
+		tags, err := c.repo.ListPublicCrownerTags(ctx, crownerIds)
+		if err != nil {
+			return resp, err
+		}
+
+		for i, data := range resp.Items {
+			tag, ok := tags[data.Id]
+			if !ok {
+				resp.Items[i].Tags = make([]dto.PublicTag, 0)
+				continue
+			}
+
+			resp.Items[i].Tags = make([]dto.PublicTag, 0)
+			for _, t := range tag {
+				resp.Items[i].Tags = append(resp.Items[i].Tags, dto.PublicTag{
+					Id:    t.Id,
+					Title: t.Title,
+				})
+			}
+		}
+	}
+
+	return resp, nil
 }
 
 func (c *crownerService) DetailPublicCommunityTutor(ctx context.Context, req *dto.DetailPublicCommunityTutorRequest) (dto.DetailPublicCommunityTutorResponse, error) {

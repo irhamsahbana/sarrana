@@ -1,6 +1,9 @@
 package domain
 
-import "time"
+import (
+	"codebase-app/pkg/types"
+	"time"
+)
 
 type Role struct {
 	Id   string `db:"id"`
@@ -23,16 +26,17 @@ type User struct {
 }
 
 type UserDetail struct {
-	Id              string     `db:"id"`
-	UserId          string     `db:"user_id"`
-	CityId          *string    `db:"city_id"`
-	Phone           *string    `db:"phone_number"`
-	Dob             *string    `db:"dob"`
-	About           *string    `db:"about"`
-	ProfilePicURL   *string    `db:"profile_picture_url"`
-	ProfilePicName  *string    `db:"profile_picture_filename"`
-	Subscribe       bool       `db:"subscribe_newsletter"`
-	PhoneVerifiedAt *time.Time `db:"phone_number_verified_at"`
+	Id              string      `db:"id"`
+	UserId          string      `db:"user_id"`
+	CityId          *string     `db:"city_id"`
+	Phone           *string     `db:"phone_number"`
+	Dob             *string     `db:"dob"`
+	About           *string     `db:"about"`
+	ProfilePicURL   *string     `db:"profile_picture_url"`
+	ProfilePicName  *string     `db:"profile_picture_filename"`
+	Subscribe       bool        `db:"subscribe_newsletter"`
+	Coordinates     types.Point `db:"coordinates"`
+	PhoneVerifiedAt *time.Time  `db:"phone_number_verified_at"`
 }
 
 type EmailVerificationToken struct {

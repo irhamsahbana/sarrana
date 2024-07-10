@@ -43,6 +43,8 @@ type LoginResponse struct {
 	Email           string     `json:"email"`
 	ProfilePicURL   *string    `json:"profile_picture_url"`
 	EmailVerifiedAt *time.Time `json:"email_verified_at"`
+	Lat             float64    `json:"latitude"`
+	Lng             float64    `json:"longitude"`
 	CreatedAt       time.Time  `json:"created_at"`
 }
 
@@ -72,6 +74,8 @@ type MeResponseClient struct {
 	Province        *string    `json:"province"`
 	About           *string    `json:"about"`
 	ProfilePicURL   *string    `json:"profile_picture_url"`
+	Lat             float64    `json:"latitude"`
+	Lng             float64    `json:"longitude"`
 	CreatedAt       time.Time  `json:"created_at"`
 	Tags            []Tags     `json:"tags"`
 }

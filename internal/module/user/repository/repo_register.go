@@ -107,16 +107,22 @@ func (r *userRepo) Register(ctx context.Context, req *dto.RegisterRequest) (doma
 			user_id,
 			city_id,
 			dob,
-			subscribe_newsletter
+			subscribe_newsletter,
+			coordinates
 		)
 		VALUES (
 			:id,
 			:user_id,
 			:city_id,
 			:dob,
-			:subscribe_newsletter
+			:subscribe_newsletter,
+			ST_GeomFromText(
+				'POINT(' || (SELECT longitude FROM cities WHERE id = :city_id LIMIT 1) || ' ' || (SELECT latitude FROM cities WHERE id = :city_id LIMIT 1) || ')'
+				, 4326
+			)
 		)
-		RETURNING *
+		RETURNING
+			*
 	`
 
 	nstmt2, err := tx.PrepareNamedContext(ctx, query)

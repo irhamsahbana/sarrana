@@ -54,7 +54,8 @@ func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.Log
 
 	query = `
 		SELECT
-			profile_picture_url
+			profile_picture_url,
+			coordinates
 		FROM
 			user_details
 		WHERE

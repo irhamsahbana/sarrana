@@ -48,45 +48,6 @@ func InitializeLogger(stage string, filename string, logLevel zerolog.Level) {
 	go telegramHook.startConsume(messageQueue)
 	go telegramHook.SendMessages(pr, messageQueue)
 
-	go func() {
-		type msg struct {
-			Time    string `json:"time"`
-			Level   string `json:"level"`
-			Caller  string `json:"caller"`
-			Msg     string `json:"message"`
-			Error   string `json:"error,omitempty"`
-			Payload any    `json:"payload,omitempty"`
-		}
-		var message msg
-
-		dec := json.NewDecoder(pr)
-
-		for {
-			err := dec.Decode(&message)
-			if err == io.EOF {
-				return
-			}
-
-			if err == errSkipEvent {
-				slog.Info("Skip event")
-				continue
-			}
-
-			if err != nil {
-				slog.Error("failed to decode message", "error", err)
-				continue
-			}
-
-			msgBytes, err := json.MarshalIndent(message, "", "  ")
-			if err != nil {
-				slog.Error("failed to marshal message", "error", err)
-				continue
-			}
-
-			messageQueue <- msgBytes
-		}
-	}()
-
 	// using json format for production
 	var logger zerolog.Logger
 	if stage == "production" {
@@ -184,7 +145,7 @@ func (h *TelegramHook) SendMessages(pr *io.PipeReader, messageQueue chan<- []byt
 		}
 
 		if err != nil {
-			slog.Error("failed to decode message", "error", err)
+			slog.Error("failed to decode message for json decoder", "error", err)
 			continue
 		}
 

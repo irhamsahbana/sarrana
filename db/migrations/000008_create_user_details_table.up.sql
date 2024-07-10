@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS user_details (
     profile_picture_filename TEXT,
     subscribe_newsletter BOOLEAN DEFAULT FALSE NOT NULL,
     phone_number_verified_at TIMESTAMP WITH TIME ZONE,
+    coordinates GEOGRAPHY(POINT, 4326) NOT NULL DEFAULT ST_GeomFromText('POINT(-75.7039630464162 45.42022655220129)', 4326),
 
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (city_id) REFERENCES cities(id) ON DELETE CASCADE

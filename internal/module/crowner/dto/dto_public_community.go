@@ -89,16 +89,17 @@ type ListPublicCommunityResponse struct {
 }
 
 type ListCommunityPublic struct {
-	Id         string    `json:"id" db:"id"`
-	CityId     string    `json:"city_id" db:"city_id"`
-	ProvinceId string    `json:"province_id" db:"province_id"`
-	Slug       string    `json:"slug" db:"slug"`
-	Title      string    `json:"title" db:"title"`
-	City       string    `json:"city" db:"city"`
-	Province   string    `json:"province" db:"province"`
-	ImgUrl     *string   `json:"image_url" db:"image_url"`
-	CreatedAt  time.Time `json:"created_at" db:"created_at"`
-	UpdatedAt  time.Time `json:"updated_at" db:"updated_at"`
+	Id         string      `json:"id" db:"id"`
+	CityId     string      `json:"city_id" db:"city_id"`
+	ProvinceId string      `json:"province_id" db:"province_id"`
+	Slug       string      `json:"slug" db:"slug"`
+	Title      string      `json:"title" db:"title"`
+	City       string      `json:"city" db:"city"`
+	Province   string      `json:"province" db:"province"`
+	ImgUrl     *string     `json:"image_url" db:"image_url"`
+	Tags       []PublicTag `json:"tags"`
+	CreatedAt  time.Time   `json:"created_at" db:"created_at"`
+	UpdatedAt  time.Time   `json:"updated_at" db:"updated_at"`
 }
 
 type DetailPublicCommunityRequest struct {
