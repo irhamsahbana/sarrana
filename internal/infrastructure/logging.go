@@ -129,11 +129,11 @@ func (h *TelegramHook) SendMessages(pr *io.PipeReader, messageQueue chan<- []byt
 		Error   string `json:"error,omitempty"`
 		Payload any    `json:"payload,omitempty"`
 	}
-	var message msg
 
 	dec := json.NewDecoder(pr)
 
 	for {
+		var message msg
 		err := dec.Decode(&message)
 		if err == io.EOF {
 			return
