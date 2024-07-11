@@ -35,6 +35,7 @@ func (h *Crowner) Register(router fiber.Router) {
 	crowner := router.Group("/crowner")
 
 	/* Public Endpoint START*/
+	crowner.Get("/search", h.globalSearch)
 	crowner.Get("/events", h.getPublicEvents)
 	crowner.Get("/events/:id", h.getPublicEvent)
 

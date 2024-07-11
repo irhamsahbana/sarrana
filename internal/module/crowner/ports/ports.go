@@ -8,6 +8,7 @@ import (
 
 type CrownerRepository interface {
 	// public
+	GlobalSearch(ctx context.Context, req *dto.GlobalSearchRequest) (dto.GlobalSearchResponse, error)
 	ListPublicEvents(ctx context.Context, req *dto.ListPublicEventRequest) (domain.EventsResult, error)
 	ListPublicCrownerTags(ctx context.Context, crownerIds []string) (map[string][]domain.CrownerResultTag, error)
 	DetailPublicEvent(ctx context.Context, req *dto.DetailPublicEventRequest) (dto.DetailPublicEventResponse, error)
@@ -51,6 +52,8 @@ type CrownerRepository interface {
 }
 
 type CrownerService interface {
+	// public
+	GlobalSearch(ctx context.Context, req *dto.GlobalSearchRequest) (dto.GlobalSearchResponse, error)
 	ListPublicEvents(ctx context.Context, req *dto.ListPublicEventRequest) (dto.ListEventPublicResponse, error)
 	DetailPublicEvent(ctx context.Context, req *dto.DetailPublicEventRequest) (dto.DetailPublicEventResponse, error)
 	ListPublicCommunities(ctx context.Context, req *dto.ListPublicCommunityRequest) (dto.ListPublicCommunityResponse, error)

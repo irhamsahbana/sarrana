@@ -187,3 +187,35 @@ func (h *Crowner) getPublicCommunityTutor(c *fiber.Ctx) error {
 
 	return c.JSON(response.Success(result, ""))
 }
+
+func (h *Crowner) globalSearch(c *fiber.Ctx) error {
+	var (
+		req = dto.GlobalSearchRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::Crowner-searchCrowner failed to parse request query")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-searchCrowner failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if code, errs := req.CustomValidation(); errs != nil {
+		log.Warn().Any("payload", req).Msg("handler::Crowner-searchCrowner failed to validate request")
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.GlobalSearch(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}

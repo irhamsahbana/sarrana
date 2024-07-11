@@ -134,3 +134,7 @@ func (c *crownerService) ListPublicCommunityTutors(ctx context.Context, req *dto
 func (c *crownerService) DetailPublicCommunityTutor(ctx context.Context, req *dto.DetailPublicCommunityTutorRequest) (dto.DetailPublicCommunityTutorResponse, error) {
 	return c.repo.DetailPublicCommunityTutor(ctx, req)
 }
+
+func (c *crownerService) GlobalSearch(ctx context.Context, req *dto.GlobalSearchRequest) (dto.GlobalSearchResponse, error) {
+	return c.repo.GlobalSearch(ctx, req)
+}

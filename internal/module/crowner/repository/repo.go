@@ -288,6 +288,109 @@ func (c *crownerRepo) Dashboard(ctx context.Context, req *dto.DashboardRequest) 
 	return res, nil
 }
 
+func (c *crownerRepo) GlobalSearch(ctx context.Context, req *dto.GlobalSearchRequest) (dto.GlobalSearchResponse, error) {
+	var (
+		res = dto.GlobalSearchResponse{}
+		arg = make(map[string]any)
+	)
+	res.Related = make([]dto.RelatedGlobalSearch, 0)
+
+	query := `
+		SELECT
+			id,
+			slug,
+			title,
+			CASE
+				WHEN listing_type = 1 THEN 'events'
+				WHEN listing_type = 2 THEN 'communities'
+				WHEN listing_type = 3 THEN 'community_tutors'
+				ELSE 'unknown'
+			END AS listing_type_formatted,
+			CASE
+				WHEN listing_type = 1 THEN 'events'
+				WHEN listing_type = 2 THEN 'communities'
+				WHEN listing_type = 3 THEN 'community tutors'
+				ELSE 'unknown'
+			END AS listing_type
+		FROM
+			crowners
+		WHERE
+			deleted_at IS NULL
+			AND acceptance_status = 2
+			AND is_visible = true
+			AND title ILIKE '%' || :query || '%'
+		`
+	arg["query"] = req.Query
+
+	if req.LatStr != "" && req.LngStr != "" && req.RadStr != "" {
+		query += ` AND ST_DWithin(coordinates, ST_GeographyFromText('SRID=4326;POINT(' || :lng || ' ' || :lat || ')'), :rad)`
+		arg["lat"] = req.LatStr
+		arg["lng"] = req.LngStr
+		arg["rad"] = req.Rad * 1000 // convert km to m, because ST_DWithin use meter
+	}
+
+	query += ` LIMIT 5`
+
+	nstmt, err := c.db.PrepareNamedContext(ctx, query)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-GlobalSearch failed to prepare named context")
+		return res, err
+	}
+	defer nstmt.Close()
+
+	err = nstmt.SelectContext(ctx, &res.Related, arg)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-GlobalSearch failed to select context")
+		return res, err
+	}
+
+	// count total data for each listing type, based on query params if available``
+	query = `
+		WITH filtered_crowners AS (
+			SELECT
+				*,
+				CASE
+					WHEN listing_type = 1 THEN 'events'
+					WHEN listing_type = 2 THEN 'communities'
+					WHEN listing_type = 3 THEN 'community_tutors'
+				END AS listing_category
+			FROM
+				crowners
+			WHERE
+				deleted_at IS NULL
+				AND acceptance_status = 2
+				AND is_visible = true
+		)
+		SELECT
+			COUNT(CASE WHEN listing_category = 'events' THEN 1 END) AS events,
+			COUNT(CASE WHEN listing_category = 'communities' THEN 1 END) AS communities,
+			COUNT(CASE WHEN listing_category = 'community_tutors' THEN 1 END) AS community_tutors
+		FROM
+			filtered_crowners
+		WHERE
+			1 = 1
+			AND title ILIKE '%' || :query || '%'
+			`
+	if req.LatStr != "" && req.LngStr != "" && req.RadStr != "" {
+		query += ` AND ST_DWithin(coordinates, ST_GeographyFromText('SRID=4326;POINT(' || :lng || ' ' || :lat || ')'), :rad)`
+	}
+
+	nstmt2, err := c.db.PrepareNamedContext(ctx, query)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-GlobalSearch failed to prepare named context")
+		return res, err
+	}
+	defer nstmt2.Close()
+
+	err = nstmt2.GetContext(ctx, &res, arg)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-GlobalSearch failed to get context")
+		return res, err
+	}
+
+	return res, nil
+}
+
 func (c *crownerRepo) ListPublicCommunities(ctx context.Context, req *dto.ListPublicCommunityRequest) (dto.ListPublicCommunityResponse, error) {
 	type dao struct {
 		TotalData int `db:"total_data"`
