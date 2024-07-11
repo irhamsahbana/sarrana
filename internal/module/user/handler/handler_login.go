@@ -5,12 +5,13 @@ import (
 	"codebase-app/internal/module/user/dto"
 	"codebase-app/pkg/errmsg"
 	"codebase-app/pkg/response"
-	"context"
-	"encoding/json"
+
+	// "context"
+	// "encoding/json"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/rs/zerolog/log"
-	"golang.org/x/oauth2"
+	// "golang.org/x/oauth2"
 )
 
 func (h *User) login(c *fiber.Ctx) error {
@@ -63,8 +64,8 @@ func (h *User) socialLoginCallback(c *fiber.Ctx) error {
 func (h *User) loginWithGoogle(c *fiber.Ctx) error {
 	from := c.Query("from", "/")
 
-	url := googleOauthConfig.AuthCodeURL(from)
-
+	// url := googleOauthConfig.AuthCodeURL(from)
+	url := h.oauth2google.GetUrl(from)
 	data := map[string]string{
 		"url": url,
 	}
@@ -79,13 +80,14 @@ func (h *User) loginWithGoogleCallback(c *fiber.Ctx) error {
 		ctx  = c.Context()
 	)
 
-	token, err := googleOauthConfig.Exchange(ctx, code)
+	// token, err := googleOauthConfig.Exchange(ctx, code)
+	token, err := h.oauth2google.Exchange(ctx, code)
 	if err != nil {
 		log.Error().Err(err).Msg("handler::User-socialLoginCallback Error exchanging code")
 		return c.Status(fiber.StatusInternalServerError).JSON(response.Error("failed to exchange code"))
 	}
 
-	info, err := fetchingGoogleUserInfo(ctx, token)
+	info, err := h.oauth2google.GetUserInfo(ctx, token)
 	if err != nil {
 		log.Error().Err(err).Msg("handler::User-socialLoginCallback Error fetching user info")
 		return c.Status(fiber.StatusInternalServerError).JSON(response.Error("failed to fetch user info"))
@@ -94,7 +96,7 @@ func (h *User) loginWithGoogleCallback(c *fiber.Ctx) error {
 	req.Email = info.Email
 	req.Fname = info.GivenName
 	req.Lname = info.FamilyName
-	req.PicURL = &info.PicURL
+	req.PicURL = info.PicURL
 	req.Provider = "google"
 
 	data, err := h.service.LoginWithSocial(ctx, req)
@@ -106,6 +108,7 @@ func (h *User) loginWithGoogleCallback(c *fiber.Ctx) error {
 	return c.Status(fiber.StatusOK).JSON(response.Success(data, ""))
 }
 
+/*
 func fetchingGoogleUserInfo(ctx context.Context, token *oauth2.Token) (dto.UserInfoGoogle, error) {
 	var (
 		info   = dto.UserInfoGoogle{}
@@ -124,3 +127,4 @@ func fetchingGoogleUserInfo(ctx context.Context, token *oauth2.Token) (dto.UserI
 
 	return info, nil
 }
+*/
