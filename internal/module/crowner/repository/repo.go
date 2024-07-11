@@ -305,13 +305,13 @@ func (c *crownerRepo) GlobalSearch(ctx context.Context, req *dto.GlobalSearchReq
 				WHEN listing_type = 2 THEN 'communities'
 				WHEN listing_type = 3 THEN 'community_tutors'
 				ELSE 'unknown'
-			END AS listing_type_formatted,
+			END AS listing_type,
 			CASE
 				WHEN listing_type = 1 THEN 'events'
 				WHEN listing_type = 2 THEN 'communities'
 				WHEN listing_type = 3 THEN 'community tutors'
 				ELSE 'unknown'
-			END AS listing_type
+			END AS listing_type_formatted
 		FROM
 			crowners
 		WHERE
