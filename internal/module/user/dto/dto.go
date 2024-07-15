@@ -45,6 +45,8 @@ type LoginResponse struct {
 	EmailVerifiedAt *time.Time `json:"email_verified_at"`
 	Lat             float64    `json:"latitude"`
 	Lng             float64    `json:"longitude"`
+	City            string     `json:"city"`
+	Province        string     `json:"province"`
 	CreatedAt       time.Time  `json:"created_at"`
 }
 

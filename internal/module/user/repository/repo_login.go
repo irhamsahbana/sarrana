@@ -54,10 +54,16 @@ func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.Log
 
 	query = `
 		SELECT
-			profile_picture_url,
-			coordinates
+			ci.name AS city,
+			st.name AS province,
+			ud.profile_picture_url,
+			ud.coordinates
 		FROM
-			user_details
+			user_details ud
+		LEFT JOIN
+			cities ci ON ud.city_id = ci.id
+		LEFT JOIN
+			states st ON ci.state_id = st.id
 		WHERE
 			user_id = $1
 	`

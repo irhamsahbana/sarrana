@@ -16,6 +16,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/cors"
 	"github.com/gofiber/fiber/v2/middleware/limiter"
+	"github.com/gofiber/fiber/v2/middleware/monitor"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 )
@@ -69,6 +70,7 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 	)
 
 	infrastructure.InitializeLogger(envs.App.Environtment, "app.log", logLevel)
+	app.Get("/metrics", monitor.New(monitor.Config{Title: "Crowner Dev Metrics"}))
 	route.SetupRoutes(app)
 
 	// Run server in goroutine
