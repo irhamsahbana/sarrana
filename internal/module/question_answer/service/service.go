@@ -1,0 +1,33 @@
+package service
+
+import (
+	"codebase-app/internal/module/question_answer/entity"
+	"codebase-app/internal/module/question_answer/ports"
+	"context"
+)
+
+type qaService struct {
+	repo ports.QARepository
+}
+
+func NewQAService(repo ports.QARepository) ports.QAService {
+	return &qaService{
+		repo: repo,
+	}
+}
+
+func (s *qaService) CreateQuestion(ctx context.Context, req *entity.CreateQuestionRequest) (entity.CreateQuestionResponse, error) {
+	return s.repo.CreateQuestion(ctx, req)
+}
+
+func (s *qaService) GetQuestions(ctx context.Context, req *entity.GetQuestionsRequest) (entity.GetQuestionsResponse, error) {
+	return s.repo.GetQuestions(ctx, req)
+}
+
+func (s *qaService) CreateAnswer(ctx context.Context, req *entity.CreateAnswerRequest) (entity.CreateAnswerResponse, error) {
+	return s.repo.CreateAnswer(ctx, req)
+}
+
+func (r *qaService) GetQuestionAnswers(ctx context.Context, req *entity.GetQuestionAnswersRequest) (entity.GetQuestionAnswersResponse, error) {
+	return r.repo.GetQuestionAnswers(ctx, req)
+}

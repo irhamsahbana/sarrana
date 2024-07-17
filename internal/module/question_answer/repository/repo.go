@@ -1,0 +1,292 @@
+package repository
+
+import (
+	"codebase-app/internal/adapter"
+	"codebase-app/internal/module/question_answer/entity"
+	"codebase-app/internal/module/question_answer/ports"
+	"codebase-app/pkg/errmsg"
+	"context"
+	"strings"
+
+	"github.com/jmoiron/sqlx"
+	"github.com/oklog/ulid/v2"
+	"github.com/rs/zerolog/log"
+)
+
+type qaRepository struct {
+	db *sqlx.DB
+}
+
+func NewQARepository() ports.QARepository {
+	return &qaRepository{
+		db: adapter.Adapters.CrownersPostgres,
+	}
+}
+
+func (r *qaRepository) CreateQuestion(ctx context.Context, req *entity.CreateQuestionRequest) (entity.CreateQuestionResponse, error) {
+	var (
+		res = entity.CreateQuestionResponse{
+			Id:         ulid.Make().String(),
+			EntityId:   req.EntityId,
+			UserId:     req.UserId,
+			Message:    req.Message,
+			EntityType: req.EntityType,
+		}
+	)
+
+	// checking if entity_id exists in table based on entity_type
+	entityExist := false
+
+	queryExist := "SELECT EXISTS(SELECT 1 FROM " + req.EntityType + " WHERE id = $1)"
+
+	err := r.db.GetContext(ctx, &entityExist, queryExist, req.EntityId)
+	if err != nil {
+		log.Error().Err(err).Msg("repo::qaRepository-CreateQuestion failed to check entity_id")
+		return res, err
+	}
+
+	if !entityExist {
+		log.Warn().Msg("repo::qaRepository-CreateQuestion entity_id not found")
+		return res, errmsg.NewHttpErrors(404, errmsg.WithErrors("entity_id", "entity_id not found."))
+	}
+
+	query := `
+		INSERT INTO question_answers (id, entity_id, user_id, message, entity_type)
+		VALUES (:id, :entity_id, :user_id, :message, :entity_type)
+	`
+
+	_, err = r.db.NamedExecContext(ctx, query, res)
+	if err != nil {
+		log.Error().Err(err).Msg("repo::qaRepository-CreateQuestion failed to insert question")
+		return res, err
+	}
+
+	return res, nil
+}
+
+func (r *qaRepository) GetQuestions(ctx context.Context, req *entity.GetQuestionsRequest) (entity.GetQuestionsResponse, error) {
+	// TODO: implement GetQuestions
+	type dao struct {
+		TotalData int `db:"total_data"`
+		entity.GetQuestionsItem
+	}
+
+	var (
+		res   = entity.GetQuestionsResponse{}
+		query = strings.Builder{}
+		data  = make([]dao, 0)
+	)
+
+	query.WriteString(`
+		SELECT
+			COUNT(*) OVER() AS total_data,
+			qa.id,
+			qa.user_id,
+			u.first_name,
+			u.last_name,
+			qa.message,
+			qa.answer_counter
+		FROM
+			question_answers qa
+		LEFT JOIN users u ON u.id = qa.user_id
+		WHERE
+			qa.deleted_at IS NULL
+	`)
+
+	orderByMap := map[string]string{
+		"oldest": "ORDER BY qa.id ASC",
+		"latest": "ORDER BY qa.id DESC",
+	}
+
+	if req.OrderBy != "" {
+		query.WriteString(orderByMap[req.OrderBy])
+	}
+
+	query.WriteString(" LIMIT ? OFFSET ?")
+
+	err := r.db.SelectContext(ctx,
+		&data,
+		r.db.Rebind(query.String()),
+		req.Paginate,
+		(req.Page-1)*req.Paginate,
+	)
+	if err != nil {
+		log.Error().Err(err).Msg("repo::qaRepository-GetQuestions failed to get questions")
+		return res, err
+	}
+
+	for _, d := range data {
+		res.Items = append(res.Items, d.GetQuestionsItem)
+	}
+
+	if len(data) > 0 {
+		res.Meta.TotalData = data[0].TotalData
+	}
+
+	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
+	return res, nil
+}
+
+func (r *qaRepository) CreateAnswer(ctx context.Context, req *entity.CreateAnswerRequest) (entity.CreateAnswerResponse, error) {
+	var (
+		res        = entity.CreateAnswerResponse{}
+		queryExist = "SELECT EXISTS(SELECT 1 FROM question_answers WHERE id = $1)"
+		query      strings.Builder
+		args       = make(map[string]any)
+		err        error
+	)
+
+	// checking if question_id exists in table
+	questionExist := false
+	err = r.db.GetContext(ctx, &questionExist, queryExist, req.QuestionId)
+	if err != nil {
+		log.Error().Err(err).Msg("repo::qaRepository-CreateAnswer failed to check question_id")
+		return res, err
+	}
+
+	if !questionExist {
+		log.Warn().Msg("repo::qaRepository-CreateAnswer question_id not found")
+		return res, errmsg.NewHttpErrors(404, errmsg.WithErrors("question_id", "question_id not found."))
+	}
+
+	// lock row for update
+	// start transaction
+
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		log.Error().Err(err).Msg("repo::qaRepository-CreateAnswer failed to start transaction")
+		return res, err
+	}
+	defer func() {
+		if err != nil {
+			err := tx.Rollback()
+			if err != nil {
+				log.Error().Err(err).Msg("repo::qaRepository-CreateAnswer failed to rollback transaction")
+			}
+			return
+		}
+		err := tx.Commit()
+		if err != nil {
+			log.Error().Err(err).Msg("repo::qaRepository-CreateAnswer failed to commit transaction")
+		}
+	}()
+
+	query.WriteString("SELECT 1 FROM question_answers WHERE id = $1 FOR UPDATE")
+	err = tx.GetContext(ctx, &questionExist, query.String(), req.QuestionId)
+	if err != nil {
+		log.Error().Err(err).Msg("repo::qaRepository-CreateAnswer failed to lock row")
+		return res, err
+	}
+
+	query.Reset()
+	query.WriteString(`
+		INSERT INTO
+			question_answers (
+				id,
+				parent_id,
+				user_id,
+				message,
+				entity_id,
+				entity_type
+			)
+		SELECT
+			:id,
+			:parent_id,
+			:user_id,
+			:message,
+			qa.entity_id,
+			qa.entity_type
+		FROM
+			question_answers qa
+		WHERE
+			qa.id = :parent_id
+	`)
+	id := ulid.Make().String()
+	args["id"] = id
+	args["parent_id"] = req.QuestionId
+	args["user_id"] = req.UserId
+	args["message"] = req.Message
+
+	_, err = tx.NamedExecContext(ctx, query.String(), args)
+	if err != nil {
+		log.Error().Err(err).Msg("repo::qaRepository-CreateAnswer failed to insert answer")
+		return res, err
+	}
+
+	query.Reset()
+	query.WriteString(`
+		UPDATE
+			question_answers
+		SET
+			answer_counter = answer_counter + 1
+		WHERE
+			id = $1
+	`)
+	_, err = tx.ExecContext(ctx, query.String(), req.QuestionId)
+	if err != nil {
+		log.Error().Err(err).Msg("repo::qaRepository-CreateAnswer failed to update answer_counter")
+		return res, err
+	}
+
+	res.Id = id
+	res.QuestionsId = req.QuestionId
+	res.UserId = req.UserId
+	res.Message = req.Message
+
+	return res, nil
+}
+
+func (r *qaRepository) GetQuestionAnswers(ctx context.Context, req *entity.GetQuestionAnswersRequest) (entity.GetQuestionAnswersResponse, error) {
+	type dao struct {
+		TotalData int `db:"total_data"`
+		entity.GetQuestionAnswersItem
+	}
+
+	var (
+		res   = entity.GetQuestionAnswersResponse{}
+		query = strings.Builder{}
+		data  = make([]dao, 0)
+	)
+
+	query.WriteString(`
+		SELECT
+			COUNT(*) OVER() AS total_data,
+			qa.id,
+			qa.user_id,
+			u.first_name,
+			u.last_name,
+			qa.message
+		FROM
+			question_answers qa
+		LEFT JOIN users u ON u.id = qa.user_id
+		WHERE
+			qa.deleted_at IS NULL
+			AND qa.parent_id = ?
+		ORDER BY qa.id DESC
+		LIMIT ? OFFSET ?
+	`)
+
+	err := r.db.SelectContext(ctx,
+		&data,
+		r.db.Rebind(query.String()),
+		req.QuestionId,
+		req.Paginate,
+		(req.Page-1)*req.Paginate,
+	)
+
+	if err != nil {
+		log.Error().Err(err).Msg("repo::qaRepository-GetQuestionAnswers failed to get question answers")
+		return res, err
+	}
+
+	for _, d := range data {
+		res.Items = append(res.Items, d.GetQuestionAnswersItem)
+	}
+
+	if len(data) > 0 {
+		res.Meta.TotalData = data[0].TotalData
+	}
+
+	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
+	return res, nil
+}

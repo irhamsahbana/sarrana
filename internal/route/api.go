@@ -2,6 +2,7 @@ package route
 
 import (
 	crownerHandler "codebase-app/internal/module/crowner/handler"
+	questionAnswerHandler "codebase-app/internal/module/question_answer/handler"
 	regionHandler "codebase-app/internal/module/region/handler"
 	tagHandler "codebase-app/internal/module/tag/handler"
 	userHandler "codebase-app/internal/module/user/handler"
@@ -18,6 +19,7 @@ func SetupRoutes(app *fiber.App) {
 	userHandler.NewUserHandler().Register(api)
 	tagHandler.NewTagHandler().Register(api)
 	crownerHandler.NewCrownerHandler().Register(api)
+	questionAnswerHandler.NewQAHandler().Register(api)
 
 	// fallback route
 	app.Use(func(c *fiber.Ctx) error {
@@ -29,7 +31,7 @@ func SetupRoutes(app *fiber.App) {
 			ip     = c.IP()                           // get the request IP
 		)
 
-		log.Info().
+		log.Trace().
 			Str("method", method).
 			Str("path", path).
 			Str("query", query).
