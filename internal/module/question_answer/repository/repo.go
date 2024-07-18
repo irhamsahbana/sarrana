@@ -75,7 +75,9 @@ func (r *qaRepository) GetQuestions(ctx context.Context, req *entity.GetQuestion
 		res   = entity.GetQuestionsResponse{}
 		query = strings.Builder{}
 		data  = make([]dao, 0)
+		arg   = make([]any, 0, 4)
 	)
+	res.Items = make([]entity.GetQuestionsItem, 0)
 
 	query.WriteString(`
 		SELECT
@@ -84,18 +86,30 @@ func (r *qaRepository) GetQuestions(ctx context.Context, req *entity.GetQuestion
 			qa.user_id,
 			u.first_name,
 			u.last_name,
+			ud.profile_picture_url,
 			qa.message,
 			qa.answer_counter
 		FROM
 			question_answers qa
 		LEFT JOIN users u ON u.id = qa.user_id
+		LEFT JOIN user_details ud ON ud.user_id = u.id
 		WHERE
 			qa.deleted_at IS NULL
 	`)
 
+	if req.EntityId != "" {
+		query.WriteString(" AND qa.entity_id = ?")
+		arg = append(arg, req.EntityId)
+	}
+
+	if req.EntityType != "" {
+		query.WriteString(" AND qa.entity_type = ?")
+		arg = append(arg, req.EntityType)
+	}
+
 	orderByMap := map[string]string{
-		"oldest": "ORDER BY qa.id ASC",
-		"latest": "ORDER BY qa.id DESC",
+		"oldest": " ORDER BY qa.id ASC",
+		"latest": " ORDER BY qa.id DESC",
 	}
 
 	if req.OrderBy != "" {
@@ -103,15 +117,15 @@ func (r *qaRepository) GetQuestions(ctx context.Context, req *entity.GetQuestion
 	}
 
 	query.WriteString(" LIMIT ? OFFSET ?")
+	arg = append(arg, req.Paginate, (req.Page-1)*req.Paginate)
 
 	err := r.db.SelectContext(ctx,
 		&data,
 		r.db.Rebind(query.String()),
-		req.Paginate,
-		(req.Page-1)*req.Paginate,
+		arg...,
 	)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::qaRepository-GetQuestions failed to get questions")
+		log.Error().Err(err).Msg("repo::GetQuestions failed to get questions")
 		return res, err
 	}
 
@@ -140,12 +154,12 @@ func (r *qaRepository) CreateAnswer(ctx context.Context, req *entity.CreateAnswe
 	questionExist := false
 	err = r.db.GetContext(ctx, &questionExist, queryExist, req.QuestionId)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::qaRepository-CreateAnswer failed to check question_id")
+		log.Error().Err(err).Msg("repo::CreateAnswer failed to check question_id")
 		return res, err
 	}
 
 	if !questionExist {
-		log.Warn().Msg("repo::qaRepository-CreateAnswer question_id not found")
+		log.Warn().Msg("repo::CreateAnswer question_id not found")
 		return res, errmsg.NewHttpErrors(404, errmsg.WithErrors("question_id", "question_id not found."))
 	}
 
@@ -154,27 +168,27 @@ func (r *qaRepository) CreateAnswer(ctx context.Context, req *entity.CreateAnswe
 
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::qaRepository-CreateAnswer failed to start transaction")
+		log.Error().Err(err).Msg("repo::CreateAnswer failed to start transaction")
 		return res, err
 	}
 	defer func() {
 		if err != nil {
 			err := tx.Rollback()
 			if err != nil {
-				log.Error().Err(err).Msg("repo::qaRepository-CreateAnswer failed to rollback transaction")
+				log.Error().Err(err).Msg("repo::CreateAnswer failed to rollback transaction")
 			}
 			return
 		}
 		err := tx.Commit()
 		if err != nil {
-			log.Error().Err(err).Msg("repo::qaRepository-CreateAnswer failed to commit transaction")
+			log.Error().Err(err).Msg("repo::CreateAnswer failed to commit transaction")
 		}
 	}()
 
 	query.WriteString("SELECT 1 FROM question_answers WHERE id = $1 FOR UPDATE")
 	err = tx.GetContext(ctx, &questionExist, query.String(), req.QuestionId)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::qaRepository-CreateAnswer failed to lock row")
+		log.Error().Err(err).Msg("repo::CreateAnswer failed to lock row")
 		return res, err
 	}
 
@@ -209,7 +223,7 @@ func (r *qaRepository) CreateAnswer(ctx context.Context, req *entity.CreateAnswe
 
 	_, err = tx.NamedExecContext(ctx, query.String(), args)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::qaRepository-CreateAnswer failed to insert answer")
+		log.Error().Err(err).Msg("repo::CreateAnswer failed to insert answer")
 		return res, err
 	}
 
@@ -224,7 +238,7 @@ func (r *qaRepository) CreateAnswer(ctx context.Context, req *entity.CreateAnswe
 	`)
 	_, err = tx.ExecContext(ctx, query.String(), req.QuestionId)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::qaRepository-CreateAnswer failed to update answer_counter")
+		log.Error().Err(err).Msg("repo::CreateAnswer failed to update answer_counter")
 		return res, err
 	}
 
@@ -246,7 +260,9 @@ func (r *qaRepository) GetQuestionAnswers(ctx context.Context, req *entity.GetQu
 		res   = entity.GetQuestionAnswersResponse{}
 		query = strings.Builder{}
 		data  = make([]dao, 0)
+		arg   = make([]any, 0, 3)
 	)
+	res.Items = make([]entity.GetQuestionAnswersItem, 0)
 
 	query.WriteString(`
 		SELECT
@@ -255,27 +271,28 @@ func (r *qaRepository) GetQuestionAnswers(ctx context.Context, req *entity.GetQu
 			qa.user_id,
 			u.first_name,
 			u.last_name,
+			ud.profile_picture_url,
 			qa.message
 		FROM
 			question_answers qa
 		LEFT JOIN users u ON u.id = qa.user_id
+		LEFT JOIN user_details ud ON ud.user_id = u.id
 		WHERE
 			qa.deleted_at IS NULL
 			AND qa.parent_id = ?
 		ORDER BY qa.id DESC
 		LIMIT ? OFFSET ?
 	`)
+	arg = append(arg, req.QuestionId, req.Paginate, (req.Page-1)*req.Paginate)
 
 	err := r.db.SelectContext(ctx,
 		&data,
 		r.db.Rebind(query.String()),
-		req.QuestionId,
-		req.Paginate,
-		(req.Page-1)*req.Paginate,
+		arg...,
 	)
 
 	if err != nil {
-		log.Error().Err(err).Msg("repo::qaRepository-GetQuestionAnswers failed to get question answers")
+		log.Error().Err(err).Msg("repo::GetQuestionAnswers failed to get question answers")
 		return res, err
 	}
 

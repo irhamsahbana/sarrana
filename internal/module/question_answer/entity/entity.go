@@ -29,9 +29,11 @@ type CreateAnswerResponse struct {
 }
 
 type GetQuestionsRequest struct {
-	Page     int    `json:"page" validate:"required"`
-	Paginate int    `json:"paginate" validate:"required"`
-	OrderBy  string `json:"order_by" validate:"omitempty,oneof=oldest latest"`
+	Page       int    `query:"page" validate:"required"`
+	Paginate   int    `query:"paginate" validate:"required"`
+	OrderBy    string `query:"order_by" validate:"omitempty,oneof=oldest latest"`
+	EntityId   string `query:"entity_id" validate:"required,ulid"`
+	EntityType string `query:"entity_type" validate:"required,oneof=crowners"`
 }
 
 func (r *GetQuestionsRequest) SetDefaults() {
@@ -54,12 +56,13 @@ type GetQuestionsResponse struct {
 }
 
 type GetQuestionsItem struct {
-	Id            string `json:"id" db:"id"`
-	UserId        string `json:"user_id" db:"user_id"`
-	FName         string `json:"first_name" db:"first_name"`
-	LName         string `json:"last_name" db:"last_name"`
-	Message       string `json:"message" db:"message"`
-	AnswerCounter int    `json:"answer_counter" db:"answer_counter"`
+	Id            string  `json:"id" db:"id"`
+	UserId        string  `json:"user_id" db:"user_id"`
+	FName         string  `json:"first_name" db:"first_name"`
+	LName         string  `json:"last_name" db:"last_name"`
+	ProfilePic    *string `json:"profile_picture_url" db:"profile_picture_url"`
+	Message       string  `json:"message" db:"message"`
+	AnswerCounter int     `json:"answer_counter" db:"answer_counter"`
 }
 
 type GetQuestionAnswersRequest struct {
@@ -85,11 +88,12 @@ type GetQuestionAnswersResponse struct {
 }
 
 type GetQuestionAnswersItem struct {
-	Id      string `json:"id" db:"id"`
-	UserId  string `json:"user_id" db:"user_id"`
-	FName   string `json:"first_name" db:"first_name"`
-	LName   string `json:"last_name" db:"last_name"`
-	Message string `json:"message" db:"message"`
+	Id          string  `json:"id" db:"id"`
+	UserId      string  `json:"user_id" db:"user_id"`
+	FName       string  `json:"first_name" db:"first_name"`
+	LName       string  `json:"last_name" db:"last_name"`
+	ProfilePice *string `json:"profile_picture_url" db:"profile_picture_url"`
+	Message     string  `json:"message" db:"message"`
 }
 
 type Meta struct {

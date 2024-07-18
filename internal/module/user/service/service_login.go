@@ -51,12 +51,12 @@ func (s *userService) Login(ctx context.Context, req *dto.LoginRequest) (dto.Log
 	if result.Detail.City != nil {
 		response.City = *result.Detail.City
 	} else {
-		response.City = "Ottowa City"
+		response.City = "Ottawa City"
 	}
 	if result.Detail.Province != nil {
 		response.Province = *result.Detail.Province
 	} else {
-		response.Province = "Ottowa"
+		response.Province = "Ottawa"
 	}
 	response.EmailVerifiedAt = result.User.EmailVerifiedAt
 	response.CreatedAt = result.User.CreatedAt
