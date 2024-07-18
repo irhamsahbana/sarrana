@@ -4,6 +4,7 @@ import (
 	crownerHandler "codebase-app/internal/module/crowner/handler"
 	questionAnswerHandler "codebase-app/internal/module/question_answer/handler"
 	regionHandler "codebase-app/internal/module/region/handler"
+	reportHandler "codebase-app/internal/module/report/handler"
 	tagHandler "codebase-app/internal/module/tag/handler"
 	userHandler "codebase-app/internal/module/user/handler"
 	"codebase-app/pkg/response"
@@ -20,6 +21,7 @@ func SetupRoutes(app *fiber.App) {
 	tagHandler.NewTagHandler().Register(api)
 	crownerHandler.NewCrownerHandler().Register(api)
 	questionAnswerHandler.NewQAHandler().Register(api)
+	reportHandler.NewReportHandler().Register(api)
 
 	// fallback route
 	app.Use(func(c *fiber.Ctx) error {
