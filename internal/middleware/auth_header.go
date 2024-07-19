@@ -9,14 +9,15 @@ import (
 
 func AuthBearer(c *fiber.Ctx) error {
 	AccessToken := c.Get("Authorization")
+	unauthorizedResponse := fiber.Map{
+		"message": "Unauthorized",
+		"success": false,
+	}
 
 	// If the cookie is not set, return an unauthorized status
 	if AccessToken == "" {
 		log.Error().Msg("middleware::AuthMiddleware - Unauthorized [Header not set]")
-		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
-			"message": "Unauthorized",
-			"success": false,
-		})
+		return c.Status(fiber.StatusUnauthorized).JSON(unauthorizedResponse)
 	}
 
 	// remove the Bearer prefix
@@ -27,11 +28,8 @@ func AuthBearer(c *fiber.Ctx) error {
 	// Parse the JWT string and store the result in `claims`
 	claims, err := jwthandler.ParseTokenString(AccessToken)
 	if err != nil {
-		log.Error().Err(err).Msg("middleware::AuthMiddleware - Error while parsing token")
-		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
-			"message": "Unauthorized",
-			"success": false,
-		})
+		log.Error().Err(err).Any("payload", AccessToken).Msg("middleware::AuthMiddleware - Error while parsing token")
+		return c.Status(fiber.StatusUnauthorized).JSON(unauthorizedResponse)
 	}
 
 	c.Locals("user_id", claims.UserId)
