@@ -23,7 +23,15 @@ func AuthRole(authorizedRoles []string) func(*fiber.Ctx) error {
 			}
 		}
 
-		log.Warn().Str("role", role).Any("authorized_roles", authorizedRoles).Msg("middleware::AuthRole - Unauthorized")
+		payload := struct {
+			Role           string   `json:"role"`
+			AuthorizedRole []string `json:"authorized_roles"`
+		}{
+			Role:           role,
+			AuthorizedRole: authorizedRoles,
+		}
+
+		log.Warn().Any("payload", payload).Msg("middleware::AuthRole - Unauthorized")
 		return c.Status(fiber.StatusForbidden).JSON(forbiddenResponse)
 	}
 }
