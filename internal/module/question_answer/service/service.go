@@ -3,6 +3,7 @@ package service
 import (
 	"codebase-app/internal/module/question_answer/entity"
 	"codebase-app/internal/module/question_answer/ports"
+	"codebase-app/pkg/errmsg"
 	"context"
 )
 
@@ -25,6 +26,15 @@ func (s *qaService) GetQuestions(ctx context.Context, req *entity.GetQuestionsRe
 }
 
 func (s *qaService) CreateAnswer(ctx context.Context, req *entity.CreateAnswerRequest) (entity.CreateAnswerResponse, error) {
+	isQuestionExist, err := s.repo.IsQuestionExist(ctx, req.QuestionId)
+	if err != nil {
+		return entity.CreateAnswerResponse{}, err
+	}
+
+	if !isQuestionExist {
+		return entity.CreateAnswerResponse{}, errmsg.NewHttpErrors(404, errmsg.WithMessage("Question not found"))
+	}
+
 	return s.repo.CreateAnswer(ctx, req)
 }
 

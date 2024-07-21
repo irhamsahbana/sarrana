@@ -144,29 +144,13 @@ func (r *qaRepository) GetQuestions(ctx context.Context, req *entity.GetQuestion
 
 func (r *qaRepository) CreateAnswer(ctx context.Context, req *entity.CreateAnswerRequest) (entity.CreateAnswerResponse, error) {
 	var (
-		res        = entity.CreateAnswerResponse{}
-		queryExist = "SELECT EXISTS(SELECT 1 FROM question_answers WHERE id = $1 AND parent_id IS NULL)" // check if question_id exists a
-		query      strings.Builder
-		args       = make(map[string]any)
-		err        error
+		res   = entity.CreateAnswerResponse{}
+		query strings.Builder
+		args  = make(map[string]any)
+		err   error
 	)
 
-	// checking if question_id exists in table
-	questionExist := false
-	err = r.db.GetContext(ctx, &questionExist, queryExist, req.QuestionId)
-	if err != nil {
-		log.Error().Err(err).Msg("repo::CreateAnswer failed to check question_id")
-		return res, err
-	}
-
-	if !questionExist {
-		log.Warn().Msg("repo::CreateAnswer question_id not found")
-		return res, errmsg.NewHttpErrors(404, errmsg.WithErrors("question_id", "question_id not found or is not a question."))
-	}
-
-	// lock row for update
 	// start transaction
-
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
 		log.Error().Err(err).Msg("repo::CreateAnswer failed to start transaction")
@@ -187,7 +171,7 @@ func (r *qaRepository) CreateAnswer(ctx context.Context, req *entity.CreateAnswe
 	}()
 
 	query.WriteString("SELECT 1 FROM question_answers WHERE id = $1 FOR UPDATE")
-	err = tx.GetContext(ctx, &questionExist, query.String(), req.QuestionId)
+	_, err = tx.ExecContext(ctx, query.String(), req.QuestionId)
 	if err != nil {
 		log.Error().Err(err).Msg("repo::CreateAnswer failed to lock row")
 		return res, err
@@ -251,6 +235,19 @@ func (r *qaRepository) CreateAnswer(ctx context.Context, req *entity.CreateAnswe
 	return res, nil
 }
 
+func (r *qaRepository) IsQuestionExist(ctx context.Context, questionId string) (bool, error) {
+	query := "SELECT EXISTS(SELECT 1 FROM question_answers WHERE id = $1 AND parent_id IS NULL AND deleted_at IS NULL)"
+
+	var exist bool
+	err := r.db.GetContext(ctx, &exist, query, questionId)
+	if err != nil {
+		log.Error().Err(err).Msg("repo::IsQuestionExist failed to check question_id")
+		return exist, err
+	}
+
+	return exist, nil
+}
+
 func (r *qaRepository) GetQuestionAnswers(ctx context.Context, req *entity.GetQuestionAnswersRequest) (entity.GetQuestionAnswersResponse, error) {
 	type dao struct {
 		TotalData int `db:"total_data"`
@@ -281,7 +278,7 @@ func (r *qaRepository) GetQuestionAnswers(ctx context.Context, req *entity.GetQu
 		WHERE
 			qa.deleted_at IS NULL
 			AND qa.parent_id = ?
-		ORDER BY qa.id DESC
+		ORDER BY qa.id ASC
 		LIMIT ? OFFSET ?
 	`)
 	arg = append(arg, req.QuestionId, req.Paginate, (req.Page-1)*req.Paginate)
@@ -450,7 +447,7 @@ func (r *qaRepository) GetQuestionAnswersAdmin(ctx context.Context, req *entity.
 		WHERE
 			qa.deleted_at IS NULL
 			AND qa.parent_id IS NOT NULL
-		ORDER BY qa.id DESC
+		ORDER BY qa.id ASC
 	`)
 
 	query.WriteString(" LIMIT ? OFFSET ?")
