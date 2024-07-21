@@ -36,7 +36,7 @@ func (h *reportHandler) Register(router fiber.Router) {
 	reportAdmin := router.Group("/admin-management/reports", m.AuthBearer, m.AuthRole([]string{"superadmin", "admin"}))
 	reportAdmin.Get("/", h.getReportsAdmin)
 	reportAdmin.Get("/:report_id", h.getReportAdmin)
-	reportAdmin.Patch("/:report_id/take_actions", h.updateReportAdmin)
+	reportAdmin.Patch("/:report_id/take-actions", h.takeActionReportAdmin)
 }
 
 func (h *reportHandler) getReportReasons(c *fiber.Ctx) error {
@@ -83,13 +83,81 @@ func (h *reportHandler) createReport(c *fiber.Ctx) error {
 }
 
 func (h *reportHandler) getReportsAdmin(c *fiber.Ctx) error {
-	return nil
+	var (
+		req = entity.GetReportsRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::getReportsAdmin failed to parse request")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.SetDefaults()
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getReportsAdmin failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.GetReports(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
 }
 
 func (h *reportHandler) getReportAdmin(c *fiber.Ctx) error {
-	return nil
+	var (
+		req = entity.GetReportRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.ParamsParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::getReportAdmin failed to parse request")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getReportAdmin failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.GetReport(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
 }
 
-func (h *reportHandler) updateReportAdmin(c *fiber.Ctx) error {
-	return nil
+func (h *reportHandler) takeActionReportAdmin(c *fiber.Ctx) error {
+	var (
+		req = entity.TakeActionReportRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	req.Id = c.Params("report_id")
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::takeActionReportAdmin failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	err := h.service.TakeActionReport(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Action has been taken"))
 }
