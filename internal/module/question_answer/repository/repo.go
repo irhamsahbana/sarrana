@@ -6,6 +6,7 @@ import (
 	"codebase-app/internal/module/question_answer/ports"
 	"codebase-app/pkg/errmsg"
 	"context"
+	"database/sql"
 	"strings"
 
 	"github.com/jmoiron/sqlx"
@@ -144,7 +145,7 @@ func (r *qaRepository) GetQuestions(ctx context.Context, req *entity.GetQuestion
 func (r *qaRepository) CreateAnswer(ctx context.Context, req *entity.CreateAnswerRequest) (entity.CreateAnswerResponse, error) {
 	var (
 		res        = entity.CreateAnswerResponse{}
-		queryExist = "SELECT EXISTS(SELECT 1 FROM question_answers WHERE id = $1)"
+		queryExist = "SELECT EXISTS(SELECT 1 FROM question_answers WHERE id = $1 AND parent_id IS NULL)" // check if question_id exists a
 		query      strings.Builder
 		args       = make(map[string]any)
 		err        error
@@ -160,7 +161,7 @@ func (r *qaRepository) CreateAnswer(ctx context.Context, req *entity.CreateAnswe
 
 	if !questionExist {
 		log.Warn().Msg("repo::CreateAnswer question_id not found")
-		return res, errmsg.NewHttpErrors(404, errmsg.WithErrors("question_id", "question_id not found."))
+		return res, errmsg.NewHttpErrors(404, errmsg.WithErrors("question_id", "question_id not found or is not a question."))
 	}
 
 	// lock row for update
@@ -306,4 +307,194 @@ func (r *qaRepository) GetQuestionAnswers(ctx context.Context, req *entity.GetQu
 
 	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
 	return res, nil
+}
+
+func (r *qaRepository) GetQuestionsAdmin(ctx context.Context, req *entity.GetQuestionsAdminRequest) (entity.GetQuestionsAdminResponse, error) {
+	type dao struct {
+		TotalData int `db:"total_data"`
+		entity.GetQuestionsAdminItem
+	}
+	var (
+		res  = entity.GetQuestionsAdminResponse{}
+		data = make([]dao, 0)
+		arg  = make([]any, 0, 3)
+	)
+	res.Items = make([]entity.GetQuestionsAdminItem, 0)
+
+	query := strings.Builder{}
+
+	query.WriteString(`
+		SELECT
+			COUNT(*) OVER() AS total_data,
+			qa.id,
+			qa.user_id,
+			u.first_name,
+			u.last_name,
+			u.email,
+			qa.answer_counter,
+			qa.entity_type
+		FROM
+			question_answers qa
+		LEFT JOIN users u ON u.id = qa.user_id
+		WHERE
+			qa.deleted_at IS NULL
+			AND qa.parent_id IS NULL
+	`)
+
+	orderMap := map[string]string{
+		"oldest": " ORDER BY qa.id ASC",
+		"latest": " ORDER BY qa.id DESC",
+	}
+
+	if req.OrderBy != "" {
+		query.WriteString(orderMap[req.OrderBy])
+	}
+
+	query.WriteString(" LIMIT ? OFFSET ?")
+	arg = append(arg, req.Paginate, (req.Page-1)*req.Paginate)
+
+	err := r.db.SelectContext(ctx,
+		&data,
+		r.db.Rebind(query.String()),
+		arg...,
+	)
+
+	if err != nil {
+		log.Error().Err(err).Msg("repo::GetQuestionsAdmin failed to get questions")
+		return res, err
+	}
+
+	for _, d := range data {
+		d.GetQuestionsAdminItem.EntityTypeFormatted = strings.ReplaceAll(d.GetQuestionsAdminItem.EntityType, "_", " ")
+		res.Items = append(res.Items, d.GetQuestionsAdminItem)
+	}
+
+	if len(data) > 0 {
+		res.Meta.TotalData = data[0].TotalData
+	}
+
+	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
+	return res, nil
+}
+
+func (r *qaRepository) GetQuestionAdmin(ctx context.Context, req *entity.GetQuestionAdminRequest) (entity.GetQuestionAdminResponse, error) {
+	var (
+		res = entity.GetQuestionAdminResponse{}
+	)
+
+	query := `
+		SELECT
+			qa.id,
+			qa.entity_type,
+			qa.message,
+			qa.created_at,
+			u.id AS user_id,
+			u.first_name,
+			u.last_name,
+			u.email,
+			ud.profile_picture_url
+		FROM
+			question_answers qa
+		LEFT JOIN users u ON u.id = qa.user_id
+		LEFT JOIN user_details ud ON ud.user_id = u.id
+		WHERE
+			qa.id = $1
+			AND qa.deleted_at IS NULL
+			AND qa.parent_id IS NULL
+	`
+
+	err := r.db.GetContext(ctx, &res, query, req.QuestionId)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Msg("repo::GetQuestionAdmin question_id not found")
+			return res, errmsg.NewHttpErrors(404, errmsg.WithMessage("Question not found"))
+		}
+		log.Error().Err(err).Msg("repo::GetQuestionAdmin failed to get question")
+		return res, err
+	}
+
+	res.EntityTypeFormatted = strings.ReplaceAll(res.EntityType, "_", " ")
+
+	return res, nil
+}
+
+func (r *qaRepository) GetQuestionAnswersAdmin(ctx context.Context, req *entity.GetQuestionAnswersAdminRequest) (entity.GetQuestionAnswersAdminResponse, error) {
+	type dao struct {
+		TotalData int `db:"total_data"`
+		entity.GetQuestionAnswersAdminItem
+	}
+	var (
+		res   = entity.GetQuestionAnswersAdminResponse{}
+		data  = make([]dao, 0)
+		arg   = make([]any, 0, 3)
+		query = strings.Builder{}
+	)
+	res.Items = make([]entity.GetQuestionAnswersAdminItem, 0, 10)
+
+	query.WriteString(`
+		SELECT
+			COUNT(*) OVER() AS total_data,
+			qa.id,
+			qa.user_id,
+			u.first_name,
+			u.last_name,
+			u.email,
+			ud.profile_picture_url,
+			qa.message,
+			qa.created_at,
+			qa.entity_type
+		FROM
+			question_answers qa
+		LEFT JOIN users u ON u.id = qa.user_id
+		LEFT JOIN user_details ud ON ud.user_id = u.id
+		WHERE
+			qa.deleted_at IS NULL
+			AND qa.parent_id IS NOT NULL
+		ORDER BY qa.id DESC
+	`)
+
+	query.WriteString(" LIMIT ? OFFSET ?")
+	arg = append(arg, req.Paginate, (req.Page-1)*req.Paginate)
+
+	err := r.db.SelectContext(ctx,
+		&data,
+		r.db.Rebind(query.String()),
+		arg...,
+	)
+	if err != nil {
+		log.Error().Err(err).Msg("repo::GetQuestionAnswersAdmin failed to get question answers")
+		return res, err
+	}
+
+	for _, d := range data {
+		d.GetQuestionAnswersAdminItem.EntityTypeFormatted = strings.ReplaceAll(d.GetQuestionAnswersAdminItem.EntityType, "_", " ")
+		res.Items = append(res.Items, d.GetQuestionAnswersAdminItem)
+	}
+
+	if len(data) > 0 {
+		res.Meta.TotalData = data[0].TotalData
+	}
+
+	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
+	return res, nil
+}
+
+func (r *qaRepository) DeleteQuestionAnswer(ctx context.Context, req *entity.DeleteQuestionAnswerRequest) error {
+	query := `
+		UPDATE
+			question_answers
+		SET
+			deleted_at = NOW()
+		WHERE
+			id = $1
+			AND deleted_at IS NULL
+	`
+
+	_, err := r.db.ExecContext(ctx, query, req.Id)
+	if err != nil {
+		log.Error().Err(err).Msg("repo::DeleteQuestionAnswer failed to delete question/answer")
+		return err
+	}
+
+	return nil
 }

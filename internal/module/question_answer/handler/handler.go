@@ -31,10 +31,17 @@ func NewQAHandler() *qaHandler {
 func (h *qaHandler) Register(router fiber.Router) {
 	discussions := router.Group("/discussions")
 
-	discussions.Get("/questions", h.getQuestions)
-	discussions.Get("/questions/:question_id/answers", h.getQuestionAnswers)
-	discussions.Post("/questions/:entity_id", m.AuthBearer, h.createQuestion)
-	discussions.Post("/questions/:question_id/answers", m.AuthBearer, h.createAnswer)
+	discussions.Get("/", h.getQuestions)
+	discussions.Post("/", m.AuthBearer, h.createQuestion)
+	discussions.Get("/:question_id/answers", h.getQuestionAnswers)
+	discussions.Post("/:question_id/answers", m.AuthBearer, h.createAnswer)
+
+	adminDiscussions := router.Group("/admin-management/discussions", m.AuthBearer, m.AuthRole([]string{"superadmin", "admin"}))
+
+	adminDiscussions.Get("/", h.getQuestionsAdmin)
+	adminDiscussions.Get("/:question_id", h.getQuestionAdmin)
+	adminDiscussions.Get("/:question_id/answers", h.getQuestionAnswersAdmin)
+	adminDiscussions.Delete("/:qa_id", h.deleteQuestionAnswer)
 }
 
 func (h *qaHandler) getQuestions(c *fiber.Ctx) error {
@@ -45,14 +52,14 @@ func (h *qaHandler) getQuestions(c *fiber.Ctx) error {
 	)
 
 	if err := c.QueryParser(&req); err != nil {
-		log.Warn().Err(err).Msg("Failed to parse query")
+		log.Warn().Err(err).Msg("handler::getQuestions Failed to parse query")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	req.SetDefaults()
 
 	if err := v.Validate(&req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("Failed to validate request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getQuestions Failed to validate request")
 		code, errs := errmsg.Errors(err, &req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -74,7 +81,7 @@ func (h *qaHandler) getQuestionAnswers(c *fiber.Ctx) error {
 	)
 
 	if err := c.QueryParser(&req); err != nil {
-		log.Warn().Err(err).Msg("Failed to parse query")
+		log.Warn().Err(err).Msg("handler::getQuestionAnswers Failed to parse query")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
@@ -82,7 +89,7 @@ func (h *qaHandler) getQuestionAnswers(c *fiber.Ctx) error {
 	req.QuestionId = c.Params("question_id")
 
 	if err := v.Validate(&req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("Failed to validate request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getQuestionAnswers Failed to validate request")
 		code, errs := errmsg.Errors(err, &req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -106,15 +113,14 @@ func (h *qaHandler) createQuestion(c *fiber.Ctx) error {
 	)
 
 	if err := c.BodyParser(&req); err != nil {
-		log.Warn().Err(err).Msg("Failed to parse request body")
+		log.Warn().Err(err).Msg("handler::createQuestion Failed to parse request body")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	req.UserId = l.GetUserId()
-	req.EntityId = c.Params("entity_id")
 
 	if err := v.Validate(&req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("Failed to validate request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::createQuestion Failed to validate request")
 		code, errs := errmsg.Errors(err, &req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -138,7 +144,7 @@ func (h *qaHandler) createAnswer(c *fiber.Ctx) error {
 	)
 
 	if err := c.BodyParser(&req); err != nil {
-		log.Warn().Err(err).Msg("Failed to parse request body")
+		log.Warn().Err(err).Msg("handler::createAnswer Failed to parse request body")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
@@ -146,7 +152,7 @@ func (h *qaHandler) createAnswer(c *fiber.Ctx) error {
 	req.QuestionId = c.Params("question_id")
 
 	if err := v.Validate(&req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("Failed to validate request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::createAnswer Failed to validate request")
 		code, errs := errmsg.Errors(err, &req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -158,4 +164,113 @@ func (h *qaHandler) createAnswer(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(result, ""))
+}
+
+func (h *qaHandler) getQuestionsAdmin(c *fiber.Ctx) error {
+	var (
+		req = entity.GetQuestionsAdminRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::getQuestionsAdmin Failed to parse query")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.SetDefaults()
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getQuestionsAdmin Failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.GetQuestionsAdmin(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+
+}
+
+func (h *qaHandler) getQuestionAdmin(c *fiber.Ctx) error {
+	var (
+		req = entity.GetQuestionAdminRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	req.QuestionId = c.Params("question_id")
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getQuestionAdmin Failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.GetQuestionAdmin(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *qaHandler) getQuestionAnswersAdmin(c *fiber.Ctx) error {
+	var (
+		req = entity.GetQuestionAnswersAdminRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(&req); err != nil {
+		log.Warn().Err(err).Msg("handler::getQuestionAnswersAdmin Failed to parse query")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.SetDefaults()
+	req.QuestionId = c.Params("question_id")
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getQuestionAnswersAdmin Failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.GetQuestionAnswersAdmin(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *qaHandler) deleteQuestionAnswer(c *fiber.Ctx) error {
+	var (
+		req = entity.DeleteQuestionAnswerRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	req.Id = c.Params("qa_id")
+
+	if err := v.Validate(&req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::deleteQuestionAnswer Failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	err := h.service.DeleteQuestionAnswer(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Question/Answer deleted successfully"))
+
 }

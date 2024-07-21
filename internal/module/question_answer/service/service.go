@@ -31,3 +31,19 @@ func (s *qaService) CreateAnswer(ctx context.Context, req *entity.CreateAnswerRe
 func (r *qaService) GetQuestionAnswers(ctx context.Context, req *entity.GetQuestionAnswersRequest) (entity.GetQuestionAnswersResponse, error) {
 	return r.repo.GetQuestionAnswers(ctx, req)
 }
+
+func (r *qaService) GetQuestionsAdmin(ctx context.Context, req *entity.GetQuestionsAdminRequest) (entity.GetQuestionsAdminResponse, error) {
+	return r.repo.GetQuestionsAdmin(ctx, req)
+}
+
+func (r *qaService) GetQuestionAdmin(ctx context.Context, req *entity.GetQuestionAdminRequest) (entity.GetQuestionAdminResponse, error) {
+	return r.repo.GetQuestionAdmin(ctx, req)
+}
+
+func (r *qaService) GetQuestionAnswersAdmin(ctx context.Context, req *entity.GetQuestionAnswersAdminRequest) (entity.GetQuestionAnswersAdminResponse, error) {
+	return r.repo.GetQuestionAnswersAdmin(ctx, req)
+}
+
+func (r *qaService) DeleteQuestionAnswer(ctx context.Context, req *entity.DeleteQuestionAnswerRequest) error {
+	return r.repo.DeleteQuestionAnswer(ctx, req)
+}

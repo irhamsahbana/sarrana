@@ -2,7 +2,7 @@ package entity
 
 type CreateQuestionRequest struct {
 	UserId     string `validate:"required"`
-	EntityId   string `params:"entity_id" validate:"required,ulid"`
+	EntityId   string `json:"entity_id" validate:"required,ulid"`
 	Message    string `json:"message" validate:"required"`
 	EntityType string `json:"entity_type" validate:"required,oneof=crowners"`
 }
@@ -17,7 +17,7 @@ type CreateQuestionResponse struct {
 
 type CreateAnswerRequest struct {
 	UserId     string
-	QuestionId string `params:"question_id" validate:"required,ulid"`
+	QuestionId string `params:"entity_id" validate:"required,ulid"`
 	Message    string `json:"message" validate:"required"`
 }
 

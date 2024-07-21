@@ -116,24 +116,10 @@ func (h *TelegramHook) startConsume(messageQueue <-chan []byte) {
 }
 
 func (h *TelegramHook) SendMessages(pr *io.PipeReader, messageQueue chan<- []byte) {
-	type msg struct {
-		Time    string `json:"time"`
-		Level   string `json:"level"`
-		Caller  string `json:"caller"`
-		Msg     string `json:"message"`
-		Method  string `json:"method,omitempty"`
-		Path    string `json:"path,omitempty"`
-		Query   string `json:"query,omitempty"`
-		UA      string `json:"ua,omitempty"`
-		IP      string `json:"ip,omitempty"`
-		Error   string `json:"error,omitempty"`
-		Payload any    `json:"payload,omitempty"`
-	}
-
 	dec := json.NewDecoder(pr)
 
 	for {
-		var message msg
+		var message = make(map[string]any)
 		err := dec.Decode(&message)
 		if err == io.EOF {
 			return

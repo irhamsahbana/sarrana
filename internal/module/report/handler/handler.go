@@ -31,7 +31,12 @@ func (h *reportHandler) Register(router fiber.Router) {
 	report := router.Group("/reports")
 
 	report.Get("/reasons", h.getReportReasons)
-	report.Post("/entities/:entity_id", m.AuthBearer, h.createReport)
+	report.Post("/entities", m.AuthBearer, h.createReport)
+
+	reportAdmin := router.Group("/admin-management/reports", m.AuthBearer, m.AuthRole([]string{"superadmin", "admin"}))
+	reportAdmin.Get("/", h.getReportsAdmin)
+	reportAdmin.Get("/:report_id", h.getReportAdmin)
+	reportAdmin.Patch("/:report_id/take_actions", h.updateReportAdmin)
 }
 
 func (h *reportHandler) getReportReasons(c *fiber.Ctx) error {
@@ -61,7 +66,6 @@ func (h *reportHandler) createReport(c *fiber.Ctx) error {
 	}
 
 	req.UserId = l.GetUserId()
-	req.EntityId = c.Params("entity_id")
 
 	if err := v.Validate(&req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::createReport failed to validate request")
@@ -76,4 +80,16 @@ func (h *reportHandler) createReport(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(nil, ""))
+}
+
+func (h *reportHandler) getReportsAdmin(c *fiber.Ctx) error {
+	return nil
+}
+
+func (h *reportHandler) getReportAdmin(c *fiber.Ctx) error {
+	return nil
+}
+
+func (h *reportHandler) updateReportAdmin(c *fiber.Ctx) error {
+	return nil
 }
