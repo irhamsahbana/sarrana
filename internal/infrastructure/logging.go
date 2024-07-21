@@ -141,7 +141,9 @@ func (h *TelegramHook) SendMessages(pr *io.PipeReader, messageQueue chan<- []byt
 			continue
 		}
 
-		messageQueue <- msgBytes
+		go func() { // send message to channel in goroutine, so it won't block the main thread if the channel is full
+			messageQueue <- msgBytes
+		}()
 	}
 }
 
