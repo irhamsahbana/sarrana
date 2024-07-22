@@ -34,14 +34,17 @@ type GetReportsResponse struct {
 }
 
 type GetReportsResponseItem struct {
-	Id                  string `json:"id" db:"id"`
-	UserId              string `json:"user_id" db:"user_id"`
-	Fname               string `json:"first_name" db:"first_name"`
-	Lname               string `json:"last_name" db:"last_name"`
-	Email               string `json:"email" db:"email"`
-	EntityType          string `json:"entity_type" db:"entity_type"`
-	EntityTypeFormatted string `json:"entity_type_formatted"`
-	IsActionTaken       bool   `json:"is_action_taken" db:"is_action_taken"`
+	Id                  string    `json:"id" db:"id"`
+	UserId              string    `json:"user_id" db:"user_id"`
+	Fname               string    `json:"first_name" db:"first_name"`
+	Lname               string    `json:"last_name" db:"last_name"`
+	Email               string    `json:"email" db:"email"`
+	EntityType          string    `json:"entity_type" db:"entity_type"`
+	EntityTypeFormatted string    `json:"entity_type_formatted"`
+	IsActionTaken       bool      `json:"is_action_taken" db:"is_action_taken"`
+	Message             string    `json:"message" db:"message"`
+	CreatedAt           time.Time `json:"created_at" db:"created_at"`
+	UpdatedAt           time.Time `json:"updated_at" db:"updated_at"`
 }
 
 type GetReportRequest struct {

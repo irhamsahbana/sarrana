@@ -28,14 +28,17 @@ type GetQuestionsAdminResponse struct {
 }
 
 type GetQuestionsAdminItem struct {
-	Id                  string `json:"id" db:"id"`
-	UserId              string `json:"user_id" db:"user_id"`
-	FName               string `json:"first_name" db:"first_name"`
-	LName               string `json:"last_name" db:"last_name"`
-	Email               string `json:"email" db:"email"`
-	AnswerCounter       int    `json:"answer_counter" db:"answer_counter"`
-	EntityType          string `json:"entity_type" db:"entity_type"`
-	EntityTypeFormatted string `json:"entity_type_formatted"`
+	Id                  string    `json:"id" db:"id"`
+	UserId              string    `json:"user_id" db:"user_id"`
+	FName               string    `json:"first_name" db:"first_name"`
+	LName               string    `json:"last_name" db:"last_name"`
+	Email               string    `json:"email" db:"email"`
+	AnswerCounter       int       `json:"answer_counter" db:"answer_counter"`
+	EntityType          string    `json:"entity_type" db:"entity_type"`
+	EntityTypeFormatted string    `json:"entity_type_formatted"`
+	Message             string    `json:"message" db:"message"`
+	CreatedAt           time.Time `json:"created_at" db:"created_at"`
+	UpdatedAt           time.Time `json:"updated_at" db:"updated_at"`
 }
 
 type GetQuestionAdminRequest struct {

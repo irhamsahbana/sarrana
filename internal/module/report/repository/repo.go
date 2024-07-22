@@ -105,7 +105,10 @@ func (r *reportRepository) GetReports(ctx context.Context, req *entity.GetReport
 			u.last_name,
 			u.email,
 			r.entity_type,
-			r.is_action_taken
+			r.is_action_taken,
+			r.message,
+			r.created_at,
+			r.updated_at
 		FROM reports r
 		LEFT JOIN users u ON r.user_id = u.id
 		WHERE

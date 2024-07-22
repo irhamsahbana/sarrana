@@ -329,7 +329,10 @@ func (r *qaRepository) GetQuestionsAdmin(ctx context.Context, req *entity.GetQue
 			u.last_name,
 			u.email,
 			qa.answer_counter,
-			qa.entity_type
+			qa.entity_type,
+			qa.message,
+			qa.created_at,
+			qa.updated_at
 		FROM
 			question_answers qa
 		LEFT JOIN users u ON u.id = qa.user_id
