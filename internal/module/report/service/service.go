@@ -22,7 +22,6 @@ func (s *reportService) GetReportReasons(ctx context.Context) ([]entity.ReportRe
 		return nil, err
 	}
 
-	// add other logic here
 	other := entity.ReportReason{
 		Id:    "-",
 		Label: "Other",

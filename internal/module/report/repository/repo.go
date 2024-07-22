@@ -40,7 +40,7 @@ func (r *reportRepository) GetReportReasons(ctx context.Context) ([]entity.Repor
 }
 
 func (r *reportRepository) CreateReport(ctx context.Context, req *entity.CreateReportRequest) error {
-	isExist, err := r.CheckEntityExist(ctx, req.EntityId, req.EntityType)
+	isExist, err := r.IsEntityExist(ctx, req.EntityId, req.EntityType)
 	if err != nil {
 		return err
 	}
@@ -59,14 +59,14 @@ func (r *reportRepository) CreateReport(ctx context.Context, req *entity.CreateR
 		req.Message,
 	)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::CreateReport - failed to create report")
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateReport - failed to create report")
 		return err
 	}
 
 	return nil
 }
 
-func (r *reportRepository) CheckEntityExist(ctx context.Context, entityId, table string) (bool, error) {
+func (r *reportRepository) IsEntityExist(ctx context.Context, entityId, table string) (bool, error) {
 	var (
 		isExist = false
 		query   = `SELECT EXISTS(SELECT 1 FROM ` + table + ` WHERE id = $1)`
@@ -74,9 +74,10 @@ func (r *reportRepository) CheckEntityExist(ctx context.Context, entityId, table
 
 	if err := r.db.GetContext(ctx, &isExist, query, entityId); err != nil {
 		if err == sql.ErrNoRows {
+			log.Warn().Err(err).Str("entity_id", entityId).Str("table", table).Msg("repo::CheckEntityExist - entity not found")
 			return false, nil
 		}
-		log.Error().Err(err).Msg("repo::CheckEntityExist - failed to check entity exist")
+		log.Error().Err(err).Str("entity_id", entityId).Str("table", table).Msg("repo::CheckEntityExist - failed to check entity exist")
 		return false, err
 	}
 
@@ -141,7 +142,7 @@ func (r *reportRepository) GetReports(ctx context.Context, req *entity.GetReport
 
 	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query.String()), arg...)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::GetReports - failed to get reports")
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetReports - failed to get reports")
 		return res, err
 	}
 
@@ -185,10 +186,10 @@ func (r *reportRepository) GetReport(ctx context.Context, req *entity.GetReportR
 
 	if err := r.db.GetContext(ctx, &res, query, req.Id); err != nil {
 		if err == sql.ErrNoRows {
-			log.Warn().Err(err).Msg("repo::GetReport - report not found")
+			log.Warn().Err(err).Any("payload", req).Msg("repo::GetReport - report not found")
 			return res, errmsg.NewHttpErrors(404, errmsg.WithMessage("Report not found"))
 		}
-		log.Error().Err(err).Msg("repo::GetReport - failed to get report")
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetReport - failed to get report")
 		return res, err
 	}
 
@@ -209,7 +210,7 @@ func (r *reportRepository) TakeActionReport(ctx context.Context, req *entity.Tak
 
 	_, err := r.db.ExecContext(ctx, query, req.Id)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::TakeActionReport - failed to take action report")
+		log.Error().Err(err).Any("payload", req).Msg("repo::TakeActionReport - failed to take action report")
 		return err
 	}
 
