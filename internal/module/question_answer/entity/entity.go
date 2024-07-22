@@ -1,5 +1,7 @@
 package entity
 
+import "time"
+
 type CreateQuestionRequest struct {
 	UserId     string `validate:"required"`
 	EntityId   string `json:"entity_id" validate:"required,ulid"`
@@ -56,13 +58,15 @@ type GetQuestionsResponse struct {
 }
 
 type GetQuestionsItem struct {
-	Id            string  `json:"id" db:"id"`
-	UserId        string  `json:"user_id" db:"user_id"`
-	FName         string  `json:"first_name" db:"first_name"`
-	LName         string  `json:"last_name" db:"last_name"`
-	ProfilePic    *string `json:"profile_picture_url" db:"profile_picture_url"`
-	Message       string  `json:"message" db:"message"`
-	AnswerCounter int     `json:"answer_counter" db:"answer_counter"`
+	Id            string    `json:"id" db:"id"`
+	UserId        string    `json:"user_id" db:"user_id"`
+	FName         string    `json:"first_name" db:"first_name"`
+	LName         string    `json:"last_name" db:"last_name"`
+	ProfilePic    *string   `json:"profile_picture_url" db:"profile_picture_url"`
+	Message       string    `json:"message" db:"message"`
+	AnswerCounter int       `json:"answer_counter" db:"answer_counter"`
+	CreatedAt     time.Time `json:"created_at" db:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at" db:"updated_at"`
 }
 
 type GetQuestionAnswersRequest struct {
@@ -88,12 +92,14 @@ type GetQuestionAnswersResponse struct {
 }
 
 type GetQuestionAnswersItem struct {
-	Id          string  `json:"id" db:"id"`
-	UserId      string  `json:"user_id" db:"user_id"`
-	FName       string  `json:"first_name" db:"first_name"`
-	LName       string  `json:"last_name" db:"last_name"`
-	ProfilePice *string `json:"profile_picture_url" db:"profile_picture_url"`
-	Message     string  `json:"message" db:"message"`
+	Id          string    `json:"id" db:"id"`
+	UserId      string    `json:"user_id" db:"user_id"`
+	FName       string    `json:"first_name" db:"first_name"`
+	LName       string    `json:"last_name" db:"last_name"`
+	ProfilePice *string   `json:"profile_picture_url" db:"profile_picture_url"`
+	Message     string    `json:"message" db:"message"`
+	CreatedAt   time.Time `json:"created_at" db:"created_at"`
+	UpdatedAt   time.Time `json:"updated_at" db:"updated_at"`
 }
 
 type Meta struct {

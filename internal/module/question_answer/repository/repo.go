@@ -75,7 +75,7 @@ func (r *qaRepository) GetQuestions(ctx context.Context, req *entity.GetQuestion
 	var (
 		res   = entity.GetQuestionsResponse{}
 		query = strings.Builder{}
-		data  = make([]dao, 0)
+		data  = make([]dao, 0, req.Paginate)
 		arg   = make([]any, 0, 4)
 	)
 	res.Items = make([]entity.GetQuestionsItem, 0)
@@ -89,7 +89,9 @@ func (r *qaRepository) GetQuestions(ctx context.Context, req *entity.GetQuestion
 			u.last_name,
 			ud.profile_picture_url,
 			qa.message,
-			qa.answer_counter
+			qa.answer_counter,
+			qa.created_at,
+			qa.updated_at
 		FROM
 			question_answers qa
 		LEFT JOIN users u ON u.id = qa.user_id
@@ -257,7 +259,7 @@ func (r *qaRepository) GetQuestionAnswers(ctx context.Context, req *entity.GetQu
 	var (
 		res   = entity.GetQuestionAnswersResponse{}
 		query = strings.Builder{}
-		data  = make([]dao, 0)
+		data  = make([]dao, 0, req.Paginate)
 		arg   = make([]any, 0, 3)
 	)
 	res.Items = make([]entity.GetQuestionAnswersItem, 0)
@@ -270,7 +272,9 @@ func (r *qaRepository) GetQuestionAnswers(ctx context.Context, req *entity.GetQu
 			u.first_name,
 			u.last_name,
 			ud.profile_picture_url,
-			qa.message
+			qa.message,
+			qa.created_at,
+			qa.updated_at
 		FROM
 			question_answers qa
 		LEFT JOIN users u ON u.id = qa.user_id
@@ -313,7 +317,7 @@ func (r *qaRepository) GetQuestionsAdmin(ctx context.Context, req *entity.GetQue
 	}
 	var (
 		res  = entity.GetQuestionsAdminResponse{}
-		data = make([]dao, 0)
+		data = make([]dao, 0, req.Paginate)
 		arg  = make([]any, 0, 3)
 	)
 	res.Items = make([]entity.GetQuestionsAdminItem, 0)
@@ -425,7 +429,7 @@ func (r *qaRepository) GetQuestionAnswersAdmin(ctx context.Context, req *entity.
 	}
 	var (
 		res   = entity.GetQuestionAnswersAdminResponse{}
-		data  = make([]dao, 0)
+		data  = make([]dao, 0, req.Paginate)
 		arg   = make([]any, 0, 3)
 		query = strings.Builder{}
 	)

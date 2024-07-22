@@ -85,13 +85,14 @@ type GetQuestionAnswersAdminItem struct {
 	EntityType          string `json:"entity_type" db:"entity_type"`
 	EntityTypeFormatted string `json:"entity_type_formatted"`
 	Message             string `json:"message" db:"message"`
-	CreatedAt           string `json:"created_at" db:"created_at"`
 
 	UserId     string  `json:"user_id" db:"user_id"`
 	FName      string  `json:"first_name" db:"first_name"`
 	LName      string  `json:"last_name" db:"last_name"`
 	Email      string  `json:"email" db:"email"`
 	ProfilePic *string `json:"profile_picture_url" db:"profile_picture_url"`
+
+	CreatedAt string `json:"created_at" db:"created_at"`
 }
 
 type DeleteQuestionAnswerRequest struct {
