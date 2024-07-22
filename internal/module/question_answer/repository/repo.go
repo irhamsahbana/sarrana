@@ -42,12 +42,12 @@ func (r *qaRepository) CreateQuestion(ctx context.Context, req *entity.CreateQue
 
 	err := r.db.GetContext(ctx, &entityExist, queryExist, req.EntityId)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::qaRepository-CreateQuestion failed to check entity_id")
+		log.Error().Err(err).Any("payload", req).Msg("repo::qaRepository-CreateQuestion failed to check entity_id")
 		return res, err
 	}
 
 	if !entityExist {
-		log.Warn().Msg("repo::qaRepository-CreateQuestion entity_id not found")
+		log.Warn().Any("payload", req).Msg("repo::qaRepository-CreateQuestion entity_id not found")
 		return res, errmsg.NewHttpErrors(404, errmsg.WithErrors("entity_id", "entity_id not found."))
 	}
 
@@ -58,7 +58,7 @@ func (r *qaRepository) CreateQuestion(ctx context.Context, req *entity.CreateQue
 
 	_, err = r.db.NamedExecContext(ctx, query, res)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::qaRepository-CreateQuestion failed to insert question")
+		log.Error().Err(err).Any("payload", req).Msg("repo::qaRepository-CreateQuestion failed to insert question")
 		return res, err
 	}
 
@@ -128,7 +128,7 @@ func (r *qaRepository) GetQuestions(ctx context.Context, req *entity.GetQuestion
 		arg...,
 	)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::GetQuestions failed to get questions")
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetQuestions failed to get questions")
 		return res, err
 	}
 
@@ -155,27 +155,27 @@ func (r *qaRepository) CreateAnswer(ctx context.Context, req *entity.CreateAnswe
 	// start transaction
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::CreateAnswer failed to start transaction")
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateAnswer failed to start transaction")
 		return res, err
 	}
 	defer func() {
 		if err != nil {
 			err := tx.Rollback()
 			if err != nil {
-				log.Error().Err(err).Msg("repo::CreateAnswer failed to rollback transaction")
+				log.Error().Err(err).Any("payload", req).Msg("repo::CreateAnswer failed to rollback transaction")
 			}
 			return
 		}
 		err := tx.Commit()
 		if err != nil {
-			log.Error().Err(err).Msg("repo::CreateAnswer failed to commit transaction")
+			log.Error().Err(err).Any("payload", req).Msg("repo::CreateAnswer failed to commit transaction")
 		}
 	}()
 
 	query.WriteString("SELECT 1 FROM question_answers WHERE id = $1 FOR UPDATE")
 	_, err = tx.ExecContext(ctx, query.String(), req.QuestionId)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::CreateAnswer failed to lock row")
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateAnswer failed to lock row")
 		return res, err
 	}
 
@@ -210,7 +210,7 @@ func (r *qaRepository) CreateAnswer(ctx context.Context, req *entity.CreateAnswe
 
 	_, err = tx.NamedExecContext(ctx, query.String(), args)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::CreateAnswer failed to insert answer")
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateAnswer failed to insert answer")
 		return res, err
 	}
 
@@ -225,7 +225,7 @@ func (r *qaRepository) CreateAnswer(ctx context.Context, req *entity.CreateAnswe
 	`)
 	_, err = tx.ExecContext(ctx, query.String(), req.QuestionId)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::CreateAnswer failed to update answer_counter")
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateAnswer failed to update answer_counter")
 		return res, err
 	}
 
@@ -243,7 +243,7 @@ func (r *qaRepository) IsQuestionExist(ctx context.Context, questionId string) (
 	var exist bool
 	err := r.db.GetContext(ctx, &exist, query, questionId)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::IsQuestionExist failed to check question_id")
+		log.Error().Err(err).Any("question_id", questionId).Msg("repo::IsQuestionExist failed to check question_id")
 		return exist, err
 	}
 
@@ -294,7 +294,7 @@ func (r *qaRepository) GetQuestionAnswers(ctx context.Context, req *entity.GetQu
 	)
 
 	if err != nil {
-		log.Error().Err(err).Msg("repo::GetQuestionAnswers failed to get question answers")
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetQuestionAnswers failed to get question answers")
 		return res, err
 	}
 
@@ -364,7 +364,7 @@ func (r *qaRepository) GetQuestionsAdmin(ctx context.Context, req *entity.GetQue
 	)
 
 	if err != nil {
-		log.Error().Err(err).Msg("repo::GetQuestionsAdmin failed to get questions")
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetQuestionsAdmin failed to get questions")
 		return res, err
 	}
 
@@ -410,10 +410,10 @@ func (r *qaRepository) GetQuestionAdmin(ctx context.Context, req *entity.GetQues
 	err := r.db.GetContext(ctx, &res, query, req.QuestionId)
 	if err != nil {
 		if err == sql.ErrNoRows {
-			log.Warn().Msg("repo::GetQuestionAdmin question_id not found")
+			log.Warn().Any("payload", req).Msg("repo::GetQuestionAdmin question_id not found")
 			return res, errmsg.NewHttpErrors(404, errmsg.WithMessage("Question not found"))
 		}
-		log.Error().Err(err).Msg("repo::GetQuestionAdmin failed to get question")
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetQuestionAdmin failed to get question")
 		return res, err
 	}
 
@@ -466,7 +466,7 @@ func (r *qaRepository) GetQuestionAnswersAdmin(ctx context.Context, req *entity.
 		arg...,
 	)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::GetQuestionAnswersAdmin failed to get question answers")
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetQuestionAnswersAdmin failed to get question answers")
 		return res, err
 	}
 
@@ -496,7 +496,7 @@ func (r *qaRepository) DeleteQuestionAnswer(ctx context.Context, req *entity.Del
 
 	_, err := r.db.ExecContext(ctx, query, req.Id)
 	if err != nil {
-		log.Error().Err(err).Msg("repo::DeleteQuestionAnswer failed to delete question/answer")
+		log.Error().Err(err).Any("payload", req).Msg("repo::DeleteQuestionAnswer failed to delete question/answer")
 		return err
 	}
 
