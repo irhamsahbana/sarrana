@@ -98,6 +98,7 @@ func (r *qaRepository) GetQuestions(ctx context.Context, req *entity.GetQuestion
 		LEFT JOIN user_details ud ON ud.user_id = u.id
 		WHERE
 			qa.deleted_at IS NULL
+			AND qa.parent_id IS NULL
 	`)
 
 	if req.EntityId != "" {
