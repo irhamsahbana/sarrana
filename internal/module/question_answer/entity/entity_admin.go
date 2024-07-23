@@ -92,7 +92,7 @@ type GetQuestionAnswersAdminItem struct {
 	Email      string  `json:"email" db:"email"`
 	ProfilePic *string `json:"profile_picture_url" db:"profile_picture_url"`
 
-	CreatedAt string `json:"created_at" db:"created_at"`
+	CreatedAt time.Time `json:"created_at" db:"created_at"`
 }
 
 type DeleteQuestionAnswerRequest struct {

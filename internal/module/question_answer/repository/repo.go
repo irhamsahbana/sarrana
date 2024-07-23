@@ -434,7 +434,7 @@ func (r *qaRepository) GetQuestionAnswersAdmin(ctx context.Context, req *entity.
 		arg   = make([]any, 0, 3)
 		query = strings.Builder{}
 	)
-	res.Items = make([]entity.GetQuestionAnswersAdminItem, 0, 10)
+	res.Items = make([]entity.GetQuestionAnswersAdminItem, 0, req.Paginate)
 
 	query.WriteString(`
 		SELECT
@@ -454,12 +454,11 @@ func (r *qaRepository) GetQuestionAnswersAdmin(ctx context.Context, req *entity.
 		LEFT JOIN user_details ud ON ud.user_id = u.id
 		WHERE
 			qa.deleted_at IS NULL
-			AND qa.parent_id IS NOT NULL
+			AND qa.parent_id = ?
 		ORDER BY qa.id ASC
+		LIMIT ? OFFSET ?
 	`)
-
-	query.WriteString(" LIMIT ? OFFSET ?")
-	arg = append(arg, req.Paginate, (req.Page-1)*req.Paginate)
+	arg = append(arg, req.QuestionId, req.Paginate, (req.Page-1)*req.Paginate)
 
 	err := r.db.SelectContext(ctx,
 		&data,
@@ -485,6 +484,30 @@ func (r *qaRepository) GetQuestionAnswersAdmin(ctx context.Context, req *entity.
 }
 
 func (r *qaRepository) DeleteQuestionAnswer(ctx context.Context, req *entity.DeleteQuestionAnswerRequest) error {
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::DeleteQuestionAnswer failed to start transaction")
+		return err
+	}
+	defer func() {
+		if err != nil {
+			err := tx.Rollback()
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repo::DeleteQuestionAnswer failed to rollback transaction")
+			}
+			return
+		}
+		err := tx.Commit()
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repo::DeleteQuestionAnswer failed to commit transaction")
+		}
+	}()
+	type qna struct {
+		Id       string  `db:"id"`
+		ParentId *string `db:"parent_id"`
+		ACounter int     `db:"answer_counter"`
+	}
+
 	query := `
 		UPDATE
 			question_answers
@@ -493,12 +516,39 @@ func (r *qaRepository) DeleteQuestionAnswer(ctx context.Context, req *entity.Del
 		WHERE
 			id = $1
 			AND deleted_at IS NULL
+		RETURNING
+			id, parent_id, answer_counter
 	`
 
-	_, err := r.db.ExecContext(ctx, query, req.Id)
+	var qnaData qna
+	err = tx.GetContext(ctx, &qnaData, query, req.Id)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::DeleteQuestionAnswer failed to delete question/answer")
+		log.Error().Err(err).Any("payload", req).Msg("repo::DeleteQuestionAnswer failed to delete question_answer")
 		return err
+	}
+
+	if qnaData.ParentId != nil {
+		queryLock := "SELECT 1 FROM question_answers WHERE id = $1 FOR UPDATE"
+		_, err = tx.ExecContext(ctx, queryLock, *qnaData.ParentId)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repo::DeleteQuestionAnswer failed to lock row")
+			return err
+		}
+
+		queryUpdate := `
+			UPDATE
+				question_answers
+			SET
+				answer_counter = answer_counter - 1
+			WHERE
+				id = $1
+		`
+
+		_, err = tx.ExecContext(ctx, queryUpdate, *qnaData.ParentId)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repo::DeleteQuestionAnswer failed to update answer_counter")
+			return err
+		}
 	}
 
 	return nil
