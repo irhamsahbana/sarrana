@@ -2,6 +2,7 @@ package adapter
 
 import (
 	"fmt"
+	"net/http"
 	"strings"
 
 	// import "codebase-app/internal/pkg/validator"
@@ -26,6 +27,7 @@ type Validator interface {
 type Adapter struct {
 	// Driving Adapters
 	RestServer           *fiber.App
+	WsServer             *http.Server
 	EmailConsumerNats    jetstream.Consumer
 	EmailConsumerCtxNats jetstream.ConsumeContext
 
@@ -53,6 +55,13 @@ func (a *Adapter) Unsync() error {
 			errs = append(errs, err.Error())
 		}
 		log.Info().Msg("Rest server disconnected")
+	}
+
+	if a.WsServer != nil {
+		if err := a.WsServer.Close(); err != nil {
+			errs = append(errs, err.Error())
+		}
+		log.Info().Msg("Ws server disconnected")
 	}
 
 	if a.CrownersPostgres != nil {

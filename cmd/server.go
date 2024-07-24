@@ -37,10 +37,10 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 		log.Fatal().Err(err).Msg("Error while parsing flags")
 	}
 
-	if flagAppPort != nil && *flagAppPort != "" {
-		SERVER_PORT = *flagAppPort
-	} else {
+	if envs.App.Port != "" {
 		SERVER_PORT = envs.App.Port
+	} else {
+		SERVER_PORT = *flagAppPort
 	}
 
 	app := fiber.New()

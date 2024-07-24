@@ -30,8 +30,8 @@ func main() {
 		cmd.RunConsumer(consumerCmd, os.Args[2:])
 	case "server":
 		cmd.RunServer(serverCmd, os.Args[2:])
-	case "ulid":
-		cmd.RunULIDGenerator(ulidCmd, os.Args[2:])
+	case "ws":
+		cmd.RunWebsocket(ulidCmd, os.Args[2:])
 	default:
 		log.Info().Msg("Invalid command provided, defaulting to 'server' with provided flags")
 		if os.Args[1][0] == '-' { // check if the first argument is a flag
