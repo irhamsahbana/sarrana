@@ -47,6 +47,7 @@ type GetQuestionAdminRequest struct {
 
 type GetQuestionAdminResponse struct {
 	Id                  string    `json:"id" db:"id"`
+	EntityId            string    `json:"entity_id" db:"entity_id"`
 	EntityType          string    `json:"entity_type" db:"entity_type"`
 	EntityTypeFormatted string    `json:"entity_type_formatted"`
 	Message             string    `json:"message" db:"message"`
@@ -57,6 +58,10 @@ type GetQuestionAdminResponse struct {
 	LName      string  `json:"last_name" db:"last_name"`
 	Email      string  `json:"email" db:"email"`
 	ProfilePic *string `json:"profile_picture_url" db:"profile_picture_url"`
+
+	ListingType          *string `json:"listing_type" db:"listing_type"`
+	ListingTypeFormatted *string `json:"listing_type_formatted" db:"listing_type_formatted"`
+	Title                *string `json:"title" db:"title"`
 }
 
 type GetQuestionAnswersAdminRequest struct {

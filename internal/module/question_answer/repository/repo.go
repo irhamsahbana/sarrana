@@ -384,12 +384,14 @@ func (r *qaRepository) GetQuestionsAdmin(ctx context.Context, req *entity.GetQue
 
 func (r *qaRepository) GetQuestionAdmin(ctx context.Context, req *entity.GetQuestionAdminRequest) (entity.GetQuestionAdminResponse, error) {
 	var (
-		res = entity.GetQuestionAdminResponse{}
+		res   = entity.GetQuestionAdminResponse{}
+		query = strings.Builder{}
 	)
 
-	query := `
+	query.WriteString(`
 		SELECT
 			qa.id,
+			qa.entity_id,
 			qa.entity_type,
 			qa.message,
 			qa.created_at,
@@ -406,9 +408,9 @@ func (r *qaRepository) GetQuestionAdmin(ctx context.Context, req *entity.GetQues
 			qa.id = $1
 			AND qa.deleted_at IS NULL
 			AND qa.parent_id IS NULL
-	`
+	`)
 
-	err := r.db.GetContext(ctx, &res, query, req.QuestionId)
+	err := r.db.GetContext(ctx, &res, query.String(), req.QuestionId)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			log.Warn().Any("payload", req).Msg("repo::GetQuestionAdmin question_id not found")
@@ -419,6 +421,39 @@ func (r *qaRepository) GetQuestionAdmin(ctx context.Context, req *entity.GetQues
 	}
 
 	res.EntityTypeFormatted = strings.ReplaceAll(res.EntityType, "_", " ")
+
+	if res.EntityType == "crowners" {
+		query.Reset()
+		query.WriteString(`
+			SELECT
+				CASE
+					WHEN listing_type = 1 THEN 'events'
+					WHEN listing_type = 2 THEN 'communities'
+					WHEN listing_type = 3 THEN 'community_tutors'
+					ELSE 'unknown'
+				END AS listing_type,
+				CASE
+					WHEN listing_type = 1 THEN 'events'
+					WHEN listing_type = 2 THEN 'communities'
+					WHEN listing_type = 3 THEN 'community tutors'
+					ELSE 'unknown'
+				END AS listing_type_formatted,
+				title
+			FROM
+				crowners
+			WHERE
+				id = $1
+		`)
+
+		err = r.db.GetContext(ctx, &res, query.String(), res.EntityId)
+		if err != nil {
+			if err != sql.ErrNoRows {
+				log.Error().Err(err).Any("payload", req).Msg("repo::GetQuestionAdmin failed to get crowners data")
+				return res, err
+			}
+		}
+
+	}
 
 	return res, nil
 }
