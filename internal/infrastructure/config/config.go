@@ -26,7 +26,9 @@ type Config struct {
 		ConnMaxLifetime   int `env:"DB_CONN_MAX_LIFETIME" env-default:"0" env-description:"database conn max lifetime in seconds"`
 	}
 	Guard struct {
-		JwtPrivateKey string `env:"JWT_PRIVATE_KEY"`
+		JwtPrivateKey   string `env:"JWT_PRIVATE_KEY"`
+		JwtPrivateKeyWs string `env:"JWT_PRIVATE_KEY_WS"`
+		JwtWsExp        int    `env:"JWT_WS_EXP" env-default:"10"` // 1 hour in  seconds
 	}
 	FrontendURL struct {
 		ClientBaseURL     string `env:"FRONTEND_CLIENT_BASE_URL" env-default:"http://localhost:5000"`
