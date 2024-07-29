@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	// import "codebase-app/internal/pkg/validator"
+	firebase "firebase.google.com/go"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/gofiber/fiber/v2"
 	"github.com/jmoiron/sqlx"
@@ -38,6 +39,7 @@ type Adapter struct {
 	ExcelProductPublisher jetstream.Publisher
 	CrownersStorage       *s3.Client
 	VenamonGolog          *tele.Bot
+	FirebaseSDK           *firebase.App
 }
 
 func (a *Adapter) Sync(opts ...Option) {
