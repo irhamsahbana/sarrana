@@ -10,7 +10,6 @@ import (
 	"os"
 	"os/signal"
 	"runtime"
-	"sync"
 	"syscall"
 	"time"
 
@@ -24,9 +23,6 @@ type Client struct {
 	UserId string
 }
 
-var clients = make(map[string]*Client)
-var clientsMutex sync.RWMutex
-var singleUsedToken = make(map[string]bool)
 var upgrader = websocket.Upgrader{
 	ReadBufferSize:  1024,
 	WriteBufferSize: 1024,
@@ -85,6 +81,9 @@ func RunWebsocket(cmd *flag.FlagSet, args []string) {
 		http.Handle("/ws", Middleware(http.HandlerFunc(ws), middleware.AuthWs))
 		err := server.ListenAndServe()
 		if err != nil {
+			if err == http.ErrServerClosed {
+				return
+			}
 			log.Fatal().Err(err).Msg("Error while running websocket server")
 		}
 	}()

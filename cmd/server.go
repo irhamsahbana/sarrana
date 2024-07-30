@@ -67,6 +67,7 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 		adapter.WithEmailNatsPublisher(),
 		adapter.WithValidator(validator.NewValidator()),
 		adapter.WithCrownersStorage(),
+		adapter.WithCrownersFirebaseSDK(),
 	)
 
 	infrastructure.InitializeLogger(envs.App.Environtment, "app.log", logLevel)

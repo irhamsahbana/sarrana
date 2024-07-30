@@ -30,6 +30,9 @@ type Config struct {
 		JwtPrivateKeyWs string `env:"JWT_PRIVATE_KEY_WS"`
 		JwtWsExp        int    `env:"JWT_WS_EXP" env-default:"10"` // 1 hour in  seconds
 	}
+	DigihubFirebase struct {
+		FilePath string `env:"DIGIHUB_FIREBASE_FILE_PATH" env-default:"./serviceAccountKey.json"`
+	}
 	FrontendURL struct {
 		ClientBaseURL     string `env:"FRONTEND_CLIENT_BASE_URL" env-default:"http://localhost:5000"`
 		AdminBaseURL      string `env:"FRONTEND_ADMIN_BASE_URL" env-default:"http://localhost:6000"`

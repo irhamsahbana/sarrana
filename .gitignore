@@ -1,5 +1,6 @@
 # files to ignore
 .env
+serviceAccountKey.json
 
 # directories to ignore
 .idea

@@ -1,6 +1,7 @@
 package adapter
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"strings"
@@ -33,13 +34,13 @@ type Adapter struct {
 	EmailConsumerCtxNats jetstream.ConsumeContext
 
 	//Driven Adapters
-	CrownersPostgres      *sqlx.DB
-	Validator             Validator // *validator.Validator
-	EmailPublisher        jetstream.Publisher
-	ExcelProductPublisher jetstream.Publisher
-	CrownersStorage       *s3.Client
-	VenamonGolog          *tele.Bot
-	FirebaseSDK           *firebase.App
+	CrownersPostgres         *sqlx.DB
+	Validator                Validator // *validator.Validator
+	EmailPublisher           jetstream.Publisher
+	ExcelProductPublisher    jetstream.Publisher
+	CrownersStorage          *s3.Client
+	VenamonGolog             *tele.Bot
+	CrownersFirebaseAdminSDK *firebase.App
 }
 
 func (a *Adapter) Sync(opts ...Option) {
@@ -60,7 +61,7 @@ func (a *Adapter) Unsync() error {
 	}
 
 	if a.WsServer != nil {
-		if err := a.WsServer.Close(); err != nil {
+		if err := a.WsServer.Shutdown(context.Background()); err != nil {
 			errs = append(errs, err.Error())
 		}
 		log.Info().Msg("Ws server disconnected")
