@@ -82,6 +82,7 @@ func RunWebsocket(cmd *flag.FlagSet, args []string) {
 		err := server.ListenAndServe()
 		if err != nil {
 			if err == http.ErrServerClosed {
+				log.Info().Msg("Websocket server is gracefully stopped")
 				return
 			}
 			log.Fatal().Err(err).Msg("Error while running websocket server")
@@ -101,8 +102,6 @@ func RunWebsocket(cmd *flag.FlagSet, args []string) {
 	if err != nil {
 		log.Error().Err(err).Msg("Error while unsyncing adapter")
 	}
-
-	log.Info().Msg("Websocket server is gracefully stopped")
 }
 
 func Middleware(h http.Handler, middleware ...func(http.Handler) http.Handler) http.Handler {

@@ -2,7 +2,7 @@ package handler
 
 import (
 	"codebase-app/internal/adapter"
-	integration "codebase-app/internal/integration/digitaloceanspace"
+	dospaceinteg "codebase-app/internal/integration/digitaloceanspace"
 	m "codebase-app/internal/middleware"
 	"codebase-app/internal/module/crowner/dto"
 	"codebase-app/internal/module/crowner/ports"
@@ -23,7 +23,7 @@ func NewCrownerHandler() *Crowner {
 	handler := &Crowner{}
 
 	repo := repository.NewCrownerRepo()
-	dospace := integration.NewDigitalOceanSpaceIntegration()
+	dospace := dospaceinteg.NewDigitalOceanSpaceIntegration()
 	service := service.NewCrownerService(repo, dospace)
 
 	handler.service = service

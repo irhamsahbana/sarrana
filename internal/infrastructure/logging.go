@@ -109,7 +109,7 @@ func (h *TelegramHook) startConsume(messageQueue <-chan []byte) {
 				// No message in queue
 			}
 		case <-h.stop:
-			log.Info().Msg("Stopping message queue processing")
+			log.Info().Msg("Stopping message queue processing ...")
 			return
 		}
 	}

@@ -33,13 +33,13 @@ func SetupRoutes(app *fiber.App) {
 			ip     = c.IP()                           // get the request IP
 		)
 
-		log.Trace().
+		log.Debug().
 			Str("method", method).
 			Str("path", path).
 			Str("query", query).
 			Str("ua", ua).
 			Str("ip", ip).
-			Msg("Route not found.")
+			Msg("Route not found")
 		return c.Status(fiber.StatusNotFound).JSON(response.Error("Route not found."))
 	})
 }

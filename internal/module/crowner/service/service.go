@@ -1,7 +1,7 @@
 package service
 
 import (
-	integration "codebase-app/internal/integration/digitaloceanspace"
+	dospaceinteg "codebase-app/internal/integration/digitaloceanspace"
 	"codebase-app/internal/module/crowner/dto"
 	"codebase-app/internal/module/crowner/ports"
 	"context"
@@ -11,10 +11,13 @@ import (
 
 type crownerService struct {
 	repo    ports.CrownerRepository
-	storage integration.DigitaloceanSpaceContract
+	storage dospaceinteg.DigitaloceanSpaceContract
 }
 
-func NewCrownerService(r ports.CrownerRepository, s integration.DigitaloceanSpaceContract) ports.CrownerService {
+func NewCrownerService(
+	r ports.CrownerRepository,
+	s dospaceinteg.DigitaloceanSpaceContract,
+) ports.CrownerService {
 	return &crownerService{
 		repo:    r,
 		storage: s,

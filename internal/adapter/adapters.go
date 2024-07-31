@@ -8,6 +8,7 @@ import (
 
 	// import "codebase-app/internal/pkg/validator"
 	firebase "firebase.google.com/go"
+	"firebase.google.com/go/messaging"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/gofiber/fiber/v2"
 	"github.com/jmoiron/sqlx"
@@ -34,13 +35,14 @@ type Adapter struct {
 	EmailConsumerCtxNats jetstream.ConsumeContext
 
 	//Driven Adapters
-	CrownersPostgres         *sqlx.DB
-	Validator                Validator // *validator.Validator
-	EmailPublisher           jetstream.Publisher
-	ExcelProductPublisher    jetstream.Publisher
-	CrownersStorage          *s3.Client
-	VenamonGolog             *tele.Bot
-	CrownersFirebaseAdminSDK *firebase.App
+	CrownersPostgres          *sqlx.DB
+	Validator                 Validator // *validator.Validator
+	EmailPublisher            jetstream.Publisher
+	ExcelProductPublisher     jetstream.Publisher
+	CrownersStorage           *s3.Client
+	VenamonGolog              *tele.Bot
+	CrownersFirebaseAdminSDK  *firebase.App
+	CrownersFirebaseMessaging *messaging.Client
 }
 
 func (a *Adapter) Sync(opts ...Option) {
