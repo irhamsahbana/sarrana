@@ -297,7 +297,7 @@ func (c *crownerRepo) GlobalSearch(ctx context.Context, req *dto.GlobalSearchReq
 
 	query := `
 		SELECT
-			id,
+			c.id,
 			slug,
 			title,
 			CASE
@@ -313,12 +313,20 @@ func (c *crownerRepo) GlobalSearch(ctx context.Context, req *dto.GlobalSearchReq
 				ELSE 'unknown'
 			END AS listing_type_formatted
 		FROM
-			crowners
+			crowners c
+		LEFT JOIN
+			crowners_event_listings ce ON ce.crowner_id = c.id
 		WHERE
-			deleted_at IS NULL
-			AND acceptance_status = 2
-			AND is_visible = true
-			AND title ILIKE '%' || :query || '%'
+			c.deleted_at IS NULL
+			AND c.acceptance_status = 2
+			AND c.is_visible = true
+			AND c.title ILIKE '%' || :query || '%'
+			AND (
+				CASE
+					WHEN c.listing_type = 1 THEN ce.date_time >= NOW()
+					ELSE 1 = 1
+				END
+			)
 		`
 	arg["query"] = req.Query
 
@@ -348,18 +356,26 @@ func (c *crownerRepo) GlobalSearch(ctx context.Context, req *dto.GlobalSearchReq
 	query = `
 		WITH filtered_crowners AS (
 			SELECT
-				*,
+				fc.title,
 				CASE
 					WHEN listing_type = 1 THEN 'events'
 					WHEN listing_type = 2 THEN 'communities'
 					WHEN listing_type = 3 THEN 'community_tutors'
 				END AS listing_category
 			FROM
-				crowners
+				crowners fc
+			LEFT JOIN
+			 	crowners_event_listings ce ON ce.crowner_id = fc.id
 			WHERE
-				deleted_at IS NULL
-				AND acceptance_status = 2
-				AND is_visible = true
+				fc.deleted_at IS NULL
+				AND fc.acceptance_status = 2
+				AND fc.is_visible = true
+				AND (
+					CASE
+						WHEN fc.listing_type = 1 THEN ce.date_time >= NOW()
+						ELSE 1 = 1
+					END
+				)
 		)
 		SELECT
 			COUNT(CASE WHEN listing_category = 'events' THEN 1 END) AS events,
@@ -370,7 +386,7 @@ func (c *crownerRepo) GlobalSearch(ctx context.Context, req *dto.GlobalSearchReq
 		WHERE
 			1 = 1
 			AND title ILIKE '%' || :query || '%'
-			`
+	`
 	if req.LatStr != "" && req.LngStr != "" && req.RadStr != "" {
 		query += ` AND ST_DWithin(coordinates, ST_GeographyFromText('SRID=4326;POINT(' || :lng || ' ' || :lat || ')'), :rad)`
 	}
