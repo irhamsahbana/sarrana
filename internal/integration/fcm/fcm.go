@@ -58,6 +58,7 @@ func (f *fcm) SendNotifToUser(ctx context.Context, req *entity.NotifyUserRequest
 	}
 
 	for _, token := range tokens {
+		data := map[string]string{}
 		msg := &messaging.Message{
 			Token: token,
 			Notification: &messaging.Notification{
@@ -66,10 +67,16 @@ func (f *fcm) SendNotifToUser(ctx context.Context, req *entity.NotifyUserRequest
 			},
 		}
 
+		if req.Link != "" {
+			data["link"] = req.Link
+		}
+
 		if req.Payload != "" {
-			msg.Data = map[string]string{
-				"payload": req.Payload,
-			}
+			data["payload"] = req.Payload
+		}
+
+		if len(data) > 0 {
+			msg.Data = data
 		}
 
 		_, err := f.client.Send(ctx, msg)
