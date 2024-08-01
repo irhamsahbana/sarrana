@@ -18,8 +18,9 @@ func (r *GetNotificationsRequest) SetDefaults() {
 }
 
 type GetNotificationsResponse struct {
-	Items []NotifItem `json:"items"`
-	Meta  Meta        `json:"meta"`
+	UnreadNotif int         `json:"unread_notifications" db:"unread_notifications"`
+	Items       []NotifItem `json:"items"`
+	Meta        Meta        `json:"meta"`
 }
 
 type NotifItem struct {

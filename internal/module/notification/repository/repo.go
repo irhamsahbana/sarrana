@@ -23,21 +23,28 @@ func NewNotifRepository() ports.NotificationRepository {
 
 func (r *NotifRepository) GetNotifications(ctx context.Context, req *entity.GetNotificationsRequest) (entity.GetNotificationsResponse, error) {
 	type dao struct {
-		TotalData int `db:"total_data"`
+		TotalData   int `db:"total_data"`
+		UnreadNotif int `db:"unread_notifications"`
 		entity.NotifItem
 	}
 
 	var (
 		query = strings.Builder{}
-		args  = []interface{}{req.UserId, req.Paginate, (req.Page - 1) * req.Paginate}
+		args  = make([]any, 0, 4)
 		res   = entity.GetNotificationsResponse{}
 		data  = make([]dao, 0, req.Paginate)
 	)
 	res.Items = make([]entity.NotifItem, 0, req.Paginate)
 
 	query.WriteString(`
+		WITH unread AS (
+			SELECT COUNT(*) AS unread_notifications
+			FROM notifications
+			WHERE notified_user_id = ? AND is_read = FALSE
+		)
 		SELECT
 			COUNT(*) OVER() AS total_data,
+			(SELECT unread_notifications FROM unread) AS unread_notifications,
 			id,
 			title,
 			message,
@@ -52,6 +59,8 @@ func (r *NotifRepository) GetNotifications(ctx context.Context, req *entity.GetN
 		LIMIT ? OFFSET ?
 	`)
 
+	args = append(args, req.UserId, req.UserId, req.Paginate, (req.Page-1)*req.Paginate)
+
 	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query.String()), args...)
 	if err != nil {
 		log.Error().Err(err).Msg("repository::GetNotifications failed to query")
@@ -64,6 +73,7 @@ func (r *NotifRepository) GetNotifications(ctx context.Context, req *entity.GetN
 
 	if len(res.Items) > 0 {
 		res.Meta.TotalData = data[0].TotalData
+		res.UnreadNotif = data[0].UnreadNotif
 	}
 
 	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
