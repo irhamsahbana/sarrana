@@ -97,3 +97,21 @@ func (r *NotifRepository) MarkAllAsRead(ctx context.Context, req *entity.MarkAll
 
 	return nil
 }
+
+func (r *NotifRepository) UnreadNotifCounter(ctx context.Context, userId string) (int, error) {
+	var count int
+	err := r.db.GetContext(ctx, &count, `
+		SELECT
+			COUNT(*) AS unread_notifications
+		FROM
+			notifications
+		WHERE
+			notified_user_id = $1 AND is_read = FALSE
+	`, userId)
+	if err != nil {
+		log.Error().Err(err).Msg("repository::UnreadNotifCounter failed to query")
+		return 0, err
+	}
+
+	return count, nil
+}

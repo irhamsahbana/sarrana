@@ -8,9 +8,11 @@ import (
 type NotificationRepository interface {
 	GetNotifications(ctx context.Context, req *entity.GetNotificationsRequest) (entity.GetNotificationsResponse, error)
 	MarkAllAsRead(ctx context.Context, req *entity.MarkAllAsReadRequest) error
+	UnreadNotifCounter(ctx context.Context, userId string) (int, error)
 }
 
 type NotificationService interface {
 	GetNotifications(ctx context.Context, req *entity.GetNotificationsRequest) (entity.GetNotificationsResponse, error)
 	MarkAllAsRead(ctx context.Context, req *entity.MarkAllAsReadRequest) error
+	UnreadNotifCounter(ctx context.Context, userId string) (int, error)
 }

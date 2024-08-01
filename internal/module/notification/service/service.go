@@ -23,3 +23,7 @@ func (s *NotifService) GetNotifications(ctx context.Context, req *entity.GetNoti
 func (s *NotifService) MarkAllAsRead(ctx context.Context, req *entity.MarkAllAsReadRequest) error {
 	return s.repo.MarkAllAsRead(ctx, req)
 }
+
+func (s *NotifService) UnreadNotifCounter(ctx context.Context, userId string) (int, error) {
+	return s.repo.UnreadNotifCounter(ctx, userId)
+}

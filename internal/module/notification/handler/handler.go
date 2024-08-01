@@ -34,6 +34,7 @@ func (h *notifHandler) Register(router fiber.Router) {
 
 	notif.Get("/", h.GetNotifications)
 	notif.Patch("/mark-all-as-read", h.MarkAllAsRead)
+	notif.Get("/unread-counters", h.UnreadNotifCounter)
 }
 
 func (h *notifHandler) GetNotifications(c *fiber.Ctx) error {
@@ -91,4 +92,20 @@ func (h *notifHandler) MarkAllAsRead(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(nil, ""))
+}
+
+func (h *notifHandler) UnreadNotifCounter(c *fiber.Ctx) error {
+	var (
+		ctx    = c.Context()
+		locals = m.Locals{}
+		l      = locals.GetLocals(c)
+	)
+
+	count, err := h.service.UnreadNotifCounter(ctx, l.GetUserId())
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(errs)
+	}
+
+	return c.JSON(response.Success(count, ""))
 }
