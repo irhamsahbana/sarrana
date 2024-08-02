@@ -1,6 +1,8 @@
 package route
 
 import (
+	integration "codebase-app/internal/integration/fcm"
+	"codebase-app/internal/integration/fcm/entity"
 	crownerHandler "codebase-app/internal/module/crowner/handler"
 	notifHandler "codebase-app/internal/module/notification/handler"
 	questionAnswerHandler "codebase-app/internal/module/question_answer/handler"
@@ -24,6 +26,20 @@ func SetupRoutes(app *fiber.App) {
 	questionAnswerHandler.NewQAHandler().Register(api)
 	reportHandler.NewReportHandler().Register(api)
 	notifHandler.NewNotifHandler().Register(api)
+
+	x := integration.NewFCMIntegration()
+
+	api.Get("/ping", func(c *fiber.Ctx) error {
+		req := entity.NotifyUserRequest{
+			UserId:  "1",
+			Title:   "Hello",
+			Body:    "World",
+			Payload: `{"key": "value"}`,
+		}
+		x.SendNotifToUser(c.Context(), &req)
+
+		return c.JSON(response.Success("pong", ""))
+	})
 
 	// fallback route
 	app.Use(func(c *fiber.Ctx) error {
