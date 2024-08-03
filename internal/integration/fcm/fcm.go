@@ -38,7 +38,7 @@ func NewFCMIntegration() FCMContract {
 }
 
 func (f *fcm) SetUserToken(ctx context.Context, userId, token string) error {
-	query := "INSERT INTO user_fcm_tokens (user_id, token) VALUES (?, ?) ON CONFLICT (user_id, token) DO NOTHING"
+	query := "INSERT INTO user_fcm_tokens (user_id, fcm_token) VALUES (?, ?) ON CONFLICT (user_id, fcm_token) DO NOTHING"
 	_, err := f.db.ExecContext(ctx, f.db.Rebind(query), userId, token)
 	if err != nil {
 		log.Error().Err(err).Str("user_id", userId).Str("token", token).Msg("fcm::SetUserToken failed to set user token")
@@ -49,7 +49,7 @@ func (f *fcm) SetUserToken(ctx context.Context, userId, token string) error {
 
 func (f *fcm) getUserToken(ctx context.Context, userId string) ([]string, error) {
 	var tokens = []string{}
-	query := "SELECT token FROM user_fcm_tokens WHERE user_id = ?"
+	query := "SELECT fcm_token FROM user_fcm_tokens WHERE user_id = ?"
 	err := f.db.SelectContext(ctx, &tokens, f.db.Rebind(query), userId)
 	if err != nil {
 		log.Error().Err(err).Str("user_id", userId).Msg("fcm::GetUserToken failed to get user token")
