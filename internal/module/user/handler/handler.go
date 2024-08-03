@@ -2,7 +2,8 @@ package handler
 
 import (
 	"codebase-app/internal/infrastructure/config"
-	integration "codebase-app/internal/integration/oauth2google"
+	integration "codebase-app/internal/integration/fcm"
+	oauthinteg "codebase-app/internal/integration/oauth2google"
 	m "codebase-app/internal/middleware"
 	"codebase-app/internal/module/user/ports"
 	"codebase-app/internal/module/user/repository"
@@ -12,37 +13,27 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/limiter"
-	// "golang.org/x/oauth2"
-	// "golang.org/x/oauth2/google"
 )
 
 type User struct {
 	service      ports.UserService
-	oauth2google integration.Oauth2googleContract
+	oauth2google oauthinteg.Oauth2googleContract
 }
 
 // var googleOauthConfig oauth2.Config
 
 func NewUserHandler() *User {
-	// var googleOauthCfg = oauth2.Config{
-	// 	ClientID:     config.Envs.Oauth.Google.ClientId,
-	// 	ClientSecret: config.Envs.Oauth.Google.ClientSecret,
-	// 	RedirectURL:  config.Envs.Oauth.Google.RedirectURL,
-	// 	Scopes:       []string{"email", "profile"},
-	// 	Endpoint:     google.Endpoint,
-	// }
-
-	// googleOauthConfig = googleOauthCfg
 	handler := &User{
-		oauth2google: integration.NewOauth2googleIntegration(
+		oauth2google: oauthinteg.NewOauth2googleIntegration(
 			config.Envs.Oauth.Google.ClientId,
 			config.Envs.Oauth.Google.ClientSecret,
 			config.Envs.Oauth.Google.RedirectURL,
 		),
 	}
 
+	fcm := integration.NewFCMIntegration()
 	repo := repository.NewUserRepo()
-	service := service.NewUserService(repo)
+	service := service.NewUserService(repo, fcm)
 
 	handler.service = service
 

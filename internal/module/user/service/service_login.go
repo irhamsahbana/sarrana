@@ -61,6 +61,12 @@ func (s *userService) Login(ctx context.Context, req *dto.LoginRequest) (dto.Log
 	response.EmailVerifiedAt = result.User.EmailVerifiedAt
 	response.CreatedAt = result.User.CreatedAt
 
+	if req.FcmToken != nil {
+		go func() {
+			_ = s.fcm.SetUserToken(ctx, result.User.Id, *req.FcmToken)
+		}()
+	}
+
 	return response, nil
 }
 

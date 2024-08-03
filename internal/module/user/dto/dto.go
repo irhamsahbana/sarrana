@@ -31,9 +31,10 @@ type RegisterResponse struct {
 }
 
 type LoginRequest struct {
-	Email      string `json:"email" validate:"required,email"`
-	Pass       string `json:"password" validate:"required"`
-	RememberMe bool   `json:"remember_me"`
+	Email      string  `json:"email" validate:"required,email"`
+	Pass       string  `json:"password" validate:"required"`
+	FcmToken   *string `json:"token" validate:"omitempty,min=100"`
+	RememberMe bool    `json:"remember_me"`
 }
 
 type LoginResponse struct {

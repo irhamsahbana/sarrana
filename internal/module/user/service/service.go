@@ -1,6 +1,7 @@
 package service
 
 import (
+	fcminteg "codebase-app/internal/integration/fcm"
 	"codebase-app/internal/module/user/dto"
 	"codebase-app/internal/module/user/ports"
 	"context"
@@ -10,11 +11,16 @@ import (
 
 type userService struct {
 	repo ports.UserRepository
+	fcm  fcminteg.FCMContract
 }
 
-func NewUserService(r ports.UserRepository) ports.UserService {
+func NewUserService(
+	r ports.UserRepository,
+	f fcminteg.FCMContract,
+) ports.UserService {
 	return &userService{
 		repo: r,
+		fcm:  f,
 	}
 }
 
