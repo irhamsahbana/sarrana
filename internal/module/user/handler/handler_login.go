@@ -26,6 +26,8 @@ func (h *User) login(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
+	req.SetDefaults()
+
 	if err := v.Validate(req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::userHandler-login Error while validating request")
 		code, errs := errmsg.Errors(err, req)

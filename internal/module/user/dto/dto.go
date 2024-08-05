@@ -34,7 +34,14 @@ type LoginRequest struct {
 	Email      string  `json:"email" validate:"required,email"`
 	Pass       string  `json:"password" validate:"required"`
 	FcmToken   *string `json:"token" validate:"omitempty,min=100"`
+	Role       string  `json:"role" validate:"required,oneof=admin user"`
 	RememberMe bool    `json:"remember_me"`
+}
+
+func (r *LoginRequest) SetDefaults() {
+	if r.Role == "" {
+		r.Role = "user"
+	}
 }
 
 type LoginResponse struct {

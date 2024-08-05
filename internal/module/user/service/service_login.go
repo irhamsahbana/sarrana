@@ -2,6 +2,7 @@ package service
 
 import (
 	"codebase-app/internal/module/user/dto"
+	"codebase-app/pkg/errmsg"
 	"codebase-app/pkg/jwthandler"
 	"context"
 	"time"
@@ -18,6 +19,18 @@ func (s *userService) Login(ctx context.Context, req *dto.LoginRequest) (dto.Log
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-Login Error in Login")
 		return response, err
+	}
+
+	if req.Role == "user" {
+		if result.Role.Name != "client" {
+			return response, errmsg.NewHttpErrors(400, errmsg.WithMessage("Invalid role"))
+		}
+	}
+
+	if req.Role == "admin" {
+		if result.Role.Name != "admin" {
+			return response, errmsg.NewHttpErrors(400, errmsg.WithMessage("Invalid role"))
+		}
 	}
 
 	// set token to 1 day
