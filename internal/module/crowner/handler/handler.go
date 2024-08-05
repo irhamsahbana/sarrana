@@ -2,7 +2,8 @@ package handler
 
 import (
 	"codebase-app/internal/adapter"
-	dospaceinteg "codebase-app/internal/integration/digitaloceanspace"
+	integdospace "codebase-app/internal/integration/digitaloceanspace"
+	integfcm "codebase-app/internal/integration/fcm"
 	m "codebase-app/internal/middleware"
 	"codebase-app/internal/module/crowner/dto"
 	"codebase-app/internal/module/crowner/ports"
@@ -19,12 +20,14 @@ type Crowner struct {
 	service ports.CrownerService
 }
 
-func NewCrownerHandler() *Crowner {
+func NewCrownerHandler(
+	dospace integdospace.DigitaloceanSpaceContract,
+	fcm integfcm.FCMContract,
+) *Crowner {
 	handler := &Crowner{}
 
 	repo := repository.NewCrownerRepo()
-	dospace := dospaceinteg.NewDigitalOceanSpaceIntegration()
-	service := service.NewCrownerService(repo, dospace)
+	service := service.NewCrownerService(repo, dospace, fcm)
 
 	handler.service = service
 

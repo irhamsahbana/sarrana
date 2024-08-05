@@ -1,6 +1,7 @@
 package integration
 
 import (
+	"codebase-app/internal/infrastructure/config"
 	"codebase-app/internal/integration/oauth2google/entity"
 	"context"
 	"encoding/json"
@@ -19,11 +20,11 @@ type ouath2google struct {
 	cfg oauth2.Config
 }
 
-func NewOauth2googleIntegration(clientID, clientSecret, redirectURL string) Oauth2googleContract {
+func NewOauth2googleIntegration() Oauth2googleContract {
 	var googleOauthCfg = oauth2.Config{
-		ClientID:     clientID,
-		ClientSecret: clientSecret,
-		RedirectURL:  redirectURL,
+		ClientID:     config.Envs.Oauth.Google.ClientId,
+		ClientSecret: config.Envs.Oauth.Google.ClientSecret,
+		RedirectURL:  config.Envs.Oauth.Google.RedirectURL,
 		Scopes:       []string{"email", "profile"},
 		Endpoint:     google.Endpoint,
 	}

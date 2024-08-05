@@ -39,6 +39,10 @@ type Config struct {
 
 		EmailVerification string `env:"FRONTEND_EMAIL_VERIFICATION_URL" env-default:"/auth/email-verification"`
 		PasswordReset     string `env:"FRONTEND_PASSWORD_RESET_URL" env-default:"/auth/reset-password"`
+
+		CrownerEventDetail     string `env:"FRONTEND_CROWNER_EVENT_DETAIL_URL" env-default:"/user/crowner/events/"`
+		CrownerCommunityDetail string `env:"FRONTEND_CROWNER_COMMUNITY_DETAIL_URL" env-default:"/user/crowner/communities/"`
+		CrownerTutorDetail     string `env:"FRONTEND_CROWNER_TUTOR_DETAIL_URL" env-default:"/user/crowner/community-tutors/"`
 	}
 	CrownersPostgres struct {
 		Host     string `env:"CROWNERS_POSTGRES_HOST" env-default:"localhost"`

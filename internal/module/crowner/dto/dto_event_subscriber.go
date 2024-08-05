@@ -7,9 +7,19 @@ type ToggleInterestRequest struct {
 	Id     string `param:"id" validate:"required,ulid,exist=crowners.id"`
 }
 
+type ToggleInterestResult struct {
+	IsInterested   bool   `json:"is_interested"`
+	NotificationId string `json:"notification_id"`
+}
+
 type ToggleEventRsvpRequest struct {
 	UserId string
 	Id     string `param:"id" validate:"required,ulid,exist=crowners.id"`
+}
+
+type ToggleEventRsvpResult struct {
+	IsRsvp         bool   `json:"is_rsvp"`
+	NotificationId string `json:"notification_id"`
 }
 
 type ListReservedEventRequest struct {

@@ -17,12 +17,14 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
+var _ ports.CrownerRepository = &crownerRepo{}
+
 type crownerRepo struct {
 	db      *sqlx.DB
 	storage *s3.Client
 }
 
-func NewCrownerRepo() ports.CrownerRepository {
+func NewCrownerRepo() *crownerRepo {
 	return &crownerRepo{
 		db:      adapter.Adapters.CrownersPostgres,
 		storage: adapter.Adapters.CrownersStorage,

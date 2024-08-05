@@ -16,6 +16,8 @@ type FCMContract interface {
 	SetUserToken(ctx context.Context, userId, token string) error
 	DeleteUserToken(ctx context.Context, del []invalidToken) error
 	SendNotifToUser(ctx context.Context, req *entity.NotifyUserRequest) error
+
+	SendNotificationById(ctx context.Context, req *entity.NotificationRequest) error
 }
 
 type invalidToken struct {
@@ -81,7 +83,7 @@ func (f *fcm) DeleteUserToken(ctx context.Context, deletes []invalidToken) error
 }
 
 func (f *fcm) SendNotifToUser(ctx context.Context, req *entity.NotifyUserRequest) error {
-	tokens, err := f.getUserToken(ctx, req.UserId)
+	tokens, err := f.getUserToken(ctx, req.NotifiedUserId)
 	if err != nil {
 		return err
 	}
@@ -111,15 +113,8 @@ func (f *fcm) SendNotifToUser(ctx context.Context, req *entity.NotifyUserRequest
 
 		_, err := f.client.Send(ctx, msg)
 		if err != nil {
-			if messaging.IsInvalidArgument(err) {
-				log.Error().Err(err).Str("user_id", req.UserId).Str("token", token).Str("condition", "invalid_token").Msg("fcm::SendNotifToUser failed to send notification")
-				invalidTokens = append(invalidTokens, invalidToken{UserId: req.UserId, Token: token})
-			} else if messaging.IsRegistrationTokenNotRegistered(err) {
-				log.Error().Err(err).Str("user_id", req.UserId).Str("token", token).Str("condition", "not_registered").Msg("fcm::SendNotifToUser failed to send notification")
-				invalidTokens = append(invalidTokens, invalidToken{UserId: req.UserId, Token: token})
-			} else {
-				log.Error().Err(err).Str("user_id", req.UserId).Str("token", token).Msg("fcm::SendNotifToUser failed to send notification")
-			}
+			invalidTokens = append(invalidTokens, invalidToken{UserId: req.NotifiedUserId, Token: token})
+			f.InvalidTokenLog(err, req.NotifiedUserId, token)
 		}
 	}
 
@@ -128,4 +123,72 @@ func (f *fcm) SendNotifToUser(ctx context.Context, req *entity.NotifyUserRequest
 	}
 
 	return nil
+}
+
+func (f *fcm) SendNotificationById(ctx context.Context, req *entity.NotificationRequest) error {
+	type notification struct {
+		NotifiedUserId string  `db:"notified_user_id"`
+		Title          string  `db:"title"`
+		Body           string  `db:"message"`
+		Link           *string `db:"link"`
+	}
+
+	var notif notification
+
+	query := "SELECT notified_user_id, title, message, link FROM notifications WHERE id = ?"
+	if err := f.db.GetContext(ctx, &notif, f.db.Rebind(query), req.NotificationId); err != nil {
+		log.Error().Err(err).Str("notification_id", req.NotificationId).Msg("fcm::SendNotification failed to get notification")
+		return err
+	}
+
+	tokens, err := f.getUserToken(ctx, notif.NotifiedUserId)
+	if err != nil {
+		return err
+	}
+
+	invalidTokens := []invalidToken{}
+	for _, token := range tokens {
+		data := map[string]string{}
+		msg := &messaging.Message{
+			Token: token,
+			Notification: &messaging.Notification{
+				Title: notif.Title,
+				Body:  notif.Body,
+			},
+		}
+
+		if notif.Link != nil {
+			data["link"] = *notif.Link
+		}
+
+		if req.Payload != "" {
+			data["payload"] = req.Payload
+		}
+
+		if len(data) > 0 {
+			msg.Data = data
+		}
+
+		_, err := f.client.Send(ctx, msg)
+		if err != nil {
+			invalidTokens = append(invalidTokens, invalidToken{UserId: notif.NotifiedUserId, Token: token})
+			f.InvalidTokenLog(err, notif.NotifiedUserId, token)
+		}
+	}
+
+	if len(invalidTokens) > 0 {
+		_ = f.DeleteUserToken(ctx, invalidTokens)
+	}
+
+	return nil
+}
+
+func (f *fcm) InvalidTokenLog(err error, userId, Token string) {
+	if messaging.IsInvalidArgument(err) {
+		log.Error().Err(err).Str("user_id", userId).Str("token", Token).Str("condition", "invalid_token").Msg("fcm::InvalidTokenLog failed to send notification")
+	} else if messaging.IsRegistrationTokenNotRegistered(err) {
+		log.Error().Err(err).Str("user_id", userId).Str("token", Token).Str("condition", "not_registered").Msg("fcm::InvalidTokenLog failed to send notification")
+	} else {
+		log.Error().Err(err).Str("user_id", userId).Str("token", Token).Msg("fcm::InvalidTokenLog failed to send notification")
+	}
 }

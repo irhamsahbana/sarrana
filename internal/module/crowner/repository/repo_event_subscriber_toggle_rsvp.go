@@ -10,7 +10,7 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func (c *crownerRepo) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventRsvpRequest) (bool, error) {
+func (c *crownerRepo) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventRsvpRequest) (dto.ToggleEventRsvpResult, error) {
 	type userRsvpCheck struct {
 		IsRsvp    bool       `db:"is_rsvp"`
 		IsEvent   bool       `db:"is_event"`
@@ -18,14 +18,14 @@ func (c *crownerRepo) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventR
 	}
 
 	var (
-		isRsvp = false
 		check  userRsvpCheck
+		result dto.ToggleEventRsvpResult
 	)
 
 	tx, err := c.db.BeginTxx(ctx, nil)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to begin transaction")
-		return isRsvp, err
+		return result, err
 	}
 	defer func() {
 		if err != nil {
@@ -45,7 +45,7 @@ func (c *crownerRepo) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventR
 	_, err = tx.ExecContext(ctx, queryLock, req.Id)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to exec context")
-		return isRsvp, err
+		return result, err
 	}
 
 	queryCheck := `
@@ -72,12 +72,12 @@ func (c *crownerRepo) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventR
 	err = tx.GetContext(ctx, &check, queryCheck, req.Id, req.UserId)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to get context")
-		return isRsvp, err
+		return result, err
 	}
 
 	if !check.IsEvent {
 		err = errmsg.NewHttpErrors(400, errmsg.WithMessage("This is not an event"))
-		return isRsvp, err
+		return result, err
 	}
 
 	if check.DeletedAt == nil && check.IsRsvp { // if rsvp and not deleted
@@ -85,7 +85,7 @@ func (c *crownerRepo) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventR
 		_, err = tx.ExecContext(ctx, queryDelete, req.Id, req.UserId)
 		if err != nil {
 			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to exec context")
-			return isRsvp, err
+			return result, err
 		}
 
 		// decrement rsvp count
@@ -93,7 +93,7 @@ func (c *crownerRepo) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventR
 		_, err = tx.ExecContext(ctx, queryDecrement, req.Id)
 		if err != nil {
 			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to exec context")
-			return isRsvp, err
+			return result, err
 		}
 
 	} else if check.DeletedAt == nil && !check.IsRsvp { // if not rsvp and not deleted
@@ -101,7 +101,7 @@ func (c *crownerRepo) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventR
 		_, err = tx.ExecContext(ctx, queryInsert, ulid.Make().String(), req.Id, req.UserId)
 		if err != nil {
 			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to exec context")
-			return isRsvp, err
+			return result, err
 		}
 
 		// increment rsvp count
@@ -109,9 +109,13 @@ func (c *crownerRepo) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventR
 		_, err = tx.ExecContext(ctx, queryIncrement, req.Id)
 		if err != nil {
 			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-ToggleEventRsvp failed to exec context")
-			return isRsvp, err
+			return result, err
 		}
 	}
 
-	return !check.IsRsvp, nil
+	result = dto.ToggleEventRsvpResult{
+		IsRsvp: !check.IsRsvp,
+	}
+
+	return result, nil
 }

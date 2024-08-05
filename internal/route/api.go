@@ -1,8 +1,10 @@
 package route
 
 import (
-	integration "codebase-app/internal/integration/fcm"
-	"codebase-app/internal/integration/fcm/entity"
+	integdospace "codebase-app/internal/integration/digitaloceanspace"
+	integfcm "codebase-app/internal/integration/fcm"
+	integoauthgoogle "codebase-app/internal/integration/oauth2google"
+
 	crownerHandler "codebase-app/internal/module/crowner/handler"
 	notifHandler "codebase-app/internal/module/notification/handler"
 	questionAnswerHandler "codebase-app/internal/module/question_answer/handler"
@@ -17,29 +19,21 @@ import (
 )
 
 func SetupRoutes(app *fiber.App) {
+	var (
+		fcm         = integfcm.NewFCMIntegration()
+		dospace     = integdospace.NewDigitalOceanSpaceIntegration()
+		oauthgoogle = integoauthgoogle.NewOauth2googleIntegration()
+	)
+
 	// add /api prefix to all routes
 	api := app.Group("/api")
 	regionHandler.NewRegionHandler().Register(api)
-	userHandler.NewUserHandler().Register(api)
+	userHandler.NewUserHandler(oauthgoogle, fcm).Register(api)
 	tagHandler.NewTagHandler().Register(api)
-	crownerHandler.NewCrownerHandler().Register(api)
+	crownerHandler.NewCrownerHandler(dospace, fcm).Register(api)
 	questionAnswerHandler.NewQAHandler().Register(api)
 	reportHandler.NewReportHandler().Register(api)
 	notifHandler.NewNotifHandler().Register(api)
-
-	x := integration.NewFCMIntegration()
-
-	api.Get("/ping", func(c *fiber.Ctx) error {
-		req := entity.NotifyUserRequest{
-			UserId:  "1",
-			Title:   "Hello",
-			Body:    "World",
-			Payload: `{"key": "value"}`,
-		}
-		x.SendNotifToUser(c.Context(), &req)
-
-		return c.JSON(response.Success("pong", ""))
-	})
 
 	// fallback route
 	app.Use(func(c *fiber.Ctx) error {

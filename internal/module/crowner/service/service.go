@@ -1,7 +1,9 @@
 package service
 
 import (
-	dospaceinteg "codebase-app/internal/integration/digitaloceanspace"
+	integdospace "codebase-app/internal/integration/digitaloceanspace"
+	integfcm "codebase-app/internal/integration/fcm"
+	entfcm "codebase-app/internal/integration/fcm/entity"
 	"codebase-app/internal/module/crowner/dto"
 	"codebase-app/internal/module/crowner/ports"
 	"context"
@@ -10,17 +12,20 @@ import (
 )
 
 type crownerService struct {
-	repo    ports.CrownerRepository
-	storage dospaceinteg.DigitaloceanSpaceContract
+	repo     ports.CrownerRepository
+	storage  integdospace.DigitaloceanSpaceContract
+	notifier integfcm.FCMContract
 }
 
 func NewCrownerService(
 	r ports.CrownerRepository,
-	s dospaceinteg.DigitaloceanSpaceContract,
+	s integdospace.DigitaloceanSpaceContract,
+	n integfcm.FCMContract,
 ) ports.CrownerService {
 	return &crownerService{
-		repo:    r,
-		storage: s,
+		repo:     r,
+		storage:  s,
+		notifier: n,
 	}
 }
 
@@ -43,11 +48,41 @@ func (c *crownerService) ListInterests(ctx context.Context, req *dto.ListInteres
 }
 
 func (c *crownerService) ToggleInterest(ctx context.Context, req *dto.ToggleInterestRequest) (bool, error) {
-	return c.repo.ToggleInterest(ctx, req)
+	result, err := c.repo.ToggleInterest(ctx, req)
+	if err != nil {
+		return result.IsInterested, err
+	}
+
+	if result.IsInterested {
+		payload := entfcm.NotificationRequest{
+			NotificationId: result.NotificationId,
+		}
+		go func() {
+			_ = c.notifier.SendNotificationById(ctx, &payload)
+		}()
+	}
+
+	return result.IsInterested, nil
 }
 
 func (c *crownerService) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventRsvpRequest) (bool, error) {
-	return c.repo.ToggleEventRsvp(ctx, req)
+	result, err := c.repo.ToggleEventRsvp(ctx, req)
+	if err != nil {
+		return result.IsRsvp, err
+	}
+
+	if result.IsRsvp {
+		payload := entfcm.NotifyUserRequest{
+			Title:          "New RSVP",
+			Body:           "is RSVP to your event",
+			NotifiedUserId: req.UserId,
+		}
+		go func() {
+			_ = c.notifier.SendNotifToUser(ctx, &payload)
+		}()
+	}
+
+	return result.IsRsvp, nil
 }
 
 func (c *crownerService) ListReservedEvents(ctx context.Context, req *dto.ListReservedEventRequest) (dto.ListReservedEventResponse, error) {
