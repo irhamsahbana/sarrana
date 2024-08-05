@@ -29,6 +29,17 @@ type NotifItem struct {
 	Message string  `json:"message" db:"message"`
 	Link    *string `json:"link" db:"link"`
 	IsRead  bool    `json:"is_read" db:"is_read"`
+
+	// crowner
+	EntityId         *string `json:"entity_id" db:"entity_id"`
+	EntityType       string  `json:"entity_type" db:"entity_type"`
+	EntityPictureUrl *string `json:"entity_picture_url" db:"entity_picture_url"`
+
+	// notifier
+	NUserId     *string `json:"notifier_user_id" db:"notifier_user_id"`
+	NFName      *string `json:"notifier_first_name" db:"notifier_first_name"`
+	NLName      *string `json:"notifier_last_name" db:"notifier_last_name"`
+	NProfilePic *string `json:"notifier_profile_picture_url" db:"notifier_profile_picture_url"`
 }
 
 type MarkAllAsReadRequest struct {

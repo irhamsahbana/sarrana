@@ -9,12 +9,11 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func errorPqHandler(errPq *pq.Error) (int, map[string][]string) {
+func errorPqHandler(errPq *pq.Error) (int, *HttpError) {
 	var (
-		errors    = make(map[string][]string)
-		code      = 500
 		column    string
 		columnMsg string
+		costumErr = NewHttpErrors(500, WithMessage("Your request has been failed to process"))
 	)
 
 	log.Debug().Msgf("pq error code name: %s", errPq.Code.Name())
@@ -29,10 +28,9 @@ func errorPqHandler(errPq *pq.Error) (int, map[string][]string) {
 			columnMsg = strings.ReplaceAll(column, "_", " ")
 		}
 
-		errors[column] = append(errors[column], "invalid "+columnMsg+".")
-		code = 500
+		costumErr.Add(column, "invalid "+columnMsg+".")
 	} else if errPq.Code.Name() == "unique_violation" {
-		code = 409
+		costumErr.SetCode(409)
 		regex := regexp.MustCompile(`Key \(([^)]+)\)`)
 		match := regex.FindStringSubmatch(errPq.Detail)
 
@@ -45,14 +43,14 @@ func errorPqHandler(errPq *pq.Error) (int, map[string][]string) {
 			columns := strings.Join(sliceOfColumns, "_and_")
 			column = columns
 			columnMsg = "combination of " + strings.ReplaceAll(columns, "_", " ")
-			errors[column] = append(errors[column], fmt.Sprintf("%s already exists.", columnMsg))
+			costumErr.Add(column, fmt.Sprintf("%s already exists.", columnMsg))
 		} else { // unique_violation is not compound key
 			columnMsg = strings.ReplaceAll(column, "_", " ")
 			msg := fmt.Sprintf("%s already exists.", columnMsg)
 			if column == "email" {
 				msg = "email already registered."
 			}
-			errors[column] = append(errors[column], msg)
+			costumErr.Add(column, msg)
 		}
 	} else if errPq.Code.Name() == "not_null_violation" { // null value in column violates not-null constraint
 		// pq: null value in column "product_id" of relation "product_inquiries" violates not-null constraint
@@ -62,9 +60,9 @@ func errorPqHandler(errPq *pq.Error) (int, map[string][]string) {
 			column = matches[1]
 			// tableName := matches[2]
 			columnNameMsg := strings.ReplaceAll(column, "_", " ")
-			errors[column] = append(errors[column], fmt.Sprintf("%s can't be empty.", columnNameMsg))
+			costumErr.Add(column, fmt.Sprintf("%s can't be empty.", columnNameMsg))
 		}
 	}
 
-	return code, errors
+	return costumErr.Code, costumErr
 }

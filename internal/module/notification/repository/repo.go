@@ -45,17 +45,30 @@ func (r *NotifRepository) GetNotifications(ctx context.Context, req *entity.GetN
 		SELECT
 			COUNT(*) OVER() AS total_data,
 			(SELECT unread_notifications FROM unread) AS unread_notifications,
-			id,
-			title,
-			message,
-			link,
-			is_read
+			n.id,
+			n.entity_type,
+			n.entity_id,
+			n.title,
+			n.message,
+			n.link,
+			n.is_read,
+			nru.id AS notifier_user_id,
+			nru.first_name AS notifier_first_name,
+			nru.last_name AS notifier_last_name,
+			nrd.profile_picture_url AS notifier_profile_picture_url,
+			c.image_url AS entity_picture_url
 		FROM
-			notifications
+			notifications n
+		LEFT JOIN
+			crowners c ON n.entity_id = c.id AND n.entity_type = 'crowners'
+		LEFT JOIN
+			users nru ON n.notifier_user_id = nru.id
+		LEFT JOIN
+			user_details nrd ON nru.id = nrd.user_id
 		WHERE
 			notified_user_id = ?
 		ORDER BY
-			created_at DESC
+			n.id DESC
 		LIMIT ? OFFSET ?
 	`)
 
