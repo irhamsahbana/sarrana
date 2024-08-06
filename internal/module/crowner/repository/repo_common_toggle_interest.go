@@ -12,7 +12,6 @@ import (
 
 func (c *crownerRepo) ToggleInterest(ctx context.Context, req *dto.ToggleInterestRequest) (dto.ToggleInterestResult, error) {
 	type userInterestCheck struct {
-		CrownerId    string     `db:"crowner_id"`
 		UserId       string     `db:"user_id"`
 		IsInterested bool       `db:"is_interested"`
 		DeletedAt    *time.Time `db:"deleted_at"`
@@ -52,7 +51,6 @@ func (c *crownerRepo) ToggleInterest(ctx context.Context, req *dto.ToggleInteres
 
 	queryCheck := `
 		SELECT
-			id AS crowner_id,
 			user_id,
 			EXISTS(SELECT 1 FROM crowners_users_interests WHERE crowner_id = $1 AND user_id = $2) AS is_interested,
 			deleted_at

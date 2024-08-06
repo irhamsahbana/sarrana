@@ -13,7 +13,6 @@ import (
 
 func (c *crownerRepo) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventRsvpRequest) (dto.ToggleEventRsvpResult, error) {
 	type userRsvpCheck struct {
-		CrownerId string     `db:"crowner_id"`
 		UserId    string     `db:"user_id"`
 		IsRsvp    bool       `db:"is_rsvp"`
 		IsEvent   bool       `db:"is_event"`
@@ -54,7 +53,6 @@ func (c *crownerRepo) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEventR
 
 	queryCheck := `
 		SELECT
-			id AS crowner_id,
 			user_id,
 			EXISTS(
 				SELECT 1
