@@ -72,13 +72,11 @@ func (c *crownerService) ToggleEventRsvp(ctx context.Context, req *dto.ToggleEve
 	}
 
 	if result.IsRsvp {
-		payload := entfcm.NotifyUserRequest{
-			Title:          "New RSVP",
-			Body:           "is RSVP to your event",
-			NotifiedUserId: req.UserId,
+		payload := entfcm.NotificationRequest{
+			NotificationId: result.NotificationId,
 		}
 		go func() {
-			_ = c.notifier.SendNotifToUser(ctx, &payload)
+			_ = c.notifier.SendNotificationById(ctx, &payload)
 		}()
 	}
 
