@@ -13,6 +13,7 @@ import (
 func (c *crownerRepo) ToggleInterest(ctx context.Context, req *dto.ToggleInterestRequest) (dto.ToggleInterestResult, error) {
 	type userInterestCheck struct {
 		UserId       string     `db:"user_id"`
+		ListingType  int        `db:"listing_type"`
 		IsInterested bool       `db:"is_interested"`
 		DeletedAt    *time.Time `db:"deleted_at"`
 	}
@@ -52,6 +53,7 @@ func (c *crownerRepo) ToggleInterest(ctx context.Context, req *dto.ToggleInteres
 	queryCheck := `
 		SELECT
 			user_id,
+			listing_type,
 			EXISTS(SELECT 1 FROM crowners_users_interests WHERE crowner_id = $1 AND user_id = $2) AS is_interested,
 			deleted_at
 		FROM
@@ -112,16 +114,35 @@ func (c *crownerRepo) ToggleInterest(ctx context.Context, req *dto.ToggleInteres
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 		`
 
-		notificationId := ulid.Make().String()
-		link := envFE.ClientBaseURL + envFE.CrownerEventDetail + req.Id
+		var (
+			notificationId = ulid.Make().String()
+			title          string
+			message        string
+			link           string
+		)
+
+		if check.ListingType == 1 { // event
+			title = "New interest"
+			message = "is interested to your event"
+			link = envFE.ClientBaseURL + envFE.CrownerEventDetail + req.Id
+		} else if check.ListingType == 2 { //  community
+			title = "New Follower"
+			message = "is now following your community"
+			link = envFE.ClientBaseURL + envFE.CrownerCommunityDetail + req.Id
+		} else if check.ListingType == 3 { // tutor
+			title = "New interest"
+			message = "is interested to your tutor"
+			link = envFE.ClientBaseURL + envFE.CrownerTutorDetail + req.Id
+		}
+
 		_, err = tx.ExecContext(ctx, tx.Rebind(queryInsertNotification),
 			notificationId,
 			req.UserId,
 			check.UserId,
 			"crowners",
 			req.Id,
-			"New interest",
-			"is interested to your event",
+			title,
+			message,
 			link,
 		)
 		if err != nil {
