@@ -1,5 +1,7 @@
 package entity
 
+import "time"
+
 type GetNotificationsRequest struct {
 	UserId string `validate:"required,ulid"`
 
@@ -40,6 +42,8 @@ type NotifItem struct {
 	NFName      *string `json:"notifier_first_name" db:"notifier_first_name"`
 	NLName      *string `json:"notifier_last_name" db:"notifier_last_name"`
 	NProfilePic *string `json:"notifier_profile_picture_url" db:"notifier_profile_picture_url"`
+
+	CreatedAt time.Time `json:"created_at" db:"created_at"`
 }
 
 type MarkAllAsReadRequest struct {

@@ -52,6 +52,7 @@ func (r *NotifRepository) GetNotifications(ctx context.Context, req *entity.GetN
 			n.message,
 			n.link,
 			n.is_read,
+			n.created_at,
 			nru.id AS notifier_user_id,
 			nru.first_name AS notifier_first_name,
 			nru.last_name AS notifier_last_name,
