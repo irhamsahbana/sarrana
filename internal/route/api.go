@@ -4,6 +4,7 @@ import (
 	integdospace "codebase-app/internal/integration/digitaloceanspace"
 	integfcm "codebase-app/internal/integration/fcm"
 	integoauthgoogle "codebase-app/internal/integration/oauth2google"
+	"codebase-app/internal/middleware"
 
 	crownerHandler "codebase-app/internal/module/crowner/handler"
 	notifHandler "codebase-app/internal/module/notification/handler"
@@ -12,6 +13,7 @@ import (
 	reportHandler "codebase-app/internal/module/report/handler"
 	tagHandler "codebase-app/internal/module/tag/handler"
 	userHandler "codebase-app/internal/module/user/handler"
+	"codebase-app/pkg/jwthandler"
 	"codebase-app/pkg/response"
 
 	"github.com/gofiber/fiber/v2"
@@ -35,6 +37,29 @@ func SetupRoutes(app *fiber.App) {
 	reportHandler.NewReportHandler().Register(api)
 	notifHandler.NewNotifHandler().Register(api)
 
+	api.Get("/aphemeral-tokens", middleware.AuthBearer, func(c *fiber.Ctx) error {
+		var (
+			locals = middleware.Locals{}
+			l      = locals.GetLocals(c)
+			data   = make(map[string]any)
+		)
+
+		payload := jwthandler.CostumClaimsPayloadWs{
+			UserId: l.GetUserId(),
+			Role:   l.GetRole(),
+		}
+
+		token, err := jwthandler.GenerateAphemeralToken(payload)
+		if err != nil {
+			log.Error().Err(err).Msg("Error while generating aphemeral token")
+			return c.JSON(response.Error("Error while generating aphemeral token"))
+		}
+
+		data["access_token"] = token
+
+		return c.JSON(response.Success(data, "Aphemeral token generated"))
+	})
+
 	// fallback route
 	app.Use(func(c *fiber.Ctx) error {
 		var (
@@ -42,7 +67,8 @@ func SetupRoutes(app *fiber.App) {
 			path   = c.Path()                         // get the request path
 			query  = c.Context().QueryArgs().String() // get all query params
 			ua     = c.Get("User-Agent")              // get the request user agent
-			ip     = c.IP()                           // get the request IP
+			// ip     = c.IP()                           // get the request IP
+			ip = c.Get("X-Real-IP") // get the request IP
 		)
 
 		log.Debug().
