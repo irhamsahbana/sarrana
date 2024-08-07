@@ -171,7 +171,10 @@ func (f *fcm) SendNotificationById(ctx context.Context, req *entity.Notification
 
 		_, err := f.client.Send(ctx, msg)
 		if err != nil {
-			// TODO: add check for invalid token, because rate limit
+			if messaging.IsMessageRateExceeded(err) {
+				log.Error().Err(err).Str("user_id", notif.NotifiedUserId).Str("token", token).Msg("fcm::SendNotificationById failed to send notification")
+				continue
+			}
 			invalidTokens = append(invalidTokens, invalidToken{UserId: notif.NotifiedUserId, Token: token})
 			f.InvalidTokenLog(err, notif.NotifiedUserId, token)
 		}

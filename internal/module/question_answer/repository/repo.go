@@ -66,7 +66,6 @@ func (r *qaRepository) CreateQuestion(ctx context.Context, req *entity.CreateQue
 }
 
 func (r *qaRepository) GetQuestions(ctx context.Context, req *entity.GetQuestionsRequest) (entity.GetQuestionsResponse, error) {
-	// TODO: implement GetQuestions
 	type dao struct {
 		TotalData int `db:"total_data"`
 		entity.GetQuestionsItem
