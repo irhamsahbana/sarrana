@@ -6,6 +6,7 @@ import (
 	"codebase-app/internal/infrastructure/config"
 	"codebase-app/internal/middleware"
 	"codebase-app/internal/websocket"
+	"codebase-app/pkg/validator"
 	"flag"
 	"net/http"
 	"os"
@@ -45,6 +46,7 @@ func RunWebsocket(cmd *flag.FlagSet, args []string) {
 
 	adapter.Adapters.Sync(
 		adapter.WithVenamonGolog(),
+		adapter.WithValidator(validator.NewValidator()),
 		adapter.WithWebsocketServer(server),
 		adapter.WithCrownersPostgres(),
 	)
@@ -56,7 +58,7 @@ func RunWebsocket(cmd *flag.FlagSet, args []string) {
 	go func() {
 		log.Info().Msgf("Websocket server is running on port %s", WS_PORT)
 
-		http.Handle("/ws", websocket.Middleware(http.HandlerFunc(websocket.Handler), middleware.AuthWs))
+		http.Handle("/ws", websocket.Middleware(http.HandlerFunc(websocket.GroupChat), middleware.AuthWs))
 		err := server.ListenAndServe()
 		if err != nil {
 			if err == http.ErrServerClosed {

@@ -129,7 +129,10 @@ func errorValidationHandler[T any](err error, payload *T) (int, map[string][]str
 
 			message = fmt.Sprintf("%s must be equal to %s.", fieldInMsg, eqFieldName)
 		case "oneof":
-			message = fmt.Sprintf("%s must be one of %s.", fieldInMsg, err.Param())
+			oneOfValues := strings.Split(err.Param(), " ")
+			oneOfValues[len(oneOfValues)-1] = "or " + oneOfValues[len(oneOfValues)-1]
+			oneOfValuesStr := strings.Join(oneOfValues, ", ")
+			message = fmt.Sprintf("%s must be one of %s.", fieldInMsg, oneOfValuesStr)
 		case "unique_in_slice":
 			message = fmt.Sprintf("%s elements must be unique.", fieldInMsg)
 		}
