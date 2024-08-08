@@ -30,11 +30,9 @@
 ```json
 {
     "event": "chat-group-user-join",
-    "payload": {
-        "user": {
-            "id": "SOMEULIDKEY",
-            "name": "John Doe"
-        }
+    "data": {
+        "user_id": "SOMEULIDKEY",
+        "name": "John Doe"
     }
 }
 ```
@@ -44,11 +42,9 @@
 ```json
 {
     "event": "chat-group-user-left",
-    "payload": {
-        "user": {
-            "id": "SOMEULIDKEY",
-            "name": "John Doe"
-        }
+    "data": {
+        "user_id": "SOMEULIDKEY",
+        "name": "John Doe"
     }
 }
 ```
@@ -75,7 +71,7 @@
 ```json
 {
     "event": "chat-group-user-send-message",
-    "payload": {
+    "data": {
         "message": "Hello, how are you?",
     }
 }
