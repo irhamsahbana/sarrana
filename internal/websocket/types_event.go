@@ -16,6 +16,19 @@ const (
 	VALIDATION_ERROR_MESSAGE = "Your event payload is invalid"
 	INVALID_EVENT            = "invalid-event"
 	INVALID_EVENT_MESSAGE    = "The event type is invalid"
+
+	ERROR_PARSE_MSG = `
+	{
+		"event": "parse-error",
+		"message": "Error while parsing your event message"
+	}
+`
+	ERROR_SAVE_MSG = `
+	{
+		"event": "save-message-error",
+		"message": "Error while saving your message"
+	}
+`
 )
 
 /*

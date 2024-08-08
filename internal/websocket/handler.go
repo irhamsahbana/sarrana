@@ -3,6 +3,7 @@ package websocket
 import (
 	"codebase-app/internal/adapter"
 	"codebase-app/pkg/errmsg"
+	"context"
 	"net/http"
 	"time"
 
@@ -20,7 +21,7 @@ func GroupChat(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
 		resp := `
 			{
-				"succes": false,
+				"success": false,
 				"message": "Room id is required",
 				"data": null
 			}
@@ -72,7 +73,58 @@ func GroupChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ServeWs(rooms, roomId, user.UserId, user.Role, user.FirstName+" "+user.LastName, w, r)
+	// TODO: check if the user is a member of the room
+	// the user must interest to the crowner, check in crowners_users_interests table
+	// or the user is rsvp to the crowner [with listing_type = 1 which is events], check in crowners_event_rsvps table
+	type IsMember struct {
+		Name     string `db:"name"`
+		IsMember int    `db:"is_member"`
+	}
+
+	query = `
+		SELECT
+			CASE
+				WHEN EXISTS (SELECT 1 FROM crowners_users_interests WHERE crowner_id = ? AND user_id = ?) THEN 1
+				WHEN EXISTS (SELECT 1 FROM crowners_event_rsvps WHERE crowner_id = ? AND user_id = ?) THEN 1
+				ELSE 0
+			END AS is_member,
+			CONCAT_WS(' ', first_name, last_name) AS name
+		FROM
+			users
+		WHERE
+			id = ?
+	`
+
+	var isMember IsMember
+	err = db.GetContext(r.Context(), &isMember, db.Rebind(query), roomId, userId, roomId, userId, userId)
+	if err != nil {
+		log.Error().Err(err).Any("user_id", userId).Msg("Error while checking user membership")
+		w.WriteHeader(http.StatusInternalServerError)
+		resp := `
+			{
+				"success": false,
+				"message": "Error while checking user membership",
+				"data": null
+			}
+		`
+		w.Write([]byte(resp))
+		return
+	}
+
+	if isMember.IsMember == 0 {
+		w.WriteHeader(http.StatusForbidden)
+		resp := `
+			{
+				"success": false,
+				"message": "You are not interested or rsvp to this crowner",
+				"data": null
+			}
+		`
+		w.Write([]byte(resp))
+		return
+	}
+
+	ServeWs(rooms, roomId, user.UserId, user.Role, isMember.Name, w, r)
 }
 
 func ServeWs(rooms map[string]*Hub, roomId, userId, role, name string, w http.ResponseWriter, r *http.Request) {
@@ -120,13 +172,8 @@ func (c *Client) readPump() {
 	}()
 
 	var (
-		v               = adapter.Adapters.Validator
-		errorParseEvent = `
-			{
-				"event": "parse-error",
-				"message": "Error while parsing your event message"
-			}
-		`
+		v  = adapter.Adapters.Validator
+		db = adapter.Adapters.CrownersPostgres
 	)
 
 	for {
@@ -141,7 +188,7 @@ func (c *Client) readPump() {
 		err = json.Unmarshal(message, &event)
 		if err != nil {
 			log.Error().Err(err).Any("user_id", c.id).Msg("Error while unmarshalling message")
-			c.send <- []byte(errorParseEvent)
+			c.send <- []byte(ERROR_PARSE_MSG)
 			continue
 		}
 
@@ -161,7 +208,7 @@ func (c *Client) readPump() {
 			invalidStructureBytes, err := json.Marshal(&invalidStructure)
 			if err != nil {
 				log.Error().Err(err).Any("user_id", c.id).Msg("Error while marshalling invalid event")
-				c.send <- []byte(errorParseEvent)
+				c.send <- []byte(ERROR_PARSE_MSG)
 				continue
 			}
 
@@ -175,7 +222,7 @@ func (c *Client) readPump() {
 			err = json.Unmarshal(message, &payload)
 			if err != nil {
 				log.Error().Err(err).Any("user_id", c.id).Msg("Error while unmarshalling message")
-				c.send <- []byte(errorParseEvent)
+				c.send <- []byte(ERROR_PARSE_MSG)
 				continue
 			}
 
@@ -192,7 +239,7 @@ func (c *Client) readPump() {
 				invalidStructureBytes, err := json.Marshal(&invalidStructure)
 				if err != nil {
 					log.Error().Err(err).Any("user_id", c.id).Msg("Error while marshalling invalid event")
-					c.send <- []byte(errorParseEvent)
+					c.send <- []byte(ERROR_PARSE_MSG)
 					continue
 				}
 
@@ -210,18 +257,28 @@ func (c *Client) readPump() {
 					UserId:    c.id,
 					Name:      c.name,
 					Message:   payload.Data.Message,
-					CreatedAt: time.Now(),
+					CreatedAt: time.Now().UTC(),
 				},
 			}
 
 			msgBytes, err := json.Marshal(&msgTobeSent)
 			if err != nil {
 				log.Error().Err(err).Any("user_id", c.id).Msg("Error while marshalling message")
-				c.send <- []byte(errorParseEvent)
+				c.send <- []byte(ERROR_PARSE_MSG)
 				continue
 			}
 
 			// TODO: save the message to the database
+			query := `INSERT INTO group_messages (id, crowner_id, sender_user_id, message, created_at) VALUES (?, ?, ?, ?, ?)`
+			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+			defer cancel()
+			_, err = db.ExecContext(ctx, db.Rebind(query),
+				msgTobeSent.Data.Id, c.room.roomId, c.id, msgTobeSent.Data.Message, msgTobeSent.Data.CreatedAt)
+			if err != nil {
+				log.Error().Err(err).Any("user_id", c.id).Msg("Error while saving message")
+				c.send <- []byte(ERROR_SAVE_MSG)
+				continue
+			}
 
 			c.room.broadcast <- msgBytes
 		}
