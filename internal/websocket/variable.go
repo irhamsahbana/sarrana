@@ -10,7 +10,7 @@ var upgrader = websocket.Upgrader{
 	ReadBufferSize:  1024,
 	WriteBufferSize: 1024,
 	CheckOrigin: func(r *http.Request) bool {
-		allowedOrigin := []string{"localhost", "127.0.0.1", "localhost:8080"}
+		allowedOrigin := []string{"localhost", "127.0.0.1", "localhost:8080", "dev.crowner.ca"}
 		for _, origin := range allowedOrigin {
 			if origin == r.Host {
 				return true
@@ -18,6 +18,7 @@ var upgrader = websocket.Upgrader{
 		}
 
 		return false
+		// return true
 	},
 }
 
