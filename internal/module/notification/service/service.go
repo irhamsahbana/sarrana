@@ -27,3 +27,7 @@ func (s *NotifService) MarkAllAsRead(ctx context.Context, req *entity.MarkAllAsR
 func (s *NotifService) UnreadNotifCounter(ctx context.Context, userId string) (int, error) {
 	return s.repo.UnreadNotifCounter(ctx, userId)
 }
+
+func (s *NotifService) AddFCMToken(ctx context.Context, req *entity.AddFCMTokenRequest) error {
+	return s.repo.AddFCMToken(ctx, req)
+}

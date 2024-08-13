@@ -19,7 +19,7 @@ type notifHandler struct {
 }
 
 func NewNotifHandler() *notifHandler {
-	handler := &notifHandler{}
+	handler := new(notifHandler)
 
 	repo := repository.NewNotifRepository()
 	service := service.NewNotifService(repo)
@@ -32,14 +32,15 @@ func NewNotifHandler() *notifHandler {
 func (h *notifHandler) Register(router fiber.Router) {
 	notif := router.Group("/notifications", m.AuthBearer)
 
-	notif.Get("/", h.GetNotifications)
-	notif.Patch("/mark-all-as-read", h.MarkAllAsRead)
-	notif.Get("/unread-counters", h.UnreadNotifCounter)
+	notif.Get("/", h.getNotifications)
+	notif.Post("/fcm-tokens", h.addFCMToken)
+	notif.Patch("/mark-all-as-read", h.markAllAsRead)
+	notif.Get("/unread-counters", h.unreadNotifCounter)
 }
 
-func (h *notifHandler) GetNotifications(c *fiber.Ctx) error {
+func (h *notifHandler) getNotifications(c *fiber.Ctx) error {
 	var (
-		req    = &entity.GetNotificationsRequest{}
+		req    = new(entity.GetNotificationsRequest)
 		ctx    = c.Context()
 		v      = adapter.Adapters.Validator
 		locals = m.Locals{}
@@ -69,9 +70,9 @@ func (h *notifHandler) GetNotifications(c *fiber.Ctx) error {
 	return c.JSON(response.Success(result, ""))
 }
 
-func (h *notifHandler) MarkAllAsRead(c *fiber.Ctx) error {
+func (h *notifHandler) markAllAsRead(c *fiber.Ctx) error {
 	var (
-		req    = &entity.MarkAllAsReadRequest{}
+		req    = new(entity.MarkAllAsReadRequest)
 		ctx    = c.Context()
 		v      = adapter.Adapters.Validator
 		locals = m.Locals{}
@@ -94,7 +95,7 @@ func (h *notifHandler) MarkAllAsRead(c *fiber.Ctx) error {
 	return c.JSON(response.Success(nil, ""))
 }
 
-func (h *notifHandler) UnreadNotifCounter(c *fiber.Ctx) error {
+func (h *notifHandler) unreadNotifCounter(c *fiber.Ctx) error {
 	var (
 		ctx    = c.Context()
 		locals = m.Locals{}
@@ -108,4 +109,34 @@ func (h *notifHandler) UnreadNotifCounter(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(count, ""))
+}
+
+func (h *notifHandler) addFCMToken(c *fiber.Ctx) error {
+	var (
+		req   = new(entity.AddFCMTokenRequest)
+		ctx   = c.Context()
+		v     = adapter.Adapters.Validator
+		local = m.Locals{}
+		l     = local.GetLocals(c)
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::AddFCMToken failed to parse request")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("handler::AddFCMToken failed to validate request")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(errs)
+	}
+
+	if err := h.service.AddFCMToken(ctx, req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(errs)
+	}
+
+	return c.JSON(response.Success(nil, ""))
 }
