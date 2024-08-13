@@ -14,11 +14,13 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
+var _ ports.ReportRepository = &reportRepository{}
+
 type reportRepository struct {
 	db *sqlx.DB
 }
 
-func NewReportRepository() ports.ReportRepository {
+func NewReportRepository() *reportRepository {
 	return &reportRepository{
 		db: adapter.Adapters.CrownersPostgres,
 	}

@@ -6,11 +6,13 @@ import (
 	"context"
 )
 
+var _ ports.NotificationService = &NotifService{}
+
 type NotifService struct {
 	repo ports.NotificationRepository
 }
 
-func NewNotifService(repo ports.NotificationRepository) ports.NotificationService {
+func NewNotifService(repo ports.NotificationRepository) *NotifService {
 	return &NotifService{
 		repo: repo,
 	}

@@ -9,11 +9,13 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
+var _ ports.QAService = &qaService{}
+
 type qaService struct {
 	repo ports.QARepository
 }
 
-func NewQAService(repo ports.QARepository) ports.QAService {
+func NewQAService(repo ports.QARepository) *qaService {
 	return &qaService{
 		repo: repo,
 	}

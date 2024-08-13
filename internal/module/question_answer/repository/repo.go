@@ -14,11 +14,13 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
+var _ ports.QARepository = &qaRepository{}
+
 type qaRepository struct {
 	db *sqlx.DB
 }
 
-func NewQARepository() ports.QARepository {
+func NewQARepository() *qaRepository {
 	return &qaRepository{
 		db: adapter.Adapters.CrownersPostgres,
 	}

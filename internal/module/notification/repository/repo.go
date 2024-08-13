@@ -10,11 +10,13 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
+var _ ports.NotificationRepository = &NotifRepository{}
+
 type NotifRepository struct {
 	db *sqlx.DB
 }
 
-func NewNotifRepository() ports.NotificationRepository {
+func NewNotifRepository() *NotifRepository {
 	return &NotifRepository{
 		db: adapter.Adapters.CrownersPostgres,
 	}
