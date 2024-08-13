@@ -46,6 +46,7 @@ func (r *LoginRequest) SetDefaults() {
 
 type LoginResponse struct {
 	AccessToken     string     `json:"access_token"`
+	Id              string     `json:"id"`
 	Fname           string     `json:"first_name"`
 	Lname           string     `json:"last_name"`
 	Email           string     `json:"email"`

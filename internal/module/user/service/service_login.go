@@ -55,6 +55,7 @@ func (s *userService) Login(ctx context.Context, req *dto.LoginRequest) (dto.Log
 	}
 
 	response.AccessToken = token
+	response.Id = result.User.Id
 	response.Fname = result.User.Fname
 	response.Lname = result.User.Lname
 	response.Email = result.User.Email
