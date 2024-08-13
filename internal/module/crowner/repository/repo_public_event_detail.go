@@ -22,6 +22,14 @@ func (c *crownerRepo) DetailPublicEvent(ctx context.Context, req *dto.DetailPubl
 			ce.community_id,
 			co.title AS community_name,
 			c.title,
+			CASE
+				WHEN ce.community_id IS NOT NULL THEN co.title
+				ELSE u.first_name || ' ' || u.last_name
+			END AS host_name,
+			CASE
+				WHEN ce.community_id IS NOT NULL THEN co.image_url
+				ELSE ud.profile_picture_url
+			END AS host_picture_url,
 			ci.name AS city,
 			st.name AS province,
 			tz.tz_identifier,
@@ -38,6 +46,10 @@ func (c *crownerRepo) DetailPublicEvent(ctx context.Context, req *dto.DetailPubl
 			c.updated_at
 		FROM
 			crowners c
+		LEFT JOIN
+			users u ON c.user_id = u.id
+		LEFT JOIN
+			user_details ud ON u.id = ud.user_id
 		LEFT JOIN
 			crowners_event_listings ce ON ce.crowner_id = c.id
 		LEFT JOIN

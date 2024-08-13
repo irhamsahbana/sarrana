@@ -110,6 +110,8 @@ type DetailPublicCommunityResponse struct {
 	Id         string      `json:"id" db:"id"`
 	CityId     string      `json:"city_id" db:"city_id"`
 	ProvinceId string      `json:"province_id" db:"province_id"`
+	HostName   string      `json:"host_name" db:"host_name"`
+	HostPicUrl *string     `json:"host_picture_url" db:"host_picture_url"`
 	Slug       string      `json:"slug" db:"slug"`
 	Title      string      `json:"title" db:"title"`
 	City       string      `json:"city" db:"city"`

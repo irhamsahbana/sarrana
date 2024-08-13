@@ -24,6 +24,8 @@ func (r *crownerRepo) DetailCommunityTutor(ctx context.Context, req *dto.DetailC
 			ci.state_id AS province_id,
 			ci.name AS city,
 			st.name AS province,
+			u.first_name || ' ' || u.last_name AS host_name,
+			ud.profile_picture_url AS host_picture_url,
 			c.title,
 			c.address,
 			c.latitude,
@@ -39,6 +41,10 @@ func (r *crownerRepo) DetailCommunityTutor(ctx context.Context, req *dto.DetailC
 			c.updated_at
 		FROM
 			crowners c
+		LEFT JOIN
+			users u ON c.user_id = u.id
+		LEFT JOIN
+			user_details ud ON u.id = ud.user_id
 		LEFT JOIN
 			cities ci ON c.city_id = ci.id
 		LEFT JOIN

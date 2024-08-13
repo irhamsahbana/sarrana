@@ -539,6 +539,8 @@ func (c *crownerRepo) DetailPublicCommunity(ctx context.Context, req *dto.Detail
 			st.name AS province,
 			c.slug,
 			c.title,
+			u.first_name || ' ' || u.last_name AS host_name,
+			ud.profile_picture_url AS host_picture_url,
 			ci.name AS city,
 			st.name AS province,
 			c.address,
@@ -550,6 +552,10 @@ func (c *crownerRepo) DetailPublicCommunity(ctx context.Context, req *dto.Detail
 			c.updated_at
 		FROM
 			crowners c
+		LEFT JOIN
+			users u ON c.user_id = u.id
+		LEFT JOIN
+			user_details ud ON u.id = ud.user_id
 		LEFT JOIN
 			cities ci ON ci.id = c.city_id
 		LEFT JOIN
@@ -744,6 +750,8 @@ func (c *crownerRepo) DetailPublicCommunityTutor(ctx context.Context, req *dto.D
 			st.name AS province,
 			c.slug,
 			c.title,
+			u.first_name || ' ' || u.last_name AS host_name,
+			ud.profile_picture_url AS host_picture_url,
 			ci.name AS city,
 			st.name AS province,
 			ct.hourly_rate,
@@ -753,6 +761,10 @@ func (c *crownerRepo) DetailPublicCommunityTutor(ctx context.Context, req *dto.D
 			c.updated_at
 		FROM
 			crowners c
+		LEFT JOIN
+			users u ON c.user_id = u.id
+		LEFT JOIN
+			user_details ud ON u.id = ud.user_id
 		LEFT JOIN
 			crowners_community_tutor_listings ct ON ct.crowner_id = c.id
 		LEFT JOIN

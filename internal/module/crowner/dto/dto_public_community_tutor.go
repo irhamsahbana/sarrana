@@ -134,6 +134,8 @@ type DetailPublicCommunityTutorResponse struct {
 	ProvinceId          string      `json:"province_id" db:"province_id"`
 	Slug                string      `json:"slug" db:"slug"`
 	Title               string      `json:"title" db:"title"`
+	HostName            string      `json:"host_name" db:"host_name"`
+	HostPictureUrl      *string     `json:"host_picture_url" db:"host_picture_url"`
 	City                string      `json:"city" db:"city"`
 	Province            string      `json:"province" db:"province"`
 	About               string      `json:"about" db:"about"`
