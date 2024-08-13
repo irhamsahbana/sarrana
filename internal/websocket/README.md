@@ -58,6 +58,7 @@
         "id": "SOMEULIDKEY",
         "user_id": "SOMEULIDKEY",
         "name": "John Doe",
+        "profile_picture_url": "https://example.com/profile.jpg",
         "message": "Hello, how are you?",
         "created_at": "2021-01-01T00:00:00Z"
     }
