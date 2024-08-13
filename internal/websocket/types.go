@@ -13,6 +13,7 @@ type Client struct {
 	id   string
 	name string
 	role string
+	pic  *string
 	conn *websocket.Conn
 	send chan []byte
 	room *Hub

@@ -77,22 +77,26 @@ func GroupChat(w http.ResponseWriter, r *http.Request) {
 	// the user must interest to the crowner, check in crowners_users_interests table
 	// or the user is rsvp to the crowner [with listing_type = 1 which is events], check in crowners_event_rsvps table
 	type IsMember struct {
-		Name     string `db:"name"`
-		IsMember int    `db:"is_member"`
+		Name     string  `db:"name"`
+		Pic      *string `db:"profile_picture_url"`
+		IsMember int     `db:"is_member"`
 	}
 
 	query = `
 		SELECT
 			CASE
-				WHEN EXISTS (SELECT 1 FROM crowners_users_interests WHERE crowner_id = ? AND user_id = ?) THEN 1
-				WHEN EXISTS (SELECT 1 FROM crowners_event_rsvps WHERE crowner_id = ? AND user_id = ?) THEN 1
+				WHEN EXISTS (SELECT 1 FROM crowners_users_interests ci WHERE ci.crowner_id = ? AND ci.user_id = ?) THEN 1
+				WHEN EXISTS (SELECT 1 FROM crowners_event_rsvps cr WHERE cr.crowner_id = ? AND cr.user_id = ?) THEN 1
 				ELSE 0
 			END AS is_member,
-			CONCAT_WS(' ', first_name, last_name) AS name
+			CONCAT_WS(' ', u.first_name, u.last_name) AS name,
+			ud.profile_picture_url
 		FROM
-			users
+			users u
+		LEFT JOIN
+			user_details ud ON u.id = ud.user_id
 		WHERE
-			id = ?
+			u.id = ?
 	`
 
 	var isMember IsMember
@@ -124,10 +128,10 @@ func GroupChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ServeWs(rooms, roomId, user.UserId, user.Role, isMember.Name, w, r)
+	ServeWs(rooms, roomId, user.UserId, user.Role, isMember.Name, isMember.Pic, w, r)
 }
 
-func ServeWs(rooms map[string]*Hub, roomId, userId, role, name string, w http.ResponseWriter, r *http.Request) {
+func ServeWs(rooms map[string]*Hub, roomId, userId, role, name string, pic *string, w http.ResponseWriter, r *http.Request) {
 	conn, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
 		log.Error().Err(err).Msg("Error while upgrading connection")
@@ -141,7 +145,15 @@ func ServeWs(rooms map[string]*Hub, roomId, userId, role, name string, w http.Re
 		go room.Run(rooms)
 	}
 
-	client := &Client{conn: conn, send: make(chan []byte, 256), room: room, id: userId, role: role, name: name}
+	client := &Client{
+		conn: conn,
+		send: make(chan []byte, 256),
+		room: room,
+		id:   userId,
+		role: role,
+		name: name,
+		pic:  pic,
+	}
 	room.register <- client
 
 	client.room.broadcast <- []byte(`
@@ -256,6 +268,7 @@ func (c *Client) readPump() {
 					Id:        ulid.Make().String(),
 					UserId:    c.id,
 					Name:      c.name,
+					Pic:       c.pic,
 					Message:   payload.Data.Message,
 					CreatedAt: time.Now().UTC(),
 				},
