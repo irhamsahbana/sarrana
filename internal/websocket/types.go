@@ -57,15 +57,14 @@ func (h *Hub) Run(rooms map[string]*Hub) {
 		case client := <-h.unregister:
 			h.mu.Lock()
 			// send message to other clients that the user has left
-			message := []byte(`
-				{
+			message := []byte(`{
 					"event": "chat-group-user-left",
 					"data": {
 						"user_id": "` + client.id + `",
 						"name": "` + client.name + `",
 						"message": "left the chat"
 				}
-			`)
+			}`)
 
 			if _, ok := h.clients[client]; ok {
 				for c := range h.clients {
