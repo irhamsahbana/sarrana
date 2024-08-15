@@ -7,6 +7,7 @@ import (
 	"codebase-app/internal/middleware"
 
 	crownerHandler "codebase-app/internal/module/crowner/handler"
+	msgHandler "codebase-app/internal/module/message/handler"
 	notifHandler "codebase-app/internal/module/notification/handler"
 	questionAnswerHandler "codebase-app/internal/module/question_answer/handler"
 	regionHandler "codebase-app/internal/module/region/handler"
@@ -36,6 +37,7 @@ func SetupRoutes(app *fiber.App) {
 	questionAnswerHandler.NewQAHandler().Register(api)
 	reportHandler.NewReportHandler().Register(api)
 	notifHandler.NewNotifHandler().Register(api)
+	msgHandler.NewMessageHandler().Register(api)
 
 	api.Get("/aphemeral-tokens", middleware.AuthBearer, func(c *fiber.Ctx) error {
 		var (

@@ -1,0 +1,65 @@
+package handler
+
+import (
+	"codebase-app/internal/adapter"
+	"codebase-app/internal/middleware"
+	"codebase-app/internal/module/message/entity"
+	"codebase-app/internal/module/message/ports"
+	"codebase-app/internal/module/message/repository"
+	"codebase-app/internal/module/message/service"
+	"codebase-app/pkg/errmsg"
+	"codebase-app/pkg/response"
+
+	"github.com/gofiber/fiber/v2"
+	"github.com/rs/zerolog/log"
+)
+
+type msgHandler struct {
+	service ports.MessageService
+}
+
+func NewMessageHandler() *msgHandler {
+	var handler = new(msgHandler)
+	repo := repository.NewMessageRepository()
+	service := service.NewMessageService(repo)
+	handler.service = service
+	return handler
+}
+
+func (h *msgHandler) Register(router fiber.Router) {
+	msg := router.Group("/messages")
+	msg.Get("/group-chats/:crowner_id", middleware.AuthBearer, h.GetMessages)
+}
+
+func (h *msgHandler) GetMessages(c *fiber.Ctx) error {
+	var (
+		req   = new(entity.MessagesRequest)
+		ctx   = c.Context()
+		v     = adapter.Adapters.Validator
+		local = middleware.Locals{}
+		l     = local.GetLocals(c)
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Warn().Err(err).Msg("handler::GetMessages - invalid query params")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+	req.CrownerId = c.Params("crowner_id")
+	req.SetDefault()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::GetMessages - invalid request")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	resp, err := h.service.GetMessages(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(resp, ""))
+}
