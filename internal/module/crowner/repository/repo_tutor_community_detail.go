@@ -24,8 +24,6 @@ func (r *crownerRepo) DetailCommunityTutor(ctx context.Context, req *dto.DetailC
 			ci.state_id AS province_id,
 			ci.name AS city,
 			st.name AS province,
-			u.first_name || ' ' || u.last_name AS host_name,
-			ud.profile_picture_url AS host_picture_url,
 			c.title,
 			c.address,
 			c.latitude,

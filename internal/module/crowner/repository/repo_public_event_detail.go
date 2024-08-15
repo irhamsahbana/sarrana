@@ -23,6 +23,10 @@ func (c *crownerRepo) DetailPublicEvent(ctx context.Context, req *dto.DetailPubl
 			co.title AS community_name,
 			c.title,
 			CASE
+				WHEN ce.community_id IS NOT NULL THEN co.id
+				ELSE u.id
+			END AS host_id,
+			CASE
 				WHEN ce.community_id IS NOT NULL THEN co.title
 				ELSE u.first_name || ' ' || u.last_name
 			END AS host_name,

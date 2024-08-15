@@ -170,6 +170,7 @@ type DetailPublicEventResponse struct {
 	ProvinceId     string      `json:"province_id" db:"province_id"`
 	CommunityId    *string     `json:"community_id" db:"community_id"`
 	CommunityName  *string     `json:"community_name" db:"community_name"`
+	HostId         string      `json:"host_id" db:"host_id"`
 	HostName       string      `json:"host_name" db:"host_name"`
 	HostPicUrl     *string     `json:"host_picture_url" db:"host_picture_url"`
 	Title          string      `json:"title" db:"title"`
