@@ -127,6 +127,8 @@ func (f *fcm) SendNotifToUser(ctx context.Context, req *entity.NotifyUserRequest
 
 func (f *fcm) SendNotificationById(ctx context.Context, req *entity.NotificationRequest) error {
 	type notification struct {
+		Fname          string  `db:"first_name"`
+		Lname          string  `db:"last_name"`
 		NotifiedUserId string  `db:"notified_user_id"`
 		Title          string  `db:"title"`
 		Body           string  `db:"message"`
@@ -135,7 +137,22 @@ func (f *fcm) SendNotificationById(ctx context.Context, req *entity.Notification
 
 	var notif notification
 
-	query := "SELECT notified_user_id, title, message, link FROM notifications WHERE id = ?"
+	query := `
+	SELECT
+		n.notified_user_id,
+		n.title,
+		n.message,
+		n.link,
+		u.first_name,
+		u.last_name
+	FROM
+		notifications n
+	JOIN
+		users u
+	ON
+		n.notified_user_id = u.id
+	WHERE
+		id = ?`
 	if err := f.db.GetContext(ctx, &notif, f.db.Rebind(query), req.NotificationId); err != nil {
 		log.Error().Err(err).Str("notification_id", req.NotificationId).Msg("fcm::SendNotification failed to get notification")
 		return err
@@ -153,7 +170,7 @@ func (f *fcm) SendNotificationById(ctx context.Context, req *entity.Notification
 			Token: token,
 			Notification: &messaging.Notification{
 				Title: notif.Title,
-				Body:  notif.Body,
+				Body:  notif.Fname + " " + notif.Lname + " " + notif.Body,
 			},
 		}
 

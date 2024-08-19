@@ -1,6 +1,9 @@
 package entity
 
-import "time"
+import (
+	"codebase-app/pkg/types"
+	"time"
+)
 
 type GetNotificationsRequest struct {
 	UserId string `validate:"required,ulid"`
@@ -22,7 +25,7 @@ func (r *GetNotificationsRequest) SetDefaults() {
 type GetNotificationsResponse struct {
 	UnreadNotif int         `json:"unread_notifications" db:"unread_notifications"`
 	Items       []NotifItem `json:"items"`
-	Meta        Meta        `json:"meta"`
+	Meta        types.Meta  `json:"meta"`
 }
 
 type NotifItem struct {
