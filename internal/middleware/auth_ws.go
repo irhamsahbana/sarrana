@@ -28,7 +28,7 @@ func AuthWs(next http.Handler) http.Handler {
 			return
 		}
 
-		claims, err := jwthandler.ParseAphemeralToken(token)
+		claims, err := jwthandler.ParseEphemeralToken(token)
 		if err != nil {
 			log.Error().Err(err).Any("payload", token).Msg("middleware::AuthWs - Error while parsing token")
 			w.WriteHeader(http.StatusUnauthorized)

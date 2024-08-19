@@ -8,7 +8,7 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func GenerateAphemeralToken(p CostumClaimsPayloadWs) (string, error) {
+func GenerateEphemeralToken(p CostumClaimsPayloadWs) (string, error) {
 	now := time.Now().UTC()
 	privateKey := []byte(config.Envs.Guard.JwtPrivateKeyWs)
 	exp := time.Now().Add(time.Second * time.Duration(config.Envs.Guard.JwtWsExp))
@@ -35,7 +35,7 @@ func GenerateAphemeralToken(p CostumClaimsPayloadWs) (string, error) {
 	return tokenString, nil
 }
 
-func ParseAphemeralToken(token string) (*CostumClaimsWs, error) {
+func ParseEphemeralToken(token string) (*CostumClaimsWs, error) {
 	claims := &CostumClaimsWs{}
 	privateKey := []byte(config.Envs.Guard.JwtPrivateKeyWs)
 

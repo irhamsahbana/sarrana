@@ -39,7 +39,7 @@ func SetupRoutes(app *fiber.App) {
 	notifHandler.NewNotifHandler().Register(api)
 	msgHandler.NewMessageHandler().Register(api)
 
-	api.Get("/aphemeral-tokens", middleware.AuthBearer, func(c *fiber.Ctx) error {
+	api.Get("/ephemeral-tokens", middleware.AuthBearer, func(c *fiber.Ctx) error {
 		var (
 			locals = middleware.Locals{}
 			l      = locals.GetLocals(c)
@@ -51,7 +51,7 @@ func SetupRoutes(app *fiber.App) {
 			Role:   l.GetRole(),
 		}
 
-		token, err := jwthandler.GenerateAphemeralToken(payload)
+		token, err := jwthandler.GenerateEphemeralToken(payload)
 		if err != nil {
 			log.Error().Err(err).Msg("Error while generating aphemeral token")
 			return c.JSON(response.Error("Error while generating aphemeral token"))
