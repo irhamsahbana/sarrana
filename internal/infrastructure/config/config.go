@@ -28,7 +28,7 @@ type Config struct {
 	Guard struct {
 		JwtPrivateKey   string `env:"JWT_PRIVATE_KEY"`
 		JwtPrivateKeyWs string `env:"JWT_PRIVATE_KEY_WS"`
-		JwtWsExp        int    `env:"JWT_WS_EXP" env-default:"10"` // 1 hour in  seconds
+		JwtWsExp        int    `env:"JWT_WS_EXP" env-default:"60"` // in seconds
 	}
 	DigihubFirebase struct {
 		FilePath string `env:"DIGIHUB_FIREBASE_FILE_PATH" env-default:"./serviceAccountKey.json"`
