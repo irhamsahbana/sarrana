@@ -23,14 +23,19 @@ func (r *crownerRepo) CreateEvent(ctx context.Context, req *dto.CreateEventReque
 
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::crownerRepo-CreateEvent failed to begin transaction")
+		log.Error().Err(err).Msg("repo::CreateEvent - failed to begin transaction")
 		return res, err
 	}
 	defer func() {
 		if err != nil {
-			log.Error().Err(err).Msg("repository::crownerRepo-CreateEvent rolling back transaction")
+			log.Error().Err(err).Msg("repo::CreateEvent - rolling back transaction")
 			if err := tx.Rollback(); err != nil {
-				log.Error().Err(err).Msg("repository::crownerRepo-CreateEvent failed to rollback transaction")
+				log.Error().Err(err).Msg("repo::CreateEvent - failed to rollback transaction")
+			}
+		} else {
+			err = tx.Commit()
+			if err != nil {
+				log.Error().Err(err).Msg("repo::CreateEvent - failed to commit transaction")
 			}
 		}
 	}()
@@ -61,14 +66,14 @@ func (r *crownerRepo) CreateEvent(ctx context.Context, req *dto.CreateEventReque
 
 	nstmt, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateEvent failed to prepare named context")
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateEvent - failed to prepare named context")
 		return res, err
 	}
 	defer nstmt.Close()
 
 	err = nstmt.QueryRowxContext(ctx, crowner).StructScan(&crowner)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateEvent failed to execute named context")
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateEvent - failed to execute named context")
 		return res, err
 	}
 
@@ -82,7 +87,7 @@ func (r *crownerRepo) CreateEvent(ctx context.Context, req *dto.CreateEventReque
 
 	parsedDatetime, err := time.Parse(time.DateTime, req.Datetime)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateEvent failed to parse datetime")
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateEvent - failed to parse datetime")
 		return res, err
 	}
 	crownerEvent.Id = crownerEventId
@@ -95,14 +100,14 @@ func (r *crownerRepo) CreateEvent(ctx context.Context, req *dto.CreateEventReque
 
 	nstmt2, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateEvent failed to prepare named context")
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateEvent - failed to prepare named context")
 		return res, err
 	}
 	defer nstmt2.Close()
 
 	err = nstmt2.QueryRowxContext(ctx, crownerEvent).StructScan(&crownerEvent)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateEvent failed to execute named context")
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateEvent - failed to execute named context")
 		return res, err
 	}
 
@@ -123,19 +128,27 @@ func (r *crownerRepo) CreateEvent(ctx context.Context, req *dto.CreateEventReque
 
 		_, err = tx.NamedExecContext(ctx, query, tagMaps)
 		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateEvent failed to bulk insert tags")
+			log.Error().Err(err).Any("payload", req).Msg("repo::CreateEvent - failed to bulk insert tags")
 			return res, err
 		}
 	}
 
-	err = tx.Commit()
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateEvent failed to commit transaction")
-		return res, err
-	}
-
 	res.Crowner = crowner
 	res.Detail = crownerEvent
+
+	// reserved the event to crowners_event_rsvps table
+	query = `
+		INSERT INTO crowners_event_rsvps
+			(id, user_id, crowner_id)
+		VALUES
+			(:id, :user_id, :crowner_id)
+	`
+	values := map[string]any{
+		"id":         ulid.Make().String(),
+		"user_id":    req.UserId,
+		"crowner_id": crownerId,
+	}
+	_, err = tx.NamedExecContext(ctx, query, values)
 
 	return res, nil
 }
