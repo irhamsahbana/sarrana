@@ -3,11 +3,14 @@ package service
 import (
 	integfcm "codebase-app/internal/integration/fcm"
 	"codebase-app/internal/module/user/dto"
+	"codebase-app/internal/module/user/entity"
 	"codebase-app/internal/module/user/ports"
 	"context"
 
 	"github.com/rs/zerolog/log"
 )
+
+var _ ports.UserService = &userService{}
 
 type userService struct {
 	repo ports.UserRepository
@@ -17,15 +20,19 @@ type userService struct {
 func NewUserService(
 	r ports.UserRepository,
 	f integfcm.FCMContract,
-) ports.UserService {
+) *userService {
 	return &userService{
 		repo: r,
 		fcm:  f,
 	}
 }
 
-func (r *userService) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRequest) error {
-	err := r.repo.UpdateInterest(ctx, req)
+func (s *userService) UserProfile(ctx context.Context, req *entity.UserProfileRequest) (entity.UserProfileResponse, error) {
+	return s.repo.UserProfile(ctx, req)
+}
+
+func (s *userService) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRequest) error {
+	err := s.repo.UpdateInterest(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateInterest Error in UpdateInterest")
 		return err
@@ -34,8 +41,8 @@ func (r *userService) UpdateInterest(ctx context.Context, req *dto.UpdateInteres
 	return nil
 }
 
-func (r *userService) UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequest) error {
-	err := r.repo.UpdateProfile(ctx, req)
+func (s *userService) UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequest) error {
+	err := s.repo.UpdateProfile(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateProfile Error in UpdateProfile")
 		return err
@@ -44,8 +51,8 @@ func (r *userService) UpdateProfile(ctx context.Context, req *dto.UpdateProfileR
 	return nil
 }
 
-func (r *userService) UpdateEmail(ctx context.Context, req *dto.UpdateEmailRequest) error {
-	meResult, err := r.repo.Me(ctx, &dto.MeRequest{UserId: req.UserId, Role: req.Role})
+func (s *userService) UpdateEmail(ctx context.Context, req *dto.UpdateEmailRequest) error {
+	meResult, err := s.repo.Me(ctx, &dto.MeRequest{UserId: req.UserId, Role: req.Role})
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateEmail Error in Me")
 		return err
@@ -55,19 +62,19 @@ func (r *userService) UpdateEmail(ctx context.Context, req *dto.UpdateEmailReque
 		return nil
 	}
 
-	err = r.repo.UpdateEmail(ctx, req)
+	err = s.repo.UpdateEmail(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateEmail Error in UpdateEmail")
 		return err
 	}
 
-	result, err := r.repo.ResendEmailVerification(ctx, &dto.ResendEmailVerificationRequest{UserId: req.UserId})
+	result, err := s.repo.ResendEmailVerification(ctx, &dto.ResendEmailVerificationRequest{UserId: req.UserId})
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateEmail Error in ResendEmailVerification")
 		return err
 	}
 
-	err = r.repo.PublishEmailVerification(ctx, &dto.EmailVerificationEventPayload{Email: result.Email, Token: result.Token})
+	err = s.repo.PublishEmailVerification(ctx, &dto.EmailVerificationEventPayload{Email: result.Email, Token: result.Token})
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateEmail Error in PublishEmailVerification")
 		return err
@@ -76,12 +83,12 @@ func (r *userService) UpdateEmail(ctx context.Context, req *dto.UpdateEmailReque
 	return nil
 }
 
-func (r *userService) UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhoneRequest) error {
+func (s *userService) UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhoneRequest) error {
 	var (
 		oldPhone string
 		phone    = req.Phone
 	)
-	meResult, err := r.repo.Me(ctx, &dto.MeRequest{UserId: req.UserId, Role: req.Role})
+	meResult, err := s.repo.Me(ctx, &dto.MeRequest{UserId: req.UserId, Role: req.Role})
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdatePhoneNumber Error in Me")
 		return err
@@ -95,7 +102,7 @@ func (r *userService) UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhon
 		return nil
 	}
 
-	err = r.repo.UpdatePhoneNumber(ctx, req)
+	err = s.repo.UpdatePhoneNumber(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdatePhoneNumber Error in UpdatePhoneNumber")
 		return err
@@ -104,20 +111,20 @@ func (r *userService) UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhon
 	return nil
 }
 
-func (r *userService) UpdateProfilePicture(ctx context.Context, req *dto.UpdateProfilePicRequest) (dto.UpdateProfilePicResponse, error) {
+func (s *userService) UpdateProfilePicture(ctx context.Context, req *dto.UpdateProfilePicRequest) (dto.UpdateProfilePicResponse, error) {
 	var (
 		res dto.UpdateProfilePicResponse
 	)
 
 	// get user detail
-	meResult, err := r.repo.Me(ctx, &dto.MeRequest{UserId: req.UserId, Role: req.Role})
+	meResult, err := s.repo.Me(ctx, &dto.MeRequest{UserId: req.UserId, Role: req.Role})
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateProfilePicture Error in Me")
 		return res, err
 	}
 
 	if meResult.Detail.ProfilePicName != nil { // delete old profile picture
-		err = r.repo.DeleteFile(ctx, &dto.DeleteFileRequest{FileName: *meResult.Detail.ProfilePicName})
+		err = s.repo.DeleteFile(ctx, &dto.DeleteFileRequest{FileName: *meResult.Detail.ProfilePicName})
 		if err != nil {
 			log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateProfilePicture Error in DeleteFile")
 			return res, err
@@ -128,7 +135,7 @@ func (r *userService) UpdateProfilePicture(ctx context.Context, req *dto.UpdateP
 	uploadReq := dto.UploadFileRequest{}
 	uploadReq.File = req.ProfilePic
 
-	uploadResult, err := r.repo.UploadFile(ctx, &uploadReq)
+	uploadResult, err := s.repo.UploadFile(ctx, &uploadReq)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateProfilePicture Error in UploadFile")
 		return res, err
@@ -138,7 +145,7 @@ func (r *userService) UpdateProfilePicture(ctx context.Context, req *dto.UpdateP
 	req.ProfilePicName = &uploadResult.Filename
 	res.URL = uploadResult.Url
 
-	err = r.repo.UpdateProfilePicture(ctx, req)
+	err = s.repo.UpdateProfilePicture(ctx, req)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateProfilePicture Error in UpdateProfilePicture")
 		return res, err

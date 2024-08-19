@@ -5,9 +5,11 @@ import (
 	"codebase-app/internal/infrastructure/config"
 	"codebase-app/internal/module/user/domain"
 	"codebase-app/internal/module/user/dto"
+	"codebase-app/internal/module/user/entity"
 	"codebase-app/internal/module/user/ports"
 	"codebase-app/pkg"
 	"codebase-app/pkg/errmsg"
+	"database/sql"
 
 	"context"
 
@@ -21,13 +23,15 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
+var _ ports.UserRepository = &userRepo{}
+
 type userRepo struct {
 	db             *sqlx.DB
 	storage        *s3.Client
 	emailPublisher jetstream.Publisher
 }
 
-func NewUserRepo() ports.UserRepository {
+func NewUserRepo() *userRepo {
 	return &userRepo{
 		db:             adapter.Adapters.CrownersPostgres,
 		storage:        adapter.Adapters.CrownersStorage,
@@ -35,19 +39,60 @@ func NewUserRepo() ports.UserRepository {
 	}
 }
 
+func (r *userRepo) UserProfile(ctx context.Context, req *entity.UserProfileRequest) (entity.UserProfileResponse, error) {
+	var (
+		res entity.UserProfileResponse
+	)
+
+	query := `
+		SELECT
+			u.id,
+			u.first_name,
+			u.last_name,
+			ud.profile_picture_url,
+			ud.about,
+			st.name AS province,
+			ct.name AS city
+		FROM
+			users u
+		LEFT JOIN
+			user_details ud ON u.id = ud.user_id
+		LEFT JOIN
+			cities ct ON ud.city_id = ct.id
+		LEFT JOIN
+			states st ON ct.state_id = st.id
+		WHERE
+			u.id = ?
+			AND u.deleted_at IS NULL
+	`
+
+	err := r.db.GetContext(ctx, &res, r.db.Rebind(query), req.ProfileUserId)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Any("payload", req).Msg("repo::UserProfile - User not found")
+			return res, errmsg.NewHttpErrors(404, errmsg.WithMessage("User not found"))
+		}
+
+		log.Error().Err(err).Any("payload", req).Msg("repo::UserProfile - Error while fetching user profile")
+		return res, err
+	}
+
+	return res, nil
+}
+
 func (r *userRepo) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRequest) error {
 	// start transaction
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateInterest Error while starting transaction")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateInterest - Error while starting transaction")
 		return err
 	}
 	defer func() {
 		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateInterest Error occurred, rolling back transaction")
+			log.Error().Err(err).Any("payload", req).Msg("repo::UpdateInterest - Error occurred, rolling back transaction")
 			err = tx.Rollback()
 			if err != nil {
-				log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateInterest Error while rolling back transaction")
+				log.Error().Err(err).Any("payload", req).Msg("repo::UpdateInterest - Error while rolling back transaction")
 			}
 		}
 	}()
@@ -59,7 +104,7 @@ func (r *userRepo) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRe
 
 	_, err = tx.ExecContext(ctx, query, req.UserId)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateInterest Error while deleting user tags")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateInterest - Error while deleting user tags")
 		return err
 	}
 
@@ -85,13 +130,13 @@ func (r *userRepo) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRe
 	// Bulk insert
 	_, err = tx.NamedExecContext(ctx, query, params)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateInterest Error while inserting user tags")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateInterest - Error while inserting user tags")
 		return err
 	}
 
 	err = tx.Commit()
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateInterest Error while committing transaction")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateInterest - Error while committing transaction")
 		return err
 	}
 
@@ -129,28 +174,28 @@ func (r *userRepo) UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequ
 	// start transaction
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error while starting transaction")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateProfile - Error while starting transaction")
 		return err
 	}
 	defer func() {
 		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error occurred, rolling back transaction")
+			log.Error().Err(err).Any("payload", req).Msg("repo::UpdateProfile - Error occurred, rolling back transaction")
 			if err = tx.Rollback(); err != nil {
-				log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error while rolling back transaction")
+				log.Error().Err(err).Any("payload", req).Msg("repo::UpdateProfile - Error while rolling back transaction")
 			}
 		}
 	}()
 
 	nstmt, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error while preparing query")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateProfile - Error while preparing query")
 		return err
 	}
 	defer nstmt.Close()
 
 	_, err = nstmt.ExecContext(ctx, user)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error while executing query")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateProfile - Error while executing query")
 		return err
 	}
 
@@ -168,20 +213,20 @@ func (r *userRepo) UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequ
 
 	nstmt2, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error while preparing query")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateProfile - Error while preparing query")
 		return err
 	}
 	defer nstmt2.Close()
 
 	_, err = nstmt2.ExecContext(ctx, userDetail)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error while executing query")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateProfile - Error while executing query")
 		return err
 	}
 
 	err = tx.Commit()
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfile Error while committing transaction")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateProfile - Error while committing transaction")
 		return err
 	}
 
@@ -208,7 +253,7 @@ func (r *userRepo) UpdateEmail(ctx context.Context, req *dto.UpdateEmailRequest)
 
 	_, err := r.db.NamedExecContext(ctx, query, user)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateEmail Error while updating email")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateEmail - Error while updating email")
 		return err
 	}
 
@@ -235,7 +280,7 @@ func (u *userRepo) UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhoneRe
 
 	_, err := u.db.NamedExecContext(ctx, query, detail)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdatePhoneNumber Error while updating phone number")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdatePhoneNumber - Error while updating phone number")
 		return err
 	}
 
@@ -262,7 +307,7 @@ func (r *userRepo) UpdateProfilePicture(ctx context.Context, req *dto.UpdateProf
 
 	_, err := r.db.NamedExecContext(ctx, query, user)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UpdateProfilePicture Error while updating profile picture")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateProfile - Picture Error while updating profile picture")
 		return err
 	}
 
@@ -275,7 +320,7 @@ func (r *userRepo) DeleteFile(ctx context.Context, req *dto.DeleteFileRequest) e
 		Key:    aws.String(req.FileName),
 	})
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-DeleteFile Error while deleting file")
+		log.Error().Err(err).Any("payload", req).Msg("repo::DeleteFile - Error while deleting file")
 		return err
 	}
 
@@ -296,7 +341,7 @@ func (r *userRepo) UploadFile(ctx context.Context, req *dto.UploadFileRequest) (
 
 	f, err := req.File.Open()
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UploadFile Error while opening file")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UploadFile - Error while opening file")
 		return res, err
 	}
 	defer f.Close()
@@ -308,7 +353,7 @@ func (r *userRepo) UploadFile(ctx context.Context, req *dto.UploadFileRequest) (
 		ACL:    types.ObjectCannedACLPublicRead,
 	})
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-UploadFile Error while uploading file")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UploadFile - Error while uploading file")
 		return res, err
 	}
 

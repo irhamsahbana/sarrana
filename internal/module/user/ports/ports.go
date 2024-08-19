@@ -3,6 +3,7 @@ package ports
 import (
 	"codebase-app/internal/module/user/domain"
 	"codebase-app/internal/module/user/dto"
+	"codebase-app/internal/module/user/entity"
 	"context"
 )
 
@@ -25,6 +26,7 @@ type UserRepository interface {
 	UpdateProfilePicture(ctx context.Context, req *dto.UpdateProfilePicRequest) error
 
 	Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult, error)
+	UserProfile(ctx context.Context, req *entity.UserProfileRequest) (entity.UserProfileResponse, error)
 
 	PublishEmailVerification(ctx context.Context, payload *dto.EmailVerificationEventPayload) error
 	PublishForgotPassword(ctx context.Context, payload *dto.ForgotPasswordEventPayload) error
@@ -51,4 +53,5 @@ type UserService interface {
 	UpdateProfilePicture(ctx context.Context, req *dto.UpdateProfilePicRequest) (dto.UpdateProfilePicResponse, error)
 
 	Me(ctx context.Context, req *dto.MeRequest) (dto.MeResponse, error)
+	UserProfile(ctx context.Context, req *entity.UserProfileRequest) (entity.UserProfileResponse, error)
 }

@@ -1,18 +1,22 @@
 package handler
 
 import (
+	"codebase-app/internal/adapter"
 	"codebase-app/internal/infrastructure/config"
 	integfcm "codebase-app/internal/integration/fcm"
 	integoauthgoogle "codebase-app/internal/integration/oauth2google"
 	m "codebase-app/internal/middleware"
+	"codebase-app/internal/module/user/entity"
 	"codebase-app/internal/module/user/ports"
 	"codebase-app/internal/module/user/repository"
 	"codebase-app/internal/module/user/service"
+	"codebase-app/pkg/errmsg"
 	"codebase-app/pkg/response"
 	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/limiter"
+	"github.com/rs/zerolog/log"
 )
 
 type User struct {
@@ -78,8 +82,32 @@ func (h *User) Register(router fiber.Router) {
 	user.Get("/me", m.AuthBearer, h.me)
 	user.Put("/interest", m.AuthBearer, h.updateInterest)
 	user.Patch("/password", m.AuthBearer, h.updatePassword)
+	user.Get("/profile/:id", m.AuthBearer, h.profile)
 	user.Patch("/profile", m.AuthBearer, h.updateProfile)
 	user.Patch("/profile-picture", m.AuthBearer, h.updateProfilePicture)
 	user.Patch("/email", userLimiter(1, 5*time.Minute), m.AuthBearer, h.updateEmail)
 	user.Patch("/phone-number", m.AuthBearer, userLimiter(1, 5*time.Minute), h.updatePhone)
+}
+
+func (h *User) profile(c *fiber.Ctx) error {
+	var (
+		req = new(entity.UserProfileRequest)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	req.ProfileUserId = c.Params("id")
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Msg("handler::profile - validation error")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	res, err := h.service.UserProfile(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(res, ""))
 }
