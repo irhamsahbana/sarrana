@@ -64,7 +64,7 @@ func (r *msgRepository) GetMessages(ctx context.Context, req *entity.MessagesReq
 		WHERE
 			m.crowner_id = ?
 		ORDER BY
-			m.created_at ASC
+			m.created_at DESC
 		LIMIT ? OFFSET ?
 	`)
 	args = append(args, req.CrownerId, req.Paginate, (req.Page-1)*req.Paginate)
@@ -81,6 +81,11 @@ func (r *msgRepository) GetMessages(ctx context.Context, req *entity.MessagesReq
 
 	if len(data) > 0 {
 		res.Meta.TotalData = data[0].TotalData
+	}
+
+	// reverse the order of the messages
+	for i, j := 0, len(res.Items)-1; i < j; i, j = i+1, j-1 {
+		res.Items[i], res.Items[j] = res.Items[j], res.Items[i]
 	}
 
 	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
