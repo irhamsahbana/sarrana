@@ -6,6 +6,7 @@ import (
 	integoauthgoogle "codebase-app/internal/integration/oauth2google"
 	"codebase-app/internal/middleware"
 
+	articleHandler "codebase-app/internal/module/article/handler"
 	crownerHandler "codebase-app/internal/module/crowner/handler"
 	msgHandler "codebase-app/internal/module/message/handler"
 	notifHandler "codebase-app/internal/module/notification/handler"
@@ -38,6 +39,7 @@ func SetupRoutes(app *fiber.App) {
 	reportHandler.NewReportHandler().Register(api)
 	notifHandler.NewNotifHandler().Register(api)
 	msgHandler.NewMessageHandler().Register(api)
+	articleHandler.NewArticleHandler().Register(api)
 
 	api.Get("/ephemeral-tokens", middleware.AuthBearer, func(c *fiber.Ctx) error {
 		var (

@@ -8,4 +8,5 @@ type CreateArticleRequest struct {
 }
 
 type CreateArticleResponse struct {
+	Id string `json:"id"`
 }

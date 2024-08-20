@@ -1,14 +1,64 @@
 package handler
 
-import "github.com/gofiber/fiber/v2"
+import (
+	"codebase-app/internal/adapter"
+	m "codebase-app/internal/middleware"
+	"codebase-app/internal/module/article/entity"
+	"codebase-app/internal/module/article/ports"
+	"codebase-app/internal/module/article/repository"
+	"codebase-app/internal/module/article/service"
+	"codebase-app/pkg/errmsg"
+	"codebase-app/pkg/response"
 
-type xxxHandler struct {
+	"github.com/gofiber/fiber/v2"
+	"github.com/rs/zerolog/log"
+)
+
+type articleHandler struct {
+	service ports.ArticleService
 }
 
-func NewXXXHandler() *xxxHandler {
-	return &xxxHandler{}
+func NewArticleHandler() *articleHandler {
+	var (
+		handler = new(articleHandler)
+		repo    = repository.NewArticleRepository()
+		service = service.NewArticleService(repo)
+	)
+
+	handler.service = service
+	return handler
 }
 
-func (h *xxxHandler) Register(router fiber.Router) {
+func (h *articleHandler) Register(router fiber.Router) {
+	router.Post("/admin/articles", m.AuthBearer, m.AuthRole([]string{"superadmin"}), h.createArticle)
+}
 
+func (h *articleHandler) createArticle(c *fiber.Ctx) error {
+	var (
+		req = new(entity.CreateArticleRequest)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Warn().Err(err).Msg("handler::createArticle - Failed to parse request")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::createArticle - Invalid input")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	res, err := h.service.CreateArticle(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(res, ""))
 }

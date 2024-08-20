@@ -27,8 +27,8 @@ func (s *userService) Login(ctx context.Context, req *dto.LoginRequest) (dto.Log
 		}
 	}
 
-	if req.Role == "admin" {
-		if result.Role.Name != "admin" {
+	if req.Role == "admin" { // admin and superadmin
+		if result.Role.Name != "admin" && result.Role.Name != "superadmin" {
 			return response, errmsg.NewHttpErrors(400, errmsg.WithMessage("Invalid role"))
 		}
 	}

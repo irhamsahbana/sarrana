@@ -53,27 +53,26 @@ func (h *reportHandler) getReportReasons(c *fiber.Ctx) error {
 
 func (h *reportHandler) createReport(c *fiber.Ctx) error {
 	var (
-		req    = entity.CreateReportRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = new(entity.CreateReportRequest)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
-	if err := c.BodyParser(&req); err != nil {
+	if err := c.BodyParser(req); err != nil {
 		log.Warn().Err(err).Msg("handler::createReport failed to parse request")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	req.UserId = l.GetUserId()
 
-	if err := v.Validate(&req); err != nil {
+	if err := v.Validate(req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::createReport failed to validate request")
 		code, errs := errmsg.Errors(err, &req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	err := h.service.CreateReport(ctx, &req)
+	err := h.service.CreateReport(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
