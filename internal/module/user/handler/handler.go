@@ -99,8 +99,9 @@ func (h *User) profile(c *fiber.Ctx) error {
 	req.ProfileUserId = c.Params("id")
 
 	if err := v.Validate(req); err != nil {
-		log.Warn().Err(err).Msg("handler::profile - validation error")
-		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+		log.Warn().Err(err).Any("payload", req).Msg("handler::profile - validation error")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	res, err := h.service.UserProfile(ctx, req)
