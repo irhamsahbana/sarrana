@@ -14,11 +14,10 @@ import (
 
 func (h *Crowner) createEvent(c *fiber.Ctx) error {
 	var (
-		req    = dto.CreateEventRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.CreateEventRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	if err := c.BodyParser(&req); err != nil {
@@ -55,11 +54,10 @@ func (h *Crowner) createEvent(c *fiber.Ctx) error {
 func (h *Crowner) listEvents(OnlyOwnerOccupied bool) func(*fiber.Ctx) error {
 	return func(c *fiber.Ctx) error {
 		var (
-			req    = dto.ListEventRequest{}
-			ctx    = c.Context()
-			v      = adapter.Adapters.Validator
-			locals = m.Locals{}
-			l      = locals.GetLocals(c)
+			req = dto.ListEventRequest{}
+			ctx = c.Context()
+			v   = adapter.Adapters.Validator
+			l   = m.GetLocals(c)
 		)
 
 		if err := c.QueryParser(&req); err != nil {
@@ -95,11 +93,10 @@ func (h *Crowner) listEvents(OnlyOwnerOccupied bool) func(*fiber.Ctx) error {
 
 func (h *Crowner) getEvent(c *fiber.Ctx) error {
 	var (
-		req    = dto.DetailEventRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.DetailEventRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	req.UserId = l.GetUserId()
@@ -123,11 +120,10 @@ func (h *Crowner) getEvent(c *fiber.Ctx) error {
 
 func (h *Crowner) getEventInterests(c *fiber.Ctx) error {
 	var (
-		req    = dto.ListEventInterestRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.ListEventInterestRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	if err := c.QueryParser(&req); err != nil {
@@ -157,11 +153,10 @@ func (h *Crowner) getEventInterests(c *fiber.Ctx) error {
 
 func (h *Crowner) getEventRsvps(c *fiber.Ctx) error {
 	var (
-		req    = dto.ListEventRsvpsRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.ListEventRsvpsRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	req.UserId = l.GetUserId()
@@ -192,11 +187,10 @@ func (h *Crowner) getEventRsvps(c *fiber.Ctx) error {
 
 func (h *Crowner) updateEvent(c *fiber.Ctx) error {
 	var (
-		req    = dto.UpdateEventRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.UpdateEventRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	if err := c.BodyParser(&req); err != nil {
@@ -234,11 +228,10 @@ func (h *Crowner) updateEvent(c *fiber.Ctx) error {
 
 func (h *Crowner) deleteEvent(c *fiber.Ctx) error {
 	var (
-		req    = dto.DeleteEventRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.DeleteEventRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	req.EventId = c.Params("id")

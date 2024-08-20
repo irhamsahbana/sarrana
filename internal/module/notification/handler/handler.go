@@ -40,11 +40,10 @@ func (h *notifHandler) Register(router fiber.Router) {
 
 func (h *notifHandler) getNotifications(c *fiber.Ctx) error {
 	var (
-		req    = new(entity.GetNotificationsRequest)
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = new(entity.GetNotificationsRequest)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	if err := c.QueryParser(req); err != nil {
@@ -72,11 +71,10 @@ func (h *notifHandler) getNotifications(c *fiber.Ctx) error {
 
 func (h *notifHandler) markAllAsRead(c *fiber.Ctx) error {
 	var (
-		req    = new(entity.MarkAllAsReadRequest)
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = new(entity.MarkAllAsReadRequest)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	req.UserId = l.GetUserId()
@@ -97,9 +95,8 @@ func (h *notifHandler) markAllAsRead(c *fiber.Ctx) error {
 
 func (h *notifHandler) unreadNotifCounter(c *fiber.Ctx) error {
 	var (
-		ctx    = c.Context()
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		ctx = c.Context()
+		l   = m.GetLocals(c)
 	)
 
 	count, err := h.service.UnreadNotifCounter(ctx, l.GetUserId())
@@ -113,11 +110,10 @@ func (h *notifHandler) unreadNotifCounter(c *fiber.Ctx) error {
 
 func (h *notifHandler) addFCMToken(c *fiber.Ctx) error {
 	var (
-		req   = new(entity.AddFCMTokenRequest)
-		ctx   = c.Context()
-		v     = adapter.Adapters.Validator
-		local = m.Locals{}
-		l     = local.GetLocals(c)
+		req = new(entity.AddFCMTokenRequest)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	if err := c.BodyParser(req); err != nil {

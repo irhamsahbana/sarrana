@@ -33,11 +33,10 @@ func (h *msgHandler) Register(router fiber.Router) {
 
 func (h *msgHandler) GetMessages(c *fiber.Ctx) error {
 	var (
-		req   = new(entity.MessagesRequest)
-		ctx   = c.Context()
-		v     = adapter.Adapters.Validator
-		local = middleware.Locals{}
-		l     = local.GetLocals(c)
+		req = new(entity.MessagesRequest)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = middleware.GetLocals(c)
 	)
 
 	if err := c.QueryParser(req); err != nil {

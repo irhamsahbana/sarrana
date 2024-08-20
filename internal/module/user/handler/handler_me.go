@@ -11,15 +11,13 @@ import (
 
 func (h *User) me(c *fiber.Ctx) error {
 	var (
-		ctx    = c.Context()
-		req    = &dto.MeRequest{}
-		locals = middleware.Locals{}
+		ctx = c.Context()
+		req = &dto.MeRequest{}
+		l   = middleware.GetLocals(c)
 	)
 
-	locals = locals.GetLocals(c)
-
-	req.UserId = locals.UserId
-	req.Role = locals.Role
+	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
 
 	data, err := h.service.Me(ctx, req)
 	if err != nil {

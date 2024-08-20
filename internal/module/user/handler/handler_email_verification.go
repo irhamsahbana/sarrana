@@ -40,12 +40,12 @@ func (h *User) verifyEmail(c *fiber.Ctx) error {
 
 func (h *User) resendEmailVerification(c *fiber.Ctx) error {
 	var (
-		ctx    = c.Context()
-		req    = &dto.ResendEmailVerificationRequest{}
-		locals = middleware.Locals{}
+		ctx = c.Context()
+		req = &dto.ResendEmailVerificationRequest{}
+		l   = middleware.GetLocals(c)
 	)
 
-	req.UserId = locals.GetLocals(c).UserId
+	req.UserId = l.GetUserId()
 
 	err := h.service.ResendEmailVerification(ctx, req)
 	if err != nil {

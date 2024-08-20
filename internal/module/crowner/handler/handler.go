@@ -88,11 +88,10 @@ func (h *Crowner) Register(router fiber.Router) {
 
 func (h *Crowner) listInterests(c *fiber.Ctx) error {
 	var (
-		req    = dto.ListInterestRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.ListInterestRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	req.UserId = l.GetUserId()
@@ -123,12 +122,11 @@ func (h *Crowner) listInterests(c *fiber.Ctx) error {
 func (h *Crowner) updateVisibility(kind string) func(c *fiber.Ctx) error {
 	return func(c *fiber.Ctx) error {
 		var (
-			req    = dto.UpdateVisibilityRequest{}
-			ctx    = c.Context()
-			v      = adapter.Adapters.Validator
-			locals = m.Locals{}
-			l      = locals.GetLocals(c)
-			msg    string
+			req = dto.UpdateVisibilityRequest{}
+			ctx = c.Context()
+			v   = adapter.Adapters.Validator
+			l   = m.GetLocals(c)
+			msg string
 		)
 
 		req.UserId = l.GetUserId()
@@ -167,11 +165,10 @@ func (h *Crowner) updateVisibility(kind string) func(c *fiber.Ctx) error {
 
 func (h *Crowner) dashboard(c *fiber.Ctx) error {
 	var (
-		req    = dto.DashboardRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.DashboardRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	req.UserId = l.GetUserId()
@@ -198,11 +195,10 @@ func (h *Crowner) dashboard(c *fiber.Ctx) error {
 
 func (h *Crowner) toggleInterest(c *fiber.Ctx) error {
 	var (
-		req    = dto.ToggleInterestRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.ToggleInterestRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	req.UserId = l.GetUserId()
@@ -230,11 +226,10 @@ func (h *Crowner) toggleInterest(c *fiber.Ctx) error {
 
 func (h *Crowner) toggleEventRsvp(c *fiber.Ctx) error {
 	var (
-		req    = dto.ToggleEventRsvpRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.ToggleEventRsvpRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	req.UserId = l.GetUserId()
@@ -262,11 +257,10 @@ func (h *Crowner) toggleEventRsvp(c *fiber.Ctx) error {
 
 func (h *Crowner) listReservedEvents(c *fiber.Ctx) error {
 	var (
-		req    = dto.ListReservedEventRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.ListReservedEventRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	req.UserId = l.GetUserId()

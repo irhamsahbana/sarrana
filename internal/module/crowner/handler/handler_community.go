@@ -14,11 +14,10 @@ import (
 
 func (h *Crowner) createCommunity(c *fiber.Ctx) error {
 	var (
-		req    = dto.CreateCommunityRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.CreateCommunityRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	if err := c.BodyParser(&req); err != nil {
@@ -55,11 +54,10 @@ func (h *Crowner) createCommunity(c *fiber.Ctx) error {
 func (h *Crowner) listCommunities(OnlyOwnerOccupied bool) func(*fiber.Ctx) error {
 	return func(c *fiber.Ctx) error {
 		var (
-			req    = dto.ListCommunityRequest{}
-			ctx    = c.Context()
-			v      = adapter.Adapters.Validator
-			locals = m.Locals{}
-			l      = locals.GetLocals(c)
+			req = dto.ListCommunityRequest{}
+			ctx = c.Context()
+			v   = adapter.Adapters.Validator
+			l   = m.GetLocals(c)
 		)
 
 		if err := c.QueryParser(&req); err != nil {
@@ -90,11 +88,10 @@ func (h *Crowner) listCommunities(OnlyOwnerOccupied bool) func(*fiber.Ctx) error
 
 func (h *Crowner) getCommunity(c *fiber.Ctx) error {
 	var (
-		req    = dto.DetailCommunityRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.DetailCommunityRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	req.UserId = l.GetUserId()
@@ -118,11 +115,10 @@ func (h *Crowner) getCommunity(c *fiber.Ctx) error {
 
 func (h *Crowner) getCommunityFollowers(c *fiber.Ctx) error {
 	var (
-		req    = dto.ListCommunityFollowersRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.ListCommunityFollowersRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	if err := c.QueryParser(&req); err != nil {
@@ -151,11 +147,10 @@ func (h *Crowner) getCommunityFollowers(c *fiber.Ctx) error {
 
 func (h *Crowner) updateCommunity(c *fiber.Ctx) error {
 	var (
-		req    = dto.UpdateCommunityRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.UpdateCommunityRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	if err := c.BodyParser(&req); err != nil {
@@ -193,11 +188,10 @@ func (h *Crowner) updateCommunity(c *fiber.Ctx) error {
 
 func (h *Crowner) deleteCommunity(c *fiber.Ctx) error {
 	var (
-		req    = dto.DeleteCommunityRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.DeleteCommunityRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	req.Id = c.Params("id")

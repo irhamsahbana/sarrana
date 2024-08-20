@@ -48,11 +48,10 @@ func (h *Crowner) registerAdmin(crowner fiber.Router) {
 
 func (h *Crowner) updateAcceptanceStatus(c *fiber.Ctx) error {
 	var (
-		req    = dto.UpdateAcceptanceStatusRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.UpdateAcceptanceStatusRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	if err := c.BodyParser(&req); err != nil {

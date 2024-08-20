@@ -136,11 +136,10 @@ func (h *qaHandler) createQuestion(c *fiber.Ctx) error {
 
 func (h *qaHandler) createAnswer(c *fiber.Ctx) error {
 	var (
-		req    = entity.CreateAnswerRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = entity.CreateAnswerRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	if err := c.BodyParser(&req); err != nil {

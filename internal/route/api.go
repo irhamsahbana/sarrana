@@ -41,9 +41,8 @@ func SetupRoutes(app *fiber.App) {
 
 	api.Get("/ephemeral-tokens", middleware.AuthBearer, func(c *fiber.Ctx) error {
 		var (
-			locals = middleware.Locals{}
-			l      = locals.GetLocals(c)
-			data   = make(map[string]any)
+			l    = middleware.GetLocals(c)
+			data = make(map[string]any)
 		)
 
 		payload := jwthandler.CostumClaimsPayloadWs{

@@ -13,10 +13,9 @@ import (
 
 func (h *User) updateInterest(c *fiber.Ctx) error {
 	var (
-		req    = &dto.UpdateInterestRequest{}
-		v      = adapter.Adapters.Validator
-		l      = m.Locals{}
-		locals = l.GetLocals(c)
+		req = &dto.UpdateInterestRequest{}
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	if err := c.BodyParser(req); err != nil {
@@ -24,7 +23,7 @@ func (h *User) updateInterest(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
-	req.UserId = locals.GetUserId()
+	req.UserId = l.GetUserId()
 
 	if err := v.Validate(req); err != nil {
 		log.Warn().Err(err).Msg("handler::User-updateInterest failed to validate request")
@@ -42,9 +41,9 @@ func (h *User) updateInterest(c *fiber.Ctx) error {
 
 func (h *User) updateProfile(c *fiber.Ctx) error {
 	var (
-		req    = &dto.UpdateProfileRequest{}
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
+		req = &dto.UpdateProfileRequest{}
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	if err := c.BodyParser(&req); err != nil {
@@ -52,7 +51,7 @@ func (h *User) updateProfile(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
-	req.UserId = locals.GetLocals(c).UserId
+	req.UserId = l.GetUserId()
 
 	if err := v.Validate(req); err != nil {
 		log.Warn().Err(err).Any("request", req).Msg("handler::User-updateProfile failed to validate request")
@@ -70,20 +69,18 @@ func (h *User) updateProfile(c *fiber.Ctx) error {
 
 func (h *User) updateEmail(c *fiber.Ctx) error {
 	var (
-		req    = &dto.UpdateEmailRequest{}
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
+		req = &dto.UpdateEmailRequest{}
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
-
-	locals = locals.GetLocals(c)
 
 	if err := c.BodyParser(&req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::User-updateEmail failed to parse request")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
-	req.UserId = locals.UserId
-	req.Role = locals.Role
+	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
 
 	if err := v.Validate(req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::User-updateEmail failed to validate request")
@@ -101,20 +98,18 @@ func (h *User) updateEmail(c *fiber.Ctx) error {
 
 func (h *User) updatePhone(c *fiber.Ctx) error {
 	var (
-		req    = &dto.UpdatePhoneRequest{}
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
+		req = &dto.UpdatePhoneRequest{}
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
-
-	locals = locals.GetLocals(c)
 
 	if err := c.BodyParser(&req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::User-updatePhone failed to parse request")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
-	req.UserId = locals.UserId
-	req.Role = locals.Role
+	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
 
 	if err := v.Validate(req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::User-updatePhone failed to validate request")
@@ -132,12 +127,10 @@ func (h *User) updatePhone(c *fiber.Ctx) error {
 
 func (h *User) updateProfilePicture(c *fiber.Ctx) error {
 	var (
-		req    = &dto.UpdateProfilePicRequest{}
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
+		req = &dto.UpdateProfilePicRequest{}
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
-
-	locals = locals.GetLocals(c)
 
 	profilePic, err := c.FormFile("profile_picture")
 	if err != nil {
@@ -145,8 +138,8 @@ func (h *User) updateProfilePicture(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
-	req.UserId = locals.GetUserId()
-	req.Role = locals.GetRole()
+	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
 	req.ProfilePic = profilePic
 
 	if err := v.Validate(req); err != nil {

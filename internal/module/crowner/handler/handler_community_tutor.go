@@ -14,11 +14,10 @@ import (
 
 func (h *Crowner) createCommunityTutor(c *fiber.Ctx) error {
 	var (
-		req    = dto.CreateCommunityTutorRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.CreateCommunityTutorRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	if err := c.BodyParser(&req); err != nil {
@@ -55,11 +54,10 @@ func (h *Crowner) createCommunityTutor(c *fiber.Ctx) error {
 func (h *Crowner) listCommunityTutors(OnlyOwnerOccupied bool) func(c *fiber.Ctx) error {
 	return func(c *fiber.Ctx) error {
 		var (
-			req    = dto.ListCommunityTutorRequest{}
-			ctx    = c.Context()
-			v      = adapter.Adapters.Validator
-			locals = m.Locals{}
-			l      = locals.GetLocals(c)
+			req = dto.ListCommunityTutorRequest{}
+			ctx = c.Context()
+			v   = adapter.Adapters.Validator
+			l   = m.GetLocals(c)
 		)
 
 		if err := c.QueryParser(&req); err != nil {
@@ -90,11 +88,10 @@ func (h *Crowner) listCommunityTutors(OnlyOwnerOccupied bool) func(c *fiber.Ctx)
 
 func (h *Crowner) getCommunityTutor(c *fiber.Ctx) error {
 	var (
-		req    = dto.DetailCommunityTutorRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.DetailCommunityTutorRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	req.UserId = l.GetUserId()
@@ -118,11 +115,10 @@ func (h *Crowner) getCommunityTutor(c *fiber.Ctx) error {
 
 func (h *Crowner) updateCommunityTutor(c *fiber.Ctx) error {
 	var (
-		req    = dto.UpdateCommunityTutorRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.UpdateCommunityTutorRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	if err := c.BodyParser(&req); err != nil {
@@ -160,11 +156,10 @@ func (h *Crowner) updateCommunityTutor(c *fiber.Ctx) error {
 
 func (h *Crowner) deleteCommunityTutor(c *fiber.Ctx) error {
 	var (
-		req    = dto.DeleteCommunityTutorRequest{}
-		ctx    = c.Context()
-		v      = adapter.Adapters.Validator
-		locals = m.Locals{}
-		l      = locals.GetLocals(c)
+		req = dto.DeleteCommunityTutorRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	req.Id = c.Params("id")
@@ -187,11 +182,10 @@ func (h *Crowner) deleteCommunityTutor(c *fiber.Ctx) error {
 
 func (h *Crowner) getCommunityTutorInterests(c *fiber.Ctx) error {
 	var (
-		req   = dto.ListCommunityTutorInterestsRequest{}
-		ctx   = c.Context()
-		v     = adapter.Adapters.Validator
-		local = m.Locals{}
-		l     = local.GetLocals(c)
+		req = dto.ListCommunityTutorInterestsRequest{}
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	if err := c.QueryParser(&req); err != nil {

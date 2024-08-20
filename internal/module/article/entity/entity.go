@@ -1,7 +1,10 @@
 package entity
 
 type CreateArticleRequest struct {
-	UserId string `validate:"ulid"`
+	UserId string
+
+	Title string `validate:"required,max=255"`
+	Body  string `validate:"required"`
 }
 
 type CreateArticleResponse struct {

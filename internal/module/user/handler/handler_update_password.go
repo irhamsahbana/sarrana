@@ -13,14 +13,13 @@ import (
 
 func (h *User) updatePassword(c *fiber.Ctx) error {
 	var (
-		ctx    = c.Context()
-		req    = &dto.UpdatePasswordRequest{}
-		v      = adapter.Adapters.Validator
-		locals = middleware.Locals{}
+		ctx = c.Context()
+		req = &dto.UpdatePasswordRequest{}
+		v   = adapter.Adapters.Validator
+		l   = middleware.GetLocals(c)
 	)
 
-	locals = locals.GetLocals(c)
-	req.UserId = locals.UserId
+	req.UserId = l.UserId
 
 	if err := c.BodyParser(req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::userHandler-updatePassword Error while parsing request")
