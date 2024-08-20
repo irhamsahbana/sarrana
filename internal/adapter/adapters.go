@@ -7,6 +7,8 @@ import (
 	"strings"
 
 	// import "codebase-app/internal/pkg/validator"
+	"github.com/microcosm-cc/bluemonday"
+
 	firebase "firebase.google.com/go"
 	"firebase.google.com/go/messaging"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
@@ -37,6 +39,7 @@ type Adapter struct {
 	//Driven Adapters
 	CrownersPostgres          *sqlx.DB
 	Validator                 Validator // *validator.Validator
+	HTMLSanitizer             *bluemonday.Policy
 	EmailPublisher            jetstream.Publisher
 	ExcelProductPublisher     jetstream.Publisher
 	CrownersStorage           *s3.Client

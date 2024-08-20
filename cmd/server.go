@@ -66,6 +66,7 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 		adapter.WithCrownersPostgres(),
 		adapter.WithEmailNatsPublisher(),
 		adapter.WithValidator(validator.NewValidator()),
+		adapter.WithHTMLSanitizer(),
 		adapter.WithCrownersStorage(),
 		adapter.WithCrownersFirebaseSDK(),
 		adapter.WithCrownersFirebaseMessaging(),

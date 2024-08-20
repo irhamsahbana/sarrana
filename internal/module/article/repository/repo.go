@@ -32,7 +32,12 @@ func (r *articleRepository) CreateArticle(ctx context.Context, req *entity.Creat
 		RETURNING id
 	`
 
-	err := r.db.QueryRowContext(ctx, r.db.Rebind(query), ulid.Make().String(), req.UserId, req.Title, req.Body).Scan(&res.Id)
+	err := r.db.QueryRowContext(ctx, r.db.Rebind(query),
+		ulid.Make().String(),
+		req.UserId,
+		req.Title,
+		adapter.Adapters.HTMLSanitizer.Sanitize(req.Body),
+	).Scan(&res.Id)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateArticle - Error while inserting article")
 		return res, err
