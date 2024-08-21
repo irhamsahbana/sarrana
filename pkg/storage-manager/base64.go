@@ -16,7 +16,6 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/oklog/ulid/v2"
-	"github.com/rs/zerolog/log"
 )
 
 var (
@@ -81,7 +80,6 @@ func checkBase64Size(b64 string, maxSizeKB int) error {
 	sizeInKB := sizeInBytes / 1024
 
 	// Check if the size exceeds the maximum allowed size
-	log.Info().Int("sizeInKB", sizeInKB).Int("maxSizeKB", maxSizeKB).Msg("checkBase64Size")
 	if sizeInKB > maxSizeKB {
 		return ErrMaxFileSizeExceeded
 	}
@@ -89,7 +87,7 @@ func checkBase64Size(b64 string, maxSizeKB int) error {
 	return nil
 }
 
-func UploadBase64ToDOSpace(ctx context.Context, b64 string, maxSizeKB int) (filename, url string, err error) {
+func UploadBase64ToDOSpace(ctx context.Context, dir, b64 string, maxSizeKB int) (filename, url string, err error) {
 	// Check if the base64 string size exceeds the maximum allowed size
 	err = checkBase64Size(b64, maxSizeKB)
 	if err != nil {
@@ -117,10 +115,13 @@ func UploadBase64ToDOSpace(ctx context.Context, b64 string, maxSizeKB int) (file
 	}
 	defer f.Close()
 
+	// os separator
+	separator := string(os.PathSeparator)
+
 	// Upload the file to DigitalOcean Spaces
 	result, err := adapter.Adapters.CrownersStorageManager.Upload(ctx, &s3.PutObjectInput{
 		Bucket: aws.String(config.Envs.CrownersStorage.Bucket),
-		Key:    aws.String(filename),
+		Key:    aws.String(dir + separator + filename),
 		Body:   f,
 		ACL:    types.ObjectCannedACLPublicRead,
 	})
@@ -129,6 +130,21 @@ func UploadBase64ToDOSpace(ctx context.Context, b64 string, maxSizeKB int) (file
 	}
 
 	return filename, result.Location, nil
+}
+
+func DeleteFileFromDOSpace(ctx context.Context, dir, filename string) error {
+	// separator
+	separator := string(os.PathSeparator)
+	// Delete the file from DigitalOcean Spaces
+	_, err := adapter.Adapters.CrownersStorage.DeleteObject(ctx, &s3.DeleteObjectInput{
+		Bucket: aws.String(config.Envs.CrownersStorage.Bucket),
+		Key:    aws.String(dir + separator + filename),
+	})
+	if err != nil {
+		return err
+	}
+
+	return nil
 }
 
 // RemoveFile deletes the specified file from the file system.

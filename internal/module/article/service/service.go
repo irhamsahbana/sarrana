@@ -25,7 +25,7 @@ func NewArticleService(repo ports.ArticleRepository) *articleService {
 func (s *articleService) CreateArticle(ctx context.Context, req *entity.CreateArticleRequest) (entity.UpsertArticleResponse, error) {
 	var res entity.UpsertArticleResponse
 
-	filename, url, err := storagemanager.UploadBase64ToDOSpace(ctx, req.Image, 100)
+	filename, url, err := storagemanager.UploadBase64ToDOSpace(ctx, "articles", req.Image, 100)
 	if err != nil {
 		req.RemoveImage()
 		if err == storagemanager.ErrMaxFileSizeExceeded {

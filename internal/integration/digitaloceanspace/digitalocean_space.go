@@ -50,6 +50,10 @@ func (d *dospace) UploadFile(ctx context.Context, req *entity.UploadFileRequest)
 	}
 	defer f.Close()
 
+	if req.Dir != "" {
+		filename = req.Dir + "/" + filename
+	}
+
 	result, err := uploader.Upload(ctx, &s3.PutObjectInput{
 		Bucket: aws.String(config.Envs.CrownersStorage.Bucket),
 		Key:    aws.String(filename),

@@ -10,6 +10,7 @@ type XxxResponse struct {
 
 type UploadFileRequest struct {
 	File *multipart.FileHeader `form:"file" validate:"required"`
+	Dir  string                `form:"dir" validate:"required"`
 }
 
 type UploadFileResponse struct {
