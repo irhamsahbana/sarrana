@@ -11,6 +11,7 @@ import (
 
 	firebase "firebase.google.com/go"
 	"firebase.google.com/go/messaging"
+	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/gofiber/fiber/v2"
 	"github.com/jmoiron/sqlx"
@@ -37,12 +38,14 @@ type Adapter struct {
 	EmailConsumerCtxNats jetstream.ConsumeContext
 
 	//Driven Adapters
-	CrownersPostgres          *sqlx.DB
-	Validator                 Validator // *validator.Validator
-	HTMLSanitizer             *bluemonday.Policy
-	EmailPublisher            jetstream.Publisher
-	ExcelProductPublisher     jetstream.Publisher
-	CrownersStorage           *s3.Client
+	CrownersPostgres       *sqlx.DB
+	Validator              Validator // *validator.Validator
+	HTMLSanitizer          *bluemonday.Policy
+	EmailPublisher         jetstream.Publisher
+	ExcelProductPublisher  jetstream.Publisher
+	CrownersStorage        *s3.Client
+	CrownersStorageManager *manager.Uploader
+
 	VenamonGolog              *tele.Bot
 	CrownersFirebaseAdminSDK  *firebase.App
 	CrownersFirebaseMessaging *messaging.Client

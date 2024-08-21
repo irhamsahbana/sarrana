@@ -6,6 +6,7 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/credentials"
+	"github.com/aws/aws-sdk-go-v2/feature/s3/manager"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/rs/zerolog/log"
 )
@@ -24,6 +25,8 @@ func WithCrownersStorage() Option {
 		if err != nil {
 			log.Fatal().Err(err).Msgf("Error while connecting to crowners storage: %s", env.Endpoint)
 		}
+
+		a.CrownersStorageManager = manager.NewUploader(a.CrownersStorage)
 
 		log.Info().Msg("Crowners storage connected")
 	}

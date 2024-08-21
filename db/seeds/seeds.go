@@ -35,6 +35,8 @@ func (s *Seed) run(table string, total int) {
 	switch table {
 	case "slug":
 		s.slugSeed()
+	case "article_categories":
+		s.articleCategoriesSeed()
 	case "roles":
 		s.rolesSeed()
 	case "users":
@@ -44,8 +46,6 @@ func (s *Seed) run(table string, total int) {
 		s.usersSeed("admin", total)
 	case "users:client":
 		s.usersSeed("client", total)
-	case "product_inquiries":
-		s.productInquiriesSeed()
 	case "all":
 		s.rolesSeed()
 		s.usersSeed("admin", total)
@@ -98,7 +98,7 @@ func (s *Seed) slugSeed() {
 // rolesSeed seeds the roles table.
 func (s *Seed) rolesSeed() {
 	_, err := s.db.Exec(`
-		INSERT INTO roles (ulid, name)
+		INSERT INTO roles (id, name)
 		VALUES
 			('` + ulid.Make().String() + `', 'admin'),
 			('` + ulid.Make().String() + `', 'client')
@@ -106,9 +106,30 @@ func (s *Seed) rolesSeed() {
 
 	if err != nil {
 		log.Error().Err(err).Msg("Error creating roles")
+		return
 	}
 
 	log.Info().Msg("roles table seeded successfully")
+}
+
+func (s *Seed) articleCategoriesSeed() {
+	_, err := s.db.Exec(`
+	INSERT INTO article_categories (id, name)
+	VALUES
+		('` + ulid.Make().String() + `', 'Education'),
+		('` + ulid.Make().String() + `', 'Housing'),
+		('` + ulid.Make().String() + `', 'Transportation'),
+		('` + ulid.Make().String() + `', 'Immigration & Visa'),
+		('` + ulid.Make().String() + `', 'Health'),
+		('` + ulid.Make().String() + `', 'Children')
+	`)
+
+	if err != nil {
+		log.Error().Err(err).Msg("Error creating article categories")
+		return
+	}
+
+	log.Info().Msg("article categories table seeded successfully")
 }
 
 // users
@@ -132,7 +153,7 @@ func (s *Seed) usersSeed(role string, total int) {
 		}
 
 		_, err = tx.Exec(`
-		INSERT INTO users (ulid, role_id, first_name, last_name, email, password, email_verified_at)
+		INSERT INTO users (id, role_id, first_name, last_name, email, password, email_verified_at)
 		VALUES
 			(
 				'` + ulid.Make().String() + `',
@@ -151,7 +172,7 @@ func (s *Seed) usersSeed(role string, total int) {
 
 		// company for users
 		_, err = tx.Exec(`
-		INSERT INTO companies (ulid, user_id, name, address, country)
+		INSERT INTO companies (id, user_id, name, address, country)
 		VALUES
 			(
 				'` + ulid.Make().String() + `',
@@ -174,20 +195,4 @@ func (s *Seed) usersSeed(role string, total int) {
 			log.Info().Msg("users:" + role + " [" + order + "] seeded successfully")
 		}
 	}
-}
-
-// product inquires
-func (s *Seed) productInquiriesSeed() {
-	_, err := s.db.Exec(`
-		INSERT INTO product_inquiries (ulid, user_id, product_id, quantity, target_price, country, phone, message)
-		VALUES
-			('` + ulid.Make().String() + `', '2', '286095', '200', '20000', 'Nigeria', '08012345678', 'I want to buy this product'),
-			('` + ulid.Make().String() + `', '2', '286106', '3000', '10000', 'Ghana', '08012345678', 'I want to buy this product')
-		`)
-
-	if err != nil {
-		log.Error().Err(err).Msg("Error creating product inquires")
-	}
-
-	log.Info().Msg("product inquires table seeded successfully")
 }

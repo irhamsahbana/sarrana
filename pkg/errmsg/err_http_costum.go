@@ -24,12 +24,14 @@ func NewHttpErrors(errCode int, opts ...Option) *HttpError {
 	return err
 }
 
-func (e *HttpError) Add(field, msg string) {
+func (e *HttpError) Add(field, msg string) *HttpError {
 	e.Errors[field] = append(e.Errors[field], msg)
+	return e
 }
 
-func (e *HttpError) SetCode(code int) {
+func (e *HttpError) SetCode(code int) *HttpError {
 	e.Code = code
+	return e
 }
 
 func (e *HttpError) HasErrors() bool {

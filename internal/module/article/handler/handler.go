@@ -31,6 +31,10 @@ func NewArticleHandler() *articleHandler {
 
 func (h *articleHandler) Register(router fiber.Router) {
 	router.Post("/admin/articles", m.AuthBearer, m.AuthRole([]string{"superadmin"}), h.createArticle)
+	router.Patch("/admin/articles", m.AuthBearer, m.AuthRole([]string{"superadmin"}), h.updateArticle)
+	router.Delete("/admin/articles/:id", m.AuthBearer, m.AuthRole([]string{"superadmin"}), h.deleteArticle)
+	router.Get("/articles", h.getArticles)
+	router.Get("/articles/:id", h.getArticle)
 }
 
 func (h *articleHandler) createArticle(c *fiber.Ctx) error {
@@ -49,6 +53,7 @@ func (h *articleHandler) createArticle(c *fiber.Ctx) error {
 	req.UserId = l.GetUserId()
 
 	if err := v.Validate(req); err != nil {
+		req.RemoveImage()
 		log.Warn().Err(err).Any("payload", req).Msg("handler::createArticle - Invalid input")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
@@ -61,4 +66,20 @@ func (h *articleHandler) createArticle(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(res, ""))
+}
+
+func (h *articleHandler) updateArticle(c *fiber.Ctx) error {
+	return nil
+}
+
+func (h *articleHandler) deleteArticle(c *fiber.Ctx) error {
+	return nil
+}
+
+func (h *articleHandler) getArticles(c *fiber.Ctx) error {
+	return nil
+}
+
+func (h *articleHandler) getArticle(c *fiber.Ctx) error {
+	return nil
 }
