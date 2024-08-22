@@ -29,6 +29,11 @@ func (e *HttpError) Add(field, msg string) *HttpError {
 	return e
 }
 
+func (e *HttpError) Message(msg string) *HttpError {
+	e.Msg = msg
+	return e
+}
+
 func (e *HttpError) SetCode(code int) *HttpError {
 	e.Code = code
 	return e

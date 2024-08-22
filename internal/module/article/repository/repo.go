@@ -4,7 +4,9 @@ import (
 	"codebase-app/internal/adapter"
 	"codebase-app/internal/module/article/entity"
 	"codebase-app/internal/module/article/ports"
+	"codebase-app/pkg/errmsg"
 	"context"
+	"database/sql"
 	"strings"
 
 	"github.com/jmoiron/sqlx"
@@ -175,5 +177,37 @@ func (r *articleRepository) GetArticles(ctx context.Context, req *entity.GetArti
 }
 
 func (r *articleRepository) GetArticle(ctx context.Context, req *entity.ArticleByIdRequest) (entity.GetArticleResponse, error) {
-	panic("TODO: Implement")
+	var res entity.GetArticleResponse
+
+	query := `
+		SELECT
+			a.id,
+			ac.id AS category_id,
+			ac.name AS category,
+			a.title,
+			a.body,
+			CONCAT(u.first_name, ' ', u.last_name) AS creator,
+			a.created_at
+		FROM articles a
+		LEFT JOIN
+			article_categories ac
+			ON a.article_category_id = ac.id
+		LEFT JOIN
+			users u
+			ON a.user_id = u.id
+		WHERE
+			a.id = ?
+	`
+
+	err := r.db.GetContext(ctx, &res, r.db.Rebind(query), req.Id)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Err(err).Any("payload", req).Msg("repo::GetArticle - Article not found")
+			return res, errmsg.NewHttpErrors(404).Message("Article not found")
+		}
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetArticle - Error while fetching article")
+		return res, err
+	}
+
+	return res, nil
 }

@@ -53,5 +53,5 @@ func (s *articleService) GetArticles(ctx context.Context, req *entity.GetArticle
 }
 
 func (s *articleService) GetArticle(ctx context.Context, req *entity.ArticleByIdRequest) (entity.GetArticleResponse, error) {
-	panic("TODO: Implement")
+	return s.repo.GetArticle(ctx, req)
 }

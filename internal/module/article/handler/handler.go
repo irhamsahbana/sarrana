@@ -106,5 +106,25 @@ func (h *articleHandler) getArticles(c *fiber.Ctx) error {
 }
 
 func (h *articleHandler) getArticle(c *fiber.Ctx) error {
-	return nil
+	var (
+		req = new(entity.ArticleByIdRequest)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	req.Id = c.Params("id")
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getArticle - Invalid input")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	res, err := h.service.GetArticle(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(res, ""))
 }
