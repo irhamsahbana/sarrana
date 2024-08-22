@@ -6,8 +6,12 @@ import (
 )
 
 type GetArticlesRequest struct {
-	Page     int `query:"page" validate:"required"`
-	Paginate int `query:"paginate" validate:"required,max=50"`
+	Page       int    `query:"page" validate:"required"`
+	Paginate   int    `query:"paginate" validate:"required,max=50"`
+	CategoryId string `query:"category_id" validate:"omitempty,ulid"`
+	Title      string `query:"title" validate:"omitempty,min=3,max=100"`
+	SortBy     string `query:"sort_by" validate:"omitempty,oneof=title created_at"`
+	SortType   string `query:"sort_type" validate:"omitempty,oneof=asc desc"`
 }
 
 func (r *GetArticlesRequest) SetDefault() {
@@ -16,6 +20,14 @@ func (r *GetArticlesRequest) SetDefault() {
 	}
 	if r.Paginate < 1 {
 		r.Paginate = 10
+	}
+
+	if r.SortBy == "" {
+		r.SortBy = "created_at"
+	}
+
+	if r.SortType == "" {
+		r.SortType = "desc"
 	}
 }
 

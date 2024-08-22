@@ -5,6 +5,7 @@ import (
 	"codebase-app/internal/module/article/entity"
 	"codebase-app/internal/module/article/ports"
 	"context"
+	"strings"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/oklog/ulid/v2"
@@ -94,14 +95,17 @@ func (r *articleRepository) GetArticles(ctx context.Context, req *entity.GetArti
 		TotalData int `db:"total_data"`
 		entity.Article
 	}
+
 	var (
 		res    entity.GetArticlesResponse
 		offset = (req.Page - 1) * req.Paginate
 		data   = make([]dao, 0, req.Paginate)
+		query  strings.Builder
+		args   = make([]any, 0, 5)
 	)
 	res.Items = make([]entity.Article, 0, req.Paginate)
 
-	query := `
+	query.WriteString(`
 		SELECT
 			COUNT(*) OVER() AS total_data,
 			a.id,
@@ -117,12 +121,41 @@ func (r *articleRepository) GetArticles(ctx context.Context, req *entity.GetArti
 		LEFT JOIN
 			users u
 			ON a.user_id = u.id
-		ORDER BY a.created_at DESC
-		LIMIT ?
-		OFFSET ?
-	`
+		WHERE
+			1 = 1
+	`)
 
-	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query), req.Paginate, offset)
+	if req.CategoryId != "" {
+		query.WriteString(` AND a.article_category_id = ?`)
+		args = append(args, req.CategoryId)
+	}
+
+	if req.Title != "" {
+		query.WriteString(` AND a.title ILIKE ?`)
+		args = append(args, "%"+req.Title+"%")
+	}
+
+	orderMap := map[string]string{
+		"title":      "a.title",
+		"created_at": "a.created_at",
+	}
+
+	if req.SortBy != "" {
+		if order, ok := orderMap[req.SortBy]; ok {
+			query.WriteString(` ORDER BY ` + order + ` ` + req.SortType)
+		} else {
+			query.WriteString(` ORDER BY a.created_at` + ` ` + req.SortType)
+		}
+	} else {
+		query.WriteString(` ORDER BY a.created_at` + ` ` + req.SortType)
+	}
+
+	query.WriteString(` LIMIT ? OFFSET ?`)
+	args = append(args, req.Paginate, offset)
+
+	// log args
+	log.Debug().Any("args", args).Msg("repo::GetArticles - Args")
+	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query.String()), args...)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::GetArticles - Error while fetching articles")
 		return res, err
