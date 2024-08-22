@@ -1,11 +1,5 @@
 package entity
 
-type XxxRequest struct {
-}
-
-type XxxResponse struct {
-}
-
 type LoginRequest struct {
 	Provider string  `json:"provider" validate:"required,oneof=google apple"`
 	Email    string  `json:"email" validate:"required,email"`

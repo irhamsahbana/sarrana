@@ -85,14 +85,62 @@ func (r *articleRepository) CreateArticle(ctx context.Context, req *entity.Creat
 	return res, nil
 }
 
-func (a *articleRepository) DeleteArticle(ctx context.Context, req *entity.ArticleByIdRequest) error {
+func (r *articleRepository) DeleteArticle(ctx context.Context, req *entity.ArticleByIdRequest) error {
 	panic("TODO: Implement")
 }
 
-func (a *articleRepository) GetArticles(ctx context.Context, req *entity.GetArticlesRequest) (entity.GetArticlesResponse, error) {
-	panic("TODO: Implement")
+func (r *articleRepository) GetArticles(ctx context.Context, req *entity.GetArticlesRequest) (entity.GetArticlesResponse, error) {
+	type dao struct {
+		TotalData int `db:"total_data"`
+		entity.Article
+	}
+	var (
+		res    entity.GetArticlesResponse
+		offset = (req.Page - 1) * req.Paginate
+		data   = make([]dao, 0, req.Paginate)
+	)
+	res.Items = make([]entity.Article, 0, req.Paginate)
+
+	query := `
+		SELECT
+			COUNT(*) OVER() AS total_data,
+			a.id,
+			ac.id AS category_id,
+			ac.name AS category,
+			a.title,
+			CONCAT(u.first_name, ' ', u.last_name) AS creator,
+			a.created_at
+		FROM articles a
+		LEFT JOIN
+			article_categories ac
+			ON a.article_category_id = ac.id
+		LEFT JOIN
+			users u
+			ON a.user_id = u.id
+		ORDER BY a.created_at DESC
+		LIMIT ?
+		OFFSET ?
+	`
+
+	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query), req.Paginate, offset)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetArticles - Error while fetching articles")
+		return res, err
+	}
+
+	for _, d := range data {
+		res.Items = append(res.Items, d.Article)
+	}
+
+	if len(res.Items) > 0 {
+		res.Meta.TotalData = data[0].TotalData
+	}
+
+	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
+
+	return res, nil
 }
 
-func (a *articleRepository) GetArticle(ctx context.Context, req *entity.ArticleByIdRequest) (entity.GetArticleResponse, error) {
+func (r *articleRepository) GetArticle(ctx context.Context, req *entity.ArticleByIdRequest) (entity.GetArticleResponse, error) {
 	panic("TODO: Implement")
 }

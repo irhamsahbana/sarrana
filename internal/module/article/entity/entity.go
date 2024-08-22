@@ -7,7 +7,7 @@ import (
 
 type GetArticlesRequest struct {
 	Page     int `query:"page" validate:"required"`
-	Paginate int `query:"paginate" validate:"required"`
+	Paginate int `query:"paginate" validate:"required,max=50"`
 }
 
 func (r *GetArticlesRequest) SetDefault() {
@@ -25,9 +25,12 @@ type GetArticlesResponse struct {
 }
 
 type Article struct {
-	Id        string    `json:"id" db:"id"`
-	Title     string    `json:"title" db:"title"`
-	Body      string    `json:"body" db:"body"`
+	Id         string `json:"id" db:"id"`
+	CategoryId string `json:"category_id" db:"category_id"`
+	Category   string `json:"category" db:"category"`
+	Title      string `json:"title" db:"title"`
+	Creator    string `json:"creator" db:"creator"`
+
 	CreatedAt time.Time `json:"created_at" db:"created_at"`
 }
 

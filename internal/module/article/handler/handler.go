@@ -77,7 +77,32 @@ func (h *articleHandler) deleteArticle(c *fiber.Ctx) error {
 }
 
 func (h *articleHandler) getArticles(c *fiber.Ctx) error {
-	return nil
+	var (
+		req = new(entity.GetArticlesRequest)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Warn().Err(err).Msg("handler::getArticles - Failed to parse request")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.SetDefault()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getArticles - Invalid input")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	res, err := h.service.GetArticles(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(res, ""))
 }
 
 func (h *articleHandler) getArticle(c *fiber.Ctx) error {

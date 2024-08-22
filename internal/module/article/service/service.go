@@ -44,14 +44,14 @@ func (s *articleService) CreateArticle(ctx context.Context, req *entity.CreateAr
 	return s.repo.CreateArticle(ctx, req)
 }
 
-func (a *articleService) DeleteArticle(ctx context.Context, req *entity.ArticleByIdRequest) error {
+func (s *articleService) DeleteArticle(ctx context.Context, req *entity.ArticleByIdRequest) error {
 	panic("TODO: Implement")
 }
 
-func (a *articleService) GetArticles(ctx context.Context, req *entity.GetArticlesRequest) (entity.GetArticlesResponse, error) {
-	panic("TODO: Implement")
+func (s *articleService) GetArticles(ctx context.Context, req *entity.GetArticlesRequest) (entity.GetArticlesResponse, error) {
+	return s.repo.GetArticles(ctx, req)
 }
 
-func (a *articleService) GetArticle(ctx context.Context, req *entity.ArticleByIdRequest) (entity.GetArticleResponse, error) {
+func (s *articleService) GetArticle(ctx context.Context, req *entity.ArticleByIdRequest) (entity.GetArticleResponse, error) {
 	panic("TODO: Implement")
 }
