@@ -88,124 +88,110 @@ func (r *articleRepository) CreateArticle(ctx context.Context, req *entity.Creat
 	return res, nil
 }
 
-func (r *articleRepository) DeleteArticle(ctx context.Context, req *entity.ArticleByIdRequest) error {
-	panic("TODO: Implement")
-}
-
-func (r *articleRepository) GetArticles(ctx context.Context, req *entity.GetArticlesRequest) (entity.GetArticlesResponse, error) {
-	type dao struct {
-		TotalData int `db:"total_data"`
-		entity.Article
-	}
-
+func (r *articleRepository) UpdateArticle(ctx context.Context, req *entity.UpdateArticleRequest) (entity.UpsertArticleResponse, error) {
 	var (
-		res    entity.GetArticlesResponse
-		offset = (req.Page - 1) * req.Paginate
-		data   = make([]dao, 0, req.Paginate)
-		query  strings.Builder
-		args   = make([]any, 0, 5)
+		res   entity.UpsertArticleResponse
+		query strings.Builder
+		args  = make([]any, 0, 6)
 	)
-	res.Items = make([]entity.Article, 0, req.Paginate)
+
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		log.Error().Err(err).Msg("repo::UpdateArticle - Error while starting transaction")
+		return res, err
+	}
+	defer func() {
+		if err != nil {
+			err := tx.Rollback()
+			if err != nil {
+				req.RemoveImage()
+				log.Error().Err(err).Any("payload", req).Msg("repo::UpdateArticle - Error while rolling back transaction")
+			}
+		} else {
+			err := tx.Commit()
+			if err != nil {
+				req.RemoveImage()
+				log.Error().Err(err).Any("payload", req).Msg("repo::UpdateArticle - Error while committing transaction")
+			}
+		}
+	}()
 
 	query.WriteString(`
-		SELECT
-			COUNT(*) OVER() AS total_data,
-			a.id,
-			ac.id AS category_id,
-			ac.name AS category,
-			a.title,
-			CONCAT(u.first_name, ' ', u.last_name) AS creator,
-			a.created_at
-		FROM articles a
-		LEFT JOIN
-			article_categories ac
-			ON a.article_category_id = ac.id
-		LEFT JOIN
-			users u
-			ON a.user_id = u.id
-		WHERE
-			1 = 1
+		UPDATE articles
+		SET
+			article_category_id = ?,
+			title = ?,
+			body = ?
 	`)
+	args = append(args, req.ArticleCategoryId, req.Title, adapter.Adapters.HTMLSanitizer.Sanitize(req.Body))
 
-	if req.CategoryId != "" {
-		query.WriteString(` AND a.article_category_id = ?`)
-		args = append(args, req.CategoryId)
+	// check if image is updated
+	if req.ImageUrl != "" {
+		query.WriteString(`, image_filename = ?, image_url = ?`)
+		args = append(args, req.ImageName, req.ImageUrl)
 	}
 
-	if req.Title != "" {
-		query.WriteString(` AND a.title ILIKE ?`)
-		args = append(args, "%"+req.Title+"%")
-	}
+	query.WriteString(` WHERE id = ? RETURNING id`)
+	args = append(args, req.Id)
 
-	orderMap := map[string]string{
-		"title":      "a.title",
-		"created_at": "a.created_at",
-	}
-
-	if req.SortBy != "" {
-		if order, ok := orderMap[req.SortBy]; ok {
-			query.WriteString(` ORDER BY ` + order + ` ` + req.SortType)
-		} else {
-			query.WriteString(` ORDER BY a.created_at` + ` ` + req.SortType)
-		}
-	} else {
-		query.WriteString(` ORDER BY a.created_at` + ` ` + req.SortType)
-	}
-
-	query.WriteString(` LIMIT ? OFFSET ?`)
-	args = append(args, req.Paginate, offset)
-
-	// log args
-	log.Debug().Any("args", args).Msg("repo::GetArticles - Args")
-	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query.String()), args...)
+	err = tx.QueryRowContext(ctx, r.db.Rebind(query.String()), args...).Scan(&res.Id)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::GetArticles - Error while fetching articles")
+		req.RemoveImage()
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateArticle - Error while updating article")
 		return res, err
 	}
 
-	for _, d := range data {
-		res.Items = append(res.Items, d.Article)
+	query.Reset()
+
+	query.WriteString(`
+		DELETE FROM article_tags
+		WHERE article_id = ?
+	`)
+	_, err = tx.ExecContext(ctx, r.db.Rebind(query.String()), req.Id)
+	if err != nil {
+		req.RemoveImage()
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateArticle - Error while deleting article tags")
+		return res, err
 	}
 
-	if len(res.Items) > 0 {
-		res.Meta.TotalData = data[0].TotalData
-	}
+	query.Reset()
 
-	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
+	query.WriteString(`
+		INSERT INTO article_tags (article_id, tag_id)
+		VALUES (?, ?)
+	`)
+
+	for _, tagId := range req.Tags {
+		_, err = tx.ExecContext(ctx, r.db.Rebind(query.String()), res.Id, tagId)
+		if err != nil {
+			req.RemoveImage()
+			log.Error().Err(err).Any("payload", req).Msg("repo::UpdateArticle - Error while inserting article tags")
+			return res, err
+		}
+	}
 
 	return res, nil
 }
 
-func (r *articleRepository) GetArticle(ctx context.Context, req *entity.ArticleByIdRequest) (entity.GetArticleResponse, error) {
-	var res entity.GetArticleResponse
+func (r *articleRepository) GetArticleResult(ctx context.Context, req *entity.ArticleByIdRequest) (entity.ArticleResult, error) {
+	var res entity.ArticleResult
 
 	query := `
 		SELECT
 			a.id,
-			ac.id AS category_id,
-			ac.name AS category,
-			a.title,
-			a.body,
-			CONCAT(u.first_name, ' ', u.last_name) AS creator,
-			a.created_at
+			a.image_filename,
+			a.image_url
 		FROM articles a
-		LEFT JOIN
-			article_categories ac
-			ON a.article_category_id = ac.id
-		LEFT JOIN
-			users u
-			ON a.user_id = u.id
-		WHERE
-			a.id = ?
+		WHERE a.id = ?
 	`
 
 	err := r.db.GetContext(ctx, &res, r.db.Rebind(query), req.Id)
 	if err != nil {
 		if err == sql.ErrNoRows {
-			log.Warn().Err(err).Any("payload", req).Msg("repo::GetArticle - Article not found")
-			return res, errmsg.NewHttpErrors(404).Message("Article not found")
+			log.Warn().Err(err).Any("payload", req).Msg("repo::GetArticleResult - Article not found")
+			return res, errmsg.NewHttpErrors(400).Message("Article not found")
 		}
-		log.Error().Err(err).Any("payload", req).Msg("repo::GetArticle - Error while fetching article")
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetArticleResult - Error while fetching article")
 		return res, err
 	}
 

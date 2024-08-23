@@ -115,13 +115,15 @@ func UploadBase64ToDOSpace(ctx context.Context, dir, b64 string, maxSizeKB int) 
 	}
 	defer f.Close()
 
-	// os separator
-	separator := string(os.PathSeparator)
+	key := dir + "/" + filename
+	if dir == "" {
+		key = filename
+	}
 
 	// Upload the file to DigitalOcean Spaces
 	result, err := adapter.Adapters.CrownersStorageManager.Upload(ctx, &s3.PutObjectInput{
 		Bucket: aws.String(config.Envs.CrownersStorage.Bucket),
-		Key:    aws.String(dir + separator + filename),
+		Key:    aws.String(key),
 		Body:   f,
 		ACL:    types.ObjectCannedACLPublicRead,
 	})
@@ -129,16 +131,14 @@ func UploadBase64ToDOSpace(ctx context.Context, dir, b64 string, maxSizeKB int) 
 		return "", "", err
 	}
 
-	return filename, result.Location, nil
+	return key, result.Location, nil
 }
 
-func DeleteFileFromDOSpace(ctx context.Context, dir, filename string) error {
-	// separator
-	separator := string(os.PathSeparator)
+func DeleteFileFromDOSpace(ctx context.Context, key string) error {
 	// Delete the file from DigitalOcean Spaces
 	_, err := adapter.Adapters.CrownersStorage.DeleteObject(ctx, &s3.DeleteObjectInput{
 		Bucket: aws.String(config.Envs.CrownersStorage.Bucket),
-		Key:    aws.String(dir + separator + filename),
+		Key:    aws.String(key),
 	})
 	if err != nil {
 		return err

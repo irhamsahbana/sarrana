@@ -31,7 +31,7 @@ func NewArticleHandler() *articleHandler {
 
 func (h *articleHandler) Register(router fiber.Router) {
 	router.Post("/admin/articles", m.AuthBearer, m.AuthRole([]string{"superadmin"}), h.createArticle)
-	router.Patch("/admin/articles", m.AuthBearer, m.AuthRole([]string{"superadmin"}), h.updateArticle)
+	router.Patch("/admin/articles/:id", m.AuthBearer, m.AuthRole([]string{"superadmin"}), h.updateArticle)
 	router.Delete("/admin/articles/:id", m.AuthBearer, m.AuthRole([]string{"superadmin"}), h.deleteArticle)
 	router.Get("/articles", h.getArticles)
 	router.Get("/articles/:id", h.getArticle)
@@ -69,11 +69,61 @@ func (h *articleHandler) createArticle(c *fiber.Ctx) error {
 }
 
 func (h *articleHandler) updateArticle(c *fiber.Ctx) error {
-	return nil
+	var (
+		req = new(entity.UpdateArticleRequest)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Warn().Err(err).Msg("handler::updateArticle - Failed to parse request")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+	req.Id = c.Params("id")
+
+	if err := v.Validate(req); err != nil {
+		req.RemoveImage()
+		log.Warn().Err(err).Any("payload", req).Msg("handler::updateArticle - Invalid input")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	res, err := h.service.UpdateArticle(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(res, ""))
 }
 
 func (h *articleHandler) deleteArticle(c *fiber.Ctx) error {
-	return nil
+	var (
+		req = new(entity.DeleteArticleRequest)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	req.Id = c.Params("id")
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::deleteArticle - Invalid input")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	err := h.service.DeleteArticle(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, ""))
 }
 
 func (h *articleHandler) getArticles(c *fiber.Ctx) error {

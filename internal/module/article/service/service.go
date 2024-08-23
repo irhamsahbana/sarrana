@@ -44,8 +44,48 @@ func (s *articleService) CreateArticle(ctx context.Context, req *entity.CreateAr
 	return s.repo.CreateArticle(ctx, req)
 }
 
-func (s *articleService) DeleteArticle(ctx context.Context, req *entity.ArticleByIdRequest) error {
-	panic("TODO: Implement")
+func (s *articleService) UpdateArticle(ctx context.Context, req *entity.UpdateArticleRequest) (entity.UpsertArticleResponse, error) {
+	if req.Image != "" {
+		var res entity.UpsertArticleResponse
+
+		// Get the current article data
+		current, err := s.repo.GetArticleResult(ctx, &entity.ArticleByIdRequest{Id: req.Id})
+		if err != nil {
+			return res, err
+		}
+
+		// Upload the new image
+		filename, url, err := storagemanager.UploadBase64ToDOSpace(ctx, "articles", req.Image, 100)
+		if err != nil {
+			req.RemoveImage()
+			if err == storagemanager.ErrMaxFileSizeExceeded {
+				log.Warn().Err(err).Any("payload", req).Msg("service::UpdateArticle - image size exceeds the maximum allowed limit")
+				errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 100KB.")
+				return res, errCustom
+			}
+
+			log.Error().Err(err).Any("payload", req).Msg("service::UpdateArticle - failed to upload image to DOSpace")
+			return res, err
+		}
+
+		// delete the current image
+		if current.ImageFilename != "" {
+			err := storagemanager.DeleteFileFromDOSpace(ctx, current.ImageFilename)
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("service::UpdateArticle - failed to delete current image from DOSpace")
+				return res, err
+			}
+		}
+
+		req.ImageName = filename
+		req.ImageUrl = url
+	}
+
+	return s.repo.UpdateArticle(ctx, req)
+}
+
+func (s *articleService) DeleteArticle(ctx context.Context, req *entity.DeleteArticleRequest) error {
+	return s.repo.DeleteArticle(ctx, req)
 }
 
 func (s *articleService) GetArticles(ctx context.Context, req *entity.GetArticlesRequest) (entity.GetArticlesResponse, error) {

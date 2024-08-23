@@ -4,7 +4,19 @@ type ArticleByIdRequest struct { // get article by id and delete article by id
 	Id string `params:"id" validate:"ulid"`
 }
 
+type DeleteArticleRequest struct {
+	UserId string
+	ArticleByIdRequest
+}
+
 type GetArticleResponse struct {
 	Article
-	Body string `json:"body" db:"body"`
+	ImageUrl string `json:"image_url" db:"image_url"`
+	Body     string `json:"body" db:"body"`
+}
+
+type ArticleResult struct {
+	Id            string `db:"id"`
+	ImageFilename string `db:"image_filename"`
+	ImageUrl      string `db:"image_url"`
 }
