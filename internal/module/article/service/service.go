@@ -84,6 +84,10 @@ func (s *articleService) UpdateArticle(ctx context.Context, req *entity.UpdateAr
 	return s.repo.UpdateArticle(ctx, req)
 }
 
+func (s *articleService) GetArticleCategories(ctx context.Context) ([]entity.ArticleCategories, error) {
+	return s.repo.GetArticleCategories(ctx)
+}
+
 func (s *articleService) DeleteArticle(ctx context.Context, req *entity.DeleteArticleRequest) error {
 	return s.repo.DeleteArticle(ctx, req)
 }

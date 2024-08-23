@@ -197,3 +197,22 @@ func (r *articleRepository) GetArticleResult(ctx context.Context, req *entity.Ar
 
 	return res, nil
 }
+
+func (r *articleRepository) GetArticleCategories(ctx context.Context) ([]entity.ArticleCategories, error) {
+	var res []entity.ArticleCategories
+
+	query := `
+		SELECT
+			ac.id,
+			ac.name
+		FROM article_categories ac
+	`
+
+	err := r.db.SelectContext(ctx, &res, r.db.Rebind(query))
+	if err != nil {
+		log.Error().Err(err).Msg("repo::GetArticleCategories - Error while fetching article categories")
+		return res, err
+	}
+
+	return res, nil
+}

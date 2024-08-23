@@ -34,7 +34,22 @@ func (h *articleHandler) Register(router fiber.Router) {
 	router.Patch("/admin/articles/:id", m.AuthBearer, m.AuthRole([]string{"superadmin"}), h.updateArticle)
 	router.Delete("/admin/articles/:id", m.AuthBearer, m.AuthRole([]string{"superadmin"}), h.deleteArticle)
 	router.Get("/articles", h.getArticles)
+	router.Get("/article-categories", h.getArticleCategories)
 	router.Get("/articles/:id", h.getArticle)
+}
+
+func (h *articleHandler) getArticleCategories(c *fiber.Ctx) error {
+	var (
+		ctx = c.Context()
+	)
+
+	res, err := h.service.GetArticleCategories(ctx)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(res, ""))
 }
 
 func (h *articleHandler) createArticle(c *fiber.Ctx) error {

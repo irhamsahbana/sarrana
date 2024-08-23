@@ -20,3 +20,8 @@ type ArticleResult struct {
 	ImageFilename string `db:"image_filename"`
 	ImageUrl      string `db:"image_url"`
 }
+
+type ArticleCategories struct {
+	Id   string `json:"id" db:"id"`
+	Name string `json:"name" db:"name"`
+}

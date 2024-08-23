@@ -6,6 +6,7 @@ import (
 )
 
 type ArticleRepository interface {
+	GetArticleCategories(ctx context.Context) ([]entity.ArticleCategories, error)
 	CreateArticle(ctx context.Context, req *entity.CreateArticleRequest) (entity.UpsertArticleResponse, error)
 	DeleteArticle(ctx context.Context, req *entity.DeleteArticleRequest) error
 	GetArticles(ctx context.Context, req *entity.GetArticlesRequest) (entity.GetArticlesResponse, error)
@@ -15,6 +16,7 @@ type ArticleRepository interface {
 }
 
 type ArticleService interface {
+	GetArticleCategories(ctx context.Context) ([]entity.ArticleCategories, error)
 	CreateArticle(ctx context.Context, req *entity.CreateArticleRequest) (entity.UpsertArticleResponse, error)
 	DeleteArticle(ctx context.Context, req *entity.DeleteArticleRequest) error
 	GetArticles(ctx context.Context, req *entity.GetArticlesRequest) (entity.GetArticlesResponse, error)
