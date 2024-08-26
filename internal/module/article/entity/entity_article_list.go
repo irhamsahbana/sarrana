@@ -2,16 +2,19 @@ package entity
 
 import (
 	"codebase-app/pkg/types"
+	"encoding/json"
 	"time"
 )
 
 type GetArticlesRequest struct {
-	Page       int    `query:"page" validate:"required"`
-	Paginate   int    `query:"paginate" validate:"required,max=50"`
-	CategoryId string `query:"category_id" validate:"omitempty,ulid"`
-	Title      string `query:"title" validate:"omitempty,min=3,max=100"`
-	SortBy     string `query:"sort_by" validate:"omitempty,oneof=title created_at"`
-	SortType   string `query:"sort_type" validate:"omitempty,oneof=asc desc"`
+	Page       int      `query:"page" validate:"required"`
+	Paginate   int      `query:"paginate" validate:"required,max=50"`
+	CategoryId string   `query:"category_id" validate:"omitempty,ulid"`
+	Title      string   `query:"title" validate:"omitempty,min=3,max=100"`
+	SortBy     string   `query:"sort_by" validate:"omitempty,oneof=title created_at"`
+	SortType   string   `query:"sort_type" validate:"omitempty,oneof=asc desc"`
+	TagsString string   `query:"tags" validate:"omitempty,json"`
+	Tags       []string `json:"tags"`
 }
 
 func (r *GetArticlesRequest) SetDefault() {
@@ -29,6 +32,11 @@ func (r *GetArticlesRequest) SetDefault() {
 	if r.SortType == "" {
 		r.SortType = "desc"
 	}
+
+	if r.TagsString != "" {
+		_ = json.Unmarshal([]byte(r.TagsString), &r.Tags)
+	}
+
 }
 
 type GetArticlesResponse struct {

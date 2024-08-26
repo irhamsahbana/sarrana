@@ -152,7 +152,7 @@ func (f *fcm) SendNotificationById(ctx context.Context, req *entity.Notification
 	ON
 		n.notified_user_id = u.id
 	WHERE
-		id = ?`
+		n.id = ?`
 	if err := f.db.GetContext(ctx, &notif, f.db.Rebind(query), req.NotificationId); err != nil {
 		log.Error().Err(err).Str("notification_id", req.NotificationId).Msg("fcm::SendNotification failed to get notification")
 		return err
