@@ -153,13 +153,6 @@ func (c *crownerRepo) ToggleInterest(ctx context.Context, req *dto.ToggleInteres
 		result.NotificationId = notificationId
 	}
 
-	err = tx.Commit()
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::ToggleInterest failed to commit transaction")
-		return result, err
-	}
-
 	result.IsInterested = !check.IsInterested
-
 	return result, nil
 }
