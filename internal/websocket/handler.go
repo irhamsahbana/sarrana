@@ -229,6 +229,8 @@ func (c *Client) readPump() {
 		}
 
 		switch event.Event {
+		case PING:
+			c.send <- []byte(`{"event": "pong"}`)
 		case CHAT_GROUP_USER_SEND_MSG:
 			var payload EventUserSendMessage
 			err = json.Unmarshal(message, &payload)

@@ -7,6 +7,7 @@ import "time"
 */
 
 const (
+	PING                     = "ping"
 	CHAT_GROUP_USER_LEFT     = "chat-group-user-left"
 	CHAT_GROUP_USER_JOIN     = "chat-group-user-join"
 	CHAT_GROUP_USER_SEND_MSG = "chat-group-user-send-message"
@@ -56,7 +57,7 @@ type SentMessage struct {
 
 // event represents a message event
 type Event struct {
-	Event string `json:"event" validate:"required,oneof=chat-group-user-left chat-group-user-join chat-group-user-send-message chat-group-user-receive-message"`
+	Event string `json:"event" validate:"required,oneof=ping chat-group-user-left chat-group-user-join chat-group-user-send-message chat-group-user-receive-message"`
 }
 
 type EventInvalid struct {

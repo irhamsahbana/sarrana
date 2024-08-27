@@ -2,6 +2,14 @@
 
 ## Events that can be sent from server to client
 
+### When server receives a ping event from client
+
+```json
+{
+    "event": "pong",
+}
+```
+
 ### When server can't parse the event message
 
 ```json
@@ -66,6 +74,14 @@
 ```
 
 ## Events that can be sent from client to server
+
+### When user sends a ping event
+
+```json
+{
+    "event": "ping",
+}
+```
 
 ### When user sends a message to a chat group
 
