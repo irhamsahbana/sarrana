@@ -3,6 +3,7 @@ package repository
 import (
 	"codebase-app/internal/module/article/entity"
 	"context"
+	"fmt"
 	"strings"
 
 	"github.com/rs/zerolog/log"
@@ -53,6 +54,19 @@ func (r *articleRepository) GetArticles(ctx context.Context, req *entity.GetArti
 		args = append(args, "%"+req.Title+"%")
 	}
 
+	if req.Tags != nil && len(req.Tags) > 0 {
+		query.WriteString(` AND a.id IN (SELECT article_id FROM article_tags WHERE tag_id IN (`)
+		for i, tag := range req.Tags {
+			if i > 0 && i < len(req.Tags) {
+				query.WriteString(`, `)
+			}
+			query.WriteString(`?`)
+			args = append(args, tag)
+
+		}
+		query.WriteString(`))`)
+	}
+
 	orderMap := map[string]string{
 		"title":      "a.title",
 		"created_at": "a.created_at",
@@ -71,8 +85,8 @@ func (r *articleRepository) GetArticles(ctx context.Context, req *entity.GetArti
 	query.WriteString(` LIMIT ? OFFSET ?`)
 	args = append(args, req.Paginate, offset)
 
-	// log args
-	log.Debug().Any("args", args).Msg("repo::GetArticles - Args")
+	fmt.Println(query.String())
+
 	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query.String()), args...)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::GetArticles - Error while fetching articles")
