@@ -11,6 +11,7 @@ import (
 
 func (r *articleRepository) GetArticle(ctx context.Context, req *entity.ArticleByIdRequest) (entity.GetArticleResponse, error) {
 	var res entity.GetArticleResponse
+	res.Tags = make([]entity.ArticleTag, 0)
 
 	query := `
 		SELECT
@@ -41,6 +42,24 @@ func (r *articleRepository) GetArticle(ctx context.Context, req *entity.ArticleB
 			return res, errmsg.NewHttpErrors(404).Message("Article not found")
 		}
 		log.Error().Err(err).Any("payload", req).Msg("repo::GetArticle - Error while fetching article")
+		return res, err
+	}
+
+	query = `
+		SELECT
+			t.id,
+			t.title
+		FROM article_tags at
+		LEFT JOIN
+			tags t
+			ON at.tag_id = t.id
+		WHERE
+			at.article_id = ?
+	`
+
+	err = r.db.SelectContext(ctx, &res.Tags, r.db.Rebind(query), req.Id)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetArticle - Error while fetching article tags")
 		return res, err
 	}
 

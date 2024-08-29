@@ -3,7 +3,6 @@ package repository
 import (
 	"codebase-app/internal/module/article/entity"
 	"context"
-	"fmt"
 	"strings"
 
 	"github.com/rs/zerolog/log"
@@ -84,8 +83,6 @@ func (r *articleRepository) GetArticles(ctx context.Context, req *entity.GetArti
 
 	query.WriteString(` LIMIT ? OFFSET ?`)
 	args = append(args, req.Paginate, offset)
-
-	fmt.Println(query.String())
 
 	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query.String()), args...)
 	if err != nil {
