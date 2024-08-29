@@ -11,9 +11,8 @@ type DeleteArticleRequest struct {
 
 type GetArticleResponse struct {
 	Article
-	Tags     []ArticleTag `json:"tags"`
-	ImageUrl string       `json:"image_url" db:"image_url"`
-	Body     string       `json:"body" db:"body"`
+	Tags []ArticleTag `json:"tags"`
+	Body string       `json:"body" db:"body"`
 }
 
 type ArticleResult struct {

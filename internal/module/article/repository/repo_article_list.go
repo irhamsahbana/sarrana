@@ -31,6 +31,7 @@ func (r *articleRepository) GetArticles(ctx context.Context, req *entity.GetArti
 			ac.name AS category,
 			a.title,
 			CONCAT(u.first_name, ' ', u.last_name) AS creator,
+			a.image_url,
 			a.created_at
 		FROM articles a
 		LEFT JOIN

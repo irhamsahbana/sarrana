@@ -50,6 +50,7 @@ type Article struct {
 	Category   string `json:"category" db:"category"`
 	Title      string `json:"title" db:"title"`
 	Creator    string `json:"creator" db:"creator"`
+	ImageUrl   string `json:"image_url" db:"image_url"`
 
 	CreatedAt time.Time `json:"created_at" db:"created_at"`
 }
