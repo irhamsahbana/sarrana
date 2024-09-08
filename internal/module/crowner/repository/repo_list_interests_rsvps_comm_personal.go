@@ -145,6 +145,7 @@ func (r *crownerRepo) ListEventRsvps(ctx context.Context, req *dto.ListEventRsvp
 			user_details ud ON ud.user_id = er.user_id
 		WHERE
 			c.id = :crowner_id
+			AND er.user_id != (SELECT user_id FROM crowners WHERE id = :crowner_id)
 	`
 	arg["crowner_id"] = req.EventId
 
