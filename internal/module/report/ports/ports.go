@@ -13,6 +13,7 @@ type ReportRepository interface {
 	GetReports(ctx context.Context, req *entity.GetReportsRequest) (entity.GetReportsResponse, error)
 	GetReport(ctx context.Context, req *entity.GetReportRequest) (entity.GetReportResponse, error)
 	TakeActionReport(ctx context.Context, req *entity.TakeActionReportRequest) error
+	NotifySuperadmin(ctx context.Context, req *entity.NotifySuperadminRequest) (entity.NotifySuperadminResult, error)
 }
 
 type ReportService interface {
@@ -23,4 +24,5 @@ type ReportService interface {
 	GetReports(ctx context.Context, req *entity.GetReportsRequest) (entity.GetReportsResponse, error)
 	GetReport(ctx context.Context, req *entity.GetReportRequest) (entity.GetReportResponse, error)
 	TakeActionReport(ctx context.Context, req *entity.TakeActionReportRequest) error
+	NotifySuperadmin(ctx context.Context, req *entity.NotifySuperadminRequest) error
 }

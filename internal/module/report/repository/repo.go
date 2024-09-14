@@ -2,6 +2,7 @@ package repository
 
 import (
 	"codebase-app/internal/adapter"
+	"codebase-app/internal/infrastructure/config"
 	"codebase-app/internal/module/report/entity"
 	"codebase-app/internal/module/report/ports"
 	"codebase-app/pkg/errmsg"
@@ -217,4 +218,118 @@ func (r *reportRepository) TakeActionReport(ctx context.Context, req *entity.Tak
 	}
 
 	return nil
+}
+
+func (r *reportRepository) NotifySuperadmin(ctx context.Context, req *entity.NotifySuperadminRequest) (entity.NotifySuperadminResult, error) {
+	type superadmin struct {
+		Id string `db:"id"`
+	}
+
+	var (
+		superadmins      []superadmin
+		result           entity.NotifySuperadminResult
+		notificationMaps = make([]map[string]any, 0)
+	)
+
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::NotifySuperadmin - failed to begin transaction")
+		return result, err
+	}
+	defer func() {
+		if err != nil {
+			err = tx.Rollback()
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repo::NotifySuperadmin - failed to rollback transaction")
+			}
+		} else {
+			err = tx.Commit()
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repo::NotifySuperadmin - failed to commit transaction")
+			}
+		}
+	}()
+
+	err = tx.SelectContext(ctx, &superadmins, `
+		SELECT
+			u.id
+		FROM
+			users u
+		JOIN
+			roles ON u.role_id = roles.id
+		WHERE
+			roles.name = 'superadmin'
+	`)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::NotifySuperadmin - failed to query superadmins")
+		return result, err
+	}
+
+	query := `
+		INSERT INTO notifications (
+			id,
+			notifier_user_id,
+			notified_user_id,
+			title,
+			message,
+			entity_type,
+			entity_id,
+			link
+		) VALUES (:id, :notifier_user_id, :notified_user_id, :title, :message, :entity_type, :entity_id,:link)
+	`
+	var notificationType string
+	var notificationMessage string
+	var link string
+	switch req.Types {
+	case "events":
+		notificationType = "cronwers"
+		notificationMessage = "said please check the events"
+		link = config.Envs.FrontendURL.AdminBaseURL + "/crowner/events/" + req.Id
+	case "communities":
+		notificationType = "crowners"
+		notificationMessage = "said please check the communities"
+		link = config.Envs.FrontendURL.AdminBaseURL + "/crowner/communities/" + req.Id
+	case "community-tutors":
+		notificationType = "crowners"
+		notificationMessage = "said please check the community tutors"
+		link = config.Envs.FrontendURL.AdminBaseURL + "/crowner/community-tutors/" + req.Id
+	case "qna":
+		notificationType = "question_answers"
+		notificationMessage = "said please check the question answers"
+		link = config.Envs.FrontendURL.AdminBaseURL + "/discussion/" + req.Id
+	}
+
+	for _, superadmin := range superadmins {
+		notificationMaps = append(notificationMaps, map[string]any{
+			"id":               ulid.Make().String(),
+			"notifier_user_id": req.UserId,
+			"notified_user_id": superadmin.Id,
+			"entity_id":        req.Id,
+			"title":            "New notification from admin",
+			"message":          notificationMessage,
+			"entity_type":      notificationType,
+			"link":             link,
+		})
+	}
+
+	_, err = tx.NamedExecContext(ctx, query, notificationMaps)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::NotifySuperadmin - failed to insert notifications")
+		return result, err
+	}
+
+	// get admin name
+	var adminName string
+	query = tx.Rebind(`SELECT concat(first_name, ' ', last_name) FROM users WHERE id = ?`)
+	err = tx.GetContext(ctx, &adminName, query, req.UserId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::NotifySuperadmin - failed to get admin name")
+		return result, err
+	}
+
+	result.Title = "New notification from admin"
+	result.Body = adminName + " " + notificationMessage
+	result.Link = link
+
+	return result, nil
 }

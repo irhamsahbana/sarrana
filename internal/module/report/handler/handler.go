@@ -2,6 +2,7 @@ package handler
 
 import (
 	"codebase-app/internal/adapter"
+	integfcm "codebase-app/internal/integration/fcm"
 	m "codebase-app/internal/middleware"
 	"codebase-app/internal/module/report/entity"
 	"codebase-app/internal/module/report/ports"
@@ -18,13 +19,16 @@ type reportHandler struct {
 	service ports.ReportService
 }
 
-func NewReportHandler() *reportHandler {
-	repo := repository.NewReportRepository()
-	service := service.NewReportService(repo)
+func NewReportHandler(fcm integfcm.FCMContract) *reportHandler {
+	var (
+		repo    = repository.NewReportRepository()
+		service = service.NewReportService(repo, fcm)
+		handler = new(reportHandler)
+	)
 
-	return &reportHandler{
-		service: service,
-	}
+	handler.service = service
+
+	return handler
 }
 
 func (h *reportHandler) Register(router fiber.Router) {
@@ -33,6 +37,7 @@ func (h *reportHandler) Register(router fiber.Router) {
 	report.Get("/reasons", h.getReportReasons)
 	report.Post("/entities", m.AuthBearer, h.createReport)
 
+	router.Post("/admin-management/reports", m.AuthBearer, m.AuthRole([]string{"admin"}), h.assignReportAdmin)
 	reportAdmin := router.Group("/admin-management/reports", m.AuthBearer, m.AuthRole([]string{"superadmin", "admin"}))
 	reportAdmin.Get("/", h.getReportsAdmin)
 	reportAdmin.Get("/:report_id", h.getReportAdmin)
@@ -159,4 +164,34 @@ func (h *reportHandler) takeActionReportAdmin(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(nil, "Action has been taken"))
+}
+
+func (h *reportHandler) assignReportAdmin(c *fiber.Ctx) error {
+	var (
+		req = new(entity.NotifySuperadminRequest)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Warn().Err(err).Msg("handler::assignReportAdmin failed to parse request")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::assignReportAdmin failed to validate request")
+		code, errs := errmsg.Errors(err, &req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	err := h.service.NotifySuperadmin(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Report has been assigned"))
 }

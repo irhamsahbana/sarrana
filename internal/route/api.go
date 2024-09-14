@@ -36,7 +36,7 @@ func SetupRoutes(app *fiber.App) {
 	tagHandler.NewTagHandler().Register(api)
 	crownerHandler.NewCrownerHandler(dospace, fcm).Register(api)
 	questionAnswerHandler.NewQAHandler().Register(api)
-	reportHandler.NewReportHandler().Register(api)
+	reportHandler.NewReportHandler(fcm).Register(api)
 	notifHandler.NewNotifHandler().Register(api)
 	msgHandler.NewMessageHandler().Register(api)
 	articleHandler.NewArticleHandler().Register(api)

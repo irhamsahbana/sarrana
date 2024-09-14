@@ -12,3 +12,16 @@ type CreateReportRequest struct {
 	EntityType string `json:"entity_type" validate:"oneof=crowners question_answers"`
 	Message    string `json:"message" validate:"required"`
 }
+
+type NotifySuperadminRequest struct {
+	UserId string `validate:"ulid"`
+
+	Id    string `json:"id" validate:"ulid" `
+	Types string `json:"type" validate:"oneof=events communities community-tutors qna"`
+}
+
+type NotifySuperadminResult struct {
+	Title string
+	Body  string
+	Link  string
+}

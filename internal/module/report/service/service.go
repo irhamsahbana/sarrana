@@ -4,17 +4,24 @@ import (
 	"codebase-app/internal/module/report/entity"
 	"codebase-app/internal/module/report/ports"
 	"context"
+
+	integfcm "codebase-app/internal/integration/fcm"
+	entfcm "codebase-app/internal/integration/fcm/entity"
+
+	"github.com/rs/zerolog/log"
 )
 
 var _ ports.ReportService = &reportService{}
 
 type reportService struct {
-	repo ports.ReportRepository
+	repo     ports.ReportRepository
+	notifier integfcm.FCMContract
 }
 
-func NewReportService(repo ports.ReportRepository) *reportService {
+func NewReportService(repo ports.ReportRepository, fcm integfcm.FCMContract) *reportService {
 	return &reportService{
-		repo: repo,
+		repo:     repo,
+		notifier: fcm,
 	}
 }
 
@@ -47,4 +54,30 @@ func (r *reportService) GetReport(ctx context.Context, req *entity.GetReportRequ
 
 func (r *reportService) TakeActionReport(ctx context.Context, req *entity.TakeActionReportRequest) error {
 	return r.repo.TakeActionReport(ctx, req)
+}
+
+func (s *reportService) NotifySuperadmin(ctx context.Context, req *entity.NotifySuperadminRequest) error {
+	result, err := s.repo.NotifySuperadmin(ctx, req)
+	if err != nil {
+		return err
+	}
+
+	payload := entfcm.NotifyTopicRequest{
+		Topic: entfcm.TOPIC_NOTIFICATION_FOR_SUPERADMIN,
+		Title: result.Title,
+		Body:  result.Body,
+	}
+
+	if result.Link != "" {
+		payload.Link = result.Link
+	}
+
+	go func() {
+		err = s.notifier.SendNotifToTopic(ctx, &payload)
+		if err != nil {
+			log.Error().Err(err).Any("payload", payload).Msg("service::NotifySuperadmin - failed to send notification")
+		}
+	}()
+
+	return nil
 }

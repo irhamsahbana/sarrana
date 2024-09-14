@@ -33,7 +33,7 @@ func (r *NotifRepository) UnreadNotifCounter(ctx context.Context, userId string)
 			notified_user_id = $1 AND is_read = FALSE
 	`, userId)
 	if err != nil {
-		log.Error().Err(err).Any("user_id", userId).Msg("repository::UnreadNotifCounter failed to query")
+		log.Error().Err(err).Any("user_id", userId).Msg("repo::UnreadNotifCounter - failed to query")
 		return 0, err
 	}
 
@@ -51,7 +51,7 @@ func (r *NotifRepository) AddFCMToken(ctx context.Context, req *entity.AddFCMTok
 
 	_, err := r.db.ExecContext(ctx, r.db.Rebind(query), req.UserId, req.Token)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::AddFCMToken failed to query")
+		log.Error().Err(err).Any("payload", req).Msg("repo::AddFCMToken - failed to query")
 		return err
 	}
 	return nil
