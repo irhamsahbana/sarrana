@@ -43,6 +43,11 @@ type Config struct {
 		CrownerEventDetail     string `env:"FRONTEND_CROWNER_EVENT_DETAIL_URL" env-default:"/user/crowner/events/"`
 		CrownerCommunityDetail string `env:"FRONTEND_CROWNER_COMMUNITY_DETAIL_URL" env-default:"/user/crowner/communities/"`
 		CrownerTutorDetail     string `env:"FRONTEND_CROWNER_TUTOR_DETAIL_URL" env-default:"/user/crowner/community-tutors/"`
+
+		AdminCrownerEventDetail     string `env:"FRONTEND_ADMIN_CROWNER_EVENT_DETAIL_URL" env-default:"/crowner/events/"`
+		AdminCrownerCommunityDetail string `env:"FRONTEND_ADMIN_CROWNER_COMMUNITY_DETAIL_URL" env-default:"/crowner/communities/"`
+		AdminCrownerTutorDetail     string `env:"FRONTEND_ADMIN_CROWNER_TUTOR_DETAIL_URL" env-default:"/crowner/community-tutors/"`
+		AdminDiscussionDetail       string `env:"FRONTEND_ADMIN_DISCUSSION_DETAIL_URL" env-default:"/discussion/"`
 	}
 	CrownersPostgres struct {
 		Host     string `env:"CROWNERS_POSTGRES_HOST" env-default:"localhost"`

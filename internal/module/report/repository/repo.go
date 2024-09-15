@@ -277,26 +277,31 @@ func (r *reportRepository) NotifySuperadmin(ctx context.Context, req *entity.Not
 			link
 		) VALUES (:id, :notifier_user_id, :notified_user_id, :title, :message, :entity_type, :entity_id,:link)
 	`
-	var notificationType string
-	var notificationMessage string
-	var link string
+
+	var (
+		notificationType    string
+		notificationMessage string
+		link                string
+		FEUrl               = config.Envs.FrontendURL
+	)
+
 	switch req.Types {
 	case "events":
 		notificationType = "cronwers"
 		notificationMessage = "said please check the events"
-		link = config.Envs.FrontendURL.AdminBaseURL + "/crowner/events/" + req.Id
+		link = config.Envs.FrontendURL.AdminBaseURL + FEUrl.AdminCrownerEventDetail + req.Id
 	case "communities":
 		notificationType = "crowners"
 		notificationMessage = "said please check the communities"
-		link = config.Envs.FrontendURL.AdminBaseURL + "/crowner/communities/" + req.Id
+		link = config.Envs.FrontendURL.AdminBaseURL + FEUrl.AdminCrownerCommunityDetail + req.Id
 	case "community-tutors":
 		notificationType = "crowners"
 		notificationMessage = "said please check the community tutors"
-		link = config.Envs.FrontendURL.AdminBaseURL + "/crowner/community-tutors/" + req.Id
+		link = config.Envs.FrontendURL.AdminBaseURL + FEUrl.AdminCrownerTutorDetail + req.Id
 	case "qna":
 		notificationType = "question_answers"
 		notificationMessage = "said please check the question answers"
-		link = config.Envs.FrontendURL.AdminBaseURL + "/discussion/" + req.Id
+		link = config.Envs.FrontendURL.AdminBaseURL + FEUrl.AdminDiscussionDetail + req.Id
 	}
 
 	for _, superadmin := range superadmins {
