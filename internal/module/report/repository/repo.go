@@ -229,23 +229,24 @@ func (r *reportRepository) NotifySuperadmin(ctx context.Context, req *entity.Not
 		superadmins      []superadmin
 		result           entity.NotifySuperadminResult
 		notificationMaps = make([]map[string]any, 0)
+		logErr           = log.Error().Any("payload", req)
 	)
 
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::NotifySuperadmin - failed to begin transaction")
+		logErr.Err(err).Msg("repo::NotifySuperadmin - failed to begin transaction")
 		return result, err
 	}
 	defer func() {
 		if err != nil {
 			err = tx.Rollback()
 			if err != nil {
-				log.Error().Err(err).Any("payload", req).Msg("repo::NotifySuperadmin - failed to rollback transaction")
+				logErr.Err(err).Msg("repo::NotifySuperadmin - failed to rollback transaction")
 			}
 		} else {
 			err = tx.Commit()
 			if err != nil {
-				log.Error().Err(err).Any("payload", req).Msg("repo::NotifySuperadmin - failed to commit transaction")
+				logErr.Err(err).Msg("repo::NotifySuperadmin - failed to commit transaction")
 			}
 		}
 	}()
@@ -261,7 +262,7 @@ func (r *reportRepository) NotifySuperadmin(ctx context.Context, req *entity.Not
 			roles.name = 'superadmin'
 	`)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::NotifySuperadmin - failed to query superadmins")
+		logErr.Err(err).Msg("repo::NotifySuperadmin - failed to query superadmins")
 		return result, err
 	}
 
@@ -319,7 +320,7 @@ func (r *reportRepository) NotifySuperadmin(ctx context.Context, req *entity.Not
 
 	_, err = tx.NamedExecContext(ctx, query, notificationMaps)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::NotifySuperadmin - failed to insert notifications")
+		logErr.Err(err).Msg("repo::NotifySuperadmin - failed to insert notifications")
 		return result, err
 	}
 
@@ -328,7 +329,7 @@ func (r *reportRepository) NotifySuperadmin(ctx context.Context, req *entity.Not
 	query = tx.Rebind(`SELECT concat(first_name, ' ', last_name) FROM users WHERE id = ?`)
 	err = tx.GetContext(ctx, &adminName, query, req.UserId)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::NotifySuperadmin - failed to get admin name")
+		logErr.Err(err).Msg("repo::NotifySuperadmin - failed to get admin name")
 		return result, err
 	}
 
