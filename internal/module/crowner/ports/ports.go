@@ -16,6 +16,7 @@ type CrownerRepository interface {
 	DetailPublicCommunity(ctx context.Context, req *dto.DetailPublicCommunityRequest) (dto.DetailPublicCommunityResponse, error)
 	ListPublicCommunityTutors(ctx context.Context, req *dto.ListPublicCommunityTutorRequest) (dto.ListPublicCommunityTutorResponse, error)
 	DetailPublicCommunityTutor(ctx context.Context, req *dto.DetailPublicCommunityTutorRequest) (dto.DetailPublicCommunityTutorResponse, error)
+	RelatedCrowners(ctx context.Context, req *dto.RelatedCrownersRequest) (dto.RelatedCrownersResponse, error)
 
 	Dashboard(ctx context.Context, req *dto.DashboardRequest) (dto.DashboardResponse, error)
 
@@ -60,6 +61,7 @@ type CrownerService interface {
 	DetailPublicCommunity(ctx context.Context, req *dto.DetailPublicCommunityRequest) (dto.DetailPublicCommunityResponse, error)
 	ListPublicCommunityTutors(ctx context.Context, req *dto.ListPublicCommunityTutorRequest) (dto.ListPublicCommunityTutorResponse, error)
 	DetailPublicCommunityTutor(ctx context.Context, req *dto.DetailPublicCommunityTutorRequest) (dto.DetailPublicCommunityTutorResponse, error)
+	RelatedCrowners(ctx context.Context, req *dto.RelatedCrownersRequest) (dto.RelatedCrownersResponse, error)
 
 	Dashboard(ctx context.Context, req *dto.DashboardRequest) (dto.DashboardResponse, error)
 

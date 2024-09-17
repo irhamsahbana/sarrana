@@ -47,6 +47,8 @@ func (h *Crowner) Register(router fiber.Router) {
 
 	crowner.Get("/community-tutors", h.getPublicCommunityTutors)
 	crowner.Get("/community-tutors/:id", h.getPublicCommunityTutor)
+
+	crowner.Get("/related-crowners", h.getPublicRelatedCrowners)
 	/* Public Endpoint END*/
 
 	publisher := crowner.Group("/user-publisher", m.AuthBearer, m.AuthRole([]string{"client"}))

@@ -18,21 +18,21 @@ func (h *Crowner) getPublicEvents(c *fiber.Ctx) error {
 	)
 
 	if err := c.QueryParser(&req); err != nil {
-		log.Warn().Err(err).Msg("handler::Crowner-getPublicEvents failed to parse request query")
+		log.Warn().Err(err).Msg("handler::getPublicEvent -s - failed to parse request query")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	req.SetDefaults()
 
 	if err := v.Validate(&req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-getPublicEvents failed to validate request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getPublicEvent -s - failed to validate request")
 		code, errs := errmsg.Errors(err, &req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	code, errs := req.CustomValidation()
 	if errs != nil {
-		log.Warn().Any("payload", req).Msg("handler::Crowner-getPublicEvents failed to validate request")
+		log.Warn().Any("payload", req).Msg("handler::getPublicEvent -s - failed to validate request")
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
@@ -55,7 +55,7 @@ func (h *Crowner) getPublicEvent(c *fiber.Ctx) error {
 	req.Id = c.Params("id")
 
 	if err := v.Validate(&req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-getPublicEvent failed to validate request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getPublicEvent - failed to validate request")
 		code, errs := errmsg.Errors(err, &req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -77,14 +77,14 @@ func (h *Crowner) getPublicCommunities(c *fiber.Ctx) error {
 	)
 
 	if err := c.QueryParser(&req); err != nil {
-		log.Warn().Err(err).Msg("handler::Crowner-getPublicCommunities failed to parse request query")
+		log.Warn().Err(err).Msg("handler::getPublicCommunities - failed to parse request query")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	req.SetDefaults()
 
 	if err := v.Validate(&req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-getPublicCommunities failed to validate request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getPublicCommunities - failed to validate request")
 
 		code, errs := errmsg.Errors(err, &req)
 		return c.Status(code).JSON(response.Error(errs))
@@ -92,7 +92,7 @@ func (h *Crowner) getPublicCommunities(c *fiber.Ctx) error {
 
 	code, errs := req.CustomValidation()
 	if errs != nil {
-		log.Warn().Any("payload", req).Msg("handler::Crowner-getPublicCommunities failed to validate request")
+		log.Warn().Any("payload", req).Msg("handler::getPublicCommunities - failed to validate request")
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
@@ -115,7 +115,7 @@ func (h *Crowner) getPublicCommunity(c *fiber.Ctx) error {
 	req.Id = c.Params("id")
 
 	if err := v.Validate(&req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-getPublicCommunity failed to validate request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getPublicCommunity - failed to validate request")
 		code, errs := errmsg.Errors(err, &req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -137,21 +137,21 @@ func (h *Crowner) getPublicCommunityTutors(c *fiber.Ctx) error {
 	)
 
 	if err := c.QueryParser(&req); err != nil {
-		log.Warn().Err(err).Msg("handler::Crowner-getPublicCommunityTutors failed to parse request query")
+		log.Warn().Err(err).Msg("handler::getPublicCommunityTutors - failed to parse request query")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	req.SetDefaults()
 
 	if err := v.Validate(&req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-getPublicCommunityTutors failed to validate request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getPublicCommunityTutors - failed to validate request")
 		code, errs := errmsg.Errors(err, &req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	code, errs := req.CustomValidation()
 	if errs != nil {
-		log.Warn().Any("payload", req).Msg("handler::Crowner-getPublicCommunityTutors failed to validate request")
+		log.Warn().Any("payload", req).Msg("handler::getPublicCommunityTutors - failed to validate request")
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
@@ -174,7 +174,7 @@ func (h *Crowner) getPublicCommunityTutor(c *fiber.Ctx) error {
 	req.Id = c.Params("id")
 
 	if err := v.Validate(&req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-getPublicCommunityTutor failed to validate request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getPublicCommunityTutor - failed to validate request")
 		code, errs := errmsg.Errors(err, &req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -196,18 +196,18 @@ func (h *Crowner) globalSearch(c *fiber.Ctx) error {
 	)
 
 	if err := c.QueryParser(&req); err != nil {
-		log.Warn().Err(err).Msg("handler::Crowner-searchCrowner failed to parse request query")
+		log.Warn().Err(err).Msg("handler::searchCrowner - failed to parse request query")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	if err := v.Validate(&req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::Crowner-searchCrowner failed to validate request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::searchCrowner - failed to validate request")
 		code, errs := errmsg.Errors(err, &req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	if code, errs := req.CustomValidation(); errs != nil {
-		log.Warn().Any("payload", req).Msg("handler::Crowner-searchCrowner failed to validate request")
+		log.Warn().Any("payload", req).Msg("handler::searchCrowner - failed to validate request")
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
@@ -218,4 +218,34 @@ func (h *Crowner) globalSearch(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(result, ""))
+}
+
+func (h *Crowner) getPublicRelatedCrowners(c *fiber.Ctx) error {
+	var (
+		req = new(dto.RelatedCrownersRequest)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Warn().Err(err).Msg("handler::getPublicRelatedCrowners - failed to parse request query")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.SetDefaults()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getPublicRelatedCrowners - failed to validate request")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.RelatedCrowners(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+
 }
