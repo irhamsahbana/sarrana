@@ -37,7 +37,11 @@ func (h *reportHandler) Register(router fiber.Router) {
 	report.Get("/reasons", h.getReportReasons)
 	report.Post("/entities", m.AuthBearer, h.createReport)
 
-	router.Post("/admin-management/reports", m.AuthBearer, m.AuthRole([]string{"admin"}), h.assignReportAdmin)
+	router.Post("/admin-management/reports",
+		m.AuthBearer,
+		m.AuthRole([]string{"admin"}),
+		h.assignReportAdmin,
+	)
 	reportAdmin := router.Group("/admin-management/reports", m.AuthBearer, m.AuthRole([]string{"superadmin", "admin"}))
 	reportAdmin.Get("/", h.getReportsAdmin)
 	reportAdmin.Get("/:report_id", h.getReportAdmin)

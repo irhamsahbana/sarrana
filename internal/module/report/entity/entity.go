@@ -32,8 +32,22 @@ func (r *CreateReportRequest) CustomValidation() error {
 type NotifySuperadminRequest struct {
 	UserId string `validate:"ulid"`
 
-	Id    string `json:"id" validate:"ulid" `
-	Types string `json:"type" validate:"oneof=events communities community-tutors qna"`
+	Id            string  `json:"id" validate:"ulid"`
+	EntityType    string  `json:"entity_type" validate:"oneof=crowners question_answers"`
+	EntitySubType *string `json:"entity_sub_type"`
+}
+
+func (r *NotifySuperadminRequest) CustomValidation() error {
+	if r.EntityType == "crowners" {
+		if r.EntitySubType == nil {
+			return errmsg.NewHttpErrors(400).Add("entity_sub_type", "entity sub type is required if entity type is crowners.")
+		}
+
+		if *r.EntitySubType != "events" && *r.EntitySubType != "communities" && *r.EntitySubType != "community-tutors" {
+			return errmsg.NewHttpErrors(400).Add("entity_sub_type", "entity sub type only can be events, communities, community-tutors.")
+		}
+	}
+	return nil
 }
 
 type NotifySuperadminResult struct {
