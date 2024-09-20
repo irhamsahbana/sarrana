@@ -77,6 +77,12 @@ func (h *reportHandler) createReport(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
+	if err := req.CustomValidation(); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::createReport failed to validate request")
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
 	err := h.service.CreateReport(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)

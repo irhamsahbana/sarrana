@@ -52,13 +52,17 @@ func (r *reportRepository) CreateReport(ctx context.Context, req *entity.CreateR
 		return errmsg.NewHttpErrors(404, errmsg.WithMessage("Entity not found"))
 	}
 
-	query := `INSERT INTO reports (id, user_id, entity_id, entity_type, message) VALUES ($1, $2, $3, $4, $5)`
+	query := `
+		INSERT INTO reports
+			(id, user_id, entity_id, entity_type, entity_sub_type, message)
+			VALUES (?, ?, ?, ?, ?, ?)`
 
-	_, err = r.db.ExecContext(ctx, query,
+	_, err = r.db.ExecContext(ctx, r.db.Rebind(query),
 		ulid.Make().String(),
 		req.UserId,
 		req.EntityId,
 		req.EntityType,
+		req.EntitySubType,
 		req.Message,
 	)
 	if err != nil {
@@ -288,7 +292,7 @@ func (r *reportRepository) NotifySuperadmin(ctx context.Context, req *entity.Not
 
 	switch req.Types {
 	case "events":
-		notificationType = "cronwers"
+		notificationType = "crowners"
 		notificationMessage = "said please check the events"
 		link = config.Envs.FrontendURL.AdminBaseURL + FEUrl.AdminCrownerEventDetail + req.Id
 	case "communities":

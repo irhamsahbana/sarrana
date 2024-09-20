@@ -3,6 +3,7 @@ CREATE TABLE IF NOT EXISTS reports (
   user_id CHAR(26) NOT NULL,
   entity_id CHAR(26) NOT NULL,
   entity_type VARCHAR(255) NOT NULL,
+  entity_sub_type VARCHAR(255),
   message TEXT NOT NULL,
   is_action_taken BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
