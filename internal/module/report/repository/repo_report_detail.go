@@ -20,6 +20,7 @@ func (r *reportRepository) GetReport(ctx context.Context, req *entity.GetReportR
 			r.id,
 			r.user_id,
 			r.entity_type,
+			r.entity_sub_type,
 			u.first_name,
 			u.last_name,
 			u.email,

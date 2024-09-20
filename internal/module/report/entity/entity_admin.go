@@ -55,6 +55,7 @@ type GetReportResponse struct {
 	Id                  string    `json:"id" db:"id"`
 	UserId              string    `json:"user_id" db:"user_id"`
 	EntityType          string    `json:"entity_type" db:"entity_type"`
+	EntitySubType       *string   `json:"entity_sub_type" db:"entity_sub_type"`
 	EntityTypeFormatted string    `json:"entity_type_formatted"`
 	FName               string    `json:"first_name" db:"first_name"`
 	LName               string    `json:"last_name" db:"last_name"`
