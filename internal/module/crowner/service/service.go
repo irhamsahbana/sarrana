@@ -176,5 +176,39 @@ func (c *crownerService) GlobalSearch(ctx context.Context, req *dto.GlobalSearch
 }
 
 func (c *crownerService) RelatedCrowners(ctx context.Context, req *dto.RelatedCrownersRequest) (dto.RelatedCrownersResponse, error) {
-	return c.repo.RelatedCrowners(ctx, req)
+	resp, err := c.repo.RelatedCrowners(ctx, req)
+	if err != nil {
+		return resp, err
+	}
+
+	if len(resp.Items) > 0 {
+		var crownerIds = make([]string, 0)
+
+		for _, data := range resp.Items {
+			crownerIds = append(crownerIds, data.Id)
+		}
+
+		tags, err := c.repo.ListPublicCrownerTags(ctx, crownerIds)
+		if err != nil {
+			return resp, err
+		}
+
+		for i, data := range resp.Items {
+			tag, ok := tags[data.Id]
+			if !ok {
+				resp.Items[i].Tags = make([]dto.PublicTag, 0)
+				continue
+			}
+
+			resp.Items[i].Tags = make([]dto.PublicTag, 0)
+			for _, t := range tag {
+				resp.Items[i].Tags = append(resp.Items[i].Tags, dto.PublicTag{
+					Id:    t.Id,
+					Title: t.Title,
+				})
+			}
+		}
+	}
+
+	return resp, nil
 }

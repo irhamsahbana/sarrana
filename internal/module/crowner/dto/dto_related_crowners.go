@@ -30,12 +30,13 @@ type RelatedCrownersResponse struct {
 }
 
 type RelatedCrowner struct {
-	Id             string   `json:"id" db:"id"`
-	City           string   `json:"city" db:"city"`
-	Province       string   `json:"province" db:"province"`
-	Title          string   `json:"title" db:"title"`
-	Slug           string   `json:"slug" db:"slug"`
-	ImgUrl         *string  `json:"image_url" db:"image_url"`
-	Price          *float64 `json:"price" db:"price"`
-	PriceFormatted string   `json:"price_formatted"`
+	Id             string      `json:"id" db:"id"`
+	City           string      `json:"city" db:"city"`
+	Province       string      `json:"province" db:"province"`
+	Title          string      `json:"title" db:"title"`
+	Slug           string      `json:"slug" db:"slug"`
+	ImgUrl         *string     `json:"image_url" db:"image_url"`
+	Price          *float64    `json:"price" db:"price"`
+	PriceFormatted string      `json:"price_formatted"`
+	Tags           []PublicTag `json:"tags"`
 }

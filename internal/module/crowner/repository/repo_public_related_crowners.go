@@ -95,14 +95,9 @@ func (r *crownerRepo) RelatedCrowners(ctx context.Context, req *dto.RelatedCrown
 	for i := range data {
 		if data[i].Price != nil {
 			if *data[i].Price == float64(0) {
-				if req.Type == "community-tutors" {
-					data[i].PriceFormatted = "Free Tutor"
-				}
-				if req.Type == "events" {
-					data[i].PriceFormatted = "Free Event"
-				}
+				data[i].PriceFormatted = "Free"
 			} else {
-				data[i].PriceFormatted = fmt.Sprintf("$%.2f", *data[i].Price)
+				data[i].PriceFormatted = fmt.Sprintf("%.2f", *data[i].Price)
 			}
 		}
 	}
