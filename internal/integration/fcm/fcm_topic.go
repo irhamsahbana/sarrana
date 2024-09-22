@@ -8,20 +8,20 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func (f *fcm) SubcribeToTopic(ctx context.Context, topic, token string) error {
-	_, err := f.client.SubscribeToTopic(ctx, []string{token}, topic)
+func (f *fcm) SubcribeToTopic(ctx context.Context, topic string, tokens []string) error {
+	_, err := f.client.SubscribeToTopic(ctx, tokens, topic)
 	if err != nil {
-		log.Error().Err(err).Str("topic", topic).Str("token", token).Msg("fcm::SubscribeToTopic failed to subscribe")
+		log.Error().Err(err).Str("topic", topic).Any("tokens", tokens).Msg("fcm::SubscribeToTopic failed to subscribe")
 		return err
 	}
 
 	return nil
 }
 
-func (f *fcm) UnsubcribeFromTopic(ctx context.Context, topic, token string) error {
-	_, err := f.client.UnsubscribeFromTopic(ctx, []string{token}, topic)
+func (f *fcm) UnsubcribeFromTopic(ctx context.Context, topic string, tokens []string) error {
+	_, err := f.client.UnsubscribeFromTopic(ctx, tokens, topic)
 	if err != nil {
-		log.Error().Err(err).Str("topic", topic).Str("token", token).Msg("fcm::UnsubscribeFromTopic failed to unsubscribe")
+		log.Error().Err(err).Str("topic", topic).Any("tokens", tokens).Msg("fcm::UnsubscribeFromTopic failed to unsubscribe")
 		return err
 	}
 

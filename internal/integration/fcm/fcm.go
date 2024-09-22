@@ -19,8 +19,8 @@ type FCMContract interface {
 
 	SendNotificationById(ctx context.Context, req *entity.NotificationRequest) error
 
-	SubcribeToTopic(ctx context.Context, topic, token string) error
-	UnsubcribeFromTopic(ctx context.Context, topic, token string) error
+	SubcribeToTopic(ctx context.Context, topic string, tokens []string) error
+	UnsubcribeFromTopic(ctx context.Context, topic string, tokens []string) error
 	SendNotifToTopic(ctx context.Context, req *entity.NotifyTopicRequest) error
 }
 

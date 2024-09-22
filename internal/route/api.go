@@ -1,8 +1,11 @@
 package route
 
 import (
+	"codebase-app/internal/adapter"
+	"codebase-app/internal/infrastructure/config"
 	integdospace "codebase-app/internal/integration/digitaloceanspace"
 	integfcm "codebase-app/internal/integration/fcm"
+	fcmEnt "codebase-app/internal/integration/fcm/entity"
 	integoauthgoogle "codebase-app/internal/integration/oauth2google"
 	"codebase-app/internal/middleware"
 
@@ -40,6 +43,33 @@ func SetupRoutes(app *fiber.App) {
 	notifHandler.NewNotifHandler().Register(api)
 	msgHandler.NewMessageHandler().Register(api)
 	articleHandler.NewArticleHandler().Register(api)
+
+	if config.Envs.App.Environtment != "production" {
+		// for testing purpose
+		api.Get("/superadmin-channels", func(c *fiber.Ctx) error {
+			topic := fcmEnt.TOPIC_NOTIFICATION_FOR_SUPERADMIN
+
+			query := `
+				SELECT uft.fcm_token
+					FROM user_fcm_tokens uft
+					LEFT JOIN users u ON uft.user_id = u.id
+					LEFT JOIN roles r ON u.role_id = r.id
+					WHERE r.name = 'superadmin'
+			`
+
+			var fcmTokens []string
+
+			err := adapter.Adapters.CrownersPostgres.SelectContext(c.Context(), &fcmTokens, query)
+			if err != nil {
+				log.Error().Err(err).Msg("Error while getting superadmin user ids")
+				return c.JSON(response.Error("Error while getting superadmin user ids"))
+			}
+
+			log.Debug().Any("fcmTokens", fcmTokens).Msg("Superadmin fcm tokens")
+			fcm.SubcribeToTopic(c.Context(), topic, fcmTokens)
+			return c.JSON(response.Success(nil, "Superadmins added to channels"))
+		})
+	}
 
 	api.Get("/ephemeral-tokens", middleware.AuthBearer, func(c *fiber.Ctx) error {
 		var (
