@@ -8,6 +8,7 @@ import (
 
 	// import "codebase-app/internal/pkg/validator"
 	"github.com/microcosm-cc/bluemonday"
+	"github.com/typesense/typesense-go/v2/typesense"
 
 	firebase "firebase.google.com/go"
 	"firebase.google.com/go/messaging"
@@ -45,6 +46,7 @@ type Adapter struct {
 	ExcelProductPublisher  jetstream.Publisher
 	CrownersStorage        *s3.Client
 	CrownersStorageManager *manager.Uploader
+	TypesenseClient        *typesense.Client
 
 	VenamonGolog              *tele.Bot
 	CrownersFirebaseAdminSDK  *firebase.App

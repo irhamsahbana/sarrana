@@ -88,6 +88,10 @@ type Config struct {
 		ChatId   int64  `env:"VENAMON_GOLOG_CHAT_ID" env-default:"-1002247847967"`
 		ThreadId int    `env:"VENAMON_GOLOG_THREAD_ID" env-default:"274"`
 	}
+	Typesense struct {
+		Server string `env:"TYPESENSE_SERVER" env-default:"http://localhost:8108"`
+		APIKey string `env:"TYPESENSE_API_KEY" env-default:"xyz"`
+	}
 }
 
 // Option is Configure type return func.
