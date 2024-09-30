@@ -46,7 +46,8 @@ func (r *crownerRepo) CreateCommunityTutor(ctx context.Context, req *dto.CreateC
 				longitude,
 				about,
 				image_url,
-				image_filename
+				image_filename,
+				is_visible
 			) VALUES (
 				:id,
 				:city_id,
@@ -59,7 +60,8 @@ func (r *crownerRepo) CreateCommunityTutor(ctx context.Context, req *dto.CreateC
 				:longitude,
 				:about,
 				:image_url,
-				:image_filename
+				:image_filename,
+				TRUE
 			)
 	`
 	arg["id"] = resourceUlid

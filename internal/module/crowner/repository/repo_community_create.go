@@ -44,7 +44,8 @@ func (c *crownerRepo) CreateCommunity(ctx context.Context, req *dto.CreateCommun
 				longitude,
 				about,
 				image_url,
-				image_filename
+				image_filename,
+				is_visible
 			) VALUES (
 				:id,
 				:city_id,
@@ -57,7 +58,8 @@ func (c *crownerRepo) CreateCommunity(ctx context.Context, req *dto.CreateCommun
 				:longitude,
 				:about,
 				:image_url,
-				:image_filename
+				:image_filename,
+				TRUE
 			)
 	`
 	arg["id"] = crownerUlid
