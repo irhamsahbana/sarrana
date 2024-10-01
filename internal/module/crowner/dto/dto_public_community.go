@@ -108,6 +108,7 @@ type DetailPublicCommunityRequest struct {
 
 type DetailPublicCommunityResponse struct {
 	Id         string      `json:"id" db:"id"`
+	UserId     string      `json:"user_id" db:"user_id"`
 	CityId     string      `json:"city_id" db:"city_id"`
 	ProvinceId string      `json:"province_id" db:"province_id"`
 	HostId     string      `json:"host_id" db:"host_id"`

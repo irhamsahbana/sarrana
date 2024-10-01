@@ -18,6 +18,7 @@ func (c *crownerRepo) DetailPublicEvent(ctx context.Context, req *dto.DetailPubl
 		SELECT
 			c.id,
 			c.city_id,
+			c.user_id,
 			ci.state_id AS province_id,
 			ce.community_id,
 			co.title AS community_name,

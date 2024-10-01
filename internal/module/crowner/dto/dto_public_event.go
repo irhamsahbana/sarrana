@@ -166,6 +166,7 @@ type DetailPublicEventRequest struct {
 
 type DetailPublicEventResponse struct {
 	Id             string      `json:"id" db:"id"`
+	UserId         string      `json:"user_id" db:"user_id"`
 	CityId         string      `json:"city_id" db:"city_id"`
 	ProvinceId     string      `json:"province_id" db:"province_id"`
 	CommunityId    *string     `json:"community_id" db:"community_id"`

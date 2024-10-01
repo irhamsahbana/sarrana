@@ -17,6 +17,7 @@ func (c *crownerRepo) DetailPublicCommunity(ctx context.Context, req *dto.Detail
 	query := `
 		SELECT
 			c.id,
+			c.user_id,
 			c.city_id,
 			ci.state_id AS province_id,
 			st.name AS province,
