@@ -99,6 +99,7 @@ func (s *crownerService) DetailCommunityTutor(ctx context.Context, req *dto.Deta
 	}
 
 	res.Id = result.Id
+	res.UserId = result.UserId
 	res.CityId = result.CityId
 	res.ProvinceId = result.ProvinceId
 	res.City = result.City

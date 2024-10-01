@@ -202,6 +202,7 @@ type DetailCommunityTutorRequest struct {
 
 type DetailCommunityTutorResponse struct {
 	Id                  string       `json:"id"`
+	UserId              string       `json:"user_id"`
 	CityId              string       `json:"city_id"`
 	ProvinceId          string       `json:"province_id"`
 	City                string       `json:"city"`
