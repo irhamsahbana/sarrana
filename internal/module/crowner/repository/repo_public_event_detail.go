@@ -22,6 +22,7 @@ func (c *crownerRepo) DetailPublicEvent(ctx context.Context, req *dto.DetailPubl
 			ci.state_id AS province_id,
 			ce.community_id,
 			co.title AS community_name,
+			co.slug AS community_slug,
 			c.title,
 			CASE
 				WHEN ce.community_id IS NOT NULL THEN co.id
