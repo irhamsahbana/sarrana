@@ -22,6 +22,8 @@ var blacklist = [...]string{
 	"67.205.140.148",
 	"71.6.134.233",
 	"78.153.140.177",
+
+	"8.213.33.170",
 }
 
 func IPBlacklist(c *fiber.Ctx) error {
