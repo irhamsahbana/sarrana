@@ -8,6 +8,7 @@ import (
 	"context"
 	"database/sql"
 	"strings"
+	"time"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/oklog/ulid/v2"
@@ -539,9 +540,10 @@ func (r *qaRepository) DeleteQuestionAnswer(ctx context.Context, req *entity.Del
 		}
 	}()
 	type qna struct {
-		Id       string  `db:"id"`
-		ParentId *string `db:"parent_id"`
-		ACounter int     `db:"answer_counter"`
+		Id        string     `db:"id"`
+		ParentId  *string    `db:"parent_id"`
+		ACounter  int        `db:"answer_counter"`
+		DeletedAt *time.Time `db:"deleted_at"`
 	}
 
 	query := `
@@ -553,7 +555,7 @@ func (r *qaRepository) DeleteQuestionAnswer(ctx context.Context, req *entity.Del
 			id = $1
 			AND deleted_at IS NULL
 		RETURNING
-			id, parent_id, answer_counter
+			id, parent_id, answer_counter, deleted_at
 	`
 
 	var qnaData qna
@@ -563,7 +565,7 @@ func (r *qaRepository) DeleteQuestionAnswer(ctx context.Context, req *entity.Del
 		return err
 	}
 
-	if qnaData.ParentId != nil {
+	if qnaData.ParentId != nil && qnaData.DeletedAt != nil {
 		queryLock := "SELECT 1 FROM question_answers WHERE id = $1 FOR UPDATE"
 		_, err = tx.ExecContext(ctx, queryLock, *qnaData.ParentId)
 		if err != nil {
