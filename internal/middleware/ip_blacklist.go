@@ -1,0 +1,49 @@
+package middleware
+
+import "github.com/gofiber/fiber/v2"
+
+var blacklist = [...]string{
+	"104.152.52.150",
+	"104.248.69.66",
+	"134.209.63.213",
+	"135.125.244.52",
+	"147.185.133.155",
+	"15.235.41.22",
+	"159.89.47.107",
+	"159.89.158.196",
+	"193.188.22.227",
+	"4.151.218.216",
+	"45.190.160.59",
+	"45.33.95.75",
+	"45.79.168.130",
+	"45.79.73.208",
+	"64.62.197.236",
+	"64.62.197.237",
+	"67.205.140.148",
+	"71.6.134.233",
+	"78.153.140.177",
+}
+
+func IPBlacklist(c *fiber.Ctx) error {
+	// Get the client's IP address from the request
+	ip := c.Get("X-Real-IP")
+
+	// Check if the IP address is in the blacklist
+	if isBlacklisted(ip) {
+		// Return a 403 Forbidden response
+		return c.SendStatus(fiber.StatusForbidden)
+	}
+
+	// Continue to the next handler
+	return c.Next()
+}
+
+// isBlacklisted checks if the given IP address is in the blacklist
+func isBlacklisted(ip string) bool {
+	for _, b := range blacklist {
+		if b == ip {
+			return true
+		}
+	}
+	return false
+}

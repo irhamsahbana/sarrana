@@ -4,6 +4,7 @@ import (
 	"codebase-app/internal/adapter"
 	"codebase-app/internal/infrastructure"
 	"codebase-app/internal/infrastructure/config"
+	"codebase-app/internal/middleware"
 	"codebase-app/internal/route"
 	"codebase-app/pkg/validator"
 	"flag"
@@ -59,6 +60,8 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 		AllowHeaders: "Origin,Content-Type,Accept,Content-Length,Accept-Language,Accept-Encoding,Connection,Access-Control-Allow-Origin,Authorization",
 	}))
 	// End Application Middlewares
+	app.Use(middleware.IPBlacklist)
+	app.Use(middleware.AccessLog)
 
 	adapter.Adapters.Sync(
 		adapter.WithVenamonGolog(),
