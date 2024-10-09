@@ -27,6 +27,10 @@ type UserRepository interface {
 
 	Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult, error)
 	UserProfile(ctx context.Context, req *entity.UserProfileRequest) (entity.UserProfileResponse, error)
+	GetProfileEvents(ctx context.Context, req *entity.GetProfileEventsRequest) (entity.GetProfileEventsResponse, error)
+	GetProfileCommunities(ctx context.Context, req *entity.GetProfileCommunitiesRequest) (entity.GetProfileCommunitiesResponse, error)
+	GetProfileCommunityTutors(ctx context.Context, req *entity.GetProfileCommunityTutorsRequest) (entity.GetProfileCommunityTutorsResponse, error)
+	GetProfileInterests(ctx context.Context, req *entity.GetProfileInterestsRequest) (entity.GetProfileInterestsResponse, error)
 
 	PublishEmailVerification(ctx context.Context, payload *dto.EmailVerificationEventPayload) error
 	PublishForgotPassword(ctx context.Context, payload *dto.ForgotPasswordEventPayload) error
@@ -54,4 +58,8 @@ type UserService interface {
 
 	Me(ctx context.Context, req *dto.MeRequest) (dto.MeResponse, error)
 	UserProfile(ctx context.Context, req *entity.UserProfileRequest) (entity.UserProfileResponse, error)
+	GetProfileEvents(ctx context.Context, req *entity.GetProfileEventsRequest) (entity.GetProfileEventsResponse, error)
+	GetProfileCommunities(ctx context.Context, req *entity.GetProfileCommunitiesRequest) (entity.GetProfileCommunitiesResponse, error)
+	GetProfileCommunityTutors(ctx context.Context, req *entity.GetProfileCommunityTutorsRequest) (entity.GetProfileCommunityTutorsResponse, error)
+	GetProfileInterests(ctx context.Context, req *entity.GetProfileInterestsRequest) (entity.GetProfileInterestsResponse, error)
 }

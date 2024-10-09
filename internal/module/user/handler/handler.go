@@ -82,7 +82,13 @@ func (h *User) Register(router fiber.Router) {
 	user.Get("/me", m.AuthBearer, h.me)
 	user.Put("/interest", m.AuthBearer, h.updateInterest)
 	user.Patch("/password", m.AuthBearer, h.updatePassword)
+
 	user.Get("/profile/:id", m.AuthBearer, h.profile)
+	user.Get("/profile/:id/events", m.AuthBearer, h.profileEvents)
+	user.Get("/profile/:id/interests", m.AuthBearer, h.profileInterests)
+	user.Get("/profile/:id/communities", m.AuthBearer, h.profileCommunities)
+	user.Get("/profile/:id/community-tutors", m.AuthBearer, h.profileCommunityTutors)
+
 	user.Patch("/profile", m.AuthBearer, h.updateProfile)
 	user.Patch("/profile-picture", m.AuthBearer, h.updateProfilePicture)
 	user.Patch("/email", userLimiter(1, 5*time.Minute), m.AuthBearer, h.updateEmail)
@@ -105,6 +111,48 @@ func (h *User) profile(c *fiber.Ctx) error {
 	}
 
 	res, err := h.service.UserProfile(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(res, ""))
+}
+
+func (h *User) profileEvents(c *fiber.Ctx) error {
+	return nil
+}
+
+func (h *User) profileCommunities(c *fiber.Ctx) error {
+	return nil
+}
+
+func (h *User) profileCommunityTutors(c *fiber.Ctx) error {
+	return nil
+}
+
+func (h *User) profileInterests(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetProfileInterestsRequest)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Warn().Err(err).Msg("handler::profileInterests - failed to parse request query")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.UserId = c.Params("id")
+	req.SetDefaults()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::profileInterests - validation error")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	res, err := h.service.GetProfileInterests(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))

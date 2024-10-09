@@ -18,21 +18,21 @@ func (h *Crowner) getPublicEvents(c *fiber.Ctx) error {
 	)
 
 	if err := c.QueryParser(&req); err != nil {
-		log.Warn().Err(err).Msg("handler::getPublicEvent -s - failed to parse request query")
+		log.Warn().Err(err).Msg("handler::getPublicEvents - failed to parse request query")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	req.SetDefaults()
 
 	if err := v.Validate(&req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::getPublicEvent -s - failed to validate request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getPublicEvents - failed to validate request")
 		code, errs := errmsg.Errors(err, &req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	code, errs := req.CustomValidation()
 	if errs != nil {
-		log.Warn().Any("payload", req).Msg("handler::getPublicEvent -s - failed to validate request")
+		log.Warn().Any("payload", req).Msg("handler::getPublicEvents - failed to validate request")
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
