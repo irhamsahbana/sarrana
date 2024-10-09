@@ -203,5 +203,5 @@ type ListCommunityFollower struct {
 	Fname  string  `json:"first_name"`
 	Lname  string  `json:"last_name"`
 	Email  string  `json:"email"`
-	ImgUrl *string `json:"image_url"`
+	ImgUrl *string `json:"profile_picture_url"`
 }
