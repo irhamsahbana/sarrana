@@ -74,6 +74,12 @@ func (h *articleHandler) createArticle(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
+	if err := req.Validate(); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::createArticle - Invalid input")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
 	res, err := h.service.CreateArticle(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors(err, req)
@@ -101,6 +107,12 @@ func (h *articleHandler) updateArticle(c *fiber.Ctx) error {
 
 	if err := v.Validate(req); err != nil {
 		req.RemoveImage()
+		log.Warn().Err(err).Any("payload", req).Msg("handler::updateArticle - Invalid input")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := req.Validate(); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::updateArticle - Invalid input")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))

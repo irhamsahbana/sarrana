@@ -1,5 +1,9 @@
 package entity
 
+import (
+	"codebase-app/pkg/errmsg"
+)
+
 type CreateArticleRequest struct {
 	UserId string
 
@@ -18,6 +22,14 @@ func (r *CreateArticleRequest) RemoveImage() {
 	r.Image = ""
 }
 
+func (r *CreateArticleRequest) Validate() error {
+	if len(r.Tags) < 1 {
+		return errmsg.NewHttpErrors(400).Add("tags", "tags must be at least 1 item")
+	}
+
+	return nil
+}
+
 type UpdateArticleRequest struct {
 	UserId string
 
@@ -31,6 +43,14 @@ type UpdateArticleRequest struct {
 	// Internal use
 	ImageName string
 	ImageUrl  string
+}
+
+func (r *UpdateArticleRequest) Validate() error {
+	if len(r.Tags) < 1 {
+		return errmsg.NewHttpErrors(400).Add("tags", "tags must be at least 1 item")
+	}
+
+	return nil
 }
 
 func (r *UpdateArticleRequest) RemoveImage() {
