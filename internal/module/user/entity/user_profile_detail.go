@@ -18,9 +18,10 @@ type TagResult struct {
 
 /* profile - interests */
 type GetProfileInterestsRequest struct {
-	UserId   string
-	Page     int `query:"page" validate:"required"`
-	Paginate int `query:"paginate" validate:"required"`
+	UserId      string
+	LoginUserId string
+	Page        int `query:"page" validate:"required"`
+	Paginate    int `query:"paginate" validate:"required"`
 }
 
 func (r *GetProfileInterestsRequest) SetDefaults() {

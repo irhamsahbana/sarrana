@@ -49,10 +49,16 @@ func (r *userRepo) GetProfileInterests(ctx context.Context, req *entity.GetProfi
 		LEFT JOIN states st ON st.id = ci.state_id
 		WHERE
 			cui.user_id = ?
+			AND c.deleted_at IS NULL
+			AND c.is_visible = TRUE
+			AND c.user_id != ?
 		LIMIT ? OFFSET ?
 	`
 
-	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query), req.UserId, req.Paginate, (req.Page-1)*req.Paginate)
+	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query),
+		req.UserId, req.LoginUserId,
+		req.Paginate, (req.Page-1)*req.Paginate,
+	)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::GetProfileInterests failed to list interests")
 		return res, err
