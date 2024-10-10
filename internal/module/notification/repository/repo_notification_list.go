@@ -1,6 +1,7 @@
 package repository
 
 import (
+	"codebase-app/internal/infrastructure/config"
 	"codebase-app/internal/module/notification/entity"
 	"context"
 	"strings"
@@ -70,6 +71,19 @@ func (r *NotifRepository) GetNotifications(ctx context.Context, req *entity.GetN
 
 	for _, d := range data {
 		res.Items = append(res.Items, d.NotifItem)
+
+		if d.Link != nil {
+			var link string
+			if strings.Contains(*d.Link, "{{client_base_url}}") {
+				link = strings.Replace(*d.Link, "{{client_base_url}}", config.Envs.FrontendURL.ClientBaseURL, -1)
+				res.Items[len(res.Items)-1].Link = &link
+			} else if strings.Contains(*d.Link, "{{admin_base_url}}") {
+				link = strings.Replace(*d.Link, "{{admin_base_url}}", config.Envs.FrontendURL.AdminBaseURL, -1)
+				res.Items[len(res.Items)-1].Link = &link
+			} else {
+				res.Items[len(res.Items)-1].Link = d.Link
+			}
+		}
 	}
 
 	if len(res.Items) > 0 {

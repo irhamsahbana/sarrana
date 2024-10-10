@@ -124,15 +124,15 @@ func (c *crownerRepo) ToggleInterest(ctx context.Context, req *dto.ToggleInteres
 		if check.ListingType == 1 { // event
 			title = "New interest"
 			message = "is interested to your event"
-			link = envFE.ClientBaseURL + envFE.CrownerEventDetail + req.Id
+			link = "{{client_base_url}}" + envFE.CrownerEventDetail + req.Id
 		} else if check.ListingType == 2 { //  community
 			title = "New Follower"
 			message = "is now following your community"
-			link = envFE.ClientBaseURL + envFE.CrownerCommunityDetail + req.Id
+			link = "{{client_base_url}}" + envFE.CrownerCommunityDetail + req.Id
 		} else if check.ListingType == 3 { // tutor
 			title = "New interest"
 			message = "is interested to your tutor"
-			link = envFE.ClientBaseURL + envFE.CrownerTutorDetail + req.Id
+			link = "{{client_base_url}}" + envFE.CrownerTutorDetail + req.Id
 		}
 
 		_, err = tx.ExecContext(ctx, tx.Rebind(queryInsertNotification),

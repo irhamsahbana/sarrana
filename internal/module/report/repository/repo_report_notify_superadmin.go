@@ -88,19 +88,19 @@ func (r *reportRepository) NotifySuperadmin(ctx context.Context, req *entity.Not
 			switch *req.EntitySubType {
 			case "events":
 				notificationMessage = "said please check the events"
-				link = config.Envs.FrontendURL.AdminBaseURL + FEUrl.AdminCrownerEventDetail + req.Id
+				link = "{{admin_base_url}}" + FEUrl.AdminCrownerEventDetail + req.Id
 			case "communities":
 				notificationMessage = "said please check the communities"
-				link = config.Envs.FrontendURL.AdminBaseURL + FEUrl.AdminCrownerCommunityDetail + req.Id
+				link = "{{admin_base_url}}" + FEUrl.AdminCrownerCommunityDetail + req.Id
 			case "community-tutors":
 				notificationMessage = "said please check the community tutors"
-				link = config.Envs.FrontendURL.AdminBaseURL + FEUrl.AdminCrownerTutorDetail + req.Id
+				link = "{{admin_base_url}}" + FEUrl.AdminCrownerTutorDetail + req.Id
 			}
 		}
 	case "question_answers":
 		notificationType = "question_answers"
 		notificationMessage = "said please check the question answers"
-		link = config.Envs.FrontendURL.AdminBaseURL + FEUrl.AdminDiscussionDetail + req.Id
+		link = "{{admin_base_url}}" + FEUrl.AdminDiscussionDetail + req.Id
 		req.EntitySubType = nil
 	}
 

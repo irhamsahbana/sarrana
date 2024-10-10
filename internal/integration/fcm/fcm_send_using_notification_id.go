@@ -1,8 +1,10 @@
 package integration
 
 import (
+	"codebase-app/internal/infrastructure/config"
 	"codebase-app/internal/integration/fcm/entity"
 	"context"
+	"strings"
 
 	"firebase.google.com/go/messaging"
 	"github.com/rs/zerolog/log"
@@ -58,7 +60,13 @@ func (f *fcm) SendNotificationById(ctx context.Context, req *entity.Notification
 		}
 
 		if notif.Link != nil {
-			data["link"] = *notif.Link
+			if strings.Contains(*notif.Link, "{{client_base_url}}") {
+				data["link"] = strings.Replace(*notif.Link, "{{client_base_url}}", config.Envs.FrontendURL.ClientBaseURL, -1)
+			} else if strings.Contains(*notif.Link, "{{admin_base_url}}") {
+				data["link"] = strings.Replace(*notif.Link, "{{admin_base_url}}", config.Envs.FrontendURL.AdminBaseURL, -1)
+			} else {
+				data["link"] = *notif.Link
+			}
 		}
 
 		if req.Payload != "" {
