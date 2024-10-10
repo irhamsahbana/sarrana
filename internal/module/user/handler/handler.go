@@ -119,10 +119,6 @@ func (h *User) profile(c *fiber.Ctx) error {
 	return c.JSON(response.Success(res, ""))
 }
 
-func (h *User) profileEvents(c *fiber.Ctx) error {
-	return nil
-}
-
 func (h *User) profileCommunities(c *fiber.Ctx) error {
 	return nil
 }
@@ -153,6 +149,36 @@ func (h *User) profileInterests(c *fiber.Ctx) error {
 	}
 
 	res, err := h.service.GetProfileInterests(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(res, ""))
+}
+
+func (h *User) profileEvents(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetProfileEventsRequest)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Warn().Err(err).Msg("handler::profileEvents - failed to parse request query")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.UserId = c.Params("id")
+	req.SetDefaults()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::profileEvents - validation error")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	res, err := h.service.GetProfileEvents(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))

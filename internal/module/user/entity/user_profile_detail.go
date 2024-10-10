@@ -87,6 +87,7 @@ type CommunityItem struct {
 
 /* profile - events */
 type GetProfileEventsRequest struct {
+	UserId   string
 	Page     int `query:"page" validate:"required"`
 	Paginate int `query:"paginate" validate:"required"`
 }
@@ -107,27 +108,27 @@ type GetProfileEventsResponse struct {
 }
 
 type EventItem struct {
-	Id             string    `json:"id"`
-	CityId         string    `json:"city_id"`
-	ProvinceId     string    `json:"province_id"`
-	TimezoneId     string    `json:"timezone_id"`
-	CommunityId    *string   `json:"community_id"`
-	City           string    `json:"city"`
-	Province       string    `json:"province"`
-	TzId           string    `json:"timezone_identifier"`
-	GmtOffset      string    `json:"gmt_offset"`
-	Latitude       float64   `json:"latitude"`
-	Longitude      float64   `json:"longitude"`
-	CommunityName  *string   `json:"community_name"`
-	Title          string    `json:"title"`
-	Datetime       string    `json:"date_time"`
-	Price          float64   `json:"price"`
-	PriceFormatted string    `json:"price_formatted"`
-	Slug           string    `json:"slug"`
-	ImgUrl         *string   `json:"image_url"`
+	Id             string    `json:"id" db:"id"`
+	CityId         string    `json:"city_id" db:"city_id"`
+	ProvinceId     string    `json:"province_id" db:"province_id"`
+	TimezoneId     string    `json:"timezone_id" db:"timezone_id"`
+	CommunityId    *string   `json:"community_id" db:"community_id"`
+	City           string    `json:"city" db:"city"`
+	Province       string    `json:"province" db:"province"`
+	TzId           string    `json:"timezone_identifier" db:"timezone_identifier"`
+	GmtOffset      string    `json:"gmt_offset" db:"gmt_offset"`
+	Latitude       float64   `json:"latitude" db:"latitude"`
+	Longitude      float64   `json:"longitude" db:"longitude"`
+	CommunityName  *string   `json:"community_name" db:"community_name"`
+	Title          string    `json:"title" db:"title"`
+	Datetime       string    `json:"date_time" db:"date_time"`
+	Price          float64   `json:"price" db:"price"`
+	PriceFormatted string    `json:"price_formatted" db:"price_formatted"`
+	Slug           string    `json:"slug" db:"slug"`
+	ImgUrl         *string   `json:"image_url" db:"image_url"`
 	Tags           []Tag     `json:"tags"`
-	CreatedAt      time.Time `json:"created_at"`
-	UpdatedAt      time.Time `json:"updated_at"`
+	CreatedAt      time.Time `json:"created_at" db:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at" db:"updated_at"`
 }
 
 /* profile - community tutors */
