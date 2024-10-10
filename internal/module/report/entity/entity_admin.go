@@ -54,6 +54,8 @@ type GetReportRequest struct {
 type GetReportResponse struct {
 	Id                  string    `json:"id" db:"id"`
 	UserId              string    `json:"user_id" db:"user_id"`
+	EntityId            string    `json:"entity_id" db:"entity_id"`
+	EntityTitle         string    `json:"entity_title" db:"entity_title"`
 	EntityType          string    `json:"entity_type" db:"entity_type"`
 	EntitySubType       *string   `json:"entity_sub_type" db:"entity_sub_type"`
 	EntityTypeFormatted string    `json:"entity_type_formatted"`
@@ -64,4 +66,5 @@ type GetReportResponse struct {
 	Message             string    `json:"message" db:"message"`
 	IsActionTaken       bool      `json:"is_action_taken" db:"is_action_taken"`
 	CreatedAt           time.Time `json:"created_at" db:"created_at"`
+	UpdatedAt           time.Time `json:"updated_at" db:"updated_at"`
 }

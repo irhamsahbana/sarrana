@@ -19,6 +19,12 @@ func (r *reportRepository) GetReport(ctx context.Context, req *entity.GetReportR
 		SELECT
 			r.id,
 			r.user_id,
+			r.entity_id,
+			CASE
+				WHEN r.entity_type = 'crowners' THEN c.title
+				WHEN r.entity_type = 'question_answers' THEN qa.message
+				ELSE 'unknown'
+			END AS entity_title,
 			r.entity_type,
 			r.entity_sub_type,
 			u.first_name,
@@ -27,10 +33,13 @@ func (r *reportRepository) GetReport(ctx context.Context, req *entity.GetReportR
 			ud.profile_picture_url,
 			r.message,
 			r.is_action_taken,
-			r.created_at
+			r.created_at,
+			r.updated_at
 		FROM reports r
 		LEFT JOIN users u ON r.user_id = u.id
 		LEFT JOIN user_details ud ON r.user_id = ud.user_id
+		LEFT JOIN crowners c ON r.entity_id = c.id
+		LEFT JOIN question_answers qa ON r.entity_id = qa.id
 		WHERE
 			r.id = $1
 			AND r.deleted_at IS NULL
