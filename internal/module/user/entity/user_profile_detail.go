@@ -134,6 +134,7 @@ type EventItem struct {
 
 /* profile - community tutors */
 type GetProfileCommunityTutorsRequest struct {
+	UserId   string
 	Page     int `query:"page" validate:"required"`
 	Paginate int `query:"paginate" validate:"required"`
 }
@@ -162,7 +163,7 @@ type CommunityTutorItem struct {
 	City                string    `json:"city" db:"city"`
 	Province            string    `json:"province" db:"province"`
 	HourlyRate          float64   `json:"hourly_rate" db:"hourly_rate"`
-	HourlyRateFormatted string    `json:"hourly_rate_formatted"`
+	HourlyRateFormatted string    `json:"hourly_rate_formatted" db:"hourly_rate_formatted"`
 	ImgUrl              *string   `json:"image_url" db:"image_url"`
 	Tags                []Tag     `json:"tags"`
 	CreatedAt           time.Time `json:"created_at" db:"created_at"`

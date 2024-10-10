@@ -230,10 +230,59 @@ func (r *userRepo) GetProfileCommunities(ctx context.Context, req *entity.GetPro
 }
 
 func (r *userRepo) GetProfileCommunityTutors(ctx context.Context, req *entity.GetProfileCommunityTutorsRequest) (entity.GetProfileCommunityTutorsResponse, error) {
+	type dao struct {
+		TotalData int `db:"total_data"`
+		entity.CommunityTutorItem
+	}
 	var (
-		res = entity.GetProfileCommunityTutorsResponse{}
+		res  = entity.GetProfileCommunityTutorsResponse{}
+		data = make([]dao, 0)
 	)
 	res.Items = make([]entity.CommunityTutorItem, 0)
+
+	query := `
+		SELECT
+			COUNT(*) OVER() AS total_data,
+			c.id,
+			c.city_id,
+			ci.state_id AS province_id,
+			c.slug,
+			c.title,
+			ci.name AS city,
+			cctl.hourly_rate,
+			Round(cctl.hourly_rate, 2) AS hourly_rate_formatted,
+			st.name AS province,
+			c.image_url,
+			c.created_at,
+			c.updated_at
+		FROM
+			crowners c
+		LEFT JOIN crowners_community_tutor_listings cctl ON cctl.crowner_id = c.id
+		LEFT JOIN cities ci ON ci.id = c.city_id
+		LEFT JOIN states st ON st.id = ci.state_id
+		WHERE
+			c.listing_type = 3
+			AND c.deleted_at IS NULL
+			AND c.user_id = ?
+		LIMIT ? OFFSET ?
+	`
+
+	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query),
+		req.UserId, req.Paginate, (req.Page-1)*req.Paginate)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetProfileCommunityTutors failed to list community tutors")
+		return res, err
+	}
+
+	if len(data) > 0 {
+		res.Meta.TotalData = data[0].TotalData
+	}
+
+	for _, d := range data {
+		res.Items = append(res.Items, d.CommunityTutorItem)
+	}
+
+	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
 
 	return res, nil
 }
