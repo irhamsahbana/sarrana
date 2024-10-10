@@ -54,6 +54,7 @@ type ListReservedItem struct {
 	City       string    `json:"city" db:"city"`
 	Province   string    `json:"province" db:"province"`
 	Title      string    `json:"title" db:"title"`
+	Slug       string    `json:"slug" db:"slug"`
 	DateTime   string    `json:"date_time" db:"date_time"`
 	TzId       string    `json:"tz_identifier" db:"tz_identifier"`
 	GmtOffset  string    `json:"gmt_offset" db:"gmt_offset"`

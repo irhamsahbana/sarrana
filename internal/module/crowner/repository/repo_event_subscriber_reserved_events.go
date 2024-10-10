@@ -32,6 +32,7 @@ func (c *crownerRepo) ListReservedEvents(ctx context.Context, req *dto.ListReser
 			ci.name AS city,
 			st.name AS province,
 			c.title,
+			c.slug,
 			ce.date_time,
 			tz.tz_identifier,
 			tz.gmt_offset,
