@@ -52,6 +52,7 @@ type InterestItem struct {
 
 /* profile - communities */
 type GetProfileCommunitiesRequest struct {
+	UserId   string
 	Page     int `query:"page" validate:"required"`
 	Paginate int `query:"paginate" validate:"required"`
 }
