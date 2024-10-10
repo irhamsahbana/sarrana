@@ -56,7 +56,7 @@ func (r *userRepo) GetProfileInterests(ctx context.Context, req *entity.GetProfi
 	`
 
 	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query),
-		req.UserId, req.LoginUserId,
+		req.UserId, req.UserId,
 		req.Paginate, (req.Page-1)*req.Paginate,
 	)
 	if err != nil {
