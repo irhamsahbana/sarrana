@@ -122,7 +122,9 @@ func (r *userRepo) GetProfileEvents(ctx context.Context, req *entity.GetProfileE
 		LEFT JOIN crowners co ON co.id = cel.community_id
 		WHERE
 			c.listing_type = 1
+			AND c.is_visible = TRUE
 			AND c.deleted_at IS NULL
+			AND cel.date_time >= NOW()
 			AND c.user_id = ?
 		LIMIT ? OFFSET ?
 	`
