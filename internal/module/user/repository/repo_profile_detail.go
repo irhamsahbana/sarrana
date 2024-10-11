@@ -129,7 +129,7 @@ func (r *userRepo) GetProfileEvents(ctx context.Context, req *entity.GetProfileE
 
 	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query), req.UserId, req.Paginate, (req.Page-1)*req.Paginate)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::GetProfileEvents failed to list events")
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetProfileEvents - failed to list events")
 		return res, err
 	}
 
@@ -145,7 +145,7 @@ func (r *userRepo) GetProfileEvents(ctx context.Context, req *entity.GetProfileE
 	if len(crownerIds) > 0 {
 		tags, err := r.CrownerTags(ctx, crownerIds)
 		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repo::GetProfileEvents failed to get crowner tags")
+			log.Error().Err(err).Any("payload", req).Msg("repo::GetProfileEvents - failed to get crowner tags")
 			return res, err
 		}
 
@@ -198,7 +198,7 @@ func (r *userRepo) GetProfileCommunities(ctx context.Context, req *entity.GetPro
 
 	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query), req.UserId, req.Paginate, (req.Page-1)*req.Paginate)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::GetProfileCommunities failed to list communities")
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetProfileCommunities - failed to list communities")
 		return res, err
 	}
 
@@ -214,7 +214,7 @@ func (r *userRepo) GetProfileCommunities(ctx context.Context, req *entity.GetPro
 	if len(crownerIds) > 0 {
 		tags, err := r.CrownerTags(ctx, crownerIds)
 		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repo::GetProfileCommunities failed to get crowner tags")
+			log.Error().Err(err).Any("payload", req).Msg("repo::GetProfileCommunities - failed to get crowner tags")
 			return res, err
 		}
 
@@ -235,8 +235,9 @@ func (r *userRepo) GetProfileCommunityTutors(ctx context.Context, req *entity.Ge
 		entity.CommunityTutorItem
 	}
 	var (
-		res  = entity.GetProfileCommunityTutorsResponse{}
-		data = make([]dao, 0)
+		res        = entity.GetProfileCommunityTutorsResponse{}
+		data       = make([]dao, 0)
+		crownerIds = make([]string, 0)
 	)
 	res.Items = make([]entity.CommunityTutorItem, 0)
 
@@ -270,7 +271,7 @@ func (r *userRepo) GetProfileCommunityTutors(ctx context.Context, req *entity.Ge
 	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query),
 		req.UserId, req.Paginate, (req.Page-1)*req.Paginate)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::GetProfileCommunityTutors failed to list community tutors")
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetProfileCommunityTutors - failed to list community tutors")
 		return res, err
 	}
 
@@ -280,6 +281,19 @@ func (r *userRepo) GetProfileCommunityTutors(ctx context.Context, req *entity.Ge
 
 	for _, d := range data {
 		res.Items = append(res.Items, d.CommunityTutorItem)
+		crownerIds = append(crownerIds, d.Id)
+	}
+
+	if len(crownerIds) > 0 {
+		tags, err := r.CrownerTags(ctx, crownerIds)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repo::GetProfileCommunityTutors - failed to get crowner tags")
+			return res, err
+		}
+
+		for i, item := range res.Items {
+			res.Items[i].Tags = tags[item.Id]
+		}
 	}
 
 	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
