@@ -411,7 +411,7 @@ func (c *crownerRepo) GetLanding(ctx context.Context) (entity.GetLandingResponse
 		query := `
 			SELECT
 				cel.crowner_id,
-				cel.date_time,
+				TO_CHAR(cel.date_time, 'YYYY-MM-DD HH24:MI:SS') AS date_time,
 				tz.gmt_offset,
 				tz.tz_identifier
 			FROM
