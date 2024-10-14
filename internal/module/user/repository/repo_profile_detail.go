@@ -29,6 +29,7 @@ func (r *userRepo) GetProfileInterests(ctx context.Context, req *entity.GetProfi
 			ci.name AS city,
 			st.name AS province,
 			c.title,
+			c.slug,
 			c.image_url,
 			CASE
 				WHEN c.listing_type = 1 THEN 'events'
@@ -47,11 +48,19 @@ func (r *userRepo) GetProfileInterests(ctx context.Context, req *entity.GetProfi
 		LEFT JOIN crowners c ON c.id = cui.crowner_id
 		LEFT JOIN cities ci ON ci.id = c.city_id
 		LEFT JOIN states st ON st.id = ci.state_id
+		LEFT JOIN crowners_event_listings cel ON cel.crowner_id = c.id
 		WHERE
 			cui.user_id = ?
 			AND c.deleted_at IS NULL
 			AND c.is_visible = TRUE
+			AND c.acceptance_status = 2
 			AND c.user_id != ?
+			AND TRUE = (
+				CASE
+					WHEN c.listing_type = 1 THEN cel.date_time >= NOW()
+					ELSE TRUE
+				END
+			)
 		LIMIT ? OFFSET ?
 	`
 

@@ -47,6 +47,7 @@ type InterestItem struct {
 	City                 string  `json:"city" db:"city"`
 	Province             string  `json:"province" db:"province"`
 	Title                string  `json:"title" db:"title"`
+	Slug                 string  `json:"slug" db:"slug"`
 	ImgUrl               *string `json:"image_url" db:"image_url"`
 }
 
