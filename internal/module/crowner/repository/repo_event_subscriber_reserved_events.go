@@ -54,6 +54,9 @@ func (c *crownerRepo) ListReservedEvents(ctx context.Context, req *dto.ListReser
 		WHERE
 			cer.user_id = :user_id
 			AND c.listing_type = 1
+			AND c.is_visible = TRUE
+			AND c.acceptance_status = 2
+			AND ce.date_time >= NOW()
 			AND c.deleted_at IS NULL
 	`
 
