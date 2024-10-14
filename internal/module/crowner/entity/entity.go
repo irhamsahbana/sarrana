@@ -1,0 +1,23 @@
+package entity
+
+type Crowner struct {
+	Id       string `json:"id" db:"id"`
+	Title    string `json:"title" db:"title"`
+	Slug     string `json:"slug" db:"slug"`
+	City     string `json:"city" db:"city"`
+	Province string `json:"province" db:"province"`
+}
+
+type CrownerEvent struct {
+	Crowner
+	DateTime  string `json:"date_time" db:"date_time"`
+	TzId      string `json:"timezone_identifier" db:"timezone_identifier"`
+	GmtOffset string `json:"gmt_offset" db:"gmt_offset"`
+}
+
+type GetLandingResponse struct {
+	Events          []CrownerEvent `json:"events"`
+	Communities     []Crowner      `json:"communities"`
+	CommunityTutors []Crowner      `json:"community_tutors"`
+	Commercials     []Crowner      `json:"commercials"`
+}

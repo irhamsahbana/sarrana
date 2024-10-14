@@ -5,6 +5,7 @@ import (
 	integfcm "codebase-app/internal/integration/fcm"
 	entfcm "codebase-app/internal/integration/fcm/entity"
 	"codebase-app/internal/module/crowner/dto"
+	"codebase-app/internal/module/crowner/entity"
 	"codebase-app/internal/module/crowner/ports"
 	"context"
 
@@ -211,4 +212,8 @@ func (c *crownerService) RelatedCrowners(ctx context.Context, req *dto.RelatedCr
 	}
 
 	return resp, nil
+}
+
+func (c *crownerService) GetLanding(ctx context.Context) (entity.GetLandingResponse, error) {
+	return c.repo.GetLanding(ctx)
 }

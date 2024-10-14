@@ -2,6 +2,7 @@ package repository
 
 import (
 	"codebase-app/internal/adapter"
+	"codebase-app/internal/module/crowner/entity"
 	"codebase-app/internal/module/crowner/ports"
 	"fmt"
 
@@ -282,6 +283,170 @@ func (c *crownerRepo) Dashboard(ctx context.Context, req *dto.DashboardRequest) 
 			}
 
 			res.CommunityTutors = append(res.CommunityTutors, communityTutor)
+		}
+	}
+
+	return res, nil
+}
+
+func (c *crownerRepo) GetLanding(ctx context.Context) (entity.GetLandingResponse, error) {
+	type dao struct {
+		Type string `db:"type"`
+		entity.Crowner
+	}
+	var (
+		res      = entity.GetLandingResponse{}
+		data     = make([]dao, 0)
+		EventIds = make([]string, 0)
+	)
+	res.Events = make([]entity.CrownerEvent, 0)
+	res.Commercials = make([]entity.Crowner, 0)
+	res.Communities = make([]entity.Crowner, 0)
+	res.CommunityTutors = make([]entity.Crowner, 0)
+
+	query := `
+		(
+			SELECT
+				'event' AS type,
+				c.id,
+				c.title,
+				c.slug,
+				ci.name AS city,
+				st.name AS province
+			FROM
+				crowners c
+			LEFT JOIN
+				cities ci ON ci.id = c.city_id
+			LEFT JOIN
+				states st ON st.id = ci.state_id
+			WHERE
+				c.deleted_at IS NULL
+				AND c.listing_type = 1
+				AND c.is_visible = true
+				AND c.acceptance_status = 2
+			ORDER BY
+				c.updated_at DESC
+			LIMIT 10
+		)
+		UNION ALL
+		(
+			SELECT
+				'community' AS type,
+				c.id,
+				c.title,
+				c.slug,
+				ci.name AS city,
+				st.name AS province
+			FROM
+				crowners c
+			LEFT JOIN
+				cities ci ON ci.id = c.city_id
+			LEFT JOIN
+				states st ON st.id = ci.state_id
+			WHERE
+				c.deleted_at IS NULL
+				AND c.listing_type = 2
+				AND c.is_visible = true
+				AND c.acceptance_status = 2
+			ORDER BY
+				c.updated_at DESC
+			LIMIT 10
+		)
+		UNION ALL
+		(
+			SELECT
+				'community-tutor' AS type,
+				c.id,
+				c.title,
+				c.slug,
+				ci.name AS city,
+				st.name AS province
+			FROM
+				crowners c
+			LEFT JOIN
+				cities ci ON ci.id = c.city_id
+			LEFT JOIN
+				states st ON st.id = ci.state_id
+			WHERE
+				c.deleted_at IS NULL
+				AND c.listing_type = 3
+				AND c.is_visible = true
+				AND c.acceptance_status = 2
+			ORDER BY
+				c.updated_at DESC
+			LIMIT 10
+		)
+	`
+
+	err := c.db.SelectContext(ctx, &data, query)
+	if err != nil {
+		log.Error().Err(err).Msg("repo::GetLanding - failed to select context")
+		return res, err
+	}
+
+	for _, d := range data {
+		switch d.Type {
+		case "event":
+			res.Events = append(res.Events, entity.CrownerEvent{
+				Crowner: d.Crowner,
+			})
+			EventIds = append(EventIds, d.Id)
+		case "community":
+			res.Communities = append(res.Communities, d.Crowner)
+		case "community-tutor":
+			res.CommunityTutors = append(res.CommunityTutors, d.Crowner)
+		}
+	}
+
+	if len(EventIds) > 0 {
+		type dao struct {
+			CrownerId string `db:"crowner_id"`
+			DateTime  string `db:"date_time"`
+			GmtOffset string `db:"gmt_offset"`
+			TzId      string `db:"tz_identifier"`
+		}
+
+		data := make([]dao, 0)
+		dataMap := make(map[string]dao)
+		query := `
+			SELECT
+				cel.crowner_id,
+				cel.date_time,
+				tz.gmt_offset,
+				tz.tz_identifier
+			FROM
+				crowners_event_listings cel
+			LEFT JOIN
+				timezones tz ON tz.id = cel.timezone_id
+			WHERE
+				cel.crowner_id IN (?)
+		`
+
+		query, args, err := sqlx.In(query, EventIds)
+		if err != nil {
+			log.Error().Err(err).Msg("repo::GetLanding - failed to query in")
+			return res, err
+		}
+
+		err = c.db.SelectContext(ctx, &data, c.db.Rebind(query), args...)
+		if err != nil {
+			log.Error().Err(err).Msg("repo::GetLanding - failed to select context")
+			return res, err
+		}
+
+		for _, d := range data {
+			dataMap[d.CrownerId] = d
+		}
+
+		for i, event := range res.Events {
+			d, ok := dataMap[event.Id]
+			if !ok {
+				continue
+			}
+
+			res.Events[i].DateTime = d.DateTime
+			res.Events[i].GmtOffset = d.GmtOffset
+			res.Events[i].TzId = d.TzId
 		}
 	}
 

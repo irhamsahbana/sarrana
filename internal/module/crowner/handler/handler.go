@@ -35,6 +35,8 @@ func NewCrownerHandler(
 }
 
 func (h *Crowner) Register(router fiber.Router) {
+	router.Get("/landing", h.getLanding)
+
 	crowner := router.Group("/crowner")
 
 	/* Public Endpoint START*/
@@ -280,6 +282,20 @@ func (h *Crowner) listReservedEvents(c *fiber.Ctx) error {
 	}
 
 	resp, err := h.service.ListReservedEvents(ctx, &req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(resp, ""))
+}
+
+func (h *Crowner) getLanding(c *fiber.Ctx) error {
+	var (
+		ctx = c.Context()
+	)
+
+	resp, err := h.service.GetLanding(ctx)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
