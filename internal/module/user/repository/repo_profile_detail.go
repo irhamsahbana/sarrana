@@ -115,7 +115,7 @@ func (r *userRepo) GetProfileEvents(ctx context.Context, req *entity.GetProfileE
 			c.longitude,
 			co.title AS community_name,
 			c.title,
-			cel.date_time,
+			TO_CHAR(cel.date_time, 'YYYY-MM-DD HH24:MI:SS') AS date_time,
 			cel.price,
 			ROUND(cel.price, 2) AS price_formatted,
 			c.slug,
