@@ -31,7 +31,15 @@ func (r *crownerRepo) RelatedCrowners(ctx context.Context, req *dto.RelatedCrown
 					WHEN c.listing_type = 3 THEN cctl.hourly_rate
 					ELSE 0
 				END
-			) AS price
+			) AS price,
+			(
+				CASE
+					WHEN c.listing_type = 1 THEN TO_CHAR(cel.date_time, 'YYYY-MM-DD HH24:MI:SS')
+					ELSE NULL
+				END
+			) AS date_time,
+			tz.tz_identifier AS timezone_identifier,
+			tz.gmt_offset
 		FROM
 			crowners c
 		LEFT JOIN
@@ -40,6 +48,8 @@ func (r *crownerRepo) RelatedCrowners(ctx context.Context, req *dto.RelatedCrown
 			states st ON st.id = ci.state_id
 		LEFT JOIN
 			crowners_event_listings cel ON cel.crowner_id = c.id
+		LEFT JOIN
+			timezones tz ON tz.id = cel.timezone_id
 		LEFT JOIN
 			crowners_community_tutor_listings cctl
 			ON cctl.crowner_id = c.id
