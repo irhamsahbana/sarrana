@@ -37,7 +37,7 @@ type RelatedCrowner struct {
 	Slug           string      `json:"slug" db:"slug"`
 	ImgUrl         *string     `json:"image_url" db:"image_url"`
 	Price          *float64    `json:"price" db:"price"`
-	PriceFormatted string      `json:"price_formatted"`
+	PriceFormatted *string     `json:"price_formatted" db:"price_formatted"`
 	DateTime       *string     `json:"date_time" db:"date_time"`
 	TzId           *string     `json:"timezone_identifier" db:"timezone_identifier"`
 	GmtOffset      *string     `json:"gmt_offset" db:"gmt_offset"`

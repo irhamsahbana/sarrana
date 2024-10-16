@@ -3,7 +3,6 @@ package repository
 import (
 	"codebase-app/internal/module/crowner/dto"
 	"context"
-	"fmt"
 
 	"github.com/rs/zerolog/log"
 )
@@ -32,6 +31,25 @@ func (r *crownerRepo) RelatedCrowners(ctx context.Context, req *dto.RelatedCrown
 					ELSE 0
 				END
 			) AS price,
+			(
+				CASE
+					WHEN c.listing_type = 1 THEN
+						(
+							CASE
+								WHEN cel.price = 0 THEN 'Free Event'
+								ELSE ROUND(cel.price, 2)::text
+							END
+						)
+					WHEN c.listing_type = 3 THEN
+						(
+							CASE
+								WHEN cctl.hourly_rate = 0 THEN 'Free Tutor'
+								ELSE ROUND(cctl.hourly_rate, 2)::text
+							END
+						)
+					ELSE NULL
+				END
+			) AS price_formatted,
 			(
 				CASE
 					WHEN c.listing_type = 1 THEN TO_CHAR(cel.date_time, 'YYYY-MM-DD HH24:MI:SS')
@@ -100,16 +118,6 @@ func (r *crownerRepo) RelatedCrowners(ctx context.Context, req *dto.RelatedCrown
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::RelatedCrowners - failed to get context")
 		return res, err
-	}
-
-	for i := range data {
-		if data[i].Price != nil {
-			if *data[i].Price == float64(0) {
-				data[i].PriceFormatted = "Free"
-			} else {
-				data[i].PriceFormatted = fmt.Sprintf("%.2f", *data[i].Price)
-			}
-		}
 	}
 
 	res.Items = data
