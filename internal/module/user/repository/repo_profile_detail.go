@@ -117,7 +117,10 @@ func (r *userRepo) GetProfileEvents(ctx context.Context, req *entity.GetProfileE
 			c.title,
 			TO_CHAR(cel.date_time, 'YYYY-MM-DD HH24:MI:SS') AS date_time,
 			cel.price,
-			ROUND(cel.price, 2) AS price_formatted,
+			CASE
+				WHEN cel.price = 0 THEN 'Free'
+				ELSE ROUND(cel.price, 2)::text
+			END AS price_formatted,
 			c.slug,
 			c.image_url,
 			c.created_at,
