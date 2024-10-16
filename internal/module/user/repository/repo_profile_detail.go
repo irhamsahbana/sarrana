@@ -265,7 +265,13 @@ func (r *userRepo) GetProfileCommunityTutors(ctx context.Context, req *entity.Ge
 			c.title,
 			ci.name AS city,
 			cctl.hourly_rate,
-			Round(cctl.hourly_rate, 2) AS hourly_rate_formatted,
+			(
+				CASE
+					cctl.hourly_rate = 0
+					WHEN TRUE THEN 'Free Tutor'
+					ELSE ROUND(cctl.hourly_rate, 2)::text
+				END
+			) AS hourly_rate_formatted,
 			st.name AS province,
 			c.image_url,
 			c.created_at,
