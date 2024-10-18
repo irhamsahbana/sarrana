@@ -1,18 +1,20 @@
 package entity
 
 type Crowner struct {
-	Id       string `json:"id" db:"id"`
-	Title    string `json:"title" db:"title"`
-	Slug     string `json:"slug" db:"slug"`
-	City     string `json:"city" db:"city"`
-	Province string `json:"province" db:"province"`
+	Id       string  `json:"id" db:"id"`
+	Title    string  `json:"title" db:"title"`
+	Slug     string  `json:"slug" db:"slug"`
+	City     string  `json:"city" db:"city"`
+	Province string  `json:"province" db:"province"`
+	ImgUrl   *string `json:"image_url" db:"image_url"`
 }
 
 type CrownerEvent struct {
 	Crowner
-	DateTime  string `json:"date_time" db:"date_time"`
-	TzId      string `json:"timezone_identifier" db:"timezone_identifier"`
-	GmtOffset string `json:"gmt_offset" db:"gmt_offset"`
+	DateTime  string  `json:"date_time" db:"date_time"`
+	TzId      string  `json:"timezone_identifier" db:"timezone_identifier"`
+	GmtOffset string  `json:"gmt_offset" db:"gmt_offset"`
+	ImgUrl    *string `json:"image_url" db:"image_url"`
 }
 
 type GetLandingResponse struct {

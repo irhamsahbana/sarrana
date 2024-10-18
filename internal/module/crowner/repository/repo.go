@@ -312,18 +312,22 @@ func (c *crownerRepo) GetLanding(ctx context.Context) (entity.GetLandingResponse
 				c.title,
 				c.slug,
 				ci.name AS city,
-				st.name AS province
+				st.name AS province,
+				c.image_url
 			FROM
 				crowners c
 			LEFT JOIN
 				cities ci ON ci.id = c.city_id
 			LEFT JOIN
 				states st ON st.id = ci.state_id
+			LEFT JOIN
+				crowners_event_listings cel ON cel.crowner_id = c.id
 			WHERE
 				c.deleted_at IS NULL
 				AND c.listing_type = 1
 				AND c.is_visible = true
 				AND c.acceptance_status = 2
+				AND cel.date_time >= NOW()
 			ORDER BY
 				c.updated_at DESC
 			LIMIT 10
@@ -336,7 +340,8 @@ func (c *crownerRepo) GetLanding(ctx context.Context) (entity.GetLandingResponse
 				c.title,
 				c.slug,
 				ci.name AS city,
-				st.name AS province
+				st.name AS province,
+				c.image_url
 			FROM
 				crowners c
 			LEFT JOIN
@@ -360,7 +365,8 @@ func (c *crownerRepo) GetLanding(ctx context.Context) (entity.GetLandingResponse
 				c.title,
 				c.slug,
 				ci.name AS city,
-				st.name AS province
+				st.name AS province,
+				c.image_url
 			FROM
 				crowners c
 			LEFT JOIN
