@@ -11,10 +11,9 @@ type Crowner struct {
 
 type CrownerEvent struct {
 	Crowner
-	DateTime  string  `json:"date_time" db:"date_time"`
-	TzId      string  `json:"timezone_identifier" db:"timezone_identifier"`
-	GmtOffset string  `json:"gmt_offset" db:"gmt_offset"`
-	ImgUrl    *string `json:"image_url" db:"image_url"`
+	DateTime  string `json:"date_time" db:"date_time"`
+	TzId      string `json:"timezone_identifier" db:"timezone_identifier"`
+	GmtOffset string `json:"gmt_offset" db:"gmt_offset"`
 }
 
 type GetLandingResponse struct {
