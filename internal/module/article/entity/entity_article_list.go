@@ -3,7 +3,6 @@ package entity
 import (
 	"codebase-app/pkg/types"
 	"encoding/json"
-	"time"
 )
 
 type GetArticlesRequest struct {
@@ -52,5 +51,6 @@ type Article struct {
 	Creator    string `json:"creator" db:"creator"`
 	ImageUrl   string `json:"image_url" db:"image_url"`
 
-	CreatedAt time.Time `json:"created_at" db:"created_at"`
+	CreatedAt string `json:"created_at" db:"created_at"`
+	UpdatedAt string `json:"updated_at" db:"updated_at"`
 }
