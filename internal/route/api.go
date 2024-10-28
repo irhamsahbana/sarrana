@@ -8,6 +8,7 @@ import (
 	"codebase-app/internal/middleware"
 
 	articleHandler "codebase-app/internal/module/article/handler"
+	commercialHandler "codebase-app/internal/module/commercial/handler"
 	crownerHandler "codebase-app/internal/module/crowner/handler"
 	msgHandler "codebase-app/internal/module/message/handler"
 	notifHandler "codebase-app/internal/module/notification/handler"
@@ -29,6 +30,7 @@ func SetupRoutes(app *fiber.App) {
 
 	// add /api prefix to all routes
 	api := app.Group("/api")
+	commercialAPI := api.Group("/commercials")
 	regionHandler.NewRegionHandler().Register(api)
 	userHandler.NewUserHandler(oauthgoogle, fcm).Register(api)
 	tagHandler.NewTagHandler().Register(api)
@@ -38,6 +40,7 @@ func SetupRoutes(app *fiber.App) {
 	notifHandler.NewNotifHandler().Register(api)
 	msgHandler.NewMessageHandler().Register(api)
 	articleHandler.NewArticleHandler().Register(api)
+	commercialHandler.NewCommercialHandler().Register(commercialAPI)
 
 	if config.Envs.App.Environtment != "production" {
 		testingSection(api, fcm)

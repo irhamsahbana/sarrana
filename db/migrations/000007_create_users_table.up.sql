@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS users (
     role_id CHAR(26) NOT NULL,
     first_name VARCHAR(255) NOT NULL,
     last_name VARCHAR(255) NOT NULL,
-    email VARCHAR(255) UNIQUE NOT NULL,
+    email VARCHAR(255) NOT NULL,
     password VARCHAR(255) NOT NULL DEFAULT '',
     last_login TIMESTAMP WITH TIME ZONE,
     last_password_changes TIMESTAMP WITH TIME ZONE,
@@ -12,5 +12,6 @@ CREATE TABLE IF NOT EXISTS users (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     deleted_at TIMESTAMP WITH TIME ZONE,
 
-    FOREIGN KEY (role_id) REFERENCES roles(id)
+    FOREIGN KEY (role_id) REFERENCES roles(id),
+    CONSTRAINT users_email_role_id_key UNIQUE (email, role_id)
 );
