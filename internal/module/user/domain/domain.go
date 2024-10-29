@@ -71,6 +71,7 @@ type ForgotPasswordResult struct {
 	Email string `json:"email"`
 	Role  string `json:"role"`
 	Token string `json:"token"`
+	Mode  string `json:"mode"`
 }
 
 type MeResult struct {

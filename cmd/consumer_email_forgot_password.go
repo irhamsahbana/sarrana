@@ -49,9 +49,12 @@ func sendForgotPassword(to []string, payload *dto.ForgotPasswordEventPayload) er
 
 	if payload.Role == "client" {
 		baseUrl = feUrl.ClientBaseURL
-	} else {
+	} else if payload.Role == "commercial" {
+		baseUrl = feUrl.CommercialBaseURL
+	} else if payload.Role == "admin" {
 		baseUrl = feUrl.AdminBaseURL
 	}
+
 	body := `
 		<!DOCTYPE html>
 		<html>

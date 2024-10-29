@@ -49,6 +49,11 @@ func sendEmailVerification(to []string, payload *dto.EmailVerificationEventPaylo
 		mailSmtpPassword = mail.Password
 	)
 
+	baseUrl := feUrl.ClientBaseURL
+	if payload.Mode == "commercial" {
+		baseUrl = feUrl.CommercialBaseURL
+	}
+
 	body := `
 		<!DOCTYPE html>
 		<html>
@@ -57,7 +62,7 @@ func sendEmailVerification(to []string, payload *dto.EmailVerificationEventPaylo
 		</head>
 		<body>
 			<p>Click the link below to verify your email</p>
-			<a href="` + feUrl.ClientBaseURL + feUrl.EmailVerification + `?` + payload.Token + `">Verify Email</a>
+			<a href="` + baseUrl + feUrl.EmailVerification + `?` + payload.Token + `">Verify Email</a>
 		</body>
 		</html>
 	`

@@ -60,7 +60,7 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 		AllowHeaders: "Origin,Content-Type,Accept,Content-Length,Accept-Language,Accept-Encoding,Connection,Access-Control-Allow-Origin,Authorization",
 	}))
 	// End Application Middlewares
-	app.Use(middleware.IPBlacklist)
+	app.Use(middleware.RefuseUrl)
 	app.Use(middleware.AccessLog)
 
 	adapter.Adapters.Sync(

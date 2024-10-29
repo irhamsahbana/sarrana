@@ -13,12 +13,14 @@ func (r *commercialRepo) PublishEmailVerification(ctx context.Context, email, to
 	type d struct {
 		Email string `json:"email"`
 		Token string `json:"token"`
+		Mode  string `json:"mode"`
 	}
 	var (
 		pub     = r.emailPublisher
 		payload = d{
 			Email: email,
 			Token: token,
+			Mode:  "commercial",
 		}
 	)
 
