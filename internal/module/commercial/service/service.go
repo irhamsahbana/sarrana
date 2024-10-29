@@ -4,8 +4,6 @@ import (
 	"codebase-app/internal/module/commercial/entity"
 	"codebase-app/internal/module/commercial/ports"
 	"context"
-
-	"github.com/rs/zerolog/log"
 )
 
 var _ ports.CommercialService = &commercialService{}
@@ -25,8 +23,6 @@ func (s *commercialService) RegisterCommercial(ctx context.Context, req *entity.
 	if err != nil {
 		return err
 	}
-
-	log.Info().Any("result", result).Msg("service::RegisterCommercial - Successfully registered commercial")
 
 	err = s.repo.PublishEmailVerification(ctx, result.Email, result.Token)
 	if err != nil {

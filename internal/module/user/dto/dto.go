@@ -34,7 +34,7 @@ type LoginRequest struct {
 	Email      string  `json:"email" validate:"required,email"`
 	Pass       string  `json:"password" validate:"required"`
 	FcmToken   *string `json:"token"`
-	Role       string  `json:"role" validate:"required,oneof=admin user"`
+	Role       string  `json:"role" validate:"required,oneof=admin user commercial"`
 	RememberMe bool    `json:"remember_me"`
 }
 
