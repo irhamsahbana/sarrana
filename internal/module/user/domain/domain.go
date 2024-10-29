@@ -65,6 +65,7 @@ type RegisterResult struct {
 type ResendEmailVerificationResult struct {
 	Email string
 	Token string
+	Mode  string
 }
 
 type ForgotPasswordResult struct {

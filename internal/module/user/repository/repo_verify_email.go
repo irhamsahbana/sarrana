@@ -23,13 +23,13 @@ func (r *userRepo) VerifyEmail(ctx context.Context, req *dto.EmailVerificationRe
 	)
 
 	if len(tokenParts) != 2 {
-		log.Warn().Any("payload", req).Msg("repository::userRepo-VerifyEmail Invalid token")
+		log.Warn().Any("payload", req).Msg("repo::VerifyEmail - Invalid token")
 		return errmsg.NewHttpErrors(400, errmsg.WithMessage("Your token is invalid or expired, please request new email verification token"))
 	}
 
 	ulidParts := strings.Split(tokenParts[0], "=")
 	if len(ulidParts) != 2 {
-		log.Warn().Any("payload", req).Msg("repository::userRepo-VerifyEmail Invalid token")
+		log.Warn().Any("payload", req).Msg("repo::VerifyEmail - Invalid token")
 		return errmsg.NewHttpErrors(400, errmsg.WithMessage("Your token is invalid or expired, please request new email verification token"))
 	}
 
@@ -51,10 +51,10 @@ func (r *userRepo) VerifyEmail(ctx context.Context, req *dto.EmailVerificationRe
 	if err != nil {
 		if err == sql.ErrNoRows {
 			err = nil
-			log.Warn().Any("payload", req).Msg("repository::userRepo-VerifyEmail Invalid token")
+			log.Warn().Any("payload", req).Msg("repo::VerifyEmail - Invalid token")
 			return errmsg.NewHttpErrors(400, errmsg.WithMessage("Your token is invalid or expired, please request new email verification token"))
 		}
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-VerifyEmail Error while executing query")
+		log.Error().Err(err).Any("payload", req).Msg("repo::VerifyEmail - Error while executing query")
 		return err
 	}
 
@@ -68,34 +68,34 @@ func (r *userRepo) VerifyEmail(ctx context.Context, req *dto.EmailVerificationRe
 	if err != nil {
 		if err == sql.ErrNoRows {
 			err = nil
-			log.Warn().Msg("repository::userRepo-VerifyEmail Invalid token")
+			log.Warn().Msg("repo::VerifyEmail - Invalid token")
 			return errmsg.NewHttpErrors(400, errmsg.WithMessage("Your token is invalid or expired, please request new email verification token"))
 		}
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-VerifyEmail Error while executing query")
+		log.Error().Err(err).Any("payload", req).Msg("repo::VerifyEmail - Error while executing query")
 		return err
 	}
 
 	if user.EmailVerifiedAt != nil {
-		log.Warn().Any("payload", req).Msg("repository::userRepo-VerifyEmail Email already verified")
+		log.Warn().Any("payload", req).Msg("repo::VerifyEmail - Email already verified")
 		return errmsg.NewHttpErrors(400, errmsg.WithMessage("Email already verified"))
 	}
 
 	if tokenInDB.ExpirationDate.Before(time.Now().UTC()) {
-		log.Warn().Any("payload", req).Msg("repository::userRepo-VerifyEmail Token expired")
+		log.Warn().Any("payload", req).Msg("repo::VerifyEmail - Token expired")
 		return errmsg.NewHttpErrors(400, errmsg.WithMessage("Your token is invalid or expired, please request new email verification token"))
 	}
 
 	// start transaction
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-VerifyEmail Error while starting transaction")
+		log.Error().Err(err).Any("payload", req).Msg("repo::VerifyEmail - Error while starting transaction")
 		return err
 	}
 	defer func() {
 		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-VerifyEmail Error occurred, rolling back transaction")
+			log.Error().Err(err).Any("payload", req).Msg("repo::VerifyEmail - Error occurred, rolling back transaction")
 			if err = tx.Rollback(); err != nil {
-				log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-VerifyEmail Error while rolling back transaction")
+				log.Error().Err(err).Any("payload", req).Msg("repo::VerifyEmail - Error while rolling back transaction")
 			}
 		}
 	}()
@@ -111,7 +111,7 @@ func (r *userRepo) VerifyEmail(ctx context.Context, req *dto.EmailVerificationRe
 
 	_, err = tx.ExecContext(ctx, query, userId)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-VerifyEmail Error while executing query")
+		log.Error().Err(err).Any("payload", req).Msg("repo::VerifyEmail - Error while executing query")
 		return err
 	}
 
@@ -124,13 +124,13 @@ func (r *userRepo) VerifyEmail(ctx context.Context, req *dto.EmailVerificationRe
 
 	_, err = tx.ExecContext(ctx, query, req.Token)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-VerifyEmail Error while executing query")
+		log.Error().Err(err).Any("payload", req).Msg("repo::VerifyEmail - Error while executing query")
 		return err
 	}
 
 	err = tx.Commit()
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-VerifyEmail Error while committing transaction")
+		log.Error().Err(err).Any("payload", req).Msg("repo::VerifyEmail - Error while committing transaction")
 		return err
 	}
 
@@ -139,11 +139,12 @@ func (r *userRepo) VerifyEmail(ctx context.Context, req *dto.EmailVerificationRe
 
 func (r *userRepo) ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) (domain.ResendEmailVerificationResult, error) {
 	var (
-		err     error
-		tokenId = ulid.Make().String()
-		userId  = req.UserId
-		user    = domain.User{}
-		result  = domain.ResendEmailVerificationResult{}
+		err      error
+		roleName string
+		tokenId  = ulid.Make().String()
+		userId   = req.UserId
+		user     = domain.User{}
+		result   = domain.ResendEmailVerificationResult{}
 	)
 
 	query := `
@@ -156,14 +157,14 @@ func (r *userRepo) ResendEmailVerification(ctx context.Context, req *dto.ResendE
 	// start transaction
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ResendEmailVerification Error while starting transaction")
+		log.Error().Err(err).Any("payload", req).Msg("repo::ResendEmailVerification - Error while starting transaction")
 		return result, err
 	}
 	defer func() {
 		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ResendEmailVerification Error occurred, rolling back transaction")
+			log.Error().Err(err).Any("payload", req).Msg("repo::ResendEmailVerification - Error occurred, rolling back transaction")
 			if err = tx.Rollback(); err != nil {
-				log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ResendEmailVerification Error while rolling back transaction")
+				log.Error().Err(err).Any("payload", req).Msg("repo::ResendEmailVerification - Error while rolling back transaction")
 			}
 		}
 	}()
@@ -172,16 +173,16 @@ func (r *userRepo) ResendEmailVerification(ctx context.Context, req *dto.ResendE
 	if err != nil {
 		if err == sql.ErrNoRows {
 			err = nil
-			log.Warn().Any("payload", req).Msg("repository::userRepo-ResendEmailVerification User not found")
+			log.Warn().Any("payload", req).Msg("repo::ResendEmailVerification - User not found")
 			return result, errmsg.NewHttpErrors(404, errmsg.WithMessage("User not found"))
 		}
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ResendEmailVerification Error while fetching user")
+		log.Error().Err(err).Any("payload", req).Msg("repo::ResendEmailVerification - Error while fetching user")
 		return result, err
 	}
 
 	confirmationKeyBytes, err := bcrypt.GenerateFromPassword([]byte(user.Email), bcrypt.DefaultCost)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ResendEmailVerification Error while generating confirmation key")
+		log.Error().Err(err).Any("payload", req).Msg("repo::ResendEmailVerification - Error while generating confirmation key")
 		return result, err
 	}
 
@@ -205,7 +206,7 @@ func (r *userRepo) ResendEmailVerification(ctx context.Context, req *dto.ResendE
 
 	_, err = tx.ExecContext(ctx, query, userId)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ResendEmailVerification Error while deleting token")
+		log.Error().Err(err).Any("payload", req).Msg("repo::ResendEmailVerification - Error while deleting token")
 		return result, err
 	}
 
@@ -221,7 +222,24 @@ func (r *userRepo) ResendEmailVerification(ctx context.Context, req *dto.ResendE
 
 	_, err = tx.NamedExecContext(ctx, query, token)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ResendEmailVerification Error while inserting token")
+		log.Error().Err(err).Any("payload", req).Msg("repo::ResendEmailVerification - Error while inserting token")
+		return result, err
+	}
+
+	queryRoleName := `
+		SELECT
+			r.name
+		FROM
+			users u
+		JOIN
+			roles r ON u.role_id = r.id
+		WHERE
+			u.id = $1
+	`
+
+	err = tx.GetContext(ctx, &roleName, queryRoleName, userId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::ResendEmailVerification - Error while fetching role name")
 		return result, err
 	}
 
@@ -230,9 +248,13 @@ func (r *userRepo) ResendEmailVerification(ctx context.Context, req *dto.ResendE
 		Token: tokenBody,
 	}
 
+	if roleName == "commercial" {
+		result.Mode = "commercial"
+	}
+
 	err = tx.Commit()
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::userRepo-ResendEmailVerification Error while committing transaction")
+		log.Error().Err(err).Any("payload", req).Msg("repo::ResendEmailVerification - Error while committing transaction")
 		return result, err
 	}
 

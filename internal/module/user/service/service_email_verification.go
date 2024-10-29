@@ -34,6 +34,7 @@ func (s *userService) ResendEmailVerification(ctx context.Context, req *dto.Rese
 
 	eventPayload.Email = result.Email
 	eventPayload.Token = result.Token
+	eventPayload.Mode = result.Mode
 
 	err = s.repo.PublishEmailVerification(ctx, &eventPayload)
 	if err != nil {
