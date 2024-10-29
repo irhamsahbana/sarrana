@@ -1,6 +1,9 @@
 package entity
 
-import "codebase-app/pkg/errmsg"
+import (
+	"codebase-app/internal/module/user/domain"
+	"codebase-app/pkg/errmsg"
+)
 
 type RegisterCommercialReq struct {
 	Fname       string `json:"first_name" validate:"required"`
@@ -10,7 +13,7 @@ type RegisterCommercialReq struct {
 	PassConfirm string `json:"password_confirmation" validate:"required,eqfield=Pass"`
 
 	CommercialName string `json:"commercial_name" validate:"required"`
-	ServingCityId  string `json:"serving_city_id" validate:"ulid"`
+	ServingCityId  string `json:"serving_city_id" validate:"ulid,exist=cities.id"`
 	ServiceId      string `json:"service_id" validate:"omitempty,ulid,exist=commercial_services.id"`
 	ServiceOther   string `json:"service_other"`
 }
@@ -30,6 +33,11 @@ func (r *RegisterCommercialReq) Validate() error {
 	}
 
 	return nil
+}
+
+type RegisterCommercialResult struct {
+	domain.EmailVerificationToken
+	Email string
 }
 
 type CommercialService struct {

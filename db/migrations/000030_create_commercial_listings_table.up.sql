@@ -1,0 +1,19 @@
+CREATE TABLE IF NOT EXISTS commercial_listings (
+    id CHAR(26) PRIMARY KEY,
+    commercial_id CHAR(26) NOT NULL,
+    city_id CHAR(26) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    latitude DECIMAL(10, 8),
+    longitude DECIMAL(11, 8),
+    image_url TEXT,
+    image_filename TEXT,
+    is_accepted BOOLEAN DEFAULT FALSE,
+    is_published BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP WITH TIME ZONE,
+
+    FOREIGN KEY (commercial_id) REFERENCES commercials (id),
+    FOREIGN KEY (city_id) REFERENCES cities (id)
+);

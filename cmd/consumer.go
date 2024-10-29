@@ -21,16 +21,17 @@ func RunConsumer(cmd *flag.FlagSet, args []string) {
 		logLevel = zerolog.InfoLevel
 	}
 
-	infrastructure.InitializeLogger(envs.App.Environtment, "consumer.log", logLevel)
-
-	log.Info().Msg("Running consumer")
 	var (
 		emailConsumerCtx jetstream.ConsumeContext
 	)
 
 	adapter.Adapters.Sync(
+		adapter.WithVenamonGolog(),
 		adapter.WithEmailConsumerNats(emailConsumerCtx),
 	)
+
+	infrastructure.InitializeLogger(envs.App.Environtment, "consumer.log", logLevel)
+	log.Info().Msg("Running consumer")
 
 	EmailConsumer := adapter.Adapters.EmailConsumerNats
 
