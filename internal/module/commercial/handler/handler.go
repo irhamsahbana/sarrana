@@ -32,7 +32,8 @@ func NewCommercialHandler() *commercialHandler {
 func (h *commercialHandler) Register(router fiber.Router) {
 	router.Post("/auth/register", h.registerCommercial)
 	router.Get("/services", h.getCommercialServices)
-	router.Get("/profile", m.AuthBearer, h.getCommercialProfile)
+	router.Get("/profiles", m.AuthBearer, h.getCommercialProfile)
+	router.Patch("/profiles", m.AuthBearer, h.updateCommercialProfile)
 }
 
 func (h *commercialHandler) registerCommercial(c *fiber.Ctx) error {
@@ -53,6 +54,7 @@ func (h *commercialHandler) registerCommercial(c *fiber.Ctx) error {
 	}
 
 	if err := req.Validate(); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::registerCommercial - Invalid request payload")
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -92,4 +94,33 @@ func (h *commercialHandler) getCommercialProfile(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(result, ""))
+}
+
+func (h *commercialHandler) updateCommercialProfile(c *fiber.Ctx) error {
+	var (
+		req = new(entity.UpdateCommProfileReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::updateCommercialProfile - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::updateCommercialProfile - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.UpdateCommercialProfile(ctx, req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Your profile has been updated"))
 }

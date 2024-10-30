@@ -16,4 +16,7 @@ type CommercialProfile struct {
 	Lng        *float64 `json:"longitude" db:"longitude"`
 	About      *string  `json:"about" db:"about"`
 	IsAccepted bool     `json:"is_accepted" db:"is_accepted"`
+
+	// internal use
+	ImgFIlename *string `db:"image_filename" json:"-"`
 }

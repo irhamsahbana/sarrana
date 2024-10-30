@@ -87,7 +87,13 @@ func checkBase64Size(b64 string, maxSizeKB int) error {
 	return nil
 }
 
-func UploadBase64ToDOSpace(ctx context.Context, dir, b64 string, maxSizeKB int) (filename, url string, err error) {
+func UploadBase64ToDOSpace(
+	ctx context.Context,
+	dir, b64 string,
+	maxSizeKB int) (
+	filename, url string,
+	err error,
+) {
 	// Check if the base64 string size exceeds the maximum allowed size
 	err = checkBase64Size(b64, maxSizeKB)
 	if err != nil {

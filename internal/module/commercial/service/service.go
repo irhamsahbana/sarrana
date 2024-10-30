@@ -3,7 +3,11 @@ package service
 import (
 	"codebase-app/internal/module/commercial/entity"
 	"codebase-app/internal/module/commercial/ports"
+	"codebase-app/pkg/errmsg"
+	storagemanager "codebase-app/pkg/storage-manager"
 	"context"
+
+	"github.com/rs/zerolog/log"
 )
 
 var _ ports.CommercialService = &commercialService{}
@@ -38,4 +42,42 @@ func (s *commercialService) GetCommercialServices(ctx context.Context) ([]entity
 
 func (s *commercialService) GetCommercialProfile(ctx context.Context, userId string) (entity.CommercialProfile, error) {
 	return s.repo.GetCommercialProfile(ctx, userId)
+}
+
+func (s *commercialService) UpdateCommercialProfile(ctx context.Context, req *entity.UpdateCommProfileReq) error {
+	if req.Img != "" {
+		// get the current profile
+		currProfile, err := s.repo.GetCommercialProfile(ctx, req.UserId)
+		if err != nil {
+			return err
+		}
+
+		// upload to digitalocena
+		filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "commercials", req.Img, 250)
+		if err != nil {
+			req.RemoveImage()
+			if err == storagemanager.ErrMaxFileSizeExceeded {
+				log.Warn().Err(err).Any("payload", req).Msg("service::UpdateCommercialProfile - image size exceeds the maximum allowed limit")
+				errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB.")
+				return errCustom
+			}
+			log.Error().Err(err).Any("payload", req).Msg("service::UpdateCommercialProfile - failed to upload image to DOSpace")
+			return err
+		}
+
+		req.ImgName = filename
+		req.ImgUrl = fileurl
+
+		// delete the current image
+		if currProfile.ImgFIlename != nil {
+			req.RemoveImage()
+			err = storagemanager.DeleteFileFromDOSpace(ctx, *currProfile.ImgFIlename)
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("service::UpdateCommercialProfile - failed to delete image from DOSpace")
+				return err
+			}
+		}
+	}
+
+	return s.repo.UpdateCommercialProfile(ctx, req)
 }
