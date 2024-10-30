@@ -2,6 +2,7 @@ package handler
 
 import (
 	"codebase-app/internal/adapter"
+	m "codebase-app/internal/middleware"
 	"codebase-app/internal/module/commercial/entity"
 	"codebase-app/internal/module/commercial/ports"
 	"codebase-app/internal/module/commercial/repository"
@@ -31,6 +32,7 @@ func NewCommercialHandler() *commercialHandler {
 func (h *commercialHandler) Register(router fiber.Router) {
 	router.Post("/auth/register", h.registerCommercial)
 	router.Get("/services", h.getCommercialServices)
+	router.Get("/profile", m.AuthBearer, h.getCommercialProfile)
 }
 
 func (h *commercialHandler) registerCommercial(c *fiber.Ctx) error {
@@ -69,6 +71,21 @@ func (h *commercialHandler) getCommercialServices(c *fiber.Ctx) error {
 	)
 
 	result, err := h.service.GetCommercialServices(ctx)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *commercialHandler) getCommercialProfile(c *fiber.Ctx) error {
+	var (
+		ctx = c.Context()
+		l   = m.GetLocals(c)
+	)
+
+	result, err := h.service.GetCommercialProfile(ctx, l.GetUserId())
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))

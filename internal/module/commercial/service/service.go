@@ -35,3 +35,7 @@ func (s *commercialService) RegisterCommercial(ctx context.Context, req *entity.
 func (s *commercialService) GetCommercialServices(ctx context.Context) ([]entity.CommercialService, error) {
 	return s.repo.GetCommercialServices(ctx)
 }
+
+func (s *commercialService) GetCommercialProfile(ctx context.Context, userId string) (entity.CommercialProfile, error) {
+	return s.repo.GetCommercialProfile(ctx, userId)
+}
