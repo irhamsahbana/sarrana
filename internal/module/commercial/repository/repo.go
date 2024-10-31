@@ -44,7 +44,7 @@ func (r *commercialRepo) GetCommercialServices(ctx context.Context, req *entity.
 		`
 	} else {
 		query += `
-			ORDER BY is_accepted ASC, name ASC
+			ORDER BY name ASC
 		`
 	}
 

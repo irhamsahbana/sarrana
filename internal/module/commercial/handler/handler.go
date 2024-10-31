@@ -145,7 +145,7 @@ func (h *commercialHandler) updateCommercialProfile(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	return c.JSON(response.Success(nil, "Your profile has been updated"))
+	return c.JSON(response.Success(nil, "Your commercial has been updated"))
 }
 
 func (h *commercialHandler) createCommService(c *fiber.Ctx) error {
