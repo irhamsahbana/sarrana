@@ -36,8 +36,8 @@ func (s *commercialService) RegisterCommercial(ctx context.Context, req *entity.
 	return nil
 }
 
-func (s *commercialService) GetCommercialServices(ctx context.Context) ([]entity.CommercialService, error) {
-	return s.repo.GetCommercialServices(ctx)
+func (s *commercialService) GetCommercialServices(ctx context.Context, req *entity.GetCommercialServicesReq) ([]entity.CommercialService, error) {
+	return s.repo.GetCommercialServices(ctx, req)
 }
 
 func (s *commercialService) GetCommercialProfile(ctx context.Context, userId string) (entity.CommercialProfile, error) {
@@ -80,4 +80,12 @@ func (s *commercialService) UpdateCommercialProfile(ctx context.Context, req *en
 	}
 
 	return s.repo.UpdateCommercialProfile(ctx, req)
+}
+
+func (s *commercialService) CreateCommercialService(ctx context.Context, req *entity.CreateCommServiceReq) error {
+	return s.repo.CreateCommercialService(ctx, req)
+}
+
+func (s *commercialService) UpdateCommercialService(ctx context.Context, req *entity.UpdateCommercialServiceReq) error {
+	return s.repo.UpdateCommercialService(ctx, req)
 }

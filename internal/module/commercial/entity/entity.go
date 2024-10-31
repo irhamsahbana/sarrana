@@ -40,6 +40,21 @@ type RegisterCommercialResult struct {
 	Email string
 }
 
+type GetCommercialServicesReq struct {
+	IsAccepted bool `json:"is_accepted"`
+}
+
+// {
+//     "name": "{{$randomJobType}}",
+//     "is_accepted": true
+// }
+
+type UpdateCommercialServiceReq struct {
+	Id         string `validate:"ulid"`
+	Name       string `json:"name" validate:"required"`
+	IsAccepted bool   `json:"is_accepted"`
+}
+
 type CommercialService struct {
 	Id         string `json:"id" db:"id"`
 	Name       string `json:"name" db:"name"`

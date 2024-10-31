@@ -25,7 +25,7 @@ func NewCommercialRepository() *commercialRepo {
 	}
 }
 
-func (r *commercialRepo) GetCommercialServices(ctx context.Context) ([]entity.CommercialService, error) {
+func (r *commercialRepo) GetCommercialServices(ctx context.Context, req *entity.GetCommercialServicesReq) ([]entity.CommercialService, error) {
 	var result = make([]entity.CommercialService, 0)
 
 	query := `
@@ -34,10 +34,19 @@ func (r *commercialRepo) GetCommercialServices(ctx context.Context) ([]entity.Co
 		FROM
 			commercial_services
 		WHERE
-		 	is_accepted = TRUE
-		ORDER BY
-			name ASC
+		 	1 = 1
 	`
+
+	if req.IsAccepted {
+		query += `
+			AND is_accepted = TRUE
+			ORDER BY name ASC
+		`
+	} else {
+		query += `
+			ORDER BY is_accepted ASC, name ASC
+		`
+	}
 
 	err := r.db.SelectContext(ctx, &result, query)
 	if err != nil {

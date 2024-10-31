@@ -7,16 +7,22 @@ import (
 
 type CommercialRepository interface {
 	RegisterCommercial(ctx context.Context, req *entity.RegisterCommercialReq) (entity.RegisterCommercialResult, error)
-	GetCommercialServices(ctx context.Context) ([]entity.CommercialService, error)
+	GetCommercialServices(ctx context.Context, req *entity.GetCommercialServicesReq) ([]entity.CommercialService, error)
 	GetCommercialProfile(ctx context.Context, userId string) (entity.CommercialProfile, error)
 	UpdateCommercialProfile(ctx context.Context, req *entity.UpdateCommProfileReq) error
+
+	CreateCommercialService(ctx context.Context, req *entity.CreateCommServiceReq) error
+	UpdateCommercialService(ctx context.Context, req *entity.UpdateCommercialServiceReq) error
 
 	PublishEmailVerification(ctx context.Context, email, token string) error
 }
 
 type CommercialService interface {
 	RegisterCommercial(ctx context.Context, req *entity.RegisterCommercialReq) error
-	GetCommercialServices(ctx context.Context) ([]entity.CommercialService, error)
+	GetCommercialServices(ctx context.Context, req *entity.GetCommercialServicesReq) ([]entity.CommercialService, error)
 	GetCommercialProfile(ctx context.Context, userId string) (entity.CommercialProfile, error)
 	UpdateCommercialProfile(ctx context.Context, req *entity.UpdateCommProfileReq) error
+
+	CreateCommercialService(ctx context.Context, req *entity.CreateCommServiceReq) error
+	UpdateCommercialService(ctx context.Context, req *entity.UpdateCommercialServiceReq) error
 }
