@@ -6,6 +6,7 @@ import (
 	"codebase-app/pkg"
 	"codebase-app/pkg/errmsg"
 	"context"
+	"database/sql"
 	"time"
 
 	"github.com/lib/pq"
@@ -79,6 +80,22 @@ func (r *commercialRepo) RegisterCommercial(
 	// create service if service not exist
 	var serviceOtherId string
 	if req.ServiceOther != "" {
+		queryCheckService := `SELECT id FROM commercial_services WHERE UPPER(name) = UPPER(?)`
+		err = tx.GetContext(ctx, &serviceOtherId, r.db.Rebind(queryCheckService), req.ServiceOther)
+		if err != nil {
+			if err == sql.ErrNoRows {
+				// do nothing
+			} else {
+				log.Error().Err(err).Any("payload", req).Msg("repo::RegisterCommercial - Failed to check service")
+				return res, err
+			}
+		}
+
+		if serviceOtherId != "" {
+			log.Warn().Any("payload", req).Msg("repo::RegisterCommercial - Service already exist")
+			return res, errmsg.NewHttpErrors(409).Add("service_other", "service already exist.")
+		}
+
 		query := `
 			INSERT INTO commercial_services (
 				id, name, is_accepted
