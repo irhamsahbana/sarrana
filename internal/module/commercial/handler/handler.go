@@ -52,6 +52,12 @@ func (h *commercialHandler) Register(router fiber.Router) {
 		m.AuthRole([]string{"superadmin", "admin"}),
 		h.updateCommService,
 	)
+
+	router.Post("/publisher/listings",
+		m.AuthBearer,
+		m.AuthRole([]string{"commercial"}),
+		h.createCommListing,
+	)
 }
 
 func (h *commercialHandler) registerCommercial(c *fiber.Ctx) error {
@@ -200,4 +206,34 @@ func (h *commercialHandler) updateCommService(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(nil, "Service has been updated"))
+}
+
+func (h *commercialHandler) createCommListing(c *fiber.Ctx) error {
+	var (
+		req = new(entity.CreateCommListingReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::createCommListing - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		req.RemoveImage()
+		log.Warn().Err(err).Any("payload", req).Msg("handler::createCommListing - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.CreateCommercialListing(ctx, req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Your listing has been created, please wait for admin acceptance"))
 }

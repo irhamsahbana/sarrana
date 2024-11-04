@@ -82,6 +82,26 @@ func (s *commercialService) UpdateCommercialProfile(ctx context.Context, req *en
 	return s.repo.UpdateCommercialProfile(ctx, req)
 }
 
+func (s *commercialService) CreateCommercialListing(ctx context.Context, req *entity.CreateCommListingReq) error {
+	// upload to digitalocean
+	filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "commercials/listings", req.Img, 250)
+	if err != nil {
+		if err == storagemanager.ErrMaxFileSizeExceeded {
+			req.RemoveImage()
+			log.Warn().Err(err).Any("payload", req).Msg("service::CreateCommercialListing - image size exceeds the maximum allowed limit")
+			errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB.")
+			return errCustom
+		}
+		log.Error().Err(err).Any("payload", req).Msg("service::CreateCommercialListing - failed to upload image to DOSpace")
+		return err
+	}
+
+	req.ImgURL = fileurl
+	req.ImgFilename = filename
+
+	return s.repo.CreateCommercialListing(ctx, req)
+}
+
 func (s *commercialService) CreateCommercialService(ctx context.Context, req *entity.CreateCommServiceReq) error {
 	return s.repo.CreateCommercialService(ctx, req)
 }

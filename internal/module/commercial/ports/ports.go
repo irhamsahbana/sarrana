@@ -14,6 +14,8 @@ type CommercialRepository interface {
 	CreateCommercialService(ctx context.Context, req *entity.CreateCommServiceReq) error
 	UpdateCommercialService(ctx context.Context, req *entity.UpdateCommercialServiceReq) error
 
+	CreateCommercialListing(ctx context.Context, req *entity.CreateCommListingReq) error
+
 	PublishEmailVerification(ctx context.Context, email, token string) error
 }
 
@@ -25,4 +27,6 @@ type CommercialService interface {
 
 	CreateCommercialService(ctx context.Context, req *entity.CreateCommServiceReq) error
 	UpdateCommercialService(ctx context.Context, req *entity.UpdateCommercialServiceReq) error
+
+	CreateCommercialListing(ctx context.Context, req *entity.CreateCommListingReq) error
 }

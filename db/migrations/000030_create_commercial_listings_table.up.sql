@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS commercial_listings (
     longitude DECIMAL(11, 8),
     image_url TEXT,
     image_filename TEXT,
-    is_accepted BOOLEAN DEFAULT FALSE,
+    acceptance_status VARCHAR(255) DEFAULT 'idle',
     is_published BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
