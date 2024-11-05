@@ -3,6 +3,7 @@ package entity
 import (
 	"codebase-app/internal/module/user/domain"
 	"codebase-app/pkg/errmsg"
+	"codebase-app/pkg/types"
 )
 
 type RegisterCommercialReq struct {
@@ -59,4 +60,34 @@ type CommercialService struct {
 	Id         string `json:"id" db:"id"`
 	Name       string `json:"name" db:"name"`
 	IsAccepted bool   `json:"is_accepted" db:"is_accepted"`
+}
+
+type GetCommercialListingsReq struct {
+	Page     int `query:"page" validate:"required"`
+	Paginate int `query:"paginate" validate:"required"`
+}
+
+func (r *GetCommercialListingsReq) SetDefault() {
+	if r.Page < 1 {
+		r.Page = 1
+	}
+
+	if r.Paginate < 1 {
+		r.Paginate = 10
+	}
+}
+
+type GetCommercialListingsRes struct {
+	Items []CommercialItem `json:"items"`
+	Meta  types.Meta       `json:"meta"`
+}
+
+type CommercialItem struct {
+	Id               string `json:"id" db:"id"`
+	Title            string `json:"title" db:"title"`
+	City             string `json:"city" db:"city"`
+	Province         string `json:"province" db:"province"`
+	AcceptanceStatus string `json:"acceptance" db:"acceptance_status"`
+	ImageURL         string `json:"image_url" db:"image_url"`
+	CreatedAt        string `json:"created_at" db:"created_at"`
 }

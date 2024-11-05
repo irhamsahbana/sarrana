@@ -93,3 +93,56 @@ func (r *commercialRepo) CreateCommercialListing(ctx context.Context, req *entit
 
 	return nil
 }
+
+func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.GetCommercialListingsReq) (entity.GetCommercialListingsRes, error) {
+	type dao struct {
+		TotalData int `db:"total_data"`
+		entity.CommercialItem
+	}
+
+	var (
+		res  entity.GetCommercialListingsRes
+		data = make([]dao, 0)
+	)
+
+	query := `
+		SELECT
+			COUNT(*) OVER() AS total_data,
+			cl.id,
+			cl.title,
+			ci.name AS city,
+			st.name AS province,
+			cl.acceptance_status,
+			cl.image_url,
+			cl.created_at
+			-- TO_CHAR(cl.created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_at
+		FROM
+			commercial_listings cl
+		JOIN
+			cities ci ON cl.city_id = ci.id
+		JOIN
+			states st ON ci.state_id = st.id
+	`
+
+	query += `
+		LIMIT ? OFFSET ?
+	`
+
+	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query), req.Paginate, (req.Page-1)*req.Paginate)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetCommercialListings - Failed to query")
+		return entity.GetCommercialListingsRes{}, err
+	}
+
+	for _, d := range data {
+		res.Items = append(res.Items, d.CommercialItem)
+	}
+
+	if len(data) > 0 {
+		res.Meta.TotalData = data[0].TotalData
+	}
+
+	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
+
+	return res, nil
+}

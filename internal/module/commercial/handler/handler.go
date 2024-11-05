@@ -53,10 +53,16 @@ func (h *commercialHandler) Register(router fiber.Router) {
 		h.updateCommService,
 	)
 
-	router.Post("/publisher/listings",
+	publisher := router.Group("/publisher")
+	publisher.Post("/listings",
 		m.AuthBearer,
 		m.AuthRole([]string{"commercial"}),
 		h.createCommListing,
+	)
+	publisher.Get("/listings",
+		m.AuthBearer,
+		m.AuthRole([]string{"commercial"}),
+		h.getCommercialListings,
 	)
 }
 
@@ -236,4 +242,33 @@ func (h *commercialHandler) createCommListing(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(nil, "Your listing has been created, please wait for admin acceptance"))
+}
+
+func (h *commercialHandler) getCommercialListings(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetCommercialListingsReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::getCommercialListings - Failed to parse query params")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.SetDefault()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getCommercialListings - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.GetCommercialListings(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
 }
