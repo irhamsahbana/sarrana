@@ -30,7 +30,6 @@ func SetupRoutes(app *fiber.App) {
 
 	// add /api prefix to all routes
 	api := app.Group("/api")
-	commercialAPI := api.Group("/commercials")
 	regionHandler.NewRegionHandler().Register(api)
 	userHandler.NewUserHandler(oauthgoogle, fcm).Register(api)
 	tagHandler.NewTagHandler().Register(api)
@@ -40,7 +39,7 @@ func SetupRoutes(app *fiber.App) {
 	notifHandler.NewNotifHandler().Register(api)
 	msgHandler.NewMessageHandler().Register(api)
 	articleHandler.NewArticleHandler().Register(api)
-	commercialHandler.NewCommercialHandler().Register(commercialAPI)
+	commercialHandler.NewCommercialHandler().Register(api.Group("/commercials"))
 
 	if config.Envs.App.Environtment != "production" {
 		testingSection(api, fcm)

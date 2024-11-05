@@ -53,15 +53,14 @@ func (h *commercialHandler) Register(router fiber.Router) {
 		h.updateCommService,
 	)
 
-	publisher := router.Group("/publisher")
+	publisher := router.Group("/publisher", m.AuthBearer, m.AuthRole([]string{"commercial"}))
 	publisher.Post("/listings",
-		m.AuthBearer,
-		m.AuthRole([]string{"commercial"}),
 		h.createCommListing,
 	)
+	publisher.Get("/listings/:id",
+		h.getCommercialListing,
+	)
 	publisher.Get("/listings",
-		m.AuthBearer,
-		m.AuthRole([]string{"commercial"}),
 		h.getCommercialListings,
 	)
 }
@@ -265,6 +264,32 @@ func (h *commercialHandler) getCommercialListings(c *fiber.Ctx) error {
 	}
 
 	result, err := h.service.GetCommercialListings(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *commercialHandler) getCommercialListing(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetCommercialListingReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	req.Id = c.Params("id")
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getCommercialListing - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.GetCommercialListing(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))

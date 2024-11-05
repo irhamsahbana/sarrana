@@ -87,7 +87,33 @@ type CommercialItem struct {
 	Title            string `json:"title" db:"title"`
 	City             string `json:"city" db:"city"`
 	Province         string `json:"province" db:"province"`
-	AcceptanceStatus string `json:"acceptance" db:"acceptance_status"`
+	AcceptanceStatus string `json:"acceptance_status" db:"acceptance_status"`
 	ImageURL         string `json:"image_url" db:"image_url"`
 	CreatedAt        string `json:"created_at" db:"created_at"`
+}
+
+type GetCommercialListingReq struct {
+	UserId string
+
+	Id string `json:"id" validate:"required,ulid"`
+}
+
+type GetCommercialListingRes struct {
+	Id               string  `json:"id" db:"id"`
+	ServiceId        string  `json:"service_id" db:"service_id"`
+	CityId           string  `json:"city_id" db:"city_id"`
+	ProvinceId       string  `json:"province_id" db:"province_id"`
+	City             string  `json:"city" db:"city"`
+	Province         string  `json:"province" db:"province"`
+	Title            string  `json:"title" db:"title"`
+	Desc             string  `json:"description" db:"description"`
+	ImgUrl           string  `json:"image_url" db:"image_url"`
+	AcceptanceStatus string  `json:"acceptance_status" db:"acceptance_status"`
+	Latitude         float64 `json:"latitude" db:"latitude"`
+	Longitude        float64 `json:"longitude" db:"longitude"`
+	IsPublished      bool    `json:"is_published" db:"is_published"`
+	InterestCounter  int64   `json:"interest_counter" db:"interest_counter"`
+
+	CommercialName string `json:"commercial_name" db:"commercial_name"`
+	IsAccepted     bool   `json:"is_accepted" db:"is_accepted"`
 }

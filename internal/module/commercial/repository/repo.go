@@ -4,7 +4,9 @@ import (
 	"codebase-app/internal/adapter"
 	"codebase-app/internal/module/commercial/entity"
 	"codebase-app/internal/module/commercial/ports"
+	"codebase-app/pkg/errmsg"
 	"context"
+	"database/sql"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/nats-io/nats.go/jetstream"
@@ -104,6 +106,7 @@ func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.
 		res  entity.GetCommercialListingsRes
 		data = make([]dao, 0)
 	)
+	res.Items = make([]entity.CommercialItem, 0)
 
 	query := `
 		SELECT
@@ -143,6 +146,53 @@ func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.
 	}
 
 	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
+
+	return res, nil
+}
+
+func (r *commercialRepo) GetCommercialListing(ctx context.Context, req *entity.GetCommercialListingReq) (entity.GetCommercialListingRes, error) {
+	var res entity.GetCommercialListingRes
+
+	query := `
+		SELECT
+			cl.id,
+			cl.title,
+			cl.description,
+			ci.id AS city_id,
+			ci.name AS city,
+			st.id AS province_id,
+			st.name AS province,
+			cl.latitude,
+			cl.longitude,
+			cl.image_url,
+			cl.acceptance_status,
+			cm.name AS commercial_name,
+			cm.service_id,
+			cs.is_accepted
+		FROM
+			commercial_listings cl
+		JOIN
+			commercials cm ON cl.commercial_id = cm.id
+		JOIN
+			commercial_services cs ON cm.service_id = cs.id
+		JOIN
+			cities ci ON cl.city_id = ci.id
+		JOIN
+			states st ON ci.state_id = st.id
+		WHERE
+			cl.id = ?
+			AND cm.user_id = ?
+	`
+
+	err := r.db.GetContext(ctx, &res, r.db.Rebind(query), req.Id, req.UserId)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Any("payload", req).Msg("repo::GetCommercialListing - Commercial listing not found")
+			return res, errmsg.NewHttpErrors(404).Message("Commercial listing not found")
+		}
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetCommercialListing - Failed to query")
+		return res, err
+	}
 
 	return res, nil
 }

@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS commercial_listings (
     image_filename TEXT,
     acceptance_status VARCHAR(255) DEFAULT 'idle',
     is_published BOOLEAN DEFAULT FALSE,
+    interest_counter BIGINT DEFAULT 0,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     deleted_at TIMESTAMP WITH TIME ZONE,
