@@ -63,6 +63,8 @@ type CommercialService struct {
 }
 
 type GetCommercialListingsReq struct {
+	UserId string
+
 	Page     int `query:"page" validate:"required"`
 	Paginate int `query:"paginate" validate:"required"`
 }
@@ -116,4 +118,14 @@ type GetCommercialListingRes struct {
 
 	CommercialName string `json:"commercial_name" db:"commercial_name"`
 	IsAccepted     bool   `json:"is_accepted" db:"is_accepted"`
+}
+
+type ToggleCommListingPublishmentReq struct {
+	UserId string
+
+	Id string `json:"id" validate:"required,ulid"`
+}
+
+type ToggleCommListingPublishmentRes struct {
+	Message string
 }

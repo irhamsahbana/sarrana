@@ -122,16 +122,21 @@ func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.
 		FROM
 			commercial_listings cl
 		JOIN
+			commercials cm ON cl.commercial_id = cm.id
+		JOIN
 			cities ci ON cl.city_id = ci.id
 		JOIN
 			states st ON ci.state_id = st.id
-	`
-
-	query += `
+		WHERE
+			cm.user_id = ?
 		LIMIT ? OFFSET ?
 	`
 
-	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query), req.Paginate, (req.Page-1)*req.Paginate)
+	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query),
+		req.UserId,
+		req.Paginate,
+		(req.Page-1)*req.Paginate,
+	)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::GetCommercialListings - Failed to query")
 		return entity.GetCommercialListingsRes{}, err
@@ -192,6 +197,36 @@ func (r *commercialRepo) GetCommercialListing(ctx context.Context, req *entity.G
 		}
 		log.Error().Err(err).Any("payload", req).Msg("repo::GetCommercialListing - Failed to query")
 		return res, err
+	}
+
+	return res, nil
+}
+
+func (r *commercialRepo) TogglePublishCommListing(ctx context.Context, req *entity.ToggleCommListingPublishmentReq) (entity.ToggleCommListingPublishmentRes, error) {
+	var res entity.ToggleCommListingPublishmentRes
+	var IsPublished bool
+	query := `
+		UPDATE commercial_listings
+		SET is_published = NOT is_published
+		FROM
+			commercials
+		WHERE
+			commercial_listings.commercial_id = commercials.id
+			AND commercials.user_id = ?
+			AND commercial_listings.id = ?
+		RETURNING commercial_listings.is_published
+	`
+
+	err := r.db.QueryRowxContext(ctx, r.db.Rebind(query), req.UserId, req.Id).Scan(&IsPublished)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::TogglePublishCommListing - Failed to query")
+		return res, err
+	}
+
+	if IsPublished {
+		res.Message = "Your listing has been published"
+	} else {
+		res.Message = "Your listing has been unpublished"
 	}
 
 	return res, nil

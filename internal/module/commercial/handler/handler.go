@@ -54,15 +54,10 @@ func (h *commercialHandler) Register(router fiber.Router) {
 	)
 
 	publisher := router.Group("/publisher", m.AuthBearer, m.AuthRole([]string{"commercial"}))
-	publisher.Post("/listings",
-		h.createCommListing,
-	)
-	publisher.Get("/listings/:id",
-		h.getCommercialListing,
-	)
-	publisher.Get("/listings",
-		h.getCommercialListings,
-	)
+	publisher.Post("/listings", h.createCommListing)
+	publisher.Get("/listings/:id", h.getCommercialListing)
+	publisher.Post("/listings/:id/toggle-publish", h.togglePublishCommListing)
+	publisher.Get("/listings", h.getCommercialListings)
 }
 
 func (h *commercialHandler) registerCommercial(c *fiber.Ctx) error {
@@ -248,6 +243,7 @@ func (h *commercialHandler) getCommercialListings(c *fiber.Ctx) error {
 		req = new(entity.GetCommercialListingsReq)
 		ctx = c.Context()
 		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	if err := c.QueryParser(req); err != nil {
@@ -256,6 +252,7 @@ func (h *commercialHandler) getCommercialListings(c *fiber.Ctx) error {
 	}
 
 	req.SetDefault()
+	req.UserId = l.GetUserId()
 
 	if err := v.Validate(req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::getCommercialListings - Invalid request payload")
@@ -296,4 +293,30 @@ func (h *commercialHandler) getCommercialListing(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(result, ""))
+}
+
+func (h *commercialHandler) togglePublishCommListing(c *fiber.Ctx) error {
+	var (
+		req = new(entity.ToggleCommListingPublishmentReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	req.Id = c.Params("id")
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::togglePublishCommListing - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	res, err := h.service.TogglePublishCommListing(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, res.Message))
 }
