@@ -129,6 +129,7 @@ func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.
 			states st ON ci.state_id = st.id
 		WHERE
 			cm.user_id = ?
+			AND cl.deleted_at IS NULL
 		LIMIT ? OFFSET ?
 	`
 
@@ -230,4 +231,26 @@ func (r *commercialRepo) TogglePublishCommListing(ctx context.Context, req *enti
 	}
 
 	return res, nil
+}
+
+func (r *commercialRepo) DeleteCommercialListing(ctx context.Context, req *entity.DeleteCommListingReq) error {
+	query := `
+		UPDATE commercial_listings
+		SET deleted_at = NOW()
+		FROM
+			commercials
+		WHERE
+			commercial_listings.commercial_id = commercials.id
+			AND commercials.user_id = ?
+			AND commercial_listings.id = ?
+			AND commercial_listings.deleted_at IS NULL
+	`
+
+	_, err := r.db.ExecContext(ctx, r.db.Rebind(query), req.UserId, req.Id)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::DeleteCommercialListing - Failed to delete")
+		return err
+	}
+
+	return nil
 }

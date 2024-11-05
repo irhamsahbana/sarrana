@@ -15,6 +15,7 @@ type CommercialRepository interface {
 	UpdateCommercialService(ctx context.Context, req *entity.UpdateCommercialServiceReq) error
 
 	CreateCommercialListing(ctx context.Context, req *entity.CreateCommListingReq) error
+	DeleteCommercialListing(ctx context.Context, req *entity.DeleteCommListingReq) error
 	GetCommercialListings(ctx context.Context, req *entity.GetCommercialListingsReq) (entity.GetCommercialListingsRes, error)
 	GetCommercialListing(ctx context.Context, req *entity.GetCommercialListingReq) (entity.GetCommercialListingRes, error)
 	TogglePublishCommListing(ctx context.Context, req *entity.ToggleCommListingPublishmentReq) (entity.ToggleCommListingPublishmentRes, error)
@@ -32,6 +33,7 @@ type CommercialService interface {
 	UpdateCommercialService(ctx context.Context, req *entity.UpdateCommercialServiceReq) error
 
 	CreateCommercialListing(ctx context.Context, req *entity.CreateCommListingReq) error
+	DeleteCommercialListing(ctx context.Context, req *entity.DeleteCommListingReq) error
 	GetCommercialListings(ctx context.Context, req *entity.GetCommercialListingsReq) (entity.GetCommercialListingsRes, error)
 	GetCommercialListing(ctx context.Context, req *entity.GetCommercialListingReq) (entity.GetCommercialListingRes, error)
 	TogglePublishCommListing(ctx context.Context, req *entity.ToggleCommListingPublishmentReq) (entity.ToggleCommListingPublishmentRes, error)

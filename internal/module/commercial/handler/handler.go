@@ -56,6 +56,7 @@ func (h *commercialHandler) Register(router fiber.Router) {
 	publisher := router.Group("/publisher", m.AuthBearer, m.AuthRole([]string{"commercial"}))
 	publisher.Post("/listings", h.createCommListing)
 	publisher.Get("/listings/:id", h.getCommercialListing)
+	publisher.Delete("/listings/:id", h.deleteCommercialListing)
 	publisher.Post("/listings/:id/toggle-publish", h.togglePublishCommListing)
 	publisher.Get("/listings", h.getCommercialListings)
 }
@@ -319,4 +320,29 @@ func (h *commercialHandler) togglePublishCommListing(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(nil, res.Message))
+}
+
+func (h *commercialHandler) deleteCommercialListing(c *fiber.Ctx) error {
+	var (
+		req = new(entity.DeleteCommListingReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	req.Id = c.Params("id")
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::deleteCommercialListing - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.DeleteCommercialListing(ctx, req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Your listing has been deleted"))
 }

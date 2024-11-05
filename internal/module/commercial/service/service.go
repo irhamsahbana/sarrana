@@ -121,3 +121,7 @@ func (s *commercialService) GetCommercialListing(ctx context.Context, req *entit
 func (s *commercialService) TogglePublishCommListing(ctx context.Context, req *entity.ToggleCommListingPublishmentReq) (entity.ToggleCommListingPublishmentRes, error) {
 	return s.repo.TogglePublishCommListing(ctx, req)
 }
+
+func (s *commercialService) DeleteCommercialListing(ctx context.Context, req *entity.DeleteCommListingReq) error {
+	return s.repo.DeleteCommercialListing(ctx, req)
+}

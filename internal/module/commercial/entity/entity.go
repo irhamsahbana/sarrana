@@ -129,3 +129,9 @@ type ToggleCommListingPublishmentReq struct {
 type ToggleCommListingPublishmentRes struct {
 	Message string
 }
+
+type DeleteCommListingReq struct {
+	UserId string
+
+	Id string `json:"id" validate:"required,ulid"`
+}
