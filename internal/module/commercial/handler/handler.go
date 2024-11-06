@@ -39,6 +39,8 @@ func (h *commercialHandler) Register(router fiber.Router) {
 	management.Post("/services", h.createCommService)
 	management.Get("/services", h.getCommercialServices)
 	management.Put("/services/:id", h.updateCommService)
+	management.Get("/listings", h.getCommercialListings)
+	management.Get("/listings/:id", h.getCommercialListing)
 	management.Patch("/listings/:id/acceptance-status", h.updateAcceptanceStatus)
 
 	publisher := router.Group("/publisher", m.AuthBearer, m.AuthRole([]string{"commercial"}))
@@ -242,6 +244,7 @@ func (h *commercialHandler) getCommercialListings(c *fiber.Ctx) error {
 
 	req.SetDefault()
 	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
 
 	if err := v.Validate(req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::getCommercialListings - Invalid request payload")
@@ -267,6 +270,7 @@ func (h *commercialHandler) getCommercialListing(c *fiber.Ctx) error {
 	)
 
 	req.Id = c.Params("id")
+	req.Role = l.GetRole()
 	req.UserId = l.GetUserId()
 
 	if err := v.Validate(req); err != nil {

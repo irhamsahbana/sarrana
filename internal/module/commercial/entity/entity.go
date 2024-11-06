@@ -64,6 +64,7 @@ type CommercialService struct {
 
 type GetCommercialListingsReq struct {
 	UserId string
+	Role   string
 
 	Page             int    `query:"page" validate:"required"`
 	Paginate         int    `query:"paginate" validate:"required"`
@@ -116,6 +117,7 @@ type CommercialItem struct {
 
 type GetCommercialListingReq struct {
 	UserId string
+	Role   string
 
 	Id string `json:"id" validate:"required,ulid"`
 }

@@ -129,10 +129,13 @@ func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.
 		JOIN
 			states st ON ci.state_id = st.id
 		WHERE
-			cm.user_id = ?
-			AND cl.deleted_at IS NULL
+			cl.deleted_at IS NULL
 	`
-	args = append(args, req.UserId)
+
+	if req.Role != "admin" && req.Role != "superadmin" {
+		query += ` AND cm.user_id = ?`
+		args = append(args, req.UserId)
+	}
 
 	if req.AcceptanceStatus != "all" {
 		query += ` AND cl.acceptance_status = ?`
@@ -172,7 +175,10 @@ func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.
 }
 
 func (r *commercialRepo) GetCommercialListing(ctx context.Context, req *entity.GetCommercialListingReq) (entity.GetCommercialListingRes, error) {
-	var res entity.GetCommercialListingRes
+	var (
+		res  entity.GetCommercialListingRes
+		args = make([]any, 0)
+	)
 
 	query := `
 		SELECT
@@ -202,10 +208,16 @@ func (r *commercialRepo) GetCommercialListing(ctx context.Context, req *entity.G
 			states st ON ci.state_id = st.id
 		WHERE
 			cl.id = ?
-			AND cm.user_id = ?
+			AND cl.deleted_at IS NULL
 	`
+	args = append(args, req.Id)
 
-	err := r.db.GetContext(ctx, &res, r.db.Rebind(query), req.Id, req.UserId)
+	if req.Role != "admin" && req.Role != "superadmin" {
+		query += ` AND cm.user_id = ?`
+		args = append(args, req.UserId)
+	}
+
+	err := r.db.GetContext(ctx, &res, r.db.Rebind(query), args...)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			log.Warn().Any("payload", req).Msg("repo::GetCommercialListing - Commercial listing not found")
