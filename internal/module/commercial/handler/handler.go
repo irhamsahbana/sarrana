@@ -35,23 +35,11 @@ func (h *commercialHandler) Register(router fiber.Router) {
 	router.Get("/profiles", m.AuthBearer, h.getCommercialProfile)
 	router.Patch("/profiles", m.AuthBearer, h.updateCommercialProfile)
 
-	router.Post("/management/services",
-		m.AuthBearer,
-		m.AuthRole([]string{"superadmin", "admin"}),
-		h.createCommService,
-	)
-
-	router.Get("/management/services",
-		m.AuthBearer,
-		m.AuthRole([]string{"superadmin", "admin"}),
-		h.getCommercialServices,
-	)
-
-	router.Put("/management/services/:id",
-		m.AuthBearer,
-		m.AuthRole([]string{"superadmin", "admin"}),
-		h.updateCommService,
-	)
+	management := router.Group("/management", m.AuthBearer, m.AuthRole([]string{"superadmin", "admin"}))
+	management.Post("/services", h.createCommService)
+	management.Get("/services", h.getCommercialServices)
+	management.Put("/services/:id", h.updateCommService)
+	management.Patch("/listings/:id/acceptance-status", h.updateAcceptanceStatus)
 
 	publisher := router.Group("/publisher", m.AuthBearer, m.AuthRole([]string{"commercial"}))
 	publisher.Post("/listings", h.createCommListing)
@@ -320,6 +308,35 @@ func (h *commercialHandler) togglePublishCommListing(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(nil, res.Message))
+}
+
+func (h *commercialHandler) updateAcceptanceStatus(c *fiber.Ctx) error {
+	var (
+		req = new(entity.UpdateAcceptanceStatusReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::toggleAcceptanceStatus - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.Id = c.Params("id")
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::toggleAcceptanceStatus - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	err := h.service.UpdateAcceptanceStatus(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, ""))
 }
 
 func (h *commercialHandler) deleteCommercialListing(c *fiber.Ctx) error {

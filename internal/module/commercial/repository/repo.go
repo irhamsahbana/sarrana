@@ -269,3 +269,20 @@ func (r *commercialRepo) DeleteCommercialListing(ctx context.Context, req *entit
 
 	return nil
 }
+
+func (r *commercialRepo) UpdateAcceptanceStatus(ctx context.Context, req *entity.UpdateAcceptanceStatusReq) error {
+	query := `
+		UPDATE commercial_listings
+		SET acceptance_status = ?
+		WHERE
+			id = ?
+	`
+
+	_, err := r.db.ExecContext(ctx, r.db.Rebind(query), req.AcceptanceStatus, req.Id)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateAcceptanceStatus - Failed to update")
+		return err
+	}
+
+	return nil
+}

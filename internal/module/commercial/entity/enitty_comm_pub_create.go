@@ -17,3 +17,8 @@ type CreateCommListingReq struct {
 func (r *CreateCommListingReq) RemoveImage() {
 	r.Img = ""
 }
+
+type UpdateAcceptanceStatusReq struct {
+	Id               string `json:"id" validate:"ulid"`
+	AcceptanceStatus string `json:"acceptance_status" validate:"oneof=idle accepted rejected"`
+}
