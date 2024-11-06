@@ -172,8 +172,8 @@ func (r *commercialRepo) GetCommercialListing(ctx context.Context, req *entity.G
 			cl.longitude,
 			cl.image_url,
 			cl.acceptance_status,
-			cm.name AS commercial_name,
 			cm.service_id,
+			cs.name AS service_name,
 			cs.is_accepted
 		FROM
 			commercial_listings cl

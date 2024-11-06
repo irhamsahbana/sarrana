@@ -116,8 +116,8 @@ type GetCommercialListingRes struct {
 	IsPublished      bool    `json:"is_published" db:"is_published"`
 	InterestCounter  int64   `json:"interest_counter" db:"interest_counter"`
 
-	CommercialName string `json:"commercial_name" db:"commercial_name"`
-	IsAccepted     bool   `json:"is_accepted" db:"is_accepted"`
+	ServiceName string `json:"service_name" db:"service_name"`
+	IsAccepted  bool   `json:"is_accepted" db:"is_accepted"`
 }
 
 type ToggleCommListingPublishmentReq struct {
