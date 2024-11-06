@@ -130,8 +130,14 @@ func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.
 		WHERE
 			cm.user_id = ?
 			AND cl.deleted_at IS NULL
-		LIMIT ? OFFSET ?
 	`
+
+	sortByMap := map[string]string{
+		"created_at": "cl.created_at",
+		"title":      "cl.title",
+	}
+
+	query += ` ORDER BY ` + sortByMap[req.SortBy] + ` ` + req.SortType + ` LIMIT ? OFFSET ?`
 
 	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query),
 		req.UserId,

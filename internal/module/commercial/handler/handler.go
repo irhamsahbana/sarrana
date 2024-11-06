@@ -55,10 +55,10 @@ func (h *commercialHandler) Register(router fiber.Router) {
 
 	publisher := router.Group("/publisher", m.AuthBearer, m.AuthRole([]string{"commercial"}))
 	publisher.Post("/listings", h.createCommListing)
+	publisher.Get("/listings", h.getCommercialListings)
 	publisher.Get("/listings/:id", h.getCommercialListing)
 	publisher.Delete("/listings/:id", h.deleteCommercialListing)
 	publisher.Post("/listings/:id/toggle-publish", h.togglePublishCommListing)
-	publisher.Get("/listings", h.getCommercialListings)
 }
 
 func (h *commercialHandler) registerCommercial(c *fiber.Ctx) error {

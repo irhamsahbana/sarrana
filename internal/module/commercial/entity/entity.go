@@ -65,8 +65,10 @@ type CommercialService struct {
 type GetCommercialListingsReq struct {
 	UserId string
 
-	Page     int `query:"page" validate:"required"`
-	Paginate int `query:"paginate" validate:"required"`
+	Page     int    `query:"page" validate:"required"`
+	Paginate int    `query:"paginate" validate:"required"`
+	SortBy   string `query:"sort_by" validate:"oneof=created_at title"`
+	SortType string `query:"sort_type" validate:"oneof=asc desc"`
 }
 
 func (r *GetCommercialListingsReq) SetDefault() {
@@ -76,6 +78,14 @@ func (r *GetCommercialListingsReq) SetDefault() {
 
 	if r.Paginate < 1 {
 		r.Paginate = 10
+	}
+
+	if r.SortBy == "" {
+		r.SortBy = "created_at"
+	}
+
+	if r.SortType == "" {
+		r.SortType = "desc"
 	}
 }
 
