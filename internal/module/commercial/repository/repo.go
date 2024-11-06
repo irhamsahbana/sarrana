@@ -105,6 +105,7 @@ func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.
 	var (
 		res  entity.GetCommercialListingsRes
 		data = make([]dao, 0)
+		args = make([]interface{}, 0)
 	)
 	res.Items = make([]entity.CommercialItem, 0)
 
@@ -131,6 +132,17 @@ func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.
 			cm.user_id = ?
 			AND cl.deleted_at IS NULL
 	`
+	args = append(args, req.UserId)
+
+	if req.AcceptanceStatus != "all" {
+		query += ` AND cl.acceptance_status = ?`
+		args = append(args, req.AcceptanceStatus)
+	}
+
+	if req.IsPublished != "all" {
+		query += ` AND cl.is_published = ?`
+		args = append(args, req.IsPublished == "true")
+	}
 
 	sortByMap := map[string]string{
 		"created_at": "cl.created_at",
@@ -138,12 +150,9 @@ func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.
 	}
 
 	query += ` ORDER BY ` + sortByMap[req.SortBy] + ` ` + req.SortType + ` LIMIT ? OFFSET ?`
+	args = append(args, req.Paginate, (req.Page-1)*req.Paginate)
 
-	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query),
-		req.UserId,
-		req.Paginate,
-		(req.Page-1)*req.Paginate,
-	)
+	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query), args...)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::GetCommercialListings - Failed to query")
 		return entity.GetCommercialListingsRes{}, err

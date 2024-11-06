@@ -65,10 +65,12 @@ type CommercialService struct {
 type GetCommercialListingsReq struct {
 	UserId string
 
-	Page     int    `query:"page" validate:"required"`
-	Paginate int    `query:"paginate" validate:"required"`
-	SortBy   string `query:"sort_by" validate:"oneof=created_at title"`
-	SortType string `query:"sort_type" validate:"oneof=asc desc"`
+	Page             int    `query:"page" validate:"required"`
+	Paginate         int    `query:"paginate" validate:"required"`
+	SortBy           string `query:"sort_by" validate:"oneof=created_at title"`
+	SortType         string `query:"sort_type" validate:"oneof=asc desc"`
+	AcceptanceStatus string `query:"acceptance_status" validate:"oneof=all idle accepted rejected"`
+	IsPublished      string `query:"is_published" validate:"oneof=all true false"`
 }
 
 func (r *GetCommercialListingsReq) SetDefault() {
@@ -86,6 +88,14 @@ func (r *GetCommercialListingsReq) SetDefault() {
 
 	if r.SortType == "" {
 		r.SortType = "desc"
+	}
+
+	if r.AcceptanceStatus == "" {
+		r.AcceptanceStatus = "all"
+	}
+
+	if r.IsPublished == "" {
+		r.IsPublished = "all"
 	}
 }
 
