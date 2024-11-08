@@ -165,6 +165,16 @@ func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.
 		args = append(args, req.IsPublished == "true")
 	}
 
+	if req.CommercialName != "" {
+		query += ` AND cm.name ILIKE ?`
+		args = append(args, "%"+req.CommercialName+"%")
+	}
+
+	if req.Title != "" {
+		query += ` AND cl.title ILIKE ?`
+		args = append(args, "%"+req.Title+"%")
+	}
+
 	sortByMap := map[string]string{
 		"created_at": "cl.created_at",
 		"title":      "cl.title",

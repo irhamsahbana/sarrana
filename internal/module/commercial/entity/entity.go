@@ -72,6 +72,8 @@ type GetCommercialListingsReq struct {
 	SortType         string `query:"sort_type" validate:"oneof=asc desc"`
 	AcceptanceStatus string `query:"acceptance_status" validate:"oneof=all idle accepted rejected"`
 	IsPublished      string `query:"is_published" validate:"oneof=all true false"`
+	Title            string `query:"title" validate:"omitempty,min=3"`
+	CommercialName   string `query:"commercial_name" validate:"omitempty,min=3"`
 }
 
 func (r *GetCommercialListingsReq) SetDefault() {
