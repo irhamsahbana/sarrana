@@ -129,3 +129,41 @@ func (s *commercialService) DeleteCommercialListing(ctx context.Context, req *en
 func (s *commercialService) UpdateAcceptanceStatus(ctx context.Context, req *entity.UpdateAcceptanceStatusReq) error {
 	return s.repo.UpdateAcceptanceStatus(ctx, req)
 }
+
+func (s *commercialService) UpdateCommercialListing(ctx context.Context, req *entity.UpdateCommListingReq) error {
+	if req.Image != "" {
+		// get the current listing
+		currListing, err := s.repo.GetCommercialListing(ctx, &entity.GetCommercialListingReq{Id: req.Id, UserId: req.UserId})
+		if err != nil {
+			return err
+		}
+
+		// upload to digitalocena
+		filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "commercials/listings", req.Image, 250)
+		if err != nil {
+			req.RemoveImage()
+			if err == storagemanager.ErrMaxFileSizeExceeded {
+				log.Warn().Err(err).Any("payload", req).Msg("service::UpdateCommercialListing - image size exceeds the maximum allowed limit")
+				errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB.")
+				return errCustom
+			}
+			log.Error().Err(err).Any("payload", req).Msg("service::UpdateCommercialListing - failed to upload image to DOSpace")
+			return err
+		}
+
+		req.Img = fileurl
+		req.ImgFilename = filename
+
+		// delete the current image
+		if currListing.ImgFilename != nil {
+			req.RemoveImage()
+			err = storagemanager.DeleteFileFromDOSpace(ctx, *currListing.ImgFilename)
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("service::UpdateCommercialListing - failed to delete image from DOSpace")
+				return err
+			}
+		}
+	}
+
+	return s.repo.UpdateCommercialListing(ctx, req)
+}

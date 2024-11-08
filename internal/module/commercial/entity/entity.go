@@ -146,6 +146,8 @@ type GetCommercialListingRes struct {
 
 	ServiceName string `json:"service_name" db:"service_name"`
 	IsAccepted  bool   `json:"is_accepted" db:"is_accepted"`
+
+	ImgFilename *string `json:"-" db:"image_filename"`
 }
 
 type ToggleCommListingPublishmentReq struct {

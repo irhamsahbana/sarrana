@@ -232,6 +232,7 @@ func (r *commercialRepo) GetCommercialListing(ctx context.Context, req *entity.G
 			cl.is_published,
 			cl.image_url,
 			cl.acceptance_status,
+			cl.image_filename,
 			cm.service_id,
 			cs.name AS service_name,
 			cs.is_accepted,
@@ -342,6 +343,49 @@ func (r *commercialRepo) UpdateAcceptanceStatus(ctx context.Context, req *entity
 	_, err := r.db.ExecContext(ctx, r.db.Rebind(query), req.AcceptanceStatus, req.Id)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateAcceptanceStatus - Failed to update")
+		return err
+	}
+
+	return nil
+}
+
+func (r *commercialRepo) UpdateCommercialListing(ctx context.Context, req *entity.UpdateCommListingReq) error {
+	var (
+		args = make([]interface{}, 0)
+	)
+
+	query := `
+		UPDATE commercial_listings
+		SET
+			title = ?,
+			description = ?,
+			city_id = ?,
+			latitude = ?,
+			longitude = ?,
+	`
+	args = append(args, req.Title, req.Desc, req.CityId, req.Lat, req.Lon)
+
+	if req.Img != "" {
+		query += `
+			image_url = ?,
+			image_filename = ?,
+		`
+
+		args = append(args, req.Img, req.ImgFilename)
+	}
+
+	query += `
+			acceptance_status = 'idle',
+			updated_at = NOW()
+		WHERE
+			id = ?
+	`
+	args = append(args, req.Id)
+
+	_, err := r.db.ExecContext(ctx, r.db.Rebind(query), args...)
+	if err != nil {
+		req.RemoveImage()
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateCommercialListing - Failed to update")
 		return err
 	}
 

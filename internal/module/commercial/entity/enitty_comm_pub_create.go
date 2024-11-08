@@ -22,3 +22,24 @@ type UpdateAcceptanceStatusReq struct {
 	Id               string `json:"id" validate:"ulid"`
 	AcceptanceStatus string `json:"acceptance_status" validate:"oneof=idle accepted rejected"`
 }
+
+type UpdateCommListingReq struct {
+	UserId string
+
+	Id string `json:"id" validate:"ulid"`
+
+	Title  string   `json:"title" validate:"required"`
+	Desc   string   `json:"description" validate:"required"`
+	CityId string   `json:"city_id" validate:"ulid,exist=cities.id"`
+	Lat    *float64 `json:"latitude" validate:"latitude"`
+	Lon    *float64 `json:"longitude" validate:"longitude"`
+	Image  string   `json:"image" validate:"omitempty,base64"`
+
+	// internal use only
+	Img         string
+	ImgFilename string
+}
+
+func (r *UpdateCommListingReq) RemoveImage() {
+	r.Image = ""
+}
