@@ -110,6 +110,16 @@ func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.
 	res.Items = make([]entity.CommercialItem, 0)
 
 	query := `
+		WITH user_role AS (
+			SELECT
+				r.name
+			FROM
+				users u
+			JOIN
+				roles r ON u.role_id = r.id
+			WHERE
+				u.id = ?
+		)
 		SELECT
 			COUNT(*) OVER() AS total_data,
 			cl.id,
@@ -117,13 +127,20 @@ func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.
 			ci.name AS city,
 			st.name AS province,
 			cl.acceptance_status,
+			cl.is_published,
 			cl.image_url,
-			cl.created_at
+			cl.created_at,
+			CASE
+				WHEN ur.name = 'admin' OR ur.name = 'superadmin' THEN cm.name
+				ELSE NULL
+			END AS commercial_name
 			-- TO_CHAR(cl.created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_at
 		FROM
 			commercial_listings cl
 		JOIN
 			commercials cm ON cl.commercial_id = cm.id
+		JOIN
+			user_role ur ON 1 = 1
 		JOIN
 			cities ci ON cl.city_id = ci.id
 		JOIN
@@ -131,6 +148,7 @@ func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.
 		WHERE
 			cl.deleted_at IS NULL
 	`
+	args = append(args, req.UserId)
 
 	if req.Role != "admin" && req.Role != "superadmin" {
 		query += ` AND cm.user_id = ?`
@@ -181,6 +199,16 @@ func (r *commercialRepo) GetCommercialListing(ctx context.Context, req *entity.G
 	)
 
 	query := `
+		WITH user_role AS (
+			SELECT
+				r.name
+			FROM
+				users u
+			JOIN
+				roles r ON u.role_id = r.id
+			WHERE
+				u.id = ?
+		)
 		SELECT
 			cl.id,
 			cl.title,
@@ -191,15 +219,26 @@ func (r *commercialRepo) GetCommercialListing(ctx context.Context, req *entity.G
 			st.name AS province,
 			cl.latitude,
 			cl.longitude,
+			cl.is_published,
 			cl.image_url,
 			cl.acceptance_status,
 			cm.service_id,
 			cs.name AS service_name,
-			cs.is_accepted
+			cs.is_accepted,
+			CASE
+				WHEN ur.name = 'admin' OR ur.name = 'superadmin' THEN cm.name
+				ELSE NULL
+			END AS commercial_name,
+			CASE
+				WHEN ur.name = 'admin' OR ur.name = 'superadmin' THEN cm.id
+				ELSE NULL
+			END AS commercial_id
 		FROM
 			commercial_listings cl
 		JOIN
 			commercials cm ON cl.commercial_id = cm.id
+		JOIN
+			user_role ur ON 1 = 1
 		JOIN
 			commercial_services cs ON cm.service_id = cs.id
 		JOIN
@@ -210,7 +249,7 @@ func (r *commercialRepo) GetCommercialListing(ctx context.Context, req *entity.G
 			cl.id = ?
 			AND cl.deleted_at IS NULL
 	`
-	args = append(args, req.Id)
+	args = append(args, req.UserId, req.Id)
 
 	if req.Role != "admin" && req.Role != "superadmin" {
 		query += ` AND cm.user_id = ?`

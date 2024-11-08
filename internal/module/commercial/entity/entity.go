@@ -106,13 +106,15 @@ type GetCommercialListingsRes struct {
 }
 
 type CommercialItem struct {
-	Id               string `json:"id" db:"id"`
-	Title            string `json:"title" db:"title"`
-	City             string `json:"city" db:"city"`
-	Province         string `json:"province" db:"province"`
-	AcceptanceStatus string `json:"acceptance_status" db:"acceptance_status"`
-	ImageURL         string `json:"image_url" db:"image_url"`
-	CreatedAt        string `json:"created_at" db:"created_at"`
+	Id               string  `json:"id" db:"id"`
+	CommercialName   *string `json:"commercial_name,omitempty" db:"commercial_name"`
+	Title            string  `json:"title" db:"title"`
+	City             string  `json:"city" db:"city"`
+	Province         string  `json:"province" db:"province"`
+	AcceptanceStatus string  `json:"acceptance_status" db:"acceptance_status"`
+	IsPublished      bool    `json:"is_published" db:"is_published"`
+	ImageURL         string  `json:"image_url" db:"image_url"`
+	CreatedAt        string  `json:"created_at" db:"created_at"`
 }
 
 type GetCommercialListingReq struct {
@@ -124,11 +126,13 @@ type GetCommercialListingReq struct {
 
 type GetCommercialListingRes struct {
 	Id               string  `json:"id" db:"id"`
+	CommercialId     *string `json:"commercial_id,omitempty" db:"commercial_id"`
 	ServiceId        string  `json:"service_id" db:"service_id"`
 	CityId           string  `json:"city_id" db:"city_id"`
 	ProvinceId       string  `json:"province_id" db:"province_id"`
 	City             string  `json:"city" db:"city"`
 	Province         string  `json:"province" db:"province"`
+	CommercialName   *string `json:"commercial_name,omitempty" db:"commercial_name"`
 	Title            string  `json:"title" db:"title"`
 	Desc             string  `json:"description" db:"description"`
 	ImgUrl           string  `json:"image_url" db:"image_url"`
