@@ -396,5 +396,5 @@ func (h *commercialHandler) updateCommercialListing(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	return c.JSON(response.Success(nil, "Your listing has been updated"))
+	return c.JSON(response.Success(nil, "Your listing has been updated, please wait for admin acceptance"))
 }
