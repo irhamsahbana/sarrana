@@ -93,6 +93,11 @@ type Config struct {
 		Server string `env:"TYPESENSE_SERVER" env-default:"http://localhost:8108"`
 		APIKey string `env:"TYPESENSE_API_KEY" env-default:"xyz"`
 	}
+	Stripe struct {
+		SecretKey  string `env:"STRIPE_SECRET_KEY"`
+		SuccessURL string `env:"STRIPE_SUCCESS_URL"`
+		CancelURL  string `env:"STRIPE_CANCEL_URL"`
+	}
 }
 
 // Option is Configure type return func.

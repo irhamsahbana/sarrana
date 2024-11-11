@@ -73,6 +73,7 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 		adapter.WithCrownersStorage(),
 		adapter.WithCrownersFirebaseSDK(),
 		adapter.WithCrownersFirebaseMessaging(),
+		adapter.WithStripeSDK(),
 	)
 
 	infrastructure.InitializeLogger(envs.App.Environtment, "app.log", logLevel)

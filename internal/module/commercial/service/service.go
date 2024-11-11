@@ -1,10 +1,12 @@
 package service
 
 import (
+	integration "codebase-app/internal/integration/stripe"
 	"codebase-app/internal/module/commercial/entity"
 	"codebase-app/internal/module/commercial/ports"
 	"codebase-app/pkg/errmsg"
 	storagemanager "codebase-app/pkg/storage-manager"
+
 	"context"
 
 	"github.com/rs/zerolog/log"
@@ -13,7 +15,8 @@ import (
 var _ ports.CommercialService = &commercialService{}
 
 type commercialService struct {
-	repo ports.CommercialRepository
+	repo   ports.CommercialRepository
+	stripe integration.StripeIntegrationContract
 }
 
 func NewCommercialService(repo ports.CommercialRepository) *commercialService {

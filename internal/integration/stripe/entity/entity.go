@@ -1,7 +1,12 @@
 package entity
 
-type XxxRequest struct {
+type Item struct {
+	PriceId string `json:"price_id"`
+	Qty     int64  `json:"qty"`
 }
 
-type XxxResponse struct {
+type CheckoutSessionQuery struct {
+	Limit         int64  `json:"limit"`
+	StartingAfter string `json:"starting_after"`
+	EndingBefore  string `json:"ending_before"`
 }

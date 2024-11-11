@@ -2,6 +2,7 @@ package handler
 
 import (
 	"codebase-app/internal/adapter"
+	integration "codebase-app/internal/integration/stripe"
 	m "codebase-app/internal/middleware"
 	"codebase-app/internal/module/commercial/entity"
 	"codebase-app/internal/module/commercial/ports"
@@ -18,7 +19,9 @@ type commercialHandler struct {
 	service ports.CommercialService
 }
 
-func NewCommercialHandler() *commercialHandler {
+func NewCommercialHandler(
+	stripe integration.StripeIntegrationContract,
+) *commercialHandler {
 	var (
 		repo    = repository.NewCommercialRepository()
 		service = service.NewCommercialService(repo)

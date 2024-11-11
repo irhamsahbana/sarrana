@@ -5,6 +5,7 @@ import (
 	integdospace "codebase-app/internal/integration/digitaloceanspace"
 	integfcm "codebase-app/internal/integration/fcm"
 	integoauthgoogle "codebase-app/internal/integration/oauth2google"
+	integstripe "codebase-app/internal/integration/stripe"
 	"codebase-app/internal/middleware"
 
 	articleHandler "codebase-app/internal/module/article/handler"
@@ -26,6 +27,7 @@ func SetupRoutes(app *fiber.App) {
 		fcm         = integfcm.NewFCMIntegration()
 		dospace     = integdospace.NewDigitalOceanSpaceIntegration()
 		oauthgoogle = integoauthgoogle.NewOauth2googleIntegration()
+		stripe      = integstripe.NewStripeIntegration()
 	)
 
 	// add /api prefix to all routes
@@ -39,7 +41,7 @@ func SetupRoutes(app *fiber.App) {
 	notifHandler.NewNotifHandler().Register(api)
 	msgHandler.NewMessageHandler().Register(api)
 	articleHandler.NewArticleHandler().Register(api)
-	commercialHandler.NewCommercialHandler().Register(api.Group("/commercials"))
+	commercialHandler.NewCommercialHandler(stripe).Register(api.Group("/commercials"))
 
 	if config.Envs.App.Environtment != "production" {
 		testingSection(api, fcm)
