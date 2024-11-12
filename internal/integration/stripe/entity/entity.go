@@ -1,8 +1,9 @@
 package entity
 
 type Item struct {
-	PriceId string `json:"price_id"`
-	Qty     int64  `json:"qty"`
+	Qty                int64  `json:"qty"`
+	Productname        string `json:"product_name"`
+	ProductPriceInCent int64  `json:"product_price"`
 }
 
 type CheckoutSessionQuery struct {

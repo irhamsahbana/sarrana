@@ -9,7 +9,6 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/stripe/stripe-go/v81"
 	"github.com/stripe/stripe-go/v81/checkout/session"
-	"github.com/stripe/stripe-go/v81/price"
 )
 
 var _ StripeIntegrationContract = &stripeIntegration{}
@@ -17,7 +16,6 @@ var _ StripeIntegrationContract = &stripeIntegration{}
 type StripeIntegrationContract interface {
 	CreateCheckoutSession(ctx context.Context, items []entity.Item, metadata map[string]string) (*stripe.CheckoutSession, error)
 	CheckoutSessionsList(ctx context.Context, query entity.CheckoutSessionQuery) ([]*stripe.CheckoutSession, error)
-	CreatePrice(ctx context.Context, productName string, priceInCent int64) (*stripe.Price, error)
 }
 
 type stripeIntegration struct {
@@ -38,8 +36,14 @@ func (s *stripeIntegration) CreateCheckoutSession(ctx context.Context, items []e
 	lineItems := []*stripe.CheckoutSessionLineItemParams{}
 	for _, item := range items {
 		lineItems = append(lineItems, &stripe.CheckoutSessionLineItemParams{
-			Price:    stripe.String(item.PriceId),
 			Quantity: stripe.Int64(item.Qty),
+			PriceData: &stripe.CheckoutSessionLineItemPriceDataParams{
+				Currency:   stripe.String(string(stripe.CurrencyUSD)),
+				UnitAmount: stripe.Int64(item.ProductPriceInCent),
+				ProductData: &stripe.CheckoutSessionLineItemPriceDataProductDataParams{
+					Name: stripe.String(item.Productname),
+				},
+			},
 		})
 	}
 
@@ -91,23 +95,4 @@ func (s *stripeIntegration) CheckoutSessionsList(ctx context.Context, query enti
 	}
 
 	return checkoutSessions, nil
-}
-
-func (s *stripeIntegration) CreatePrice(ctx context.Context, productName string, priceInCent int64) (*stripe.Price, error) {
-	params := &stripe.PriceParams{
-		Currency:      stripe.String(string(stripe.CurrencyUSD)),
-		BillingScheme: stripe.String(string(stripe.PriceBillingSchemePerUnit)),
-		UnitAmount:    stripe.Int64(priceInCent),
-		ProductData: &stripe.PriceProductDataParams{
-			Name: stripe.String(productName),
-		},
-	}
-
-	price, err := price.New(params)
-	if err != nil {
-		log.Error().Err(err).Msg("stripe::CreatePrice - failed to create price")
-		return nil, err
-	}
-
-	return price, nil
 }

@@ -201,7 +201,6 @@ func (r *commercialRepo) GetCommercial(ctx context.Context, req *entity.GetComme
 		JOIN cities ci ON c.city_id = ci.id
 		JOIN states st ON ci.state_id = st.id
 		JOIN commercial_services cs ON c.service_id = cs.id
-		JOIN commercial_listings cl ON c.id = cl.commercial_id
 		WHERE
 			c.deleted_at IS NULL
 			AND c.id = ?
