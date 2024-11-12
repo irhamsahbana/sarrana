@@ -103,11 +103,11 @@ func (r *GetCommercialListingsReq) SetDefault() {
 }
 
 type GetCommercialListingsRes struct {
-	Items []CommercialItem `json:"items"`
-	Meta  types.Meta       `json:"meta"`
+	Items []ListingItem `json:"items"`
+	Meta  types.Meta    `json:"meta"`
 }
 
-type CommercialItem struct {
+type ListingItem struct {
 	Id               string  `json:"id" db:"id"`
 	CommercialName   *string `json:"commercial_name,omitempty" db:"commercial_name"`
 	Title            string  `json:"title" db:"title"`

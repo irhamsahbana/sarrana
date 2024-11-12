@@ -170,3 +170,11 @@ func (s *commercialService) UpdateCommercialListing(ctx context.Context, req *en
 
 	return s.repo.UpdateCommercialListing(ctx, req)
 }
+
+func (s *commercialService) GetCommercials(ctx context.Context, req *entity.GetCommercialsReq) (entity.GetCommercialsRes, error) {
+	return s.repo.GetCommercials(ctx, req)
+}
+
+func (s *commercialService) GetCommercial(ctx context.Context, req *entity.GetCommercialReq) (entity.GetCommercialRes, error) {
+	return s.repo.GetCommercial(ctx, req)
+}

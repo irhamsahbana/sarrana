@@ -45,6 +45,8 @@ func (h *commercialHandler) Register(router fiber.Router) {
 	management.Get("/listings", h.getCommercialListings)
 	management.Get("/listings/:id", h.getCommercialListing)
 	management.Patch("/listings/:id/acceptance-status", h.updateAcceptanceStatus)
+	management.Get("/commercials", h.getCommercials)
+	management.Get("/commercials/:id", h.getCommercial)
 
 	publisher := router.Group("/publisher", m.AuthBearer, m.AuthRole([]string{"commercial"}))
 	publisher.Post("/listings", h.createCommListing)
@@ -400,4 +402,57 @@ func (h *commercialHandler) updateCommercialListing(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(nil, "Your listing has been updated, please wait for admin acceptance"))
+}
+
+func (h *commercialHandler) getCommercials(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetCommercialsReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::getCommercials - Failed to parse query params")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.SetDefault()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getCommercials - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.GetCommercials(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *commercialHandler) getCommercial(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetCommercialReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	req.Id = c.Params("id")
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getCommercial - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.GetCommercial(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
 }
