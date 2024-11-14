@@ -34,6 +34,7 @@ func (r *commercialRepo) UpdateCommercialListing(ctx context.Context, req *entit
 
 	query += `
 			acceptance_status = 'idle',
+			is_published = FALSE,
 			updated_at = NOW()
 		WHERE
 			id = ?
