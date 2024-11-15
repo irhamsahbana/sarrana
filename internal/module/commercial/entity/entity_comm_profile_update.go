@@ -12,7 +12,7 @@ type UpdateCommProfileReq struct {
 	Lat       float64 `json:"latitude" validate:"latitude"`
 	Lng       float64 `json:"longitude" validate:"longitude"`
 	About     string  `json:"about" validate:"required"`
-	Img       string  `json:"image" validate:"base64"`
+	Img       string  `json:"image" validate:"omitempty,base64"`
 
 	// internal use
 	ImgName string
