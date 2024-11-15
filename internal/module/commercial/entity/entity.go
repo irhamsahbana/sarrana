@@ -165,3 +165,11 @@ type DeleteCommListingReq struct {
 
 	Id string `json:"id" validate:"required,ulid"`
 }
+
+type CommercialPlan struct {
+	Id       string  `json:"id" db:"id"`
+	Name     string  `json:"name" db:"name"`
+	Price    float64 `json:"price" db:"price"`
+	Credits  int64   `json:"credits" db:"credits"`
+	IsStatic bool    `json:"is_static" db:"is_static"`
+}

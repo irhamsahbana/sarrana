@@ -14,7 +14,7 @@ import (
 var _ StripeIntegrationContract = &stripeIntegration{}
 
 type StripeIntegrationContract interface {
-	CreateCheckoutSession(ctx context.Context, items []entity.Item, metadata map[string]string) (*stripe.CheckoutSession, error)
+	CreateCheckoutSession(ctx context.Context, customerEmail string, items []entity.Item, metadata map[string]string) (*stripe.CheckoutSession, error)
 	CheckoutSessionsList(ctx context.Context, query entity.CheckoutSessionQuery) ([]*stripe.CheckoutSession, error)
 }
 
@@ -25,12 +25,13 @@ func NewStripeIntegration() *stripeIntegration {
 	return &stripeIntegration{}
 }
 
-func (s *stripeIntegration) CreateCheckoutSession(ctx context.Context, items []entity.Item, metadata map[string]string) (*stripe.CheckoutSession, error) {
+func (s *stripeIntegration) CreateCheckoutSession(ctx context.Context, customerEmail string, items []entity.Item, metadata map[string]string) (*stripe.CheckoutSession, error) {
 	params := &stripe.CheckoutSessionParams{
 		PaymentMethodTypes: stripe.StringSlice([]string{"card"}),
 		Mode:               stripe.String(string(stripe.CheckoutSessionModePayment)),
 		SuccessURL:         stripe.String(config.Envs.Stripe.SuccessURL),
 		CancelURL:          stripe.String(config.Envs.Stripe.CancelURL),
+		CustomerEmail:      stripe.String(customerEmail),
 	}
 
 	lineItems := []*stripe.CheckoutSessionLineItemParams{}

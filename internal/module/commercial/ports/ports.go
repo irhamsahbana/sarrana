@@ -8,6 +8,7 @@ import (
 type CommercialRepository interface {
 	RegisterCommercial(ctx context.Context, req *entity.RegisterCommercialReq) (entity.RegisterCommercialResult, error)
 	GetCommercialServices(ctx context.Context, req *entity.GetCommercialServicesReq) ([]entity.CommercialService, error)
+	GetCommercialPlans(ctx context.Context) ([]entity.CommercialPlan, error)
 	GetCommercialProfile(ctx context.Context, userId string) (entity.CommercialProfile, error)
 	UpdateCommercialProfile(ctx context.Context, req *entity.UpdateCommProfileReq) error
 
@@ -24,6 +25,9 @@ type CommercialRepository interface {
 	GetCommercialListing(ctx context.Context, req *entity.GetCommercialListingReq) (entity.GetCommercialListingRes, error)
 	UpdateCommercialListing(ctx context.Context, req *entity.UpdateCommListingReq) error
 	TogglePublishCommListing(ctx context.Context, req *entity.ToggleCommListingPublishmentReq) (entity.ToggleCommListingPublishmentRes, error)
+
+	BuyCommercialPlan(ctx context.Context, req *entity.BuyCommercialPlanReq) (entity.BuyCommercialPlanResult, error)
+	HandleCommercialPayment(ctx context.Context, paymentId, status, email string) error
 
 	PublishEmailVerification(ctx context.Context, email, token string) error
 }
@@ -31,6 +35,7 @@ type CommercialRepository interface {
 type CommercialService interface {
 	RegisterCommercial(ctx context.Context, req *entity.RegisterCommercialReq) error
 	GetCommercialServices(ctx context.Context, req *entity.GetCommercialServicesReq) ([]entity.CommercialService, error)
+	GetCommercialPlans(ctx context.Context) ([]entity.CommercialPlan, error)
 	GetCommercialProfile(ctx context.Context, userId string) (entity.CommercialProfile, error)
 	UpdateCommercialProfile(ctx context.Context, req *entity.UpdateCommProfileReq) error
 
@@ -47,4 +52,8 @@ type CommercialService interface {
 	GetCommercialListings(ctx context.Context, req *entity.GetCommercialListingsReq) (entity.GetCommercialListingsRes, error)
 	GetCommercialListing(ctx context.Context, req *entity.GetCommercialListingReq) (entity.GetCommercialListingRes, error)
 	TogglePublishCommListing(ctx context.Context, req *entity.ToggleCommListingPublishmentReq) (entity.ToggleCommListingPublishmentRes, error)
+
+	BuyCommercialPlan(ctx context.Context, req *entity.BuyCommercialPlanReq) (entity.BuyCommercialPlanRes, error)
+
+	StripeWebhook(ctx context.Context, body []byte) error
 }

@@ -2,26 +2,33 @@ package service
 
 import (
 	integration "codebase-app/internal/integration/stripe"
+	stripeEnt "codebase-app/internal/integration/stripe/entity"
 	"codebase-app/internal/module/commercial/entity"
 	"codebase-app/internal/module/commercial/ports"
 	"codebase-app/pkg/errmsg"
 	storagemanager "codebase-app/pkg/storage-manager"
+	"encoding/json"
 
 	"context"
 
 	"github.com/rs/zerolog/log"
+	"github.com/stripe/stripe-go/v81"
 )
 
 var _ ports.CommercialService = &commercialService{}
 
 type commercialService struct {
-	repo   ports.CommercialRepository
-	stripe integration.StripeIntegrationContract
+	repo      ports.CommercialRepository
+	stripeInt integration.StripeIntegrationContract
 }
 
-func NewCommercialService(repo ports.CommercialRepository) *commercialService {
+func NewCommercialService(
+	repo ports.CommercialRepository,
+	s integration.StripeIntegrationContract,
+) *commercialService {
 	return &commercialService{
-		repo: repo,
+		repo:      repo,
+		stripeInt: s,
 	}
 }
 
@@ -41,6 +48,10 @@ func (s *commercialService) RegisterCommercial(ctx context.Context, req *entity.
 
 func (s *commercialService) GetCommercialServices(ctx context.Context, req *entity.GetCommercialServicesReq) ([]entity.CommercialService, error) {
 	return s.repo.GetCommercialServices(ctx, req)
+}
+
+func (s *commercialService) GetCommercialPlans(ctx context.Context) ([]entity.CommercialPlan, error) {
+	return s.repo.GetCommercialPlans(ctx)
 }
 
 func (s *commercialService) GetCommercialProfile(ctx context.Context, userId string) (entity.CommercialProfile, error) {
@@ -177,4 +188,74 @@ func (s *commercialService) GetCommercials(ctx context.Context, req *entity.GetC
 
 func (s *commercialService) GetCommercial(ctx context.Context, req *entity.GetCommercialReq) (entity.GetCommercialRes, error) {
 	return s.repo.GetCommercial(ctx, req)
+}
+
+func (s *commercialService) BuyCommercialPlan(ctx context.Context, req *entity.BuyCommercialPlanReq) (entity.BuyCommercialPlanRes, error) {
+	var resp entity.BuyCommercialPlanRes
+	result, err := s.repo.BuyCommercialPlan(ctx, req)
+	if err != nil {
+		return resp, err
+	}
+
+	items := []stripeEnt.Item{
+		{
+			Productname:        result.Name,
+			Qty:                req.Qty,
+			ProductPriceInCent: int64(100 * result.Price),
+		},
+	}
+
+	metadata := map[string]string{
+		"payment_id": result.PaymentId,
+	}
+
+	session, err := s.stripeInt.CreateCheckoutSession(ctx, result.UserEmail, items, metadata)
+	if err != nil {
+		return resp, err
+	}
+
+	resp.Url = session.URL
+
+	return resp, nil
+}
+
+func (s *commercialService) StripeWebhook(ctx context.Context, body []byte) error {
+	var event stripe.Event
+
+	err := json.Unmarshal(body, &event)
+	if err != nil {
+		log.Error().Err(err).Msg("service::StripeWebhook - failed to unmarshal body")
+		return err
+	}
+
+	switch event.Type {
+	case "checkout.session.completed":
+		var session stripe.CheckoutSession
+		err := json.Unmarshal(event.Data.Raw, &session)
+		if err != nil {
+			log.Error().Err(err).Msg("service::StripeWebhook - failed to unmarshal session")
+			return err
+		}
+
+		// handle payment
+		err = s.repo.HandleCommercialPayment(ctx, session.Metadata["payment_id"], string(session.Status), session.CustomerEmail)
+		if err != nil {
+			return err
+		}
+	case "checkout.session.expired":
+		var session stripe.CheckoutSession
+		err := json.Unmarshal(event.Data.Raw, &session)
+		if err != nil {
+			log.Error().Err(err).Msg("service::StripeWebhook - failed to unmarshal session")
+			return err
+		}
+
+		// handle payment
+		err = s.repo.HandleCommercialPayment(ctx, session.Metadata["payment_id"], string(session.Status), session.CustomerEmail)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
 }

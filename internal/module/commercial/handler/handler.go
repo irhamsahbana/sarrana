@@ -24,7 +24,7 @@ func NewCommercialHandler(
 ) *commercialHandler {
 	var (
 		repo    = repository.NewCommercialRepository()
-		service = service.NewCommercialService(repo)
+		service = service.NewCommercialService(repo, stripe)
 		handler = new(commercialHandler)
 	)
 	handler.service = service
@@ -33,8 +33,11 @@ func NewCommercialHandler(
 }
 
 func (h *commercialHandler) Register(router fiber.Router) {
+	router.Post("webhook/stripe", h.stripeWebhook)
+
 	router.Post("/auth/register", h.registerCommercial)
 	router.Get("/services", h.getCommercialServices)
+	router.Get("/plans", h.getCommercialPlans)
 	router.Get("/profiles", m.AuthBearer, h.getCommercialProfile)
 	router.Patch("/profiles", m.AuthBearer, h.updateCommercialProfile)
 
@@ -55,6 +58,7 @@ func (h *commercialHandler) Register(router fiber.Router) {
 	publisher.Patch("/listings/:id", h.updateCommercialListing)
 	publisher.Delete("/listings/:id", h.deleteCommercialListing)
 	publisher.Post("/listings/:id/toggle-publish", h.togglePublishCommListing)
+	publisher.Post("/plans", h.buyCommercialPlan)
 }
 
 func (h *commercialHandler) registerCommercial(c *fiber.Ctx) error {
@@ -99,6 +103,20 @@ func (h *commercialHandler) getCommercialServices(c *fiber.Ctx) error {
 	}
 
 	result, err := h.service.GetCommercialServices(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *commercialHandler) getCommercialPlans(c *fiber.Ctx) error {
+	var (
+		ctx = c.Context()
+	)
+
+	result, err := h.service.GetCommercialPlans(ctx)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
@@ -455,4 +473,48 @@ func (h *commercialHandler) getCommercial(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(result, ""))
+}
+
+func (h *commercialHandler) buyCommercialPlan(c *fiber.Ctx) error {
+	var (
+		req = new(entity.BuyCommercialPlanReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::buyCommercialPlan - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::buyCommercialPlan - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	res, err := h.service.BuyCommercialPlan(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(res, ""))
+}
+
+func (h *commercialHandler) stripeWebhook(c *fiber.Ctx) error {
+	var (
+		ctx = c.Context()
+	)
+
+	err := h.service.StripeWebhook(ctx, c.Body())
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.SendStatus(200)
 }
