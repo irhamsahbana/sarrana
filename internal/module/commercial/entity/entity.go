@@ -70,8 +70,8 @@ type GetCommercialListingsReq struct {
 	Paginate         int    `query:"paginate" validate:"required"`
 	SortBy           string `query:"sort_by" validate:"oneof=created_at title"`
 	SortType         string `query:"sort_type" validate:"oneof=asc desc"`
-	AcceptanceStatus string `query:"acceptance_status" validate:"oneof=all idle accepted rejected"`
-	IsPublished      string `query:"is_published" validate:"oneof=all true false"`
+	AcceptanceStatus string `query:"acceptance_status" validate:"omitempty,oneof=idle accepted rejected"`
+	IsPublished      string `query:"is_published" validate:"oneof=true false"`
 	Title            string `query:"title" validate:"omitempty,min=3"`
 	CommercialName   string `query:"commercial_name" validate:"omitempty,min=3"`
 }
@@ -91,14 +91,6 @@ func (r *GetCommercialListingsReq) SetDefault() {
 
 	if r.SortType == "" {
 		r.SortType = "desc"
-	}
-
-	if r.AcceptanceStatus == "" {
-		r.AcceptanceStatus = "all"
-	}
-
-	if r.IsPublished == "" {
-		r.IsPublished = "all"
 	}
 }
 

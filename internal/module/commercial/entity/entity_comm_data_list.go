@@ -6,7 +6,7 @@ import (
 )
 
 type GetCommercialsReq struct {
-	Name      string `query:"name"`
+	Name      string `query:"name" validate:"omitempty,min=3"`
 	ServiceId string `query:"service_id" validate:"omitempty,exist=commercial_services.id"`
 	SortBy    string `query:"sort_by" validate:"oneof=name created_at"`
 	SortType  string `query:"sort_type" validate:"oneof=asc desc"`

@@ -66,12 +66,12 @@ func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.
 		args = append(args, req.UserId)
 	}
 
-	if req.AcceptanceStatus != "all" {
+	if req.AcceptanceStatus != "" {
 		query += ` AND cl.acceptance_status = ?`
 		args = append(args, req.AcceptanceStatus)
 	}
 
-	if req.IsPublished != "all" {
+	if req.IsPublished != "" {
 		query += ` AND cl.is_published = ?`
 		args = append(args, req.IsPublished == "true")
 	}
