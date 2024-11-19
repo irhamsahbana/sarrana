@@ -7,5 +7,5 @@ CREATE TABLE IF NOT EXISTS commercial_payment_items (
     total_amount DECIMAL(19, 4) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (payment_id) REFERENCES commercial_payments(id)
+    FOREIGN KEY (payment_id) REFERENCES commercial_payments(id) ON DELETE CASCADE
 );

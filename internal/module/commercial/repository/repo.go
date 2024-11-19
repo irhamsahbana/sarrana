@@ -365,30 +365,58 @@ func (r *commercialRepo) HandleCommercialPayment(ctx context.Context, paymentId,
 	if status == "complete" {
 		status = "paid"
 
-		if err = lockTable(tx, ctx, paymentId); err != nil {
+		err = lockTableAndData(tx, ctx, paymentId)
+		if err != nil {
 			return err
 		}
 
-		if invoiceNumber, err = getLastInvoiceNumber(tx, ctx, paymentId); err != nil {
+		invoiceNumber, err = getLastInvoiceNumber(tx, ctx, paymentId)
+		if err != nil {
 			return err
 		}
 
 		invoiceNumber = generateInvoiceNumber(invoiceNumber)
+
+		err = addCommercialCredits(tx, ctx, paymentId)
+		if err != nil {
+			return err
+		}
+
+		err = createCreditsLog(tx, ctx, paymentId)
+		if err != nil {
+			return err
+		}
 	}
 
-	if err = updatePaymentStatus(tx, ctx, status, invoiceNumber, email, paymentId); err != nil {
+	err = updatePaymentStatus(tx, ctx, status, invoiceNumber, email, paymentId)
+	if err != nil {
 		return err
 	}
 
 	return nil
 }
 
-func lockTable(tx *sqlx.Tx, ctx context.Context, paymentId string) error {
+func lockTableAndData(tx *sqlx.Tx, ctx context.Context, paymentId string) error {
 	query := `LOCK TABLE commercial_payments IN ACCESS EXCLUSIVE MODE`
 	if _, err := tx.ExecContext(ctx, query); err != nil {
 		log.Error().Err(err).Any("payload", paymentId).Msg("repo::HandleCommercialPayment - Failed to lock table")
 		return err
 	}
+
+	queryLockCommercial := `
+		WITH commercial_user_id AS (
+			SELECT user_id
+			FROM commercial_payments
+			WHERE id = ?
+		)
+		SELECT 1 FROM commercials WHERE user_id = (SELECT user_id FROM commercial_user_id) FOR UPDATE
+	`
+
+	if _, err := tx.ExecContext(ctx, tx.Rebind(queryLockCommercial), paymentId); err != nil {
+		log.Error().Err(err).Any("payload", paymentId).Msg("repo::HandleCommercialPayment - Failed to lock commercial")
+		return err
+	}
+
 	return nil
 }
 
@@ -416,7 +444,7 @@ func generateInvoiceNumber(lastInvoiceNumber string) string {
 	invoicePrefix := fmt.Sprintf("CROWNER-INV-%d", currentYear)
 
 	if lastInvoiceNumber == "" || !strings.HasPrefix(lastInvoiceNumber, invoicePrefix) {
-		return fmt.Sprintf("%s000000", invoicePrefix)
+		return fmt.Sprintf("%s000001", invoicePrefix)
 	}
 
 	invoiceNum, err := strconv.Atoi(lastInvoiceNumber[len(invoicePrefix):])
@@ -455,4 +483,68 @@ func updatePaymentStatus(tx *sqlx.Tx, ctx context.Context, status, invoiceNumber
 		log.Error().Err(err).Any("payload", paymentId).Msg("repo::HandleCommercialPayment - Failed to update")
 	}
 	return err
+}
+
+func addCommercialCredits(tx *sqlx.Tx, ctx context.Context, paymentId string) error {
+	queryCredits := `
+		WITH aggregate_credit AS (
+			SELECT
+				COALESCE(SUM(total_amount), 0) AS total_credits
+			FROM
+				commercial_payment_items
+			WHERE
+				payment_id = ?
+		)
+		UPDATE commercials
+		SET credits = credits + (SELECT total_credits FROM aggregate_credit)
+		WHERE
+			user_id = (
+				SELECT user_id
+				FROM commercial_payments
+				WHERE id = ?
+			)
+	`
+
+	if _, err := tx.ExecContext(ctx, tx.Rebind(queryCredits), paymentId, paymentId); err != nil {
+		log.Error().Err(err).Any("payload", paymentId).Msg("repo::HandleCommercialPayment - Failed to update credits")
+		return err
+	}
+
+	return nil
+}
+
+func createCreditsLog(tx *sqlx.Tx, ctx context.Context, paymentId string) error {
+	query := `
+		INSERT INTO commercial_credits_logs (
+			commercial_id,
+			credits,
+			notes
+		) VALUES (
+			(
+				SELECT
+					c.id
+				FROM
+					commercial_payments cp
+				LEFT JOIN commercials c ON cp.user_id = c.user_id
+				WHERE
+					cp.id = ?
+			),
+			(
+				SELECT
+					COALESCE(SUM(total_amount), 0)
+				FROM
+					commercial_payment_items
+				WHERE
+					payment_id = ?
+			),
+			'purchased commercial plan'
+		)
+	`
+
+	if _, err := tx.ExecContext(ctx, tx.Rebind(query), paymentId, paymentId); err != nil {
+		log.Error().Err(err).Any("payload", paymentId).Msg("repo::HandleCommercialPayment - Failed to insert credits log")
+		return err
+	}
+
+	return nil
 }
