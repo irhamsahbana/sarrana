@@ -350,6 +350,11 @@ func (h *commercialHandler) publishCommercialListing(c *fiber.Ctx) error {
 	req.ListingId = c.Params("id")
 	req.UserId = l.GetUserId()
 
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::publishCommercialListing - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
 	if err := v.Validate(req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::publishCommercialListing - Invalid request payload")
 		code, errs := errmsg.Errors(err, req)

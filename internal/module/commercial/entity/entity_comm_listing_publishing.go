@@ -1,8 +1,8 @@
 package entity
 
 type PublishCommListingReq struct {
-	UserId string
+	UserId string `validate:"ulid"`
 
 	ListingId string `params:"id" validate:"required,ulid"`
-	Durattin  int64  `json:"duration" validate:"oneof=1 3 6"`
+	Duration  int64  `json:"duration" validate:"required"`
 }

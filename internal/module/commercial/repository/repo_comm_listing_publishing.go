@@ -2,8 +2,12 @@ package repository
 
 import (
 	"codebase-app/internal/module/commercial/entity"
+	"codebase-app/pkg/errmsg"
 	"context"
+	"database/sql"
+	"strconv"
 
+	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
 )
 
@@ -58,9 +62,75 @@ func (r *commercialRepo) PublishCommercialListing(ctx context.Context, req *enti
 	}()
 
 	query := `
+		SELECT EXISTS (
+			SELECT 1
+			FROM commercial_listings
+			WHERE id = ?
+			AND commercial_id IN (
+				SELECT id
+				FROM commercials
+				WHERE user_id = ?
+			)
+			AND is_published = FALSE
+		)
+	`
+
+	var isUnpublished bool
+	err = tx.GetContext(ctx, &isUnpublished, r.db.Rebind(query), req.ListingId, req.UserId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::PublishCommercialListing - Failed to query")
+		return err
+	}
+
+	if !isUnpublished {
+		return errmsg.NewHttpErrors(403).Message("Listing is already published")
+	}
+
+	queryLock := `SELECT 1 FROM commercials WHERE user_id = ? FOR UPDATE`
+	_, err = tx.ExecContext(ctx, r.db.Rebind(queryLock), req.UserId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::PublishCommercialListing - Failed to query")
+		return err
+	}
+
+	var creditsLeft int64
+	query = `
+		SELECT
+			credits
+		FROM commercials
+		WHERE user_id = ?
+	`
+	err = tx.GetContext(ctx, &creditsLeft, r.db.Rebind(query), req.UserId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::PublishCommercialListing - Failed to query")
+		return err
+	}
+
+	var creditsNeeded int64
+	query = `
+		SELECT
+			credits
+		FROM commercial_plans
+		WHERE duration = ?
+	`
+	err = tx.GetContext(ctx, &creditsNeeded, r.db.Rebind(query), req.Duration)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return errmsg.NewHttpErrors(404).Message("Duration not found")
+		}
+		log.Error().Err(err).Any("payload", req).Msg("repo::PublishCommercialListing - Failed to query")
+		return err
+	}
+
+	if creditsLeft < creditsNeeded {
+		return errmsg.NewHttpErrors(403).Message("Insufficient credits")
+	}
+
+	query = `
 		UPDATE commercial_listings
 		SET
 			is_published = TRUE,
+			duration = ?,
 			updated_at = NOW()
 		WHERE
 			id = ?
@@ -69,10 +139,57 @@ func (r *commercialRepo) PublishCommercialListing(ctx context.Context, req *enti
 				FROM commercials
 				WHERE user_id = ?
 			)
-			AND is_published = FALSE
 	`
 
-	_, err = tx.ExecContext(ctx, r.db.Rebind(query), req.ListingId, req.UserId)
+	_, err = tx.ExecContext(ctx, r.db.Rebind(query), req.Duration, req.ListingId, req.UserId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::PublishCommercialListing - Failed to query")
+		return err
+	}
+
+	query = `
+		INSERT INTO commercial_listing_histories
+		(id, listing_id, status)
+		VALUES (?, ?, ?)
+	`
+
+	_, err = tx.ExecContext(ctx, r.db.Rebind(query), ulid.Make().String(), req.ListingId, "user_published")
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::PublishCommercialListing - Failed to query")
+		return err
+	}
+
+	query = `
+		INSERT INTO commercial_credits_logs
+		(commercial_id, credits, notes)
+		VALUES (
+			(
+				SELECT commercial_id
+				FROM commercial_listings
+				WHERE id = ?
+			),
+			(
+				SELECT
+					-1 * (SELECT credits FROM commercial_plans WHERE duration = ?)
+			),
+			?
+		)
+	`
+	durationstr := strconv.Itoa(int(req.Duration))
+	_, err = tx.ExecContext(ctx, r.db.Rebind(query),
+		req.ListingId,
+		req.Duration,
+		"publish listing with id "+req.ListingId+" for "+durationstr+" month(s)",
+	)
+
+	query = `
+		UPDATE commercials
+		SET
+			credits = credits - (SELECT credits FROM commercial_plans WHERE duration = ?)
+		WHERE
+			user_id = ?
+	`
+	_, err = tx.ExecContext(ctx, r.db.Rebind(query), req.Duration, req.UserId)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::PublishCommercialListing - Failed to query")
 		return err
