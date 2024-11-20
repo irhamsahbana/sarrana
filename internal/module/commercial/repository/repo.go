@@ -72,6 +72,8 @@ func (r *commercialRepo) GetCommercialPlans(ctx context.Context) ([]entity.Comme
 			id, name, price, credits, is_static
 		FROM
 			commercial_plans
+		WHERE
+			duration IS NULL
 		ORDER BY id ASC
 	`
 

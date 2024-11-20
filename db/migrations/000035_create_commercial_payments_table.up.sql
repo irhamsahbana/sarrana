@@ -1,6 +1,7 @@
 CREATE TABLE IF NOT EXISTS commercial_payments (
     id CHAR(26) PRIMARY KEY,
     user_id CHAR(26) NOT NULL,
+    listing_id CHAR(26),
     amount DECIMAL(19, 4) NOT NULL,
     status VARCHAR(50) NOT NULL DEFAULT 'unpaid',
     payment_email VARCHAR(255),
@@ -9,5 +10,6 @@ CREATE TABLE IF NOT EXISTS commercial_payments (
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     deleted_at TIMESTAMP WITH TIME ZONE,
-    FOREIGN KEY (user_id) REFERENCES users(id)
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (listing_id) REFERENCES commercial_listings(id)
 );
