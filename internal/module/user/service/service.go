@@ -74,7 +74,16 @@ func (s *userService) UpdateEmail(ctx context.Context, req *dto.UpdateEmailReque
 		return err
 	}
 
-	err = s.repo.PublishEmailVerification(ctx, &dto.EmailVerificationEventPayload{Email: result.Email, Token: result.Token})
+	emailVerifEvent := &dto.EmailVerificationEventPayload{
+		Email: result.Email,
+		Token: result.Token,
+	}
+
+	if req.Role == "commercial" {
+		emailVerifEvent.Mode = "commercial"
+	}
+
+	err = s.repo.PublishEmailVerification(ctx, emailVerifEvent)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("service::userService-UpdateEmail Error in PublishEmailVerification")
 		return err

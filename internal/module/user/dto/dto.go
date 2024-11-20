@@ -125,7 +125,7 @@ type UpdateProfileRequest struct {
 
 type UpdateEmailRequest struct {
 	UserId string `json:"user_id" validate:"required,ulid"`
-	Role   string `json:"role" validate:"required,oneof=superadmin admin client"`
+	Role   string `json:"role" validate:"required,oneof=superadmin admin client commercial"`
 
 	Email string `json:"email" validate:"required,email"`
 }
