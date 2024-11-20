@@ -71,7 +71,7 @@ type GetCommercialListingsReq struct {
 	SortBy           string `query:"sort_by" validate:"oneof=created_at title"`
 	SortType         string `query:"sort_type" validate:"oneof=asc desc"`
 	AcceptanceStatus string `query:"acceptance_status" validate:"omitempty,oneof=idle accepted rejected"`
-	IsPublished      string `query:"is_published" validate:"oneof=true false"`
+	IsPublished      string `query:"is_published" validate:"omitempty,oneof=true false"`
 	Title            string `query:"title" validate:"omitempty,min=3"`
 	CommercialName   string `query:"commercial_name" validate:"omitempty,min=3"`
 }

@@ -25,6 +25,7 @@ type CommercialRepository interface {
 	GetCommercialListing(ctx context.Context, req *entity.GetCommercialListingReq) (entity.GetCommercialListingRes, error)
 	UpdateCommercialListing(ctx context.Context, req *entity.UpdateCommListingReq) error
 	TogglePublishCommListing(ctx context.Context, req *entity.ToggleCommListingPublishmentReq) (entity.ToggleCommListingPublishmentRes, error)
+	PublishCommercialListing(ctx context.Context, req *entity.PublishCommListingReq) error
 
 	BuyCommercialPlan(ctx context.Context, req *entity.BuyCommercialPlanReq) (entity.BuyCommercialPlanResult, error)
 	HandleCommercialPayment(ctx context.Context, paymentId, status, email string) error
@@ -52,6 +53,7 @@ type CommercialService interface {
 	GetCommercialListings(ctx context.Context, req *entity.GetCommercialListingsReq) (entity.GetCommercialListingsRes, error)
 	GetCommercialListing(ctx context.Context, req *entity.GetCommercialListingReq) (entity.GetCommercialListingRes, error)
 	TogglePublishCommListing(ctx context.Context, req *entity.ToggleCommListingPublishmentReq) (entity.ToggleCommListingPublishmentRes, error)
+	PublishCommercialListing(ctx context.Context, req *entity.PublishCommListingReq) error
 
 	BuyCommercialPlan(ctx context.Context, req *entity.BuyCommercialPlanReq) (entity.BuyCommercialPlanRes, error)
 

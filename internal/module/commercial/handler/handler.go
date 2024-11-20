@@ -58,6 +58,7 @@ func (h *commercialHandler) Register(router fiber.Router) {
 	publisher.Patch("/listings/:id", h.updateCommercialListing)
 	publisher.Delete("/listings/:id", h.deleteCommercialListing)
 	publisher.Post("/listings/:id/toggle-publish", h.togglePublishCommListing)
+	publisher.Post("/listings/:id/credit-publish", h.publishCommercialListing)
 	publisher.Post("/plans", h.buyCommercialPlan)
 }
 
@@ -336,6 +337,32 @@ func (h *commercialHandler) togglePublishCommListing(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(nil, res.Message))
+}
+
+func (h *commercialHandler) publishCommercialListing(c *fiber.Ctx) error {
+	var (
+		req = new(entity.PublishCommListingReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	req.ListingId = c.Params("id")
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::publishCommercialListing - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	err := h.service.PublishCommercialListing(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, ""))
 }
 
 func (h *commercialHandler) updateAcceptanceStatus(c *fiber.Ctx) error {
