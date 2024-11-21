@@ -43,3 +43,12 @@ type UpdateCommListingReq struct {
 func (r *UpdateCommListingReq) RemoveImage() {
 	r.Image = ""
 }
+
+type DirectPublishResult struct {
+	PaymentId string  `json:"payment_id"`
+	ListingId string  `json:"listing_id"`
+	Duration  int     `json:"duration"`
+	UserEmail string  `json:"user_email"`
+	Name      string  `json:"name"`
+	Price     float64 `json:"price"`
+}

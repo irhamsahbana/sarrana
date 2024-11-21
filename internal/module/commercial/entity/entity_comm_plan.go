@@ -17,3 +17,11 @@ type BuyCommercialPlanResult struct {
 	Name      string  `db:"name"`
 	Price     float64 `db:"price"`
 }
+
+type StripeWebhookData struct {
+	PaymentId string
+	ListingId string
+	Duration  int
+	Status    string
+	Email     string
+}

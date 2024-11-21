@@ -10,6 +10,7 @@ import (
 	"codebase-app/internal/module/commercial/service"
 	"codebase-app/pkg/errmsg"
 	"codebase-app/pkg/response"
+	"strings"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/rs/zerolog/log"
@@ -59,6 +60,7 @@ func (h *commercialHandler) Register(router fiber.Router) {
 	publisher.Delete("/listings/:id", h.deleteCommercialListing)
 	publisher.Post("/listings/:id/toggle-publish", h.togglePublishCommListing)
 	publisher.Post("/listings/:id/credit-publish", h.publishCommercialListing)
+	publisher.Post("/listings/:id/direct-publish", h.publishCommercialListing)
 	publisher.Post("/plans", h.buyCommercialPlan)
 }
 
@@ -359,6 +361,20 @@ func (h *commercialHandler) publishCommercialListing(c *fiber.Ctx) error {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::publishCommercialListing - Invalid request payload")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if strings.Contains(c.Path(), "direct-publish") {
+		req.IsDirect = true
+	}
+
+	if req.IsDirect {
+		res, err := h.service.PublishCommercialListingDirectly(ctx, req)
+		if err != nil {
+			code, errs := errmsg.Errors[error](err)
+			return c.Status(code).JSON(response.Error(errs))
+		}
+
+		return c.JSON(response.Success(res, ""))
 	}
 
 	err := h.service.PublishCommercialListing(ctx, req)

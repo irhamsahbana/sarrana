@@ -12,36 +12,6 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func (r *commercialRepo) TogglePublishCommListing(ctx context.Context, req *entity.ToggleCommListingPublishmentReq) (entity.ToggleCommListingPublishmentRes, error) {
-	var res entity.ToggleCommListingPublishmentRes
-	var IsPublished bool
-	query := `
-		UPDATE commercial_listings
-		SET is_published = NOT is_published
-		FROM
-			commercials
-		WHERE
-			commercial_listings.commercial_id = commercials.id
-			AND commercials.user_id = ?
-			AND commercial_listings.id = ?
-		RETURNING commercial_listings.is_published
-	`
-
-	err := r.db.QueryRowxContext(ctx, r.db.Rebind(query), req.UserId, req.Id).Scan(&IsPublished)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::TogglePublishCommListing - Failed to query")
-		return res, err
-	}
-
-	if IsPublished {
-		res.Message = "Your listing has been published"
-	} else {
-		res.Message = "Your listing has been unpublished"
-	}
-
-	return res, nil
-}
-
 func (r *commercialRepo) PublishCommercialListing(ctx context.Context, req *entity.PublishCommListingReq) error {
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
@@ -90,6 +60,98 @@ func (r *commercialRepo) PublishCommercialListing(ctx context.Context, req *enti
 	}
 
 	return nil
+}
+
+func (r *commercialRepo) PublishCommercialListingDirectly(ctx context.Context, req *entity.PublishCommListingReq) (entity.DirectPublishResult, error) {
+	var res entity.DirectPublishResult
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::PublishCommercialListingDirectly - Failed to begin transaction")
+		return res, err
+	}
+	defer r.handleTransaction(tx, &err, req)
+
+	if err = r.lockListing(ctx, tx, req.ListingId); err != nil {
+		return res, err
+	}
+
+	if err = r.checkListingUnpublished(ctx, tx, req); err != nil {
+		return res, err
+	}
+
+	type plan struct {
+		Name  string  `db:"name"`
+		Price float64 `db:"price"`
+	}
+	var (
+		p           plan
+		paymentId   = ulid.Make().String()
+		listingName string
+	)
+
+	query := `SELECT title FROM commercial_listings WHERE id = ? AND commercial_id IN (SELECT id FROM commercials WHERE user_id = ?)`
+	err = tx.GetContext(ctx, &listingName, r.db.Rebind(query), req.ListingId, req.UserId)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Any("payload", req).Msg("repo::PublishCommercialListingDirectly - Listing not found")
+			return res, errmsg.NewHttpErrors(404).Message("Listing not found")
+		}
+		log.Error().Err(err).Any("payload", req).Msg("repo::PublishCommercialListingDirectly - Failed to query listing name")
+		return res, err
+	}
+
+	query = `SELECT name, price FROM commercial_plans WHERE duration = ?`
+	err = tx.GetContext(ctx, &p, r.db.Rebind(query), req.Duration)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Int64("duration", req.Duration).Msg("repo::PublishCommercialListingDirectly - Duration not found")
+			return res, errmsg.NewHttpErrors(404).Message("Duration not found")
+		}
+		log.Error().Err(err).Any("payload", req).Msg("repo::PublishCommercialListingDirectly - Failed to query plan name")
+	}
+
+	res.PaymentId = paymentId
+	res.ListingId = req.ListingId
+	res.Name = p.Name + " for " + listingName
+	res.Price = p.Price
+	res.Duration = int(req.Duration)
+
+	query = `
+		INSERT INTO commercial_payments (id, user_id, listing_id, amount)
+		VALUES (?, ?, ?, ?) RETURNING (SELECT email FROM users WHERE id = ?)
+	`
+
+	err = tx.QueryRowxContext(ctx, r.db.Rebind(query), paymentId, req.UserId, req.ListingId, p.Price, req.UserId).Scan(&res.UserEmail)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::PublishCommercialListingDirectly - Failed to insert payment")
+		return res, err
+	}
+
+	query = `
+		INSERT INTO commercial_payment_items (
+			id,
+			payment_id,
+			name,
+			qty,
+			per_item_amount,
+			total_amount
+		) VALUES (?, ?, ?, ?, ?, ?)
+	`
+	_, err = tx.ExecContext(ctx, r.db.Rebind(query), ulid.Make().String(), paymentId, p.Name, 1, p.Price, p.Price)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::PublishCommercialListingDirectly - Failed to insert payment item")
+	}
+
+	return res, nil
+}
+
+func (r *commercialRepo) lockListing(ctx context.Context, tx *sqlx.Tx, listingId string) error {
+	query := `SELECT 1 FROM commercial_listings WHERE id = ? FOR UPDATE`
+	_, err := tx.ExecContext(ctx, tx.Rebind(query), listingId)
+	if err != nil {
+		log.Error().Err(err).Str("listing_id", listingId).Msg("repo::PublishCommercialListingDirectly - Failed to lock listing")
+	}
+	return err
 }
 
 func (r *commercialRepo) handleTransaction(tx *sqlx.Tx, err *error, req *entity.PublishCommListingReq) {

@@ -26,9 +26,10 @@ type CommercialRepository interface {
 	UpdateCommercialListing(ctx context.Context, req *entity.UpdateCommListingReq) error
 	TogglePublishCommListing(ctx context.Context, req *entity.ToggleCommListingPublishmentReq) (entity.ToggleCommListingPublishmentRes, error)
 	PublishCommercialListing(ctx context.Context, req *entity.PublishCommListingReq) error
+	PublishCommercialListingDirectly(ctx context.Context, req *entity.PublishCommListingReq) (entity.DirectPublishResult, error)
 
 	BuyCommercialPlan(ctx context.Context, req *entity.BuyCommercialPlanReq) (entity.BuyCommercialPlanResult, error)
-	HandleCommercialPayment(ctx context.Context, paymentId, status, email string) error
+	HandleCommercialPayment(ctx context.Context, req *entity.StripeWebhookData) error
 
 	PublishEmailVerification(ctx context.Context, email, token string) error
 }
@@ -54,6 +55,7 @@ type CommercialService interface {
 	GetCommercialListing(ctx context.Context, req *entity.GetCommercialListingReq) (entity.GetCommercialListingRes, error)
 	TogglePublishCommListing(ctx context.Context, req *entity.ToggleCommListingPublishmentReq) (entity.ToggleCommListingPublishmentRes, error)
 	PublishCommercialListing(ctx context.Context, req *entity.PublishCommListingReq) error
+	PublishCommercialListingDirectly(ctx context.Context, req *entity.PublishCommListingReq) (entity.BuyCommercialPlanRes, error)
 
 	BuyCommercialPlan(ctx context.Context, req *entity.BuyCommercialPlanReq) (entity.BuyCommercialPlanRes, error)
 

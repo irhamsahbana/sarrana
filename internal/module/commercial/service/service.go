@@ -8,6 +8,7 @@ import (
 	"codebase-app/pkg/errmsg"
 	storagemanager "codebase-app/pkg/storage-manager"
 	"encoding/json"
+	"strconv"
 
 	"context"
 
@@ -140,6 +141,36 @@ func (s *commercialService) PublishCommercialListing(ctx context.Context, req *e
 	return s.repo.PublishCommercialListing(ctx, req)
 }
 
+func (s *commercialService) PublishCommercialListingDirectly(ctx context.Context, req *entity.PublishCommListingReq) (entity.BuyCommercialPlanRes, error) {
+	var resp entity.BuyCommercialPlanRes
+	result, err := s.repo.PublishCommercialListingDirectly(ctx, req)
+	if err != nil {
+		return resp, err
+	}
+	items := []stripeEnt.Item{
+		{
+			Productname:        result.Name,
+			Qty:                1,
+			ProductPriceInCent: int64(100 * result.Price),
+		},
+	}
+
+	metadata := map[string]string{
+		"payment_id": result.PaymentId,
+		"listing_id": result.ListingId,
+		"duration":   strconv.Itoa(result.Duration),
+	}
+
+	session, err := s.stripeInt.CreateCheckoutSession(ctx, result.UserEmail, items, metadata)
+	if err != nil {
+		return resp, err
+	}
+
+	resp.Url = session.URL
+
+	return resp, nil
+}
+
 func (s *commercialService) DeleteCommercialListing(ctx context.Context, req *entity.DeleteCommListingReq) error {
 	return s.repo.DeleteCommercialListing(ctx, req)
 }
@@ -234,15 +265,34 @@ func (s *commercialService) StripeWebhook(ctx context.Context, body []byte) erro
 
 	switch event.Type {
 	case "checkout.session.completed":
-		var session stripe.CheckoutSession
+		var (
+			session  stripe.CheckoutSession
+			duration int
+		)
 		err := json.Unmarshal(event.Data.Raw, &session)
 		if err != nil {
 			log.Error().Err(err).Msg("service::StripeWebhook - failed to unmarshal session")
 			return err
 		}
 
+		if session.Metadata["listing_id"] != "" {
+			duration, err = strconv.Atoi(session.Metadata["duration"])
+			if err != nil {
+				log.Error().Err(err).Any("metadata", session.Metadata).Msg("service::StripeWebhook - failed to convert duration to int")
+				return err
+			}
+		}
+
+		data := &entity.StripeWebhookData{
+			PaymentId: session.Metadata["payment_id"],
+			ListingId: session.Metadata["listing_id"],
+			Duration:  duration,
+			Status:    string(session.Status),
+			Email:     session.CustomerEmail,
+		}
+
 		// handle payment
-		err = s.repo.HandleCommercialPayment(ctx, session.Metadata["payment_id"], string(session.Status), session.CustomerEmail)
+		err = s.repo.HandleCommercialPayment(ctx, data)
 		if err != nil {
 			return err
 		}
@@ -254,8 +304,14 @@ func (s *commercialService) StripeWebhook(ctx context.Context, body []byte) erro
 			return err
 		}
 
+		data := &entity.StripeWebhookData{
+			PaymentId: session.Metadata["payment_id"],
+			Status:    string(session.Status),
+			Email:     session.CustomerEmail,
+		}
+
 		// handle payment
-		err = s.repo.HandleCommercialPayment(ctx, session.Metadata["payment_id"], string(session.Status), session.CustomerEmail)
+		err = s.repo.HandleCommercialPayment(ctx, data)
 		if err != nil {
 			return err
 		}

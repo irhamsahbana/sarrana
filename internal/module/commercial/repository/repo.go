@@ -312,24 +312,25 @@ func (r *commercialRepo) BuyCommercialPlan(ctx context.Context, req *entity.BuyC
 	return res, nil
 }
 
-func (r *commercialRepo) HandleCommercialPayment(ctx context.Context, paymentId, status, email string) (err error) {
+func (r *commercialRepo) HandleCommercialPayment(ctx context.Context, req *entity.StripeWebhookData) error {
 	var invoiceNumber string
+	var status string = req.Status
 
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
-		log.Error().Err(err).Any("payload", paymentId).Msg("repo::HandleCommercialPayment - Failed to begin transaction")
+		log.Error().Err(err).Any("payload", req.PaymentId).Msg("repo::HandleCommercialPayment - Failed to begin transaction")
 		return err
 	}
 	defer func() {
 		if err != nil {
 			if rollbackErr := tx.Rollback(); rollbackErr != nil {
-				log.Error().Err(rollbackErr).Any("payload", paymentId).Msg("repo::HandleCommercialPayment - Failed to rollback transaction")
+				log.Error().Err(rollbackErr).Any("payload", req.PaymentId).Msg("repo::HandleCommercialPayment - Failed to rollback transaction")
 			}
 			return
 		}
 
 		if commitErr := tx.Commit(); commitErr != nil {
-			log.Error().Err(commitErr).Any("payload", paymentId).Msg("repo::HandleCommercialPayment - Failed to commit transaction")
+			log.Error().Err(commitErr).Any("payload", req.PaymentId).Msg("repo::HandleCommercialPayment - Failed to commit transaction")
 			err = commitErr
 		}
 	}()
@@ -337,30 +338,40 @@ func (r *commercialRepo) HandleCommercialPayment(ctx context.Context, paymentId,
 	if status == "complete" {
 		status = "paid"
 
-		err = lockTableAndData(tx, ctx, paymentId)
+		err = lockTableAndData(tx, ctx, req.PaymentId)
 		if err != nil {
 			return err
 		}
 
-		invoiceNumber, err = getLastInvoiceNumber(tx, ctx, paymentId)
+		invoiceNumber, err = getLastInvoiceNumber(tx, ctx, req.PaymentId)
 		if err != nil {
 			return err
 		}
 
 		invoiceNumber = generateInvoiceNumber(invoiceNumber)
 
-		err = addCommercialCredits(tx, ctx, paymentId)
-		if err != nil {
-			return err
-		}
+		// for non direct payment / using credits
+		if req.ListingId == "" {
+			err = addCommercialCredits(tx, ctx, req.PaymentId)
+			if err != nil {
+				return err
+			}
 
-		err = createCreditsLog(tx, ctx, paymentId)
-		if err != nil {
-			return err
+			err = createCreditsLog(tx, ctx, req.PaymentId)
+			if err != nil {
+				return err
+			}
+		} else { // for direct payment
+			err = updateListingByDirectPayment(tx, ctx, req.ListingId, req.Duration)
+			if err != nil {
+				return err
+			}
+
+			err = updateListingHistory(ctx, tx, req.ListingId)
 		}
 	}
 
-	err = updatePaymentStatus(tx, ctx, status, invoiceNumber, email, paymentId)
+	err = updatePaymentStatus(tx, ctx, status, invoiceNumber, req.Email, req.PaymentId)
 	if err != nil {
 		return err
 	}
@@ -515,6 +526,38 @@ func createCreditsLog(tx *sqlx.Tx, ctx context.Context, paymentId string) error 
 
 	if _, err := tx.ExecContext(ctx, tx.Rebind(query), paymentId, paymentId); err != nil {
 		log.Error().Err(err).Any("payload", paymentId).Msg("repo::HandleCommercialPayment - Failed to insert credits log")
+		return err
+	}
+
+	return nil
+}
+
+func updateListingByDirectPayment(tx *sqlx.Tx, ctx context.Context, listingId string, duration int) error {
+	query := `
+		UPDATE commercial_listings
+		SET
+			updated_at = NOW(),
+			duration = ?,
+			is_published = TRUE
+		WHERE id = ?
+	`
+
+	if _, err := tx.ExecContext(ctx, tx.Rebind(query), duration, listingId); err != nil {
+		log.Error().Err(err).Any("payload", listingId).Msg("repo::HandleCommercialPayment - Failed to update listing")
+		return err
+	}
+
+	return nil
+}
+
+func updateListingHistory(ctx context.Context, tx *sqlx.Tx, listingId string) error {
+	query := `INSERT INTO commercial_listing_histories (id, listing_id, status) VALUES (?, ?, ?)`
+	if _, err := tx.ExecContext(ctx, tx.Rebind(query),
+		ulid.Make().String(),
+		listingId,
+		"user_published_directly",
+	); err != nil {
+		log.Error().Err(err).Any("payload", listingId).Msg("repo::HandleCommercialPayment - Failed to log listing history")
 		return err
 	}
 
