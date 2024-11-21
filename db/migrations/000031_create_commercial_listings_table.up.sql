@@ -6,6 +6,11 @@ CREATE TABLE IF NOT EXISTS commercial_listings (
     description TEXT,
     latitude DECIMAL(10, 8),
     longitude DECIMAL(11, 8),
+    coordinates GEOGRAPHY GENERATED ALWAYS AS (
+        ST_GeographyFromText(
+            'SRID=4326;POINT(' || longitude || ' ' || latitude || ')'
+        )
+    ) STORED,
     image_url TEXT,
     image_filename TEXT,
     acceptance_status VARCHAR(255) DEFAULT 'idle',
