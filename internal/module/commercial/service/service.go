@@ -175,10 +175,6 @@ func (s *commercialService) DeleteCommercialListing(ctx context.Context, req *en
 	return s.repo.DeleteCommercialListing(ctx, req)
 }
 
-func (s *commercialService) UpdateAcceptanceStatus(ctx context.Context, req *entity.UpdateAcceptanceStatusReq) error {
-	return s.repo.UpdateAcceptanceStatus(ctx, req)
-}
-
 func (s *commercialService) UpdateCommercialListing(ctx context.Context, req *entity.UpdateCommListingReq) error {
 	if req.Image != "" {
 		// get the current listing

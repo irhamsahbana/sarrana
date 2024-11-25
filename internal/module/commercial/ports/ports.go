@@ -17,7 +17,6 @@ type CommercialRepository interface {
 
 	CreateCommercialService(ctx context.Context, req *entity.CreateCommServiceReq) error
 	UpdateCommercialService(ctx context.Context, req *entity.UpdateCommercialServiceReq) error
-	UpdateAcceptanceStatus(ctx context.Context, req *entity.UpdateAcceptanceStatusReq) error
 
 	CreateCommercialListing(ctx context.Context, req *entity.CreateCommListingReq) error
 	DeleteCommercialListing(ctx context.Context, req *entity.DeleteCommListingReq) error
@@ -48,7 +47,6 @@ type CommercialService interface {
 
 	CreateCommercialService(ctx context.Context, req *entity.CreateCommServiceReq) error
 	UpdateCommercialService(ctx context.Context, req *entity.UpdateCommercialServiceReq) error
-	UpdateAcceptanceStatus(ctx context.Context, req *entity.UpdateAcceptanceStatusReq) error
 
 	UpdateCommercialListing(ctx context.Context, req *entity.UpdateCommListingReq) error
 	CreateCommercialListing(ctx context.Context, req *entity.CreateCommListingReq) error
