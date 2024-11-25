@@ -388,25 +388,25 @@ func (h *commercialHandler) publishCommercialListing(c *fiber.Ctx) error {
 
 func (h *commercialHandler) updateAcceptanceStatus(c *fiber.Ctx) error {
 	var (
-		req = new(entity.UpdateAcceptanceStatusReq)
+		req = new(entity.AcceptListingReq)
 		ctx = c.Context()
 		v   = adapter.Adapters.Validator
 	)
 
 	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::toggleAcceptanceStatus - Failed to parse request body")
+		log.Error().Err(err).Msg("handler::updateAcceptanceStatus - Failed to parse request body")
 		return c.Status(400).JSON(response.Error(err))
 	}
 
 	req.Id = c.Params("id")
 
 	if err := v.Validate(req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::toggleAcceptanceStatus - Invalid request payload")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::updateAcceptanceStatus - Invalid request payload")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	err := h.service.UpdateAcceptanceStatus(ctx, req)
+	err := h.service.AcceptListing(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))

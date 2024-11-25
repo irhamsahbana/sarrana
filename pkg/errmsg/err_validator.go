@@ -2,6 +2,7 @@ package errmsg
 
 import (
 	"fmt"
+	"log"
 	"reflect"
 	"strings"
 
@@ -128,6 +129,39 @@ func errorValidationHandler[T any](err error, payload *T) (int, map[string][]str
 			}
 
 			message = fmt.Sprintf("%s must be equal to %s.", fieldInMsg, eqFieldName)
+		case "required_if":
+			requiredIfField := err.Param()
+			fieldParts := strings.Split(requiredIfField, " ")
+			if len(fieldParts) != 2 {
+				log.Printf("invalid required_if tag: %s", requiredIfField)
+				continue
+			}
+
+			requiredIfField = fieldParts[0]
+			requiredIfFieldValue := fieldParts[1]
+
+			requiredIfFieldName := ""
+			requiredIfFieldTag, _ := reflect.TypeOf(payload).Elem().FieldByName(requiredIfField)
+			requiredIfFieldJSONTag := requiredIfFieldTag.Tag.Get("json")
+			requiredIfFieldQueryTag := requiredIfFieldTag.Tag.Get("query")
+			requiredIfFieldFormTag := requiredIfFieldTag.Tag.Get("form")
+			requiredIfFieldParamsTag := requiredIfFieldTag.Tag.Get("params")
+
+			if requiredIfFieldJSONTag != "" {
+				requiredIfFieldName = strings.ReplaceAll(requiredIfFieldJSONTag, "_", " ")
+			}
+			if requiredIfFieldQueryTag != "" {
+				requiredIfFieldName = strings.ReplaceAll(requiredIfFieldQueryTag, "_", " ")
+			}
+			if requiredIfFieldFormTag != "" {
+				requiredIfFieldName = strings.ReplaceAll(requiredIfFieldFormTag, "_", " ")
+			}
+			if requiredIfFieldParamsTag != "" {
+				requiredIfFieldName = strings.ReplaceAll(requiredIfFieldParamsTag, "_", " ")
+			}
+
+			message = fmt.Sprintf("%s is required when %s is %s.", fieldInMsg, requiredIfFieldName, requiredIfFieldValue)
+
 		case "oneof":
 			oneOfValues := strings.Split(err.Param(), " ")
 			oneOfValues[len(oneOfValues)-1] = "or " + oneOfValues[len(oneOfValues)-1]

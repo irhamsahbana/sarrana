@@ -319,3 +319,7 @@ func (s *commercialService) StripeWebhook(ctx context.Context, body []byte) erro
 
 	return nil
 }
+
+func (s *commercialService) AcceptListing(ctx context.Context, req *entity.AcceptListingReq) error {
+	return s.repo.AcceptListing(ctx, req)
+}

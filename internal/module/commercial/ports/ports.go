@@ -31,6 +31,8 @@ type CommercialRepository interface {
 	BuyCommercialPlan(ctx context.Context, req *entity.BuyCommercialPlanReq) (entity.BuyCommercialPlanResult, error)
 	HandleCommercialPayment(ctx context.Context, req *entity.StripeWebhookData) error
 
+	AcceptListing(ctx context.Context, req *entity.AcceptListingReq) error
+
 	PublishEmailVerification(ctx context.Context, email, token string) error
 }
 
@@ -58,6 +60,8 @@ type CommercialService interface {
 	PublishCommercialListingDirectly(ctx context.Context, req *entity.PublishCommListingReq) (entity.BuyCommercialPlanRes, error)
 
 	BuyCommercialPlan(ctx context.Context, req *entity.BuyCommercialPlanReq) (entity.BuyCommercialPlanRes, error)
+
+	AcceptListing(ctx context.Context, req *entity.AcceptListingReq) error
 
 	StripeWebhook(ctx context.Context, body []byte) error
 }
