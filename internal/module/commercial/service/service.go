@@ -55,6 +55,10 @@ func (s *commercialService) GetCommercialPlans(ctx context.Context) ([]entity.Co
 	return s.repo.GetCommercialPlans(ctx)
 }
 
+func (s *commercialService) GetCommercialPlansDuration(ctx context.Context) ([]entity.CommercialPlanDuration, error) {
+	return s.repo.GetCommercialPlansDuration(ctx)
+}
+
 func (s *commercialService) GetCommercialProfile(ctx context.Context, userId string) (entity.CommercialProfile, error) {
 	return s.repo.GetCommercialProfile(ctx, userId)
 }

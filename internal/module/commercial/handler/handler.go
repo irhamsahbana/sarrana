@@ -39,6 +39,7 @@ func (h *commercialHandler) Register(router fiber.Router) {
 	router.Post("/auth/register", h.registerCommercial)
 	router.Get("/services", h.getCommercialServices)
 	router.Get("/plans", h.getCommercialPlans)
+	router.Get("/durations", h.GetCommercialPlansDuration)
 	router.Get("/profiles", m.AuthBearer, h.getCommercialProfile)
 	router.Patch("/profiles", m.AuthBearer, h.updateCommercialProfile)
 
@@ -120,6 +121,20 @@ func (h *commercialHandler) getCommercialPlans(c *fiber.Ctx) error {
 	)
 
 	result, err := h.service.GetCommercialPlans(ctx)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *commercialHandler) GetCommercialPlansDuration(c *fiber.Ctx) error {
+	var (
+		ctx = c.Context()
+	)
+
+	result, err := h.service.GetCommercialPlansDuration(ctx)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))

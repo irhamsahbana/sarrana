@@ -165,3 +165,11 @@ type CommercialPlan struct {
 	Credits  int64   `json:"credits" db:"credits"`
 	IsStatic bool    `json:"is_static" db:"is_static"`
 }
+
+type CommercialPlanDuration struct {
+	Id       string  `json:"id" db:"id"`
+	Name     string  `json:"name" db:"name"`
+	Price    float64 `json:"price" db:"price"`
+	Credits  int64   `json:"credits" db:"credits"`
+	Duration int64   `json:"duration" db:"duration"`
+}

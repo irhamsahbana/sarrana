@@ -9,6 +9,7 @@ type CommercialRepository interface {
 	RegisterCommercial(ctx context.Context, req *entity.RegisterCommercialReq) (entity.RegisterCommercialResult, error)
 	GetCommercialServices(ctx context.Context, req *entity.GetCommercialServicesReq) ([]entity.CommercialService, error)
 	GetCommercialPlans(ctx context.Context) ([]entity.CommercialPlan, error)
+	GetCommercialPlansDuration(ctx context.Context) ([]entity.CommercialPlanDuration, error)
 	GetCommercialProfile(ctx context.Context, userId string) (entity.CommercialProfile, error)
 	UpdateCommercialProfile(ctx context.Context, req *entity.UpdateCommProfileReq) error
 
@@ -39,6 +40,7 @@ type CommercialService interface {
 	RegisterCommercial(ctx context.Context, req *entity.RegisterCommercialReq) error
 	GetCommercialServices(ctx context.Context, req *entity.GetCommercialServicesReq) ([]entity.CommercialService, error)
 	GetCommercialPlans(ctx context.Context) ([]entity.CommercialPlan, error)
+	GetCommercialPlansDuration(ctx context.Context) ([]entity.CommercialPlanDuration, error)
 	GetCommercialProfile(ctx context.Context, userId string) (entity.CommercialProfile, error)
 	UpdateCommercialProfile(ctx context.Context, req *entity.UpdateCommProfileReq) error
 
