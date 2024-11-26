@@ -13,10 +13,11 @@ import (
 )
 
 type acceptListing struct {
-	Id          string `db:"id"`
-	Status      string `db:"acceptance_status"`
-	Duration    *int   `db:"duration"`
-	IsPublished bool   `db:"is_published"`
+	Id           string `db:"id"`
+	CommercialId string `db:"commercial_id"`
+	Status       string `db:"acceptance_status"`
+	Duration     *int   `db:"duration"`
+	IsPublished  bool   `db:"is_published"`
 }
 
 func (r *commercialRepo) AcceptListing(ctx context.Context, req *entity.AcceptListingReq) error {
@@ -26,7 +27,7 @@ func (r *commercialRepo) AcceptListing(ctx context.Context, req *entity.AcceptLi
 	}
 	defer r.AcceptListingHandleTransaction(tx, err, req)
 
-	err = r.AcceptListingLockListing(ctx, tx, req.Id)
+	err = r.AcceptListingLockListingAndCommercial(ctx, tx, req)
 	if err != nil {
 		return err
 	}
@@ -55,7 +56,7 @@ func (r *commercialRepo) handleAcceptedStatus(ctx context.Context, tx *sqlx.Tx, 
 		return err
 	}
 
-	err = r.AcceptListingUpdateListing(ctx, tx, listing, req.Id, "accepted")
+	err = r.AcceptListingUpdateListing(ctx, tx, listing, "accepted")
 	if err != nil {
 		return err
 	}
@@ -70,17 +71,27 @@ func (r *commercialRepo) handleAcceptedStatus(ctx context.Context, tx *sqlx.Tx, 
 }
 
 func (r *commercialRepo) handleRejectedStatus(ctx context.Context, tx *sqlx.Tx, req *entity.AcceptListingReq) error {
-	err := r.AcceptListingUpdateListing(ctx, tx, nil, req.Id, "rejected")
+	listing, err := r.AcceptListingGetListing(ctx, tx, req.Id)
+	if err != nil {
+		return err
+	}
+
+	err = r.AcceptListingValidateListing(req, listing)
+	if err != nil {
+		return err
+	}
+
+	err = r.AcceptListingReturnCredits(ctx, tx, listing)
+	if err != nil {
+		return err
+	}
+
+	err = r.AcceptListingUpdateListing(ctx, tx, listing, "rejected")
 	if err != nil {
 		return err
 	}
 
 	err = r.AcceptListingInsertListingHistory(ctx, tx, req.Id, "admin_rejected", req.RejectedReason)
-	if err != nil {
-		return err
-	}
-
-	err = r.AcceptListingReturnCredits(ctx, tx, req.Id)
 	if err != nil {
 		return err
 	}
@@ -108,22 +119,27 @@ func (r *commercialRepo) AcceptListingHandleTransaction(tx *sqlx.Tx, err error, 
 	}
 }
 
-func (r *commercialRepo) AcceptListingLockListing(ctx context.Context, tx *sqlx.Tx, listingId string) error {
+func (r *commercialRepo) AcceptListingLockListingAndCommercial(ctx context.Context, tx *sqlx.Tx, req *entity.AcceptListingReq) error {
 	query := `SELECT 1 FROM commercial_listings WHERE id = ? FOR UPDATE`
-	_, err := tx.ExecContext(ctx, tx.Rebind(query), listingId)
+	_, err := tx.ExecContext(ctx, tx.Rebind(query), req.Id)
 	if err != nil {
-		if err == sql.ErrNoRows {
-			log.Error().Str("listing_id", listingId).Msg("repo::AcceptListing - listing not found")
-			return errmsg.NewHttpErrors(http.StatusNotFound).Message("Listing not found")
-		}
-		log.Error().Err(err).Str("listing_id", listingId).Msg("repo::AcceptListing - failed to lock row")
+		log.Error().Err(err).Any("payload", req).Msg("repo::AcceptListing - failed to lock row")
+		return err
 	}
-	return err
+
+	query = `SELECT 1 FROM commercials WHERE id = (SELECT commercial_id FROM commercial_listings WHERE id = ?) FOR UPDATE`
+	_, err = tx.ExecContext(ctx, tx.Rebind(query), req.Id)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::AcceptListing - failed to lock row")
+		return err
+	}
+
+	return nil
 }
 
 func (r *commercialRepo) AcceptListingGetListing(ctx context.Context, tx *sqlx.Tx, listingId string) (*acceptListing, error) {
 	var l acceptListing
-	query := `SELECT id, acceptance_status, duration, is_published FROM commercial_listings WHERE id = ?`
+	query := `SELECT id, commercial_id, acceptance_status, duration, is_published FROM commercial_listings WHERE id = ?`
 	err := tx.GetContext(ctx, &l, tx.Rebind(query), listingId)
 	if err != nil {
 		if err == sql.ErrNoRows {
@@ -154,7 +170,7 @@ func (r *commercialRepo) AcceptListingValidateListing(req *entity.AcceptListingR
 	return nil
 }
 
-func (r *commercialRepo) AcceptListingUpdateListing(ctx context.Context, tx *sqlx.Tx, l *acceptListing, listingId, status string) error {
+func (r *commercialRepo) AcceptListingUpdateListing(ctx context.Context, tx *sqlx.Tx, l *acceptListing, status string) error {
 	var query string
 	var args []interface{}
 
@@ -169,7 +185,7 @@ func (r *commercialRepo) AcceptListingUpdateListing(ctx context.Context, tx *sql
 				updated_at = NOW()
 			WHERE id = ?
 		`
-		args = []interface{}{status, *l.Duration, listingId}
+		args = []interface{}{status, *l.Duration, l.Id}
 	} else {
 		query = `
 			UPDATE commercial_listings
@@ -181,12 +197,12 @@ func (r *commercialRepo) AcceptListingUpdateListing(ctx context.Context, tx *sql
 				updated_at = NOW()
 			WHERE id = ?
 		`
-		args = []interface{}{status, listingId}
+		args = []interface{}{status, l.Id}
 	}
 
 	_, err := tx.ExecContext(ctx, tx.Rebind(query), args...)
 	if err != nil {
-		log.Error().Err(err).Str("listing_id", listingId).Msg("repo::AcceptListing - failed to update listing")
+		log.Error().Err(err).Any("payload", l).Msg("repo::AcceptListing - failed to update listing")
 	}
 	return err
 }
@@ -204,28 +220,25 @@ func (r *commercialRepo) AcceptListingInsertListingHistory(ctx context.Context, 
 	return err
 }
 
-func (r *commercialRepo) AcceptListingReturnCredits(ctx context.Context, tx *sqlx.Tx, listingId string) error {
+func (r *commercialRepo) AcceptListingReturnCredits(ctx context.Context, tx *sqlx.Tx, l *acceptListing) error {
 	query := `
-		WITH listing AS (
-			SELECT commercial_id, duration FROM commercial_listings WHERE id = ?
-		)
 		UPDATE commercials
-		SET credits = credits + (SELECT duration * 10 FROM listing)
-		WHERE id = (SELECT commercial_id FROM listing)
+		SET credits = credits + ?
+		WHERE id = ?
 	`
-	_, err := tx.ExecContext(ctx, tx.Rebind(query), listingId)
+	_, err := tx.ExecContext(ctx, tx.Rebind(query), *l.Duration*10, l.CommercialId)
 	if err != nil {
-		log.Error().Err(err).Str("listing_id", listingId).Msg("repo::AcceptListing - failed to return credits")
+		log.Error().Err(err).Any("payload", l).Msg("repo::AcceptListing - failed to return credits")
 	}
 
 	query = `
 		INSERT INTO commercial_credits_logs (commercial_id, credits, notes)
-		SELECT commercial_id, duration * 10, 'publish listing with id ' || ? || ' rejected by admin' FROM commercial_listings WHERE id = ?
+		VALUES (?, ?, ?)
 	`
 
-	_, err = tx.ExecContext(ctx, tx.Rebind(query), listingId, listingId)
+	_, err = tx.ExecContext(ctx, tx.Rebind(query), l.CommercialId, *l.Duration*10, "publish listing with id "+l.Id+" rejected by admin")
 	if err != nil {
-		log.Error().Err(err).Str("listing_id", listingId).Msg("repo::AcceptListing - failed to insert credits log")
+		log.Error().Err(err).Any("payload", l).Msg("repo::AcceptListing - failed to insert credits log")
 	}
 
 	return err
