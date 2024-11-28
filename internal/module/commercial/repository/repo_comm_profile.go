@@ -45,10 +45,10 @@ func (r *commercialRepo) GetCommercialProfile(ctx context.Context, userId string
 	err := r.db.GetContext(ctx, &result, r.db.Rebind(query), userId)
 	if err != nil {
 		if err == sql.ErrNoRows {
-			log.Warn().Err(err).Msg("repo::GetCommercialProfile - No data found")
+			log.Warn().Err(err).Any("payload", userId).Msg("repo::GetCommercialProfile - No data found")
 			return result, errmsg.NewHttpErrors(404).Message("Data not found")
 		}
-		log.Error().Err(err).Msg("repo::GetCommercialProfile - Failed to query")
+		log.Error().Err(err).Any("payload", userId).Msg("repo::GetCommercialProfile - Failed to get profile")
 		return result, err
 	}
 
