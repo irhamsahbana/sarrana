@@ -20,11 +20,13 @@ func (r *commercialRepo) PublishCommercialListing(ctx context.Context, req *enti
 	}
 	defer r.handleTransaction(tx, &err, req)
 
-	if err = r.checkListingUnpublished(ctx, tx, req); err != nil {
+	err = r.checkListingUnpublished(ctx, tx, req)
+	if err != nil {
 		return err
 	}
 
-	if err = r.lockCommercial(ctx, tx, req.UserId); err != nil {
+	err = r.lockCommercial(ctx, tx, req.UserId)
+	if err != nil {
 		return err
 	}
 
@@ -43,19 +45,23 @@ func (r *commercialRepo) PublishCommercialListing(ctx context.Context, req *enti
 		return errmsg.NewHttpErrors(403).Message("Insufficient credits to continue publication")
 	}
 
-	if err = r.updateListing(ctx, tx, req); err != nil {
+	err = r.updateListing(ctx, tx, req)
+	if err != nil {
 		return err
 	}
 
-	if err = r.logListingHistory(ctx, tx, req); err != nil {
+	err = r.logListingHistory(ctx, tx, req)
+	if err != nil {
 		return err
 	}
 
-	if err = r.logCreditUsage(ctx, tx, req); err != nil {
+	err = r.logCreditUsage(ctx, tx, req)
+	if err != nil {
 		return err
 	}
 
-	if err = r.updateCredits(ctx, tx, req); err != nil {
+	err = r.updateCredits(ctx, tx, req)
+	if err != nil {
 		return err
 	}
 
