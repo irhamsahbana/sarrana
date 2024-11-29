@@ -40,7 +40,7 @@ func (r *commercialRepo) PublishCommercialListing(ctx context.Context, req *enti
 
 	if creditsLeft < creditsNeeded {
 		log.Warn().Any("payload", req).Msg("repo::PublishCommercialListing - Insufficient credits")
-		return errmsg.NewHttpErrors(403).Message("Insufficient credits")
+		return errmsg.NewHttpErrors(403).Message("Insufficient credits to continue publication")
 	}
 
 	if err = r.updateListing(ctx, tx, req); err != nil {
