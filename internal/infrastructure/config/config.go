@@ -98,6 +98,15 @@ type Config struct {
 		SuccessURL string `env:"STRIPE_SUCCESS_URL"`
 		CancelURL  string `env:"STRIPE_CANCEL_URL"`
 	}
+	Service struct {
+		SafeGuard struct {
+			BaseURL          string `env:"SERVICE_SAFEGUARD_BASE_URL"`
+			PredictText      string `env:"SERVICE_SAFEGUARD_PREDICT_TEXT" env-default:"/predict_text/"`
+			PredictTextFile  string `env:"SERVICE_SAFEGUARD_PREDICT_TEXT_FILE" env-default:"/predict_file/"`
+			PredictImageFile string `env:"SERVICE_SAFEGUARD_PREDICT_IMAGE_FILE" env-default:"/predict_image_file/"`
+			Token            string `env:"SERVICE_SAFEGUARD_TOKEN"`
+		}
+	}
 }
 
 // Option is Configure type return func.
