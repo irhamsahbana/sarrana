@@ -17,18 +17,24 @@ import (
 )
 
 type commercialHandler struct {
-	service ports.CommercialService
+	service       ports.CommercialService
+	ServicePublic ports.CommercialPublicService
 }
 
 func NewCommercialHandler(
 	stripe integration.StripeIntegrationContract,
 ) *commercialHandler {
 	var (
-		repo    = repository.NewCommercialRepository()
-		service = service.NewCommercialService(repo, stripe)
+		repo = repository.NewCommercialRepository()
+		svc  = service.NewCommercialService(repo, stripe)
+
+		repoPublic    = repository.NewCommercialPublicRepository()
+		servicePublic = service.NewCommercialPublicService(repoPublic)
+
 		handler = new(commercialHandler)
 	)
-	handler.service = service
+	handler.service = svc
+	handler.ServicePublic = servicePublic
 
 	return handler
 }
@@ -36,12 +42,15 @@ func NewCommercialHandler(
 func (h *commercialHandler) Register(router fiber.Router) {
 	router.Post("webhook/stripe", h.stripeWebhook)
 
+	// public
 	router.Post("/auth/register", h.registerCommercial)
 	router.Get("/services", h.getCommercialServices)
 	router.Get("/plans", h.getCommercialPlans)
 	router.Get("/durations", h.GetCommercialPlansDuration)
 	router.Get("/profiles", m.AuthBearer, h.getCommercialProfile)
 	router.Patch("/profiles", m.AuthBearer, h.updateCommercialProfile)
+
+	router.Get("/listings", h.getPublicListings)
 
 	management := router.Group("/management", m.AuthBearer, m.AuthRole([]string{"superadmin", "admin"}))
 	management.Post("/services", h.createCommService)
@@ -295,6 +304,40 @@ func (h *commercialHandler) getCommercialListings(c *fiber.Ctx) error {
 	}
 
 	result, err := h.service.GetCommercialListings(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *commercialHandler) getPublicListings(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetPublicListingsReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::getPublicListings - Failed to parse query params")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.SetDefault()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getPublicListings - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if code, errs := req.CustomValidation(); code != 0 {
+		log.Warn().Any("payload", req).Msg("handler::getPublicListings - Invalid request payload")
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.ServicePublic.GetListings(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))

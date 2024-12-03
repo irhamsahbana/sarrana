@@ -65,3 +65,11 @@ type CommercialService interface {
 
 	StripeWebhook(ctx context.Context, body []byte) error
 }
+
+type CommercialPublicRepository interface {
+	GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsRes, error)
+}
+
+type CommercialPublicService interface {
+	GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsRes, error)
+}
