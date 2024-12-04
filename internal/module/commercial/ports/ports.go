@@ -11,6 +11,7 @@ type CommercialRepository interface {
 	GetCommercialPlans(ctx context.Context) ([]entity.CommercialPlan, error)
 	GetCommercialPlansDuration(ctx context.Context) ([]entity.CommercialPlanDuration, error)
 	GetCommercialProfile(ctx context.Context, userId string) (entity.CommercialProfile, error)
+	GetCommercialCredits(ctx context.Context, userId string) (*int64, error)
 	UpdateCommercialProfile(ctx context.Context, req *entity.UpdateCommProfileReq) error
 
 	GetCommercials(ctx context.Context, req *entity.GetCommercialsReq) (entity.GetCommercialsRes, error)
@@ -42,6 +43,7 @@ type CommercialService interface {
 	GetCommercialPlans(ctx context.Context) ([]entity.CommercialPlan, error)
 	GetCommercialPlansDuration(ctx context.Context) ([]entity.CommercialPlanDuration, error)
 	GetCommercialProfile(ctx context.Context, userId string) (entity.CommercialProfile, error)
+	GetCommercialCredits(ctx context.Context, userId string) (*int64, error)
 	UpdateCommercialProfile(ctx context.Context, req *entity.UpdateCommProfileReq) error
 
 	GetCommercials(ctx context.Context, req *entity.GetCommercialsReq) (entity.GetCommercialsRes, error)

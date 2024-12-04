@@ -124,3 +124,15 @@ func (r *commercialRepo) BuyCommercialPlan(ctx context.Context, req *entity.BuyC
 
 	return res, nil
 }
+
+func (r *commercialRepo) GetCommercialCredits(ctx context.Context, UserId string) (*int64, error) {
+	var credits int64
+	query := `SELECT credits FROM commercials WHERE user_id = ?`
+	err := r.db.GetContext(ctx, &credits, r.db.Rebind(query), UserId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", UserId).Msg("repo::GetCommercialCredits - failed to query")
+		return nil, err
+	}
+
+	return &credits, nil
+}

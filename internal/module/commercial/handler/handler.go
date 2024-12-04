@@ -64,6 +64,7 @@ func (h *commercialHandler) Register(router fiber.Router) {
 	management.Get("/commercials/:id", h.getCommercial)
 
 	publisher := router.Group("/publisher", m.AuthBearer, m.AuthRole([]string{"commercial"}))
+	publisher.Get("/credits", h.getCommercialCredits)
 	publisher.Post("/listings", h.createCommListing)
 	publisher.Get("/listings", h.getCommercialListings)
 	publisher.Get("/listings/:id", h.getCommercialListing)
@@ -249,6 +250,20 @@ func (h *commercialHandler) updateCommService(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(nil, "Service has been updated"))
+}
+
+func (h *commercialHandler) getCommercialCredits(c *fiber.Ctx) error {
+	var (
+		l = m.GetLocals(c)
+	)
+
+	result, err := h.service.GetCommercialCredits(c.Context(), l.GetUserId())
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
 }
 
 func (h *commercialHandler) createCommListing(c *fiber.Ctx) error {

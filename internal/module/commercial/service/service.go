@@ -63,6 +63,10 @@ func (s *commercialService) GetCommercialProfile(ctx context.Context, userId str
 	return s.repo.GetCommercialProfile(ctx, userId)
 }
 
+func (s *commercialService) GetCommercialCredits(ctx context.Context, userId string) (*int64, error) {
+	return s.repo.GetCommercialCredits(ctx, userId)
+}
+
 func (s *commercialService) UpdateCommercialProfile(ctx context.Context, req *entity.UpdateCommProfileReq) error {
 	if req.Img != "" {
 		// get the current profile
