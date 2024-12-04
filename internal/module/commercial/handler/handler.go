@@ -51,6 +51,7 @@ func (h *commercialHandler) Register(router fiber.Router) {
 	router.Patch("/profiles", m.AuthBearer, h.updateCommercialProfile)
 
 	router.Get("/listings", h.getPublicListings)
+	router.Get("/listings/:id", h.getPublicListing)
 
 	management := router.Group("/management", m.AuthBearer, m.AuthRole([]string{"superadmin", "admin"}))
 	management.Post("/services", h.createCommService)
@@ -338,6 +339,30 @@ func (h *commercialHandler) getPublicListings(c *fiber.Ctx) error {
 	}
 
 	result, err := h.ServicePublic.GetListings(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *commercialHandler) getPublicListing(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetPublicListingReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	req.Id = c.Params("id")
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getPublicListing - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.ServicePublic.GetListing(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))

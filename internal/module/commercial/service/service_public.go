@@ -19,3 +19,7 @@ func NewCommercialPublicService(repo ports.CommercialPublicRepository) *commerci
 func (s *commercialPublicService) GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsRes, error) {
 	return s.repo.GetListings(ctx, req)
 }
+
+func (s *commercialPublicService) GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingRes, error) {
+	return s.repo.GetListing(ctx, req)
+}

@@ -4,7 +4,9 @@ import (
 	"codebase-app/internal/adapter"
 	"codebase-app/internal/module/commercial/entity"
 	"codebase-app/internal/module/commercial/ports"
+	"codebase-app/pkg/errmsg"
 	"context"
+	"database/sql"
 
 	"github.com/gosimple/slug"
 	"github.com/jmoiron/sqlx"
@@ -114,6 +116,54 @@ func (r *commercialPublic) GetListings(ctx context.Context, req *entity.GetPubli
 	}
 
 	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
+
+	return res, nil
+}
+
+func (r *commercialPublic) GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingRes, error) {
+	var res entity.GetPublicListingRes
+	query := `
+		SELECT
+			cl.id,
+			cl.title,
+			ci.name AS city,
+			st.name AS province,
+			cl.image_url,
+			cl.latitude,
+			cl.longitude,
+			cl.description,
+			cm.name AS commercial_name,
+			cm.image_url AS commercial_image_url,
+			cs.name AS service_name,
+			cm.about
+		FROM
+			commercial_listings cl
+		JOIN
+			commercials cm ON cl.commercial_id = cm.id
+		JOIN
+			commercial_services cs ON cm.service_id = cs.id
+		JOIN
+			cities ci ON cl.city_id = ci.id
+		JOIN
+			states st ON ci.state_id = st.id
+		WHERE
+			cl.id = ?
+			AND cl.acceptance_status = 'accepted'
+			AND cl.is_edited = FALSE
+			AND cl.end_date >= NOW()
+	`
+
+	err := adapter.Adapters.CrownersPostgres.GetContext(ctx, &res, r.db.Rebind(query), req.Id)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Err(err).Any("payload", req).Msg("repo::GetListing - no rows found")
+			return res, errmsg.NewHttpErrors(404).Message("Listing not found")
+		}
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetListing - failed to get context")
+		return res, err
+	}
+
+	res.Slug = slug.Make(res.Title)
 
 	return res, nil
 }
