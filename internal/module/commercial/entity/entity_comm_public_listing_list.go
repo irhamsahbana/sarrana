@@ -73,6 +73,7 @@ func (r *GetPublicListingsReq) CustomValidation() (int, map[string][]string) {
 type PublicListingItem struct {
 	Id          string  `json:"id" db:"id"`
 	Title       string  `json:"title" db:"title"`
+	Slug        string  `json:"slug"`
 	ServiceName string  `json:"service_name" db:"service_name"`
 	ImageURL    *string `json:"image_url" db:"image_url"`
 	City        string  `json:"city" db:"city"`

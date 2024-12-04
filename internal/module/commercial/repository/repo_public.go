@@ -6,6 +6,7 @@ import (
 	"codebase-app/internal/module/commercial/ports"
 	"context"
 
+	"github.com/gosimple/slug"
 	"github.com/jmoiron/sqlx"
 	"github.com/rs/zerolog/log"
 )
@@ -104,6 +105,7 @@ func (r *commercialPublic) GetListings(ctx context.Context, req *entity.GetPubli
 	}
 
 	for _, d := range data {
+		d.Slug = slug.Make(d.Title)
 		res.Items = append(res.Items, d.PublicListingItem)
 	}
 
