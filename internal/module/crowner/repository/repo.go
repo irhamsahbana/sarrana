@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/gosimple/slug"
 	"github.com/jmoiron/sqlx"
 	"github.com/rs/zerolog/log"
 )
@@ -300,7 +301,7 @@ func (c *crownerRepo) GetLanding(ctx context.Context) (entity.GetLandingResponse
 		EventIds = make([]string, 0)
 	)
 	res.Events = make([]entity.CrownerEvent, 0)
-	res.Commercials = make([]entity.Crowner, 0)
+	res.Commercials = make([]entity.Commercial, 0)
 	res.Communities = make([]entity.Crowner, 0)
 	res.CommunityTutors = make([]entity.Crowner, 0)
 
@@ -454,6 +455,45 @@ func (c *crownerRepo) GetLanding(ctx context.Context) (entity.GetLandingResponse
 			res.Events[i].GmtOffset = d.GmtOffset
 			res.Events[i].TzId = d.TzId
 		}
+	}
+
+	query = `
+		SELECT
+			cl.id,
+			cl.title,
+			ci.name AS city,
+			st.name AS province,
+			cl.image_url,
+			cm.name AS commercial_name,
+			cs.name AS service_name
+		FROM
+			commercial_listings cl
+		JOIN
+			cities ci ON ci.id = cl.city_id
+		JOIN
+			states st ON st.id = ci.state_id
+		JOIN
+			commercials cm ON cm.id = cl.commercial_id
+		JOIN
+			commercial_services cs ON cs.id = cm.service_id
+		WHERE
+			cl.deleted_at IS NULL
+			AND cl.acceptance_status = 'accepted'
+			AND cl.end_date >= NOW()
+			AND cl.is_edited = FALSE
+		ORDER BY
+			cl.updated_at DESC
+		LIMIT 6
+	`
+
+	err = c.db.SelectContext(ctx, &res.Commercials, query)
+	if err != nil {
+		log.Error().Err(err).Msg("repo::GetLanding - failed to select context")
+		return res, err
+	}
+
+	for i, commercial := range res.Commercials {
+		res.Commercials[i].Slug = slug.Make(commercial.Title)
 	}
 
 	return res, nil
