@@ -87,7 +87,7 @@ func (c *crownerRepo) DetailPublicEvent(ctx context.Context, req *dto.DetailPubl
 	if res.Price == 0 {
 		res.PriceFormatted = "Free Event"
 	} else {
-		res.PriceFormatted = fmt.Sprintf("$%.2f", res.Price)
+		res.PriceFormatted = fmt.Sprintf("%.2f", res.Price)
 	}
 
 	datetimeTime, err := time.Parse(time.RFC3339, res.DateTime)

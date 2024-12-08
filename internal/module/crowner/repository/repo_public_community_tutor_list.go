@@ -134,7 +134,7 @@ func (c *crownerRepo) ListPublicCommunityTutors(ctx context.Context, req *dto.Li
 		if item.HourlyRate == 0 {
 			item.HourlyRateFormatted = "Free Tutor"
 		} else {
-			item.HourlyRateFormatted = fmt.Sprintf("$%.2f", item.HourlyRate)
+			item.HourlyRateFormatted = fmt.Sprintf("%.2f", item.HourlyRate)
 		}
 
 		res.Items = append(res.Items, item.ListCommunityTutorPublic)

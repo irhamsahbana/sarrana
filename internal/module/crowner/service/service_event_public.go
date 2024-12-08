@@ -28,7 +28,7 @@ func (s *crownerService) ListPublicEvents(ctx context.Context, req *dto.ListPubl
 		if data.Price == 0 {
 			price = "Free event"
 		} else {
-			price = fmt.Sprintf("$%.2f", data.Price)
+			price = fmt.Sprintf("%.2f", data.Price)
 		}
 
 		res.Items = append(res.Items, dto.ListEventPublic{

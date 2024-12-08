@@ -67,7 +67,7 @@ func (c *crownerRepo) DetailPublicCommunityTutor(ctx context.Context, req *dto.D
 	if res.HourlyRate == 0 {
 		res.HourlyRateFormatted = "Free Tutor"
 	} else {
-		res.HourlyRateFormatted = fmt.Sprintf("$%.2f", res.HourlyRate)
+		res.HourlyRateFormatted = fmt.Sprintf("%.2f", res.HourlyRate)
 	}
 
 	res.Tags = make([]dto.PublicTag, 0)
