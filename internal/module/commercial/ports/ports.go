@@ -71,9 +71,11 @@ type CommercialService interface {
 type CommercialPublicRepository interface {
 	GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsRes, error)
 	GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingRes, error)
+	GetSearch(ctx context.Context, req *entity.GetPublicSearchReq) ([]entity.GetPublicSearchResp, error)
 }
 
 type CommercialPublicService interface {
 	GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsRes, error)
 	GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingRes, error)
+	GetSearch(ctx context.Context, req *entity.GetPublicSearchReq) ([]entity.GetPublicSearchResp, error)
 }

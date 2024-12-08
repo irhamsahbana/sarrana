@@ -167,3 +167,38 @@ func (r *commercialPublic) GetListing(ctx context.Context, req *entity.GetPublic
 
 	return res, nil
 }
+
+func (r *commercialPublic) GetSearch(ctx context.Context, req *entity.GetPublicSearchReq) ([]entity.GetPublicSearchResp, error) {
+	var res []entity.GetPublicSearchResp = make([]entity.GetPublicSearchResp, 0)
+	query := `
+		SELECT
+			cl.id,
+			cl.title,
+			cs.name AS service_name,
+			cm.name AS commercial_name
+		FROM
+			commercial_listings cl
+		JOIN
+			commercials cm ON cl.commercial_id = cm.id
+		JOIN
+			commercial_services cs ON cm.service_id = cs.id
+		WHERE
+			cl.title ILIKE ?
+			AND cl.acceptance_status = 'accepted'
+			AND cl.is_edited = FALSE
+			AND cl.end_date >= NOW()
+		LIMIT 6
+	`
+
+	err := r.db.SelectContext(ctx, &res, r.db.Rebind(query), "%"+req.Query+"%")
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetSearch - failed to select context")
+		return res, err
+	}
+
+	for i := range res {
+		res[i].Slug = slug.Make(res[i].Title)
+	}
+
+	return res, nil
+}

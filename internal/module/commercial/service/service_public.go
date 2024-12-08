@@ -23,3 +23,7 @@ func (s *commercialPublicService) GetListings(ctx context.Context, req *entity.G
 func (s *commercialPublicService) GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingRes, error) {
 	return s.repo.GetListing(ctx, req)
 }
+
+func (s *commercialPublicService) GetSearch(ctx context.Context, req *entity.GetPublicSearchReq) ([]entity.GetPublicSearchResp, error) {
+	return s.repo.GetSearch(ctx, req)
+}
