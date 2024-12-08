@@ -25,6 +25,7 @@ type CommercialRepository interface {
 	GetCommercialListings(ctx context.Context, req *entity.GetCommercialListingsReq) (entity.GetCommercialListingsRes, error)
 	GetCommercialListing(ctx context.Context, req *entity.GetCommercialListingReq) (entity.GetCommercialListingRes, error)
 	UpdateCommercialListing(ctx context.Context, req *entity.UpdateCommListingReq) error
+	GetListingHistories(ctx context.Context, req *entity.GetListingHistoriesReq) (entity.GetListingHistoriesRes, error)
 	TogglePublishCommListing(ctx context.Context, req *entity.ToggleCommListingPublishmentReq) (entity.ToggleCommListingPublishmentRes, error)
 	PublishCommercialListing(ctx context.Context, req *entity.PublishCommListingReq) error
 	PublishCommercialListingDirectly(ctx context.Context, req *entity.PublishCommListingReq) (entity.DirectPublishResult, error)
@@ -57,6 +58,7 @@ type CommercialService interface {
 	DeleteCommercialListing(ctx context.Context, req *entity.DeleteCommListingReq) error
 	GetCommercialListings(ctx context.Context, req *entity.GetCommercialListingsReq) (entity.GetCommercialListingsRes, error)
 	GetCommercialListing(ctx context.Context, req *entity.GetCommercialListingReq) (entity.GetCommercialListingRes, error)
+	GetListingHistories(ctx context.Context, req *entity.GetListingHistoriesReq) (entity.GetListingHistoriesRes, error)
 	TogglePublishCommListing(ctx context.Context, req *entity.ToggleCommListingPublishmentReq) (entity.ToggleCommListingPublishmentRes, error)
 	PublishCommercialListing(ctx context.Context, req *entity.PublishCommListingReq) error
 	PublishCommercialListingDirectly(ctx context.Context, req *entity.PublishCommListingReq) (entity.BuyCommercialPlanRes, error)
