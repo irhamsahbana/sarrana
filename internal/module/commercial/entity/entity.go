@@ -74,6 +74,7 @@ type GetCommercialListingsReq struct {
 	IsPublished      string `query:"is_published" validate:"omitempty,oneof=true false"`
 	Title            string `query:"title" validate:"omitempty,min=3"`
 	CommercialName   string `query:"commercial_name" validate:"omitempty,min=3"`
+	IsNeedAction     string `query:"is_need_action" validate:"omitempty,oneof=true false"`
 }
 
 func (r *GetCommercialListingsReq) SetDefault() {

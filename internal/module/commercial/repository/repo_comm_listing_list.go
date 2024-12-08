@@ -86,6 +86,22 @@ func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.
 		args = append(args, "%"+req.Title+"%")
 	}
 
+	if req.Role == "admin" || req.Role == "superadmin" {
+		if req.IsNeedAction != "" {
+			if req.IsNeedAction == "true" {
+				query += ` AND (
+					(cl.acceptance_status = 'idle' AND cl.is_published = TRUE)
+					OR cl.is_edited = TRUE
+				)`
+			} else {
+				query += ` AND (
+					(cl.acceptance_status != 'idle' OR cl.is_published = FALSE)
+					AND cl.is_edited = FALSE
+				)`
+			}
+		}
+	}
+
 	sortByMap := map[string]string{
 		"created_at": "cl.created_at",
 		"title":      "cl.title",
