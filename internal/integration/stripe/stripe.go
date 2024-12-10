@@ -16,6 +16,7 @@ var _ StripeIntegrationContract = &stripeIntegration{}
 type StripeIntegrationContract interface {
 	CreateCheckoutSession(ctx context.Context, customerEmail string, items []entity.Item, metadata map[string]string) (*stripe.CheckoutSession, error)
 	CheckoutSessionsList(ctx context.Context, query entity.CheckoutSessionQuery) ([]*stripe.CheckoutSession, error)
+	CheckoutSessionDetail(ctx context.Context, sessionID string) (*stripe.CheckoutSession, error)
 }
 
 type stripeIntegration struct {
@@ -29,7 +30,7 @@ func (s *stripeIntegration) CreateCheckoutSession(ctx context.Context, customerE
 	params := &stripe.CheckoutSessionParams{
 		PaymentMethodTypes: stripe.StringSlice([]string{"card"}),
 		Mode:               stripe.String(string(stripe.CheckoutSessionModePayment)),
-		SuccessURL:         stripe.String(config.Envs.Stripe.SuccessURL),
+		SuccessURL:         stripe.String(config.Envs.Stripe.SuccessURL + "?session_id={CHECKOUT_SESSION_ID}"),
 		CancelURL:          stripe.String(config.Envs.Stripe.CancelURL),
 		CustomerEmail:      stripe.String(customerEmail),
 	}
@@ -96,4 +97,14 @@ func (s *stripeIntegration) CheckoutSessionsList(ctx context.Context, query enti
 	}
 
 	return checkoutSessions, nil
+}
+
+func (s *stripeIntegration) CheckoutSessionDetail(ctx context.Context, sessionID string) (*stripe.CheckoutSession, error) {
+	checkoutSession, err := session.Get(sessionID, nil)
+	if err != nil {
+		log.Error().Err(err).Msg("stripe::CheckoutSessionDetail - failed to get checkout session")
+		return nil, err
+	}
+
+	return checkoutSession, nil
 }
