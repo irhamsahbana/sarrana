@@ -55,9 +55,22 @@ func (h *commercialHandler) Register(router fiber.Router) {
 	router.Get("/listings/:id", h.getPublicListing)
 	// public end
 
-	router.Get("/listings/:id/histories", m.AuthBearer, m.AuthRole([]string{"superadmin", "admin", "commercial"}), h.getListingHistories)
+	router.Get("/listings/:id/histories",
+		m.AuthBearer,
+		m.AuthRole([]string{"superadmin", "admin", "commercial"}),
+		h.getListingHistories,
+	)
 
-	management := router.Group("/management", m.AuthBearer, m.AuthRole([]string{"superadmin", "admin"}))
+	router.Patch("listings/:id/interests",
+		m.AuthBearer,
+		m.AuthRole([]string{"client"}),
+		h.toggleInterest,
+	)
+
+	management := router.Group("/management",
+		m.AuthBearer,
+		m.AuthRole([]string{"superadmin", "admin"}),
+	)
 	management.Post("/services", h.createCommService)
 	management.Get("/services", h.getCommercialServices)
 	management.Put("/services/:id", h.updateCommService)
@@ -397,6 +410,31 @@ func (h *commercialHandler) getListingHistories(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(result, ""))
+}
+
+func (h *commercialHandler) toggleInterest(c *fiber.Ctx) error {
+	var (
+		req = new(entity.ToggleListingInterestReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	req.ListingId = c.Params("id")
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::toggleInterest - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.ToggleListingInterest(ctx, req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, ""))
 }
 
 func (h *commercialHandler) getPublicListing(c *fiber.Ctx) error {

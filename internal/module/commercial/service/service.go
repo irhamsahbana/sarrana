@@ -149,6 +149,10 @@ func (s *commercialService) TogglePublishCommListing(ctx context.Context, req *e
 	return s.repo.TogglePublishCommListing(ctx, req)
 }
 
+func (s *commercialService) ToggleListingInterest(ctx context.Context, req *entity.ToggleListingInterestReq) error {
+	return s.repo.ToggleListingInterest(ctx, req)
+}
+
 func (s *commercialService) PublishCommercialListing(ctx context.Context, req *entity.PublishCommListingReq) error {
 	return s.repo.PublishCommercialListing(ctx, req)
 }
