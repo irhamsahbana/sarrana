@@ -89,13 +89,17 @@ func (r *commercialPublic) GetListings(ctx context.Context, req *entity.GetPubli
 		"desc": "DESC",
 	}
 
-	sortByMap := map[string]string{
-		"created_at": "cl.created_at",
-		"title":      "cl.title",
-		"updated_at": "cl.updated_at",
+	if req.SortBy == "title" {
+		query += " ORDER BY cl.title " + orderMap[req.SortType]
 	}
 
-	query += " ORDER BY " + sortByMap[req.SortBy] + " " + orderMap[req.SortType]
+	if req.SortBy == "latest" {
+		query += " ORDER BY cl.updated_at DESC"
+	}
+
+	if req.SortBy == "oldest" {
+		query += " ORDER BY cl.updated_at ASC"
+	}
 
 	query += " LIMIT ? OFFSET ?"
 	args = append(args, req.Paginate, (req.Page-1)*req.Paginate)

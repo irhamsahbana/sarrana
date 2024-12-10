@@ -9,7 +9,7 @@ type GetPublicListingsReq struct {
 	Page      int    `query:"page" validate:"required"`
 	Paginate  int    `query:"paginate" validate:"required"`
 	SortType  string `query:"sort_type" validate:"oneof=asc desc"`
-	SortBy    string `query:"sort_by" validate:"oneof=title created_at updated_at"`
+	SortBy    string `query:"sort_by" validate:"oneof=title oldest latest"`
 	Title     string `query:"title"`
 	CityId    string `query:"city_id" validate:"omitempty,ulid"`
 	LatStr    string `query:"lat" validate:"omitempty,latitude"`
@@ -34,7 +34,7 @@ func (r *GetPublicListingsReq) SetDefault() {
 	}
 
 	if r.SortBy == "" {
-		r.SortBy = "created_at"
+		r.SortBy = "latest"
 	}
 }
 
