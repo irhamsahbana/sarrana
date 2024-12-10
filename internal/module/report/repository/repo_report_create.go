@@ -19,10 +19,6 @@ func (r *reportRepository) CreateReport(ctx context.Context, req *entity.CreateR
 		return errmsg.NewHttpErrors(404, errmsg.WithMessage("Entity not found"))
 	}
 
-	if req.EntityType != "crowners" {
-		req.EntitySubType = nil
-	}
-
 	query := `
 		INSERT INTO reports
 			(id, user_id, entity_id, entity_type, entity_sub_type, message)
