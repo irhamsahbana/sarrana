@@ -6,7 +6,7 @@ type CreateQuestionRequest struct {
 	UserId     string `validate:"required"`
 	EntityId   string `json:"entity_id" validate:"required,ulid"`
 	Message    string `json:"message" validate:"required"`
-	EntityType string `json:"entity_type" validate:"required,oneof=crowners"`
+	EntityType string `json:"entity_type" validate:"required,oneof=crowners commercial_listings"`
 }
 
 type CreateQuestionResponse struct {
@@ -35,7 +35,7 @@ type GetQuestionsRequest struct {
 	Paginate   int    `query:"paginate" validate:"required"`
 	OrderBy    string `query:"order_by" validate:"omitempty,oneof=oldest latest"`
 	EntityId   string `query:"entity_id" validate:"required,ulid"`
-	EntityType string `query:"entity_type" validate:"required,oneof=crowners"`
+	EntityType string `query:"entity_type" validate:"required,oneof=crowners commercial_listings"`
 }
 
 func (r *GetQuestionsRequest) SetDefaults() {
