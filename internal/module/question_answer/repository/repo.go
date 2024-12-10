@@ -546,21 +546,38 @@ func (r *qaRepository) DeleteQuestionAnswer(ctx context.Context, req *entity.Del
 		DeletedAt *time.Time `db:"deleted_at"`
 	}
 
+	var (
+		args = make([]any, 0)
+	)
+
 	query := `
 		UPDATE
 			question_answers
 		SET
 			deleted_at = NOW()
 		WHERE
-			id = $1
+			id = ?
 			AND deleted_at IS NULL
+	`
+	args = append(args, req.Id)
+
+	if req.Role != "superadmin" && req.Role != "admin" {
+		query += ` AND user_id = ?`
+		args = append(args, req.UserId)
+	}
+
+	query += `
 		RETURNING
 			id, parent_id, answer_counter, deleted_at
 	`
 
 	var qnaData qna
-	err = tx.GetContext(ctx, &qnaData, query, req.Id)
+	err = tx.GetContext(ctx, &qnaData, tx.Rebind(query), args...)
 	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Any("payload", req).Msg("repo::DeleteQuestionAnswer question_answer not found")
+			return errmsg.NewHttpErrors(404, errmsg.WithMessage("Question/Answer not found"))
+		}
 		log.Error().Err(err).Any("payload", req).Msg("repo::DeleteQuestionAnswer failed to delete question_answer")
 		return err
 	}

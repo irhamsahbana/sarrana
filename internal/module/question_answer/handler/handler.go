@@ -35,8 +35,12 @@ func (h *qaHandler) Register(router fiber.Router) {
 	discussions.Post("/", m.AuthBearer, h.createQuestion)
 	discussions.Get("/:question_id/answers", h.getQuestionAnswers)
 	discussions.Post("/:question_id/answers", m.AuthBearer, h.createAnswer)
+	discussions.Delete("/:qa_id", m.AuthBearer, m.AuthRole([]string{"client"}), h.deleteQuestionAnswer)
 
-	adminDiscussions := router.Group("/admin-management/discussions", m.AuthBearer, m.AuthRole([]string{"superadmin", "admin"}))
+	adminDiscussions := router.Group("/admin-management/discussions",
+		m.AuthBearer,
+		m.AuthRole([]string{"superadmin", "admin"}),
+	)
 
 	adminDiscussions.Get("/", h.getQuestionsAdmin)
 	adminDiscussions.Get("/:question_id", h.getQuestionAdmin)
@@ -253,9 +257,12 @@ func (h *qaHandler) deleteQuestionAnswer(c *fiber.Ctx) error {
 		req = entity.DeleteQuestionAnswerRequest{}
 		ctx = c.Context()
 		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
 	)
 
 	req.Id = c.Params("qa_id")
+	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
 
 	if err := v.Validate(&req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::deleteQuestionAnswer Failed to validate request")
