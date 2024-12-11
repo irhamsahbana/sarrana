@@ -430,12 +430,13 @@ func (h *commercialHandler) toggleInterest(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	if err := h.service.ToggleListingInterest(ctx, req); err != nil {
+	msg, err := h.service.ToggleListingInterest(ctx, req)
+	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	return c.JSON(response.Success(nil, ""))
+	return c.JSON(response.Success(nil, msg))
 }
 
 func (h *commercialHandler) getPublicListing(c *fiber.Ctx) error {

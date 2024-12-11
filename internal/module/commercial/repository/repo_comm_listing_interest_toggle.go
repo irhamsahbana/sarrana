@@ -8,11 +8,13 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func (r *commercialRepo) ToggleListingInterest(ctx context.Context, req *entity.ToggleListingInterestReq) error {
+func (r *commercialRepo) ToggleListingInterest(ctx context.Context, req *entity.ToggleListingInterestReq) (string, error) {
+	var op string
+	var msg string
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::ToggleListingInterest - Failed to begin transaction")
-		return err
+		return msg, err
 	}
 	defer func() {
 		if err != nil {
@@ -45,41 +47,42 @@ func (r *commercialRepo) ToggleListingInterest(ctx context.Context, req *entity.
 	err = tx.GetContext(ctx, &exists, queryListing, req.ListingId)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::ToggleListingInterest - Failed to check listing")
-		return err
+		return msg, err
+
 	}
 
 	if !exists {
 		log.Warn().Any("payload", req).Msg("repo::ToggleListingInterest - Listing not found or not published")
-		return errmsg.NewHttpErrors(404).Message("Listing not found or not published")
+		return msg, errmsg.NewHttpErrors(404).Message("Listing not found or not published")
 	}
 
 	query := `SELECT EXISTS(SELECT 1 FROM commercial_user_interests WHERE user_id = $1 AND listing_id = $2)`
 	err = tx.GetContext(ctx, &exists, query, req.UserId, req.ListingId)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::ToggleListingInterest - Failed to check existing interest")
-		return err
+		return msg, err
 	}
 
-	var op string
 	if exists {
 		query = `DELETE FROM commercial_user_interests WHERE user_id = $1 AND listing_id = $2`
 		_, err = tx.ExecContext(ctx, query, req.UserId, req.ListingId)
 		if err != nil {
 			log.Error().Err(err).Any("payload", req).Msg("repo::ToggleListingInterest - Failed to remove interest")
-			return err
+			return msg, err
 		}
 
 		op = "-"
-
+		msg = "Interest has been removed"
 	} else {
 		query = `INSERT INTO commercial_user_interests (user_id, listing_id) VALUES ($1, $2)`
 		_, err = tx.ExecContext(ctx, query, req.UserId, req.ListingId)
 		if err != nil {
 			log.Error().Err(err).Any("payload", req).Msg("repo::ToggleListingInterest - Failed to add interest")
-			return err
+			return msg, err
 		}
 
 		op = "+"
+		msg = "Interest has been saved"
 	}
 
 	queryLock := `SELECT id FROM commercial_listings WHERE id = $1 FOR UPDATE`
@@ -97,8 +100,8 @@ func (r *commercialRepo) ToggleListingInterest(ctx context.Context, req *entity.
 	_, err = tx.ExecContext(ctx, query, req.ListingId)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::ToggleListingInterest - Failed to update interest counter")
-		return err
+		return msg, err
 	}
 
-	return nil
+	return msg, nil
 }
