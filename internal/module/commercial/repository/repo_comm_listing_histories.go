@@ -65,7 +65,7 @@ func (r *commercialRepo) GetListingHistories(ctx context.Context, req *entity.Ge
 		res.Meta.TotalData = data[0].TotalData
 	}
 
-	res.Meta.CountTotalPage(req.Paginate, req.Paginate, res.Meta.TotalData)
+	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
 
 	return res, nil
 }
