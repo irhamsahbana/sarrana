@@ -178,10 +178,17 @@ func (r *commercialPublic) GetSearch(ctx context.Context, req *entity.GetPublicS
 		SELECT
 			cl.id,
 			cl.title,
+			cl.image_url,
+			ci.name AS city,
+			st.name AS province,
 			cs.name AS service_name,
 			cm.name AS commercial_name
 		FROM
 			commercial_listings cl
+		JOIN
+			cities ci ON cl.city_id = ci.id
+		JOIN
+			states st ON ci.state_id = st.id
 		JOIN
 			commercials cm ON cl.commercial_id = cm.id
 		JOIN
