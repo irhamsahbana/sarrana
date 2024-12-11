@@ -39,15 +39,10 @@ func (r *reportRepository) GetReportReasons(ctx context.Context) ([]entity.Repor
 }
 
 func (r *reportRepository) IsEntityExist(ctx context.Context, entityId, table string) (bool, error) {
-	var tables = map[string]string{
-		"crowners":         "crowners",
-		"question_answers": "question_answers",
-		"commercials":      "commercial_listings",
-	}
 
 	var (
 		isExist = false
-		query   = `SELECT EXISTS(SELECT 1 FROM ` + tables[table] + ` WHERE id = $1)`
+		query   = `SELECT EXISTS(SELECT 1 FROM ` + table + ` WHERE id = $1)`
 	)
 
 	if err := r.db.GetContext(ctx, &isExist, query, entityId); err != nil {

@@ -11,7 +11,7 @@ type CreateReportRequest struct {
 	UserId string `prop:"user_id" validate:"required"`
 
 	EntityId      string  `json:"entity_id" validate:"required,ulid"`
-	EntityType    string  `json:"entity_type" validate:"oneof=crowners question_answers commercials"`
+	EntityType    string  `json:"entity_type" validate:"oneof=crowners question_answers commercial_listings"`
 	EntitySubType *string `json:"entity_sub_type"`
 	Message       string  `json:"message" validate:"required"`
 }
@@ -27,14 +27,8 @@ func (r *CreateReportRequest) CustomValidation() error {
 		}
 	}
 
-	if r.EntityType == "commercials" {
-		if r.EntitySubType == nil {
-			return errmsg.NewHttpErrors(400).Add("entity_sub_type", "entity sub type is required if entity type is commercials.")
-		}
-
-		if *r.EntitySubType != "listings" {
-			return errmsg.NewHttpErrors(400).Add("entity_sub_type", "entity sub type only can be listings.")
-		}
+	if r.EntityType == "commercial_listings" {
+		r.EntitySubType = nil
 	}
 
 	return nil
@@ -44,7 +38,7 @@ type NotifySuperadminRequest struct {
 	UserId string `validate:"ulid"`
 
 	Id            string  `json:"id" validate:"ulid"`
-	EntityType    string  `json:"entity_type" validate:"oneof=crowners question_answers commercials"`
+	EntityType    string  `json:"entity_type" validate:"oneof=crowners question_answers commercial_listings"`
 	EntitySubType *string `json:"entity_sub_type"`
 }
 
@@ -59,14 +53,8 @@ func (r *NotifySuperadminRequest) CustomValidation() error {
 		}
 	}
 
-	if r.EntityType == "commercials" {
-		if r.EntitySubType == nil {
-			return errmsg.NewHttpErrors(400).Add("entity_sub_type", "entity sub type is required if entity type is commercials.")
-		}
-
-		if *r.EntitySubType != "listings" {
-			return errmsg.NewHttpErrors(400).Add("entity_sub_type", "entity sub type only can be listings.")
-		}
+	if r.EntityType == "commercial_listings" {
+		r.EntitySubType = nil
 	}
 	return nil
 }
