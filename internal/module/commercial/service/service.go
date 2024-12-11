@@ -335,20 +335,3 @@ func (s *commercialService) StripeWebhook(ctx context.Context, body []byte) erro
 func (s *commercialService) AcceptListing(ctx context.Context, req *entity.AcceptListingReq) error {
 	return s.repo.AcceptListing(ctx, req)
 }
-
-func (s *commercialService) GetPaymentDetail(ctx context.Context, req *entity.GetPaymentDetailReq) (entity.GetPaymentDetailResp, error) {
-	var resp entity.GetPaymentDetailResp
-
-	sess, err := s.stripeInt.CheckoutSessionDetail(ctx, req.SessionId)
-	if err != nil {
-		if stripeErr, ok := err.(*stripe.Error); ok {
-			log.Error().Err(err).Msg("service::GetPaymentDetail - failed to get checkout session")
-			return resp, errmsg.NewHttpErrors(stripeErr.HTTPStatusCode).Message(stripeErr.Msg)
-		}
-
-		return resp, err
-	}
-
-	resp.Status = string(sess.PaymentStatus)
-	return resp, nil
-}

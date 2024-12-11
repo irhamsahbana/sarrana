@@ -13,6 +13,7 @@ import (
 	crownerHandler "codebase-app/internal/module/crowner/handler"
 	msgHandler "codebase-app/internal/module/message/handler"
 	notifHandler "codebase-app/internal/module/notification/handler"
+	paymentHandler "codebase-app/internal/module/payment/handler"
 	questionAnswerHandler "codebase-app/internal/module/question_answer/handler"
 	regionHandler "codebase-app/internal/module/region/handler"
 	reportHandler "codebase-app/internal/module/report/handler"
@@ -42,6 +43,7 @@ func SetupRoutes(app *fiber.App) {
 	msgHandler.NewMessageHandler().Register(api)
 	articleHandler.NewArticleHandler().Register(api)
 	commercialHandler.NewCommercialHandler(stripe).Register(api.Group("/commercials"))
+	paymentHandler.NewPaymentHandler(stripe).Register(api.Group("/payments"))
 
 	if config.Envs.App.Environtment != "production" {
 		testingSection(api, fcm)

@@ -12,13 +12,13 @@ type xxxHandler struct {
 	service ports.XxxService
 }
 
-func NewXXXHandler() *xxxHandler {
+func NewXxxHandler() *xxxHandler {
 	var (
 		repo    = repository.NewXxxRepository()
-		service = service.NewXxxService(repo)
+		svc     = service.NewXxxService(repo)
 		handler = new(xxxHandler)
 	)
-	handler.service = service
+	handler.service = svc
 
 	return handler
 }
