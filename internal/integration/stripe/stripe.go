@@ -30,7 +30,7 @@ func (s *stripeIntegration) CreateCheckoutSession(ctx context.Context, customerE
 	params := &stripe.CheckoutSessionParams{
 		PaymentMethodTypes: stripe.StringSlice([]string{"card"}),
 		Mode:               stripe.String(string(stripe.CheckoutSessionModePayment)),
-		SuccessURL:         stripe.String(config.Envs.Stripe.SuccessURL + "?session_id={CHECKOUT_SESSION_ID}"),
+		SuccessURL:         stripe.String(config.Envs.Stripe.SuccessURL),
 		CancelURL:          stripe.String(config.Envs.Stripe.CancelURL),
 		CustomerEmail:      stripe.String(customerEmail),
 	}
