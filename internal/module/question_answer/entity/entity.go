@@ -65,6 +65,7 @@ type GetQuestionsItem struct {
 	ProfilePic    *string   `json:"profile_picture_url" db:"profile_picture_url"`
 	Message       string    `json:"message" db:"message"`
 	AnswerCounter int       `json:"answer_counter" db:"answer_counter"`
+	IsAuthor      bool      `json:"is_author"`
 	CreatedAt     time.Time `json:"created_at" db:"created_at"`
 	UpdatedAt     time.Time `json:"updated_at" db:"updated_at"`
 }
@@ -98,6 +99,7 @@ type GetQuestionAnswersItem struct {
 	LName       string    `json:"last_name" db:"last_name"`
 	ProfilePice *string   `json:"profile_picture_url" db:"profile_picture_url"`
 	Message     string    `json:"message" db:"message"`
+	IsAuthor    bool      `json:"is_author"`
 	CreatedAt   time.Time `json:"created_at" db:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at" db:"updated_at"`
 }
