@@ -2,7 +2,9 @@ package repository
 
 import (
 	"codebase-app/internal/module/question_answer/entity"
+	"codebase-app/pkg/errmsg"
 	"context"
+	"database/sql"
 	"strings"
 
 	"github.com/oklog/ulid/v2"
@@ -36,11 +38,15 @@ func (r *qaRepo) CreateAnswer(ctx context.Context, req *entity.CreateAnswerReque
 			log.Error().Err(err).Any("payload", req).Msg("repo::CreateAnswer failed to commit transaction")
 		}
 	}()
-
-	query.WriteString("SELECT 1 FROM question_answers WHERE id = $1 FOR UPDATE")
-	_, err = tx.ExecContext(ctx, query.String(), req.QuestionId)
+	var lockres int
+	query.WriteString("SELECT 1 FROM question_answers WHERE id = $1 AND deleted_at IS NULL FOR UPDATE")
+	err = tx.GetContext(ctx, &lockres, query.String(), req.QuestionId)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::CreateAnswer failed to lock row")
+		if err == sql.ErrNoRows {
+			log.Warn().Err(err).Any("payload", req).Msg("repo::CreateAnswer question not found")
+			return res, errmsg.NewHttpErrors(404).Message("Question not found")
+		}
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateAnswer failed to lock question_answers")
 		return res, err
 	}
 
