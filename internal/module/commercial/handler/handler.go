@@ -60,6 +60,11 @@ func (h *commercialHandler) Register(router fiber.Router) {
 		m.AuthRole([]string{"superadmin", "admin", "commercial"}),
 		h.getListingHistories,
 	)
+	router.Get("/listings/:id/interests",
+		m.AuthBearer,
+		m.AuthRole([]string{"superadmin", "admin", "commercial"}),
+		h.getListingInterests,
+	)
 
 	router.Patch("listings/:id/interests",
 		m.AuthBearer,
@@ -87,7 +92,7 @@ func (h *commercialHandler) Register(router fiber.Router) {
 	publisher.Get("/listings/:id", h.getCommercialListing)
 	publisher.Patch("/listings/:id", h.updateCommercialListing)
 	publisher.Delete("/listings/:id", h.deleteCommercialListing)
-	publisher.Post("/listings/:id/toggle-publish", h.togglePublishCommListing)
+	// publisher.Post("/listings/:id/toggle-publish", h.togglePublishCommListing)
 	publisher.Post("/listings/:id/credit-publish", h.publishCommercialListing)
 	publisher.Post("/listings/:id/direct-publish", h.publishCommercialListing)
 	publisher.Post("/plans", h.buyCommercialPlan)
@@ -508,6 +513,39 @@ func (h *commercialHandler) getCommercialListing(c *fiber.Ctx) error {
 	}
 
 	result, err := h.service.GetCommercialListing(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *commercialHandler) getListingInterests(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetListingInterestReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::getListingInterests - Failed to parse query params")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.ListingId = c.Params("id")
+	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
+	req.SetDefault()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getCommercialListingInterest - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.GetListingInterests(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))

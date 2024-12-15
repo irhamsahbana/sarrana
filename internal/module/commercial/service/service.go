@@ -145,6 +145,10 @@ func (s *commercialService) GetListingHistories(ctx context.Context, req *entity
 	return s.repo.GetListingHistories(ctx, req)
 }
 
+func (s *commercialService) GetListingInterests(ctx context.Context, req *entity.GetListingInterestReq) (entity.GetListingInterestRes, error) {
+	return s.repo.GetListingInterests(ctx, req)
+}
+
 func (s *commercialService) TogglePublishCommListing(ctx context.Context, req *entity.ToggleCommListingPublishmentReq) (entity.ToggleCommListingPublishmentRes, error) {
 	return s.repo.TogglePublishCommListing(ctx, req)
 }
