@@ -33,6 +33,7 @@ func (c *crownerRepo) ListInterests(ctx context.Context, req *dto.ListInterestRe
 			ci.name AS city,
 			st.name AS province,
 			c.title,
+			c.image_url,
 			CASE
 				WHEN c.listing_type = 1 THEN 'events'
 				WHEN c.listing_type = 2 THEN 'communities'
