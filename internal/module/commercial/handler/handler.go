@@ -62,8 +62,13 @@ func (h *commercialHandler) Register(router fiber.Router) {
 	)
 	router.Get("/listings/:id/interests",
 		m.AuthBearer,
-		m.AuthRole([]string{"superadmin", "admin", "commercial"}),
+		m.AuthRole([]string{"commercial"}),
 		h.getListingInterests,
+	)
+	router.Get("/interested-listings",
+		m.AuthBearer,
+		m.AuthRole([]string{"client"}),
+		h.getInterestedListings,
 	)
 
 	router.Patch("listings/:id/interests",
@@ -546,6 +551,37 @@ func (h *commercialHandler) getListingInterests(c *fiber.Ctx) error {
 	}
 
 	result, err := h.service.GetListingInterests(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *commercialHandler) getInterestedListings(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetInterestedListingsReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::getInterestedListings - Failed to parse query params")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+	req.SetDefault()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getInterestedListings - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.GetInterestedListings(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
