@@ -4,6 +4,7 @@ import (
 	"codebase-app/internal/module/user/domain"
 	"codebase-app/pkg/errmsg"
 	"codebase-app/pkg/types"
+	"time"
 )
 
 type RegisterCommercialReq struct {
@@ -136,6 +137,10 @@ type GetCommercialListingRes struct {
 	Longitude        float64 `json:"longitude" db:"longitude"`
 	IsPublished      bool    `json:"is_published" db:"is_published"`
 	InterestCounter  int64   `json:"interest_counter" db:"interest_counter"`
+
+	Duration  *int64     `json:"duration" db:"duration"`
+	StartDate *time.Time `json:"start_date" db:"start_date"`
+	EndDate   *time.Time `json:"end_date" db:"end_date"`
 
 	ServiceName string `json:"service_name" db:"service_name"`
 	IsAccepted  bool   `json:"is_accepted" db:"is_accepted"`
