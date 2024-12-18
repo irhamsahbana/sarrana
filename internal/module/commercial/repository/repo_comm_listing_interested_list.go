@@ -4,6 +4,7 @@ import (
 	"codebase-app/internal/module/commercial/entity"
 	"context"
 
+	"github.com/gosimple/slug"
 	"github.com/rs/zerolog/log"
 )
 
@@ -57,6 +58,9 @@ func (r *commercialRepo) GetInterestedListings(ctx context.Context, req *entity.
 	}
 
 	for _, d := range data {
+		d.Slug = slug.Make(d.Title)
+		d.ListingType = "commercial_listings"
+		d.ListingTypeFormatted = "commercial listings"
 		res.Items = append(res.Items, d.InterestedListingItem)
 	}
 
