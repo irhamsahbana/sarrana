@@ -76,7 +76,17 @@ func (r *qaRepo) GetQuestionAnswers(ctx context.Context, req *entity.GetQuestion
 		FROM
 			commercials
 		WHERE
-			id = (SELECT commercial_id FROM commercial_listings WHERE id = ?)
+			id = (
+				SELECT
+					commercial_id
+				FROM
+					commercial_listings WHERE id = (
+						SELECT
+							entity_id
+						FROM
+							question_answers WHERE id = ?
+					)
+			)
 	`
 
 	if len(data) > 0 {
