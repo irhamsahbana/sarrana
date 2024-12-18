@@ -28,6 +28,7 @@ func InitializeLogger(stage string, filename string, logLevel zerolog.Level) {
 		lumberjackLogger = &lumberjack.Logger{
 			MaxSize:  100, // megabytes
 			MaxAge:   14,  // days
+			Compress: true,
 			Filename: "logs/" + filename,
 		}
 		writers = []io.Writer{zerolog.ConsoleWriter{Out: os.Stderr}, lumberjackLogger, pw}

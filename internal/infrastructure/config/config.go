@@ -49,6 +49,8 @@ type Config struct {
 		AdminCrownerCommunityDetail string `env:"FRONTEND_ADMIN_CROWNER_COMMUNITY_DETAIL_URL" env-default:"/crowner/communities/"`
 		AdminCrownerTutorDetail     string `env:"FRONTEND_ADMIN_CROWNER_TUTOR_DETAIL_URL" env-default:"/crowner/community-tutors/"`
 		AdminDiscussionDetail       string `env:"FRONTEND_ADMIN_DISCUSSION_DETAIL_URL" env-default:"/discussions/"`
+
+		CommercialListingDetail string `env:"FRONTEND_COMMERCIAL_LISTING_DETAIL_URL" env-default:"/listing/"`
 	}
 	CrownersPostgres struct {
 		Host     string `env:"CROWNERS_POSTGRES_HOST" env-default:"localhost"`

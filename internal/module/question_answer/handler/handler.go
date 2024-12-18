@@ -113,26 +113,26 @@ func (h *qaHandler) getQuestionAnswers(c *fiber.Ctx) error {
 
 func (h *qaHandler) createQuestion(c *fiber.Ctx) error {
 	var (
-		req = entity.CreateQuestionRequest{}
+		req = new(entity.CreateQuestionRequest)
 		ctx = c.Context()
 		v   = adapter.Adapters.Validator
 		l   = m.GetLocals(c)
 	)
 
-	if err := c.BodyParser(&req); err != nil {
+	if err := c.BodyParser(req); err != nil {
 		log.Warn().Err(err).Msg("handler::createQuestion Failed to parse request body")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	req.UserId = l.GetUserId()
 
-	if err := v.Validate(&req); err != nil {
+	if err := v.Validate(req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::createQuestion Failed to validate request")
 		code, errs := errmsg.Errors(err, &req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	result, err := h.service.CreateQuestion(ctx, &req)
+	result, err := h.service.CreateQuestion(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))

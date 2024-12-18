@@ -1,16 +1,19 @@
 package repository
 
 import (
+	"codebase-app/internal/infrastructure/config"
 	"codebase-app/internal/module/commercial/entity"
 	"codebase-app/pkg/errmsg"
 	"context"
 
+	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
 )
 
 func (r *commercialRepo) ToggleListingInterest(ctx context.Context, req *entity.ToggleListingInterestReq) (string, error) {
 	var op string
 	var msg string
+
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::ToggleListingInterest - Failed to begin transaction")
@@ -29,7 +32,6 @@ func (r *commercialRepo) ToggleListingInterest(ctx context.Context, req *entity.
 			log.Error().Err(errCommit).Any("payload", req).Msg("repo::ToggleListingInterest - Failed to commit transaction")
 		}
 	}()
-	var exists bool
 
 	queryListing := `
 		SELECT EXISTS(
@@ -44,6 +46,7 @@ func (r *commercialRepo) ToggleListingInterest(ctx context.Context, req *entity.
 			AND deleted_at IS NULL
 		)`
 
+	var exists bool
 	err = tx.GetContext(ctx, &exists, queryListing, req.ListingId)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::ToggleListingInterest - Failed to check listing")
@@ -73,6 +76,7 @@ func (r *commercialRepo) ToggleListingInterest(ctx context.Context, req *entity.
 
 		op = "-"
 		msg = "Interest has been removed"
+
 	} else {
 		query = `INSERT INTO commercial_user_interests (user_id, listing_id) VALUES ($1, $2)`
 		_, err = tx.ExecContext(ctx, query, req.UserId, req.ListingId)
@@ -83,9 +87,36 @@ func (r *commercialRepo) ToggleListingInterest(ctx context.Context, req *entity.
 
 		op = "+"
 		msg = "Interest has been saved"
+
+		query = `INSERT INTO notifications
+			(id, notifier_user_id, notified_user_id, entity_id, entity_type, title, message, link)
+			VALUES (?, ?,
+			(
+				SELECT c.user_id
+				FROM commercial_listings cl
+				JOIN commercials c ON c.id = cl.commercial_id
+				WHERE cl.id = ?
+			)
+			, ?, ?, ?, ?, ?)
+		`
+
+		_, err = tx.ExecContext(ctx, tx.Rebind(query),
+			ulid.Make().String(),
+			req.UserId,
+			req.ListingId,
+			req.ListingId,
+			"commercial_listings",
+			"New interest",
+			"is interested to your listing",
+			"{{commercial_base_url}}"+config.Envs.FrontendURL.CommercialListingDetail+req.ListingId,
+		)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repo::ToggleListingInterest - Failed to insert notification")
+			return msg, err
+		}
 	}
 
-	queryLock := `SELECT id FROM commercial_listings WHERE id = $1 FOR UPDATE`
+	queryLock := `SELECT id FROM commercial_listings WHERE id = $1 AND deleted_at IS NULL FOR UPDATE`
 	_, err = tx.ExecContext(ctx, queryLock, req.ListingId)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::ToggleListingInterest - Failed to lock listing")
