@@ -67,7 +67,13 @@ func (r *qaRepo) GetQuestionAnswers(ctx context.Context, req *entity.GetQuestion
 		FROM
 			crowners
 		WHERE
-			id = ?
+			id = (
+				SELECT
+					entity_id
+				FROM
+					question_answers
+				WHERE id = ?
+			)
 	`
 
 	queryEntityTypeCommercialListings := `
