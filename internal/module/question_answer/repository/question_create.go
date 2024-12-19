@@ -116,6 +116,10 @@ func (r *qaRepo) CreateQuestion(ctx context.Context, req *entity.CreateQuestionR
 	}
 
 	// create notification
+	if authorId == req.UserId {
+		return res, nil
+	}
+
 	query = `
 		INSERT INTO notifications (id, notifier_user_id, notified_user_id, entity_id, entity_type, title, message, link)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
