@@ -167,6 +167,8 @@ func errorValidationHandler[T any](err error, payload *T) (int, map[string][]str
 			oneOfValues[len(oneOfValues)-1] = "or " + oneOfValues[len(oneOfValues)-1]
 			oneOfValuesStr := strings.Join(oneOfValues, ", ")
 			message = fmt.Sprintf("%s must be one of %s.", fieldInMsg, oneOfValuesStr)
+		case "base64":
+			message = fmt.Sprintf("%s must be a valid base64 string.", fieldInMsg)
 		case "unique_in_slice":
 			message = fmt.Sprintf("%s elements must be unique.", fieldInMsg)
 		}
