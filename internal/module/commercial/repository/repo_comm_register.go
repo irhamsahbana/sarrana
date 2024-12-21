@@ -66,7 +66,7 @@ func (r *commercialRepo) RegisterCommercial(
 				switch errPq.Constraint {
 				case "users_email_role_id_key":
 					log.Warn().Err(err).Any("payload", req).Msg("repo::RegisterCommercial - Email already registered")
-					return res, errmsg.NewHttpErrors(409).Message("Email already registered in commercials")
+					return res, errmsg.NewHttpErrors(409).Message("You are already a registered member. Please sign in").Add("email", "email already registered")
 				default:
 					log.Warn().Err(err).Any("payload", req).Msg("repo::RegisterCommercial - Unknown constraint violation")
 					return res, errmsg.NewHttpErrors(500)
