@@ -4,9 +4,12 @@ import (
 	"bytes"
 	"codebase-app/internal/infrastructure/config"
 	"context"
+	"encoding/base64"
 	"encoding/json"
+	"mime/multipart"
 	"net/http"
 
+	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
 )
 
@@ -24,6 +27,11 @@ func NewServiceSafeGuard() *safeGuard {
 }
 
 func (s *safeGuard) IsTextSafe(ctx context.Context, text string) (bool, error) {
+	if !config.Envs.Service.SafeGuard.IsEnable {
+		log.Warn().Msg("ServiceSafeGuard::IsTextSafe - SafeGuard service is disabled")
+		return true, nil
+	}
+
 	url := config.Envs.Service.SafeGuard.BaseURL + config.Envs.Service.SafeGuard.PredictText
 
 	type bodyResp struct {
@@ -82,4 +90,95 @@ func (s *safeGuard) IsTextSafe(ctx context.Context, text string) (bool, error) {
 	}
 
 	return respBody.IsSafe, nil
+}
+
+func (s *safeGuard) IsImageSafe(ctx context.Context, image *string) (bool, error) {
+	if !config.Envs.Service.SafeGuard.IsEnable {
+		log.Warn().Msg("ServiceSafeGuard::IsImageSafe - SafeGuard service is disabled")
+		return true, nil
+	}
+
+	url := config.Envs.Service.SafeGuard.BaseURL + config.Envs.Service.SafeGuard.PredictImageFile
+
+	buf, contentType, err := base64ToMultipart(image)
+	if err != nil {
+		log.Error().Err(err).Msg("ServiceSafeGuard::IsImageSafe - Failed to convert base64 to multipart")
+		return false, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, url, buf)
+	if err != nil {
+		log.Error().Err(err).Msg("ServiceSafeGuard::IsImageSafe - Failed to create request")
+		return false, err
+	}
+
+	req = req.WithContext(ctx)
+	req.Header.Set("Content-Type", contentType)
+	req.Header.Set("Authorization", "Bearer "+config.Envs.Service.SafeGuard.Token)
+
+	client := &http.Client{}
+
+	resp, err := client.Do(req)
+	if err != nil {
+		log.Error().Err(err).Msg("ServiceSafeGuard::IsImageSafe - Failed to send request")
+		return false, err
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		log.Error().Int("status_code", resp.StatusCode).Msg("ServiceSafeGuard::IsImageSafe - Invalid status code")
+		var respBody map[string]interface{}
+		// get error message
+		err = json.NewDecoder(resp.Body).Decode(&respBody)
+		if err != nil {
+			log.Error().Err(err).Msg("ServiceSafeGuard::IsImageSafe - Failed to decode response body")
+			return false, err
+		}
+		log.Error().Any("response", respBody).Msg("ServiceSafeGuard::IsImageSafe - Response body")
+
+		return false, nil
+	}
+
+	type bodyResp struct {
+		IsSafe bool `json:"is_safe"`
+	}
+
+	var respBody bodyResp
+
+	err = json.NewDecoder(resp.Body).Decode(&respBody)
+	if err != nil {
+		log.Error().Err(err).Msg("ServiceSafeGuard::IsImageSafe - Failed to decode response body")
+		return false, err
+	}
+
+	return respBody.IsSafe, nil
+}
+
+func base64ToMultipart(b64 *string) (buf *bytes.Buffer, contentType string, err error) {
+	imgData, err := base64.StdEncoding.DecodeString(*b64)
+	if err != nil {
+		log.Error().Err(err).Msg("ServiceSafeGuard::base64ToMultipart - Failed to decode base64 string")
+		return nil, "", err
+	}
+
+	buf = &bytes.Buffer{}
+	writer := multipart.NewWriter(buf)
+
+	formFile, err := writer.CreateFormFile("file", ulid.Make().String()+".jpg")
+	if err != nil {
+		log.Error().Err(err).Msg("ServiceSafeGuard::base64ToMultipart - Failed to create form file")
+		return nil, "", err
+	}
+
+	_, err = formFile.Write(imgData)
+	if err != nil {
+		log.Error().Err(err).Msg("ServiceSafeGuard::base64ToMultipart - Failed to write image data")
+		return nil, "", err
+	}
+
+	if err := writer.Close(); err != nil {
+		log.Error().Err(err).Msg("ServiceSafeGuard::base64ToMultipart - Failed to close writer")
+		return nil, "", err
+	}
+
+	return buf, writer.FormDataContentType(), nil
 }

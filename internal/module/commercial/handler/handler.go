@@ -2,7 +2,8 @@ package handler
 
 import (
 	"codebase-app/internal/adapter"
-	integration "codebase-app/internal/integration/stripe"
+	integSafeGuard "codebase-app/internal/integration/service-safe-guard"
+	integStripe "codebase-app/internal/integration/stripe"
 	m "codebase-app/internal/middleware"
 	"codebase-app/internal/module/commercial/entity"
 	"codebase-app/internal/module/commercial/ports"
@@ -22,11 +23,12 @@ type commercialHandler struct {
 }
 
 func NewCommercialHandler(
-	stripe integration.StripeIntegrationContract,
+	stripe integStripe.StripeIntegrationContract,
+	safeGuard integSafeGuard.ServiceSafeGuard,
 ) *commercialHandler {
 	var (
 		repo = repository.NewCommercialRepository()
-		svc  = service.NewCommercialService(repo, stripe)
+		svc  = service.NewCommercialService(repo, stripe, safeGuard)
 
 		repoPublic    = repository.NewCommercialPublicRepository()
 		servicePublic = service.NewCommercialPublicService(repoPublic)

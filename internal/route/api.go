@@ -5,6 +5,7 @@ import (
 	integdospace "codebase-app/internal/integration/digitaloceanspace"
 	integfcm "codebase-app/internal/integration/fcm"
 	integoauthgoogle "codebase-app/internal/integration/oauth2google"
+	integSafeGuard "codebase-app/internal/integration/service-safe-guard"
 	integstripe "codebase-app/internal/integration/stripe"
 	"codebase-app/internal/middleware"
 
@@ -29,6 +30,7 @@ func SetupRoutes(app *fiber.App) {
 		dospace     = integdospace.NewDigitalOceanSpaceIntegration()
 		oauthgoogle = integoauthgoogle.NewOauth2googleIntegration()
 		stripe      = integstripe.NewStripeIntegration()
+		safeGuard   = integSafeGuard.NewServiceSafeGuard()
 	)
 
 	// add /api prefix to all routes
@@ -42,7 +44,7 @@ func SetupRoutes(app *fiber.App) {
 	notifHandler.NewNotifHandler().Register(api)
 	msgHandler.NewMessageHandler().Register(api)
 	articleHandler.NewArticleHandler().Register(api)
-	commercialHandler.NewCommercialHandler(stripe).Register(api.Group("/commercials"))
+	commercialHandler.NewCommercialHandler(stripe, safeGuard).Register(api.Group("/commercials"))
 	paymentHandler.NewPaymentHandler(stripe).Register(api.Group("/payments"))
 
 	if config.Envs.App.Environtment != "production" {

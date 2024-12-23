@@ -107,6 +107,7 @@ type Config struct {
 			PredictTextFile  string `env:"SERVICE_SAFEGUARD_PREDICT_TEXT_FILE" env-default:"/predict_file/"`
 			PredictImageFile string `env:"SERVICE_SAFEGUARD_PREDICT_IMAGE_FILE" env-default:"/predict_image_file/"`
 			Token            string `env:"SERVICE_SAFEGUARD_TOKEN"`
+			IsEnable         bool   `env:"SERVICE_SAFEGUARD_ENABLED" env-default:"false"`
 		}
 	}
 }

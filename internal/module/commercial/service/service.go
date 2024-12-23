@@ -1,7 +1,8 @@
 package service
 
 import (
-	integration "codebase-app/internal/integration/stripe"
+	integSafeGuard "codebase-app/internal/integration/service-safe-guard"
+	integStripe "codebase-app/internal/integration/stripe"
 	stripeEnt "codebase-app/internal/integration/stripe/entity"
 	"codebase-app/internal/module/commercial/entity"
 	"codebase-app/internal/module/commercial/ports"
@@ -20,16 +21,19 @@ var _ ports.CommercialService = &commercialService{}
 
 type commercialService struct {
 	repo      ports.CommercialRepository
-	stripeInt integration.StripeIntegrationContract
+	stripeInt integStripe.StripeIntegrationContract
+	safeGuard integSafeGuard.ServiceSafeGuard
 }
 
 func NewCommercialService(
 	repo ports.CommercialRepository,
-	s integration.StripeIntegrationContract,
+	s integStripe.StripeIntegrationContract,
+	sf integSafeGuard.ServiceSafeGuard,
 ) *commercialService {
 	return &commercialService{
 		repo:      repo,
 		stripeInt: s,
+		safeGuard: sf,
 	}
 }
 
