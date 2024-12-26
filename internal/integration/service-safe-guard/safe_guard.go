@@ -17,6 +17,7 @@ var _ ServiceSafeGuard = &safeGuard{}
 
 type ServiceSafeGuard interface {
 	IsTextSafe(ctx context.Context, text string) (bool, error)
+	IsImageSafe(ctx context.Context, image *string) (bool, error)
 }
 
 type safeGuard struct {

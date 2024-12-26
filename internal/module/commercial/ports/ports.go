@@ -20,7 +20,9 @@ type CommercialRepository interface {
 	CreateCommercialService(ctx context.Context, req *entity.CreateCommServiceReq) error
 	UpdateCommercialService(ctx context.Context, req *entity.UpdateCommercialServiceReq) error
 
-	CreateCommercialListing(ctx context.Context, req *entity.CreateCommListingReq) error
+	CreateListingWithCredits(ctx context.Context, req *entity.CreateListingReq) error
+	CreateListingDirectly(ctx context.Context, req *entity.CreateListingReq) (entity.DirectPublishResult, error)
+
 	DeleteCommercialListing(ctx context.Context, req *entity.DeleteCommListingReq) error
 	GetCommercialListings(ctx context.Context, req *entity.GetCommercialListingsReq) (entity.GetCommercialListingsRes, error)
 	GetCommercialListing(ctx context.Context, req *entity.GetCommercialListingReq) (entity.GetCommercialListingRes, error)
@@ -28,10 +30,7 @@ type CommercialRepository interface {
 	GetListingHistories(ctx context.Context, req *entity.GetListingHistoriesReq) (entity.GetListingHistoriesRes, error)
 	GetListingInterests(ctx context.Context, req *entity.GetListingInterestReq) (entity.GetListingInterestRes, error)
 	GetInterestedListings(ctx context.Context, req *entity.GetInterestedListingsReq) (entity.GetInterestedListingsRes, error)
-	TogglePublishCommListing(ctx context.Context, req *entity.ToggleCommListingPublishmentReq) (entity.ToggleCommListingPublishmentRes, error)
 	ToggleListingInterest(ctx context.Context, req *entity.ToggleListingInterestReq) (string, error)
-	PublishCommercialListing(ctx context.Context, req *entity.PublishCommListingReq) error
-	PublishCommercialListingDirectly(ctx context.Context, req *entity.PublishCommListingReq) (entity.DirectPublishResult, error)
 
 	BuyCommercialPlan(ctx context.Context, req *entity.BuyCommercialPlanReq) (entity.BuyCommercialPlanResult, error)
 	HandleCommercialPayment(ctx context.Context, req *entity.StripeWebhookData) error
@@ -39,6 +38,8 @@ type CommercialRepository interface {
 	AcceptListing(ctx context.Context, req *entity.AcceptListingReq) error
 
 	PublishEmailVerification(ctx context.Context, email, token string) error
+
+	IsDurationExist(ctx context.Context, duration int64) error
 }
 
 type CommercialService interface {
@@ -57,17 +58,14 @@ type CommercialService interface {
 	UpdateCommercialService(ctx context.Context, req *entity.UpdateCommercialServiceReq) error
 
 	UpdateCommercialListing(ctx context.Context, req *entity.UpdateCommListingReq) error
-	CreateCommercialListing(ctx context.Context, req *entity.CreateCommListingReq) error
+	CreateListing(ctx context.Context, req *entity.CreateListingReq) (any, error)
 	DeleteCommercialListing(ctx context.Context, req *entity.DeleteCommListingReq) error
 	GetCommercialListings(ctx context.Context, req *entity.GetCommercialListingsReq) (entity.GetCommercialListingsRes, error)
 	GetCommercialListing(ctx context.Context, req *entity.GetCommercialListingReq) (entity.GetCommercialListingRes, error)
 	GetListingHistories(ctx context.Context, req *entity.GetListingHistoriesReq) (entity.GetListingHistoriesRes, error)
 	GetListingInterests(ctx context.Context, req *entity.GetListingInterestReq) (entity.GetListingInterestRes, error)
 	GetInterestedListings(ctx context.Context, req *entity.GetInterestedListingsReq) (entity.GetInterestedListingsRes, error)
-	TogglePublishCommListing(ctx context.Context, req *entity.ToggleCommListingPublishmentReq) (entity.ToggleCommListingPublishmentRes, error)
 	ToggleListingInterest(ctx context.Context, req *entity.ToggleListingInterestReq) (string, error)
-	PublishCommercialListing(ctx context.Context, req *entity.PublishCommListingReq) error
-	PublishCommercialListingDirectly(ctx context.Context, req *entity.PublishCommListingReq) (entity.BuyCommercialPlanRes, error)
 
 	BuyCommercialPlan(ctx context.Context, req *entity.BuyCommercialPlanReq) (entity.BuyCommercialPlanRes, error)
 

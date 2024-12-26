@@ -10,6 +10,7 @@ import (
 	storagemanager "codebase-app/pkg/storage-manager"
 	"encoding/json"
 	"strconv"
+	"sync"
 
 	"context"
 
@@ -109,7 +110,61 @@ func (s *commercialService) UpdateCommercialProfile(ctx context.Context, req *en
 	return s.repo.UpdateCommercialProfile(ctx, req)
 }
 
-func (s *commercialService) CreateCommercialListing(ctx context.Context, req *entity.CreateCommListingReq) error {
+func (s *commercialService) CreateListing(ctx context.Context, req *entity.CreateListingReq) (any, error) {
+	// wait group
+	var (
+		wg        sync.WaitGroup
+		errCustom = errmsg.NewHttpErrors(400)
+	)
+	wg.Add(3)
+
+	go func() {
+		defer wg.Done()
+		isTitleSafe, errTitle := s.safeGuard.IsTextSafe(ctx, req.Title)
+		if errTitle != nil {
+			errCustom.Add("title", errTitle.Error())
+		}
+		if !isTitleSafe {
+			errCustom.Add("title", "title is not safe.")
+		}
+
+	}()
+	go func() {
+		defer wg.Done()
+		isDescSafe, errDesc := s.safeGuard.IsTextSafe(ctx, req.Description)
+		if errDesc != nil {
+			errCustom.Add("description", errDesc.Error())
+		}
+
+		if !isDescSafe {
+			errCustom.Add("description", "description is not safe.")
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		isImgSafe, errImg := s.safeGuard.IsImageSafe(ctx, &req.Img)
+		if errImg != nil {
+			errCustom.Add("image", errImg.Error())
+		}
+		if !isImgSafe {
+			errCustom.Add("image", "image is not safe.")
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		errDuration := s.repo.IsDurationExist(ctx, req.Duration)
+		if errDuration != nil {
+			errCustom.Add("duration", "duration is not exist.")
+		}
+	}()
+	wg.Wait()
+
+	if errCustom.HasErrors() {
+		req.RemoveImage()
+		log.Warn().Err(errCustom).Any("payload", req).Msg("service::CreateCommercialListing - invalid payload")
+		return nil, errCustom
+	}
+
 	// upload to digitalocean
 	filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "commercials/listings", req.Img, 250)
 	if err != nil {
@@ -117,16 +172,49 @@ func (s *commercialService) CreateCommercialListing(ctx context.Context, req *en
 			req.RemoveImage()
 			log.Warn().Err(err).Any("payload", req).Msg("service::CreateCommercialListing - image size exceeds the maximum allowed limit")
 			errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB.")
-			return errCustom
+			return nil, errCustom
 		}
 		log.Error().Err(err).Any("payload", req).Msg("service::CreateCommercialListing - failed to upload image to DOSpace")
-		return err
+		return nil, err
 	}
 
 	req.ImgURL = fileurl
 	req.ImgFilename = filename
+	if !req.IsDirect {
+		err := s.repo.CreateListingWithCredits(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return nil, nil
+	} else {
+		var resp entity.BuyCommercialPlanRes
+		result, err := s.repo.CreateListingDirectly(ctx, req)
+		if err != nil {
+			return nil, err
+		}
 
-	return s.repo.CreateCommercialListing(ctx, req)
+		items := []stripeEnt.Item{
+			{
+				Productname:        result.Name,
+				Qty:                1,
+				ProductPriceInCent: int64(100 * result.Price),
+			},
+		}
+
+		metadata := map[string]string{
+			"payment_id": result.PaymentId,
+			"listing_id": result.ListingId,
+			"duration":   strconv.Itoa(int(result.Duration)),
+		}
+
+		session, err := s.stripeInt.CreateCheckoutSession(ctx, result.UserEmail, items, metadata)
+		if err != nil {
+			return nil, err
+		}
+
+		resp.Url = session.URL
+		return resp, nil
+	}
 }
 
 func (s *commercialService) CreateCommercialService(ctx context.Context, req *entity.CreateCommServiceReq) error {
@@ -157,46 +245,8 @@ func (s *commercialService) GetInterestedListings(ctx context.Context, req *enti
 	return s.repo.GetInterestedListings(ctx, req)
 }
 
-func (s *commercialService) TogglePublishCommListing(ctx context.Context, req *entity.ToggleCommListingPublishmentReq) (entity.ToggleCommListingPublishmentRes, error) {
-	return s.repo.TogglePublishCommListing(ctx, req)
-}
-
 func (s *commercialService) ToggleListingInterest(ctx context.Context, req *entity.ToggleListingInterestReq) (string, error) {
 	return s.repo.ToggleListingInterest(ctx, req)
-}
-
-func (s *commercialService) PublishCommercialListing(ctx context.Context, req *entity.PublishCommListingReq) error {
-	return s.repo.PublishCommercialListing(ctx, req)
-}
-
-func (s *commercialService) PublishCommercialListingDirectly(ctx context.Context, req *entity.PublishCommListingReq) (entity.BuyCommercialPlanRes, error) {
-	var resp entity.BuyCommercialPlanRes
-	result, err := s.repo.PublishCommercialListingDirectly(ctx, req)
-	if err != nil {
-		return resp, err
-	}
-	items := []stripeEnt.Item{
-		{
-			Productname:        result.Name,
-			Qty:                1,
-			ProductPriceInCent: int64(100 * result.Price),
-		},
-	}
-
-	metadata := map[string]string{
-		"payment_id": result.PaymentId,
-		"listing_id": result.ListingId,
-		"duration":   strconv.Itoa(result.Duration),
-	}
-
-	session, err := s.stripeInt.CreateCheckoutSession(ctx, result.UserEmail, items, metadata)
-	if err != nil {
-		return resp, err
-	}
-
-	resp.Url = session.URL
-
-	return resp, nil
 }
 
 func (s *commercialService) DeleteCommercialListing(ctx context.Context, req *entity.DeleteCommListingReq) error {

@@ -1,6 +1,6 @@
 package entity
 
-type CreateCommListingReq struct {
+type CreateListingReq struct {
 	UserId      string   `validate:"ulid"`
 	Title       string   `json:"title" validate:"required"`
 	Description string   `json:"description" validate:"required"`
@@ -8,13 +8,15 @@ type CreateCommListingReq struct {
 	Latitude    *float64 `json:"latitude" validate:"latitude"`
 	Longitude   *float64 `json:"longitude" validate:"longitude"`
 	Img         string   `json:"image" validate:"base64"`
+	IsDirect    bool     `json:"is_direct"`
+	Duration    int64    `json:"duration" validate:"required"`
 
 	// internal use only
 	ImgURL      string
 	ImgFilename string
 }
 
-func (r *CreateCommListingReq) RemoveImage() {
+func (r *CreateListingReq) RemoveImage() {
 	r.Img = ""
 }
 
@@ -47,7 +49,7 @@ func (r *UpdateCommListingReq) RemoveImage() {
 type DirectPublishResult struct {
 	PaymentId string  `json:"payment_id"`
 	ListingId string  `json:"listing_id"`
-	Duration  int     `json:"duration"`
+	Duration  int64   `json:"duration"`
 	UserEmail string  `json:"user_email"`
 	Name      string  `json:"name"`
 	Price     float64 `json:"price"`

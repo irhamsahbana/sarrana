@@ -11,7 +11,6 @@ import (
 	"codebase-app/internal/module/commercial/service"
 	"codebase-app/pkg/errmsg"
 	"codebase-app/pkg/response"
-	"strings"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/rs/zerolog/log"
@@ -94,14 +93,11 @@ func (h *commercialHandler) Register(router fiber.Router) {
 
 	publisher := router.Group("/publisher", m.AuthBearer, m.AuthRole([]string{"commercial"}))
 	publisher.Get("/credits", h.getCommercialCredits)
-	publisher.Post("/listings", h.createCommListing)
+	publisher.Post("/listings", h.createListing)
 	publisher.Get("/listings", h.getCommercialListings)
 	publisher.Get("/listings/:id", h.getCommercialListing)
 	publisher.Patch("/listings/:id", h.updateCommercialListing)
 	publisher.Delete("/listings/:id", h.deleteCommercialListing)
-	// publisher.Post("/listings/:id/toggle-publish", h.togglePublishCommListing)
-	publisher.Post("/listings/:id/credit-publish", h.publishCommercialListing)
-	publisher.Post("/listings/:id/direct-publish", h.publishCommercialListing)
 	publisher.Post("/plans", h.buyCommercialPlan)
 }
 
@@ -295,9 +291,9 @@ func (h *commercialHandler) getCommercialCredits(c *fiber.Ctx) error {
 	return c.JSON(response.Success(result, ""))
 }
 
-func (h *commercialHandler) createCommListing(c *fiber.Ctx) error {
+func (h *commercialHandler) createListing(c *fiber.Ctx) error {
 	var (
-		req = new(entity.CreateCommListingReq)
+		req = new(entity.CreateListingReq)
 		ctx = c.Context()
 		v   = adapter.Adapters.Validator
 		l   = m.GetLocals(c)
@@ -317,12 +313,20 @@ func (h *commercialHandler) createCommListing(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	if err := h.service.CreateCommercialListing(ctx, req); err != nil {
+	anything, err := h.service.CreateListing(ctx, req)
+	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	return c.JSON(response.Success(nil, "Your listing has been created, please wait for admin acceptance"))
+	var msg string
+	if !req.IsDirect {
+		msg = "Your listing has been created, please wait for admin acceptance"
+	} else {
+		msg = "Your listing has been created, please make a payment to publish it"
+	}
+
+	return c.JSON(response.Success(anything, msg))
 }
 
 func (h *commercialHandler) getCommercialListings(c *fiber.Ctx) error {
@@ -590,77 +594,6 @@ func (h *commercialHandler) getInterestedListings(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(result, ""))
-}
-
-func (h *commercialHandler) togglePublishCommListing(c *fiber.Ctx) error {
-	var (
-		req = new(entity.ToggleCommListingPublishmentReq)
-		ctx = c.Context()
-		v   = adapter.Adapters.Validator
-		l   = m.GetLocals(c)
-	)
-
-	req.Id = c.Params("id")
-	req.UserId = l.GetUserId()
-
-	if err := v.Validate(req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::togglePublishCommListing - Invalid request payload")
-		code, errs := errmsg.Errors(err, req)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	res, err := h.service.TogglePublishCommListing(ctx, req)
-	if err != nil {
-		code, errs := errmsg.Errors[error](err)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	return c.JSON(response.Success(nil, res.Message))
-}
-
-func (h *commercialHandler) publishCommercialListing(c *fiber.Ctx) error {
-	var (
-		req = new(entity.PublishCommListingReq)
-		ctx = c.Context()
-		v   = adapter.Adapters.Validator
-		l   = m.GetLocals(c)
-	)
-
-	req.ListingId = c.Params("id")
-	req.UserId = l.GetUserId()
-
-	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::publishCommercialListing - Failed to parse request body")
-		return c.Status(400).JSON(response.Error(err))
-	}
-
-	if err := v.Validate(req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::publishCommercialListing - Invalid request payload")
-		code, errs := errmsg.Errors(err, req)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	if strings.Contains(c.Path(), "direct-publish") {
-		req.IsDirect = true
-	}
-
-	if req.IsDirect {
-		res, err := h.service.PublishCommercialListingDirectly(ctx, req)
-		if err != nil {
-			code, errs := errmsg.Errors[error](err)
-			return c.Status(code).JSON(response.Error(errs))
-		}
-
-		return c.JSON(response.Success(res, ""))
-	}
-
-	err := h.service.PublishCommercialListing(ctx, req)
-	if err != nil {
-		code, errs := errmsg.Errors[error](err)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	return c.JSON(response.Success(nil, ""))
 }
 
 func (h *commercialHandler) updateAcceptanceStatus(c *fiber.Ctx) error {

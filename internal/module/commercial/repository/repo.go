@@ -6,6 +6,7 @@ import (
 	"codebase-app/internal/module/commercial/ports"
 	"codebase-app/pkg/errmsg"
 	"context"
+	"database/sql"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/nats-io/nats.go/jetstream"
@@ -135,4 +136,25 @@ func (r *commercialRepo) GetCommercialCredits(ctx context.Context, UserId string
 	}
 
 	return &credits, nil
+}
+
+func (r *commercialRepo) IsDurationExist(ctx context.Context, duration int64) error {
+	var exist bool
+	query := `SELECT EXISTS(SELECT 1 FROM commercial_plans WHERE duration = ?)`
+	err := r.db.GetContext(ctx, &exist, r.db.Rebind(query), duration)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Int64("duration", duration).Msg("repo::IsDurationExist - duration not found")
+			return errmsg.NewHttpErrors(404).Message("Duration not found")
+		}
+		log.Error().Err(err).Int64("duration", duration).Msg("repo::IsDurationExist - failed to query")
+		return errmsg.NewHttpErrors(404).Message("Duration not found")
+	}
+
+	if !exist {
+		log.Warn().Int64("duration", duration).Msg("repo::IsDurationExist - duration not found")
+		return errmsg.NewHttpErrors(404).Message("Duration not found")
+	}
+
+	return nil
 }
