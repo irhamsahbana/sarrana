@@ -17,15 +17,15 @@ func (r *crownerRepo) UpdateCommunityTutor(ctx context.Context, req *dto.UpdateC
 
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::crownerRepo-UpdateCommunityTutor failed to begin transaction")
+		log.Error().Err(err).Msg("repo::UpdateCommunityTutor - failed to begin transaction")
 		return err
 	}
 	defer func() {
 		if err != nil {
-			log.Error().Err(err).Msg("repository::crownerRepo-UpdateCommunityTutor rolling back transaction")
+			log.Error().Err(err).Msg("repo::UpdateCommunityTutor - rolling back transaction")
 			err = tx.Rollback()
 			if err != nil {
-				log.Error().Err(err).Msg("repository::crownerRepo-UpdateCommunityTutor failed to rollback transaction")
+				log.Error().Err(err).Msg("repo::UpdateCommunityTutor - failed to rollback transaction")
 			}
 		}
 	}()
@@ -41,9 +41,19 @@ func (r *crownerRepo) UpdateCommunityTutor(ctx context.Context, req *dto.UpdateC
 			latitude = :latitude,
 			longitude = :longitude,
 			about = :about,
-			acceptance_status = 1,
-			updated_at = NOW()
 	`
+
+	if req.Role != "superadmin" && req.Role != "admin" {
+		query += `
+			is_visible = FALSE,
+			acceptance_status = 1,
+		`
+	}
+
+	query += `
+		updated_at = NOW()
+	`
+
 	arg["title"] = req.Title
 	arg["slug"] = slug.Make(req.Title)
 	arg["city_id"] = req.CityId
@@ -67,14 +77,14 @@ func (r *crownerRepo) UpdateCommunityTutor(ctx context.Context, req *dto.UpdateC
 
 	nsmt, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateCommunityTutor failed to prepare named context")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateCommunityTutor - failed to prepare named context")
 		return err
 	}
 	defer nsmt.Close()
 
 	_, err = nsmt.ExecContext(ctx, arg)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateCommunityTutor failed to execute named context")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateCommunityTutor - failed to execute named context")
 		return err
 	}
 
@@ -85,7 +95,7 @@ func (r *crownerRepo) UpdateCommunityTutor(ctx context.Context, req *dto.UpdateC
 
 	_, err = tx.ExecContext(ctx, query, req.Id)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateCommunityTutor failed to execute")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateCommunityTutor - failed to execute")
 		return err
 	}
 
@@ -102,7 +112,7 @@ func (r *crownerRepo) UpdateCommunityTutor(ctx context.Context, req *dto.UpdateC
 
 		_, err = tx.NamedExecContext(ctx, query, tagMaps)
 		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateCommunityTutor failed to execute named context")
+			log.Error().Err(err).Any("payload", req).Msg("repo::UpdateCommunityTutor - failed to execute named context")
 			return err
 		}
 	}
@@ -117,13 +127,13 @@ func (r *crownerRepo) UpdateCommunityTutor(ctx context.Context, req *dto.UpdateC
 	`
 	_, err = tx.ExecContext(ctx, query, req.HourlyRate, req.Id)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateCommunityTutor failed to execute")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateCommunityTutor - failed to execute")
 		return err
 	}
 
 	err = tx.Commit()
 	if err != nil {
-		log.Error().Err(err).Msg("repository::crownerRepo-UpdateCommunityTutor failed to commit transaction")
+		log.Error().Err(err).Msg("repo::UpdateCommunityTutor - failed to commit transaction")
 		return err
 	}
 

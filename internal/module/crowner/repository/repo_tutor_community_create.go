@@ -19,15 +19,15 @@ func (r *crownerRepo) CreateCommunityTutor(ctx context.Context, req *dto.CreateC
 
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::crownerRepo-CreateCommunityTutor failed to begin transaction")
+		log.Error().Err(err).Msg("repo::CreateCommunityTutor - failed to begin transaction")
 		return err
 	}
 	defer func() {
 		if err != nil {
-			log.Error().Err(err).Msg("repository::crownerRepo-CreateCommunityTutor rolling back transaction")
+			log.Error().Err(err).Msg("repo::CreateCommunityTutor - rolling back transaction")
 			err = tx.Rollback()
 			if err != nil {
-				log.Error().Err(err).Msg("repository::crownerRepo-CreateCommunityTutor failed to rollback transaction")
+				log.Error().Err(err).Msg("repo::CreateCommunityTutor - failed to rollback transaction")
 			}
 		}
 	}()
@@ -61,7 +61,7 @@ func (r *crownerRepo) CreateCommunityTutor(ctx context.Context, req *dto.CreateC
 				:about,
 				:image_url,
 				:image_filename,
-				TRUE
+				FALSE
 			)
 	`
 	arg["id"] = resourceUlid
@@ -78,14 +78,14 @@ func (r *crownerRepo) CreateCommunityTutor(ctx context.Context, req *dto.CreateC
 
 	nstmt, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateCommunityTutor failed to prepare named context")
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateCommunityTutor - failed to prepare named context")
 		return err
 	}
 	defer nstmt.Close()
 
 	_, err = nstmt.ExecContext(ctx, arg)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateCommunityTutor failed to execute named context")
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateCommunityTutor - failed to execute named context")
 		return err
 	}
 
@@ -97,7 +97,7 @@ func (r *crownerRepo) CreateCommunityTutor(ctx context.Context, req *dto.CreateC
 
 	_, err = tx.ExecContext(ctx, query, resourceUlidDetail, resourceUlid, req.HourlyRate)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateCommunityTutor failed to execute")
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateCommunityTutor - failed to execute")
 		return err
 	}
 
@@ -119,14 +119,14 @@ func (r *crownerRepo) CreateCommunityTutor(ctx context.Context, req *dto.CreateC
 
 		_, err = tx.NamedExecContext(ctx, query, tagMaps)
 		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateCommunityTutor failed to execute named context")
+			log.Error().Err(err).Any("payload", req).Msg("repo::CreateCommunityTutor - failed to execute named context")
 			return err
 		}
 	}
 
 	err = tx.Commit()
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-CreateCommunityTutor failed to commit")
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateCommunityTutor - failed to commit")
 		return err
 	}
 
