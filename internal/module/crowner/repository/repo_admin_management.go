@@ -9,36 +9,30 @@ import (
 
 func (r *crownerRepo) UpdateAcceptanceStatus(ctx context.Context, req *dto.UpdateAcceptanceStatusRequest) error {
 	var (
-		arg = make(map[string]any)
+		args = make([]any, 0)
 	)
 
 	query := `
 		UPDATE
 			crowners
 		SET
-			acceptance_status = :acceptance_status,
+			acceptance_status = ?,
+			is_visible = ?,
 			updated_at = NOW()
 		WHERE
-			id = :id
+			id = ?
 	`
-	arg["id"] = req.CrownerId
-	arg["acceptance_status"] = req.AcceptanceStatusInt
-
-	if req.Role != "superadmin" && req.Role != "admin" {
-		query += "AND user_id = :user_id"
-		arg["user_id"] = req.UserId
+	args = append(args, req.AcceptanceStatusInt)
+	if req.AcceptanceStatusInt == 2 {
+		args = append(args, true)
+	} else {
+		args = append(args, false)
 	}
+	args = append(args, req.CrownerId)
 
-	nstmt, err := r.db.PrepareNamedContext(ctx, query)
+	_, err := r.db.ExecContext(ctx, query, args...)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateAcceptanceStatus failed to prepare named context")
-		return err
-	}
-	defer nstmt.Close()
-
-	_, err = nstmt.ExecContext(ctx, arg)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateAcceptanceStatus failed to execute named context")
+		log.Error().Err(err).Msg("repo::UpdateAcceptanceStatus - failed to update acceptance status")
 		return err
 	}
 

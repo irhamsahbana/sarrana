@@ -60,7 +60,7 @@ func (r *crownerRepo) CreateEvent(ctx context.Context, req *dto.CreateEventReque
 	crowner.Long = req.Long
 	crowner.About = req.About
 	crowner.AcceptanceStat = domain.AcceptanceStatusIdle
-	crowner.IsVisible = true
+	crowner.IsVisible = false
 	crowner.ImgUrl = req.ImgUrl
 	crowner.ImgFilename = req.ImgFilename
 
