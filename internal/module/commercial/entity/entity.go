@@ -63,7 +63,7 @@ type CommercialService struct {
 	IsAccepted bool   `json:"is_accepted" db:"is_accepted"`
 }
 
-type GetCommercialListingsReq struct {
+type GetListingsReq struct {
 	UserId string
 	Role   string
 
@@ -78,7 +78,7 @@ type GetCommercialListingsReq struct {
 	IsNeedAction     string `query:"is_need_action" validate:"omitempty,oneof=true false"`
 }
 
-func (r *GetCommercialListingsReq) SetDefault() {
+func (r *GetListingsReq) SetDefault() {
 	if r.Page < 1 {
 		r.Page = 1
 	}
@@ -96,7 +96,7 @@ func (r *GetCommercialListingsReq) SetDefault() {
 	}
 }
 
-type GetCommercialListingsRes struct {
+type GetListingsResp struct {
 	Items []ListingItem `json:"items"`
 	Meta  types.Meta    `json:"meta"`
 }
@@ -111,6 +111,7 @@ type ListingItem struct {
 	IsPublished      bool    `json:"is_published" db:"is_published"`
 	ImageURL         string  `json:"image_url" db:"image_url"`
 	CreatedAt        string  `json:"created_at" db:"created_at"`
+	EndDate          *string `json:"end_date" db:"end_date"`
 }
 
 type GetCommercialListingReq struct {

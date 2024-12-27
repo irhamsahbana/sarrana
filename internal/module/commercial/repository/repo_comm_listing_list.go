@@ -7,14 +7,14 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.GetCommercialListingsReq) (entity.GetCommercialListingsRes, error) {
+func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.GetListingsReq) (entity.GetListingsResp, error) {
 	type dao struct {
 		TotalData int `db:"total_data"`
 		entity.ListingItem
 	}
 
 	var (
-		res  entity.GetCommercialListingsRes
+		res  entity.GetListingsResp
 		data = make([]dao, 0)
 		args = make([]interface{}, 0)
 	)
@@ -41,6 +41,7 @@ func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.
 			cl.is_published,
 			cl.image_url,
 			cl.created_at,
+			cl.end_date,
 			CASE
 				WHEN ur.name = 'admin' OR ur.name = 'superadmin' THEN cm.name
 				ELSE NULL
@@ -113,7 +114,7 @@ func (r *commercialRepo) GetCommercialListings(ctx context.Context, req *entity.
 	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query), args...)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::GetCommercialListings - Failed to query")
-		return entity.GetCommercialListingsRes{}, err
+		return entity.GetListingsResp{}, err
 	}
 
 	for _, d := range data {

@@ -225,7 +225,7 @@ func (s *commercialService) UpdateCommercialService(ctx context.Context, req *en
 	return s.repo.UpdateCommercialService(ctx, req)
 }
 
-func (s *commercialService) GetCommercialListings(ctx context.Context, req *entity.GetCommercialListingsReq) (entity.GetCommercialListingsRes, error) {
+func (s *commercialService) GetCommercialListings(ctx context.Context, req *entity.GetListingsReq) (entity.GetListingsResp, error) {
 	return s.repo.GetCommercialListings(ctx, req)
 }
 
