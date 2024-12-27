@@ -17,15 +17,15 @@ func (c *crownerRepo) UpdateCommunity(ctx context.Context, req *dto.UpdateCommun
 
 	tx, err := c.db.BeginTxx(ctx, nil)
 	if err != nil {
-		log.Error().Err(err).Msg("repository::crownerRepo-UpdateCommunity failed to begin transaction")
+		log.Error().Err(err).Msg("repo::UpdateCommunity - failed to begin transaction")
 		return err
 	}
 	defer func() {
 		if err != nil {
-			log.Error().Err(err).Msg("repository::crownerRepo-UpdateCommunity rolling back transaction")
+			log.Error().Err(err).Msg("repository::UpdateCommunity - rolling back transaction")
 			err = tx.Rollback()
 			if err != nil {
-				log.Error().Err(err).Msg("repository::crownerRepo-UpdateCommunity failed to rollback transaction")
+				log.Error().Err(err).Msg("repository::UpdateCommunity - failed to rollback transaction")
 			}
 		}
 	}()
@@ -82,14 +82,14 @@ func (c *crownerRepo) UpdateCommunity(ctx context.Context, req *dto.UpdateCommun
 
 	nstmt, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateCommunity failed to prepare named context")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateCommunity - failed to prepare named context")
 		return err
 	}
 	defer nstmt.Close()
 
 	_, err = nstmt.ExecContext(ctx, arg)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateCommunity failed to execute named context")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateCommunity - failed to execute named context")
 		return err
 	}
 
@@ -109,14 +109,14 @@ func (c *crownerRepo) UpdateCommunity(ctx context.Context, req *dto.UpdateCommun
 
 	nstmt2, err := tx.PrepareNamedContext(ctx, query)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateCommunity failed to prepare named context")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateCommunity - failed to prepare named context")
 		return err
 	}
 	defer nstmt2.Close()
 
 	_, err = nstmt2.ExecContext(ctx, arg)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateCommunity failed to execute named context")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateCommunity - failed to execute named context")
 		return err
 	}
 
@@ -134,14 +134,14 @@ func (c *crownerRepo) UpdateCommunity(ctx context.Context, req *dto.UpdateCommun
 
 		_, err = tx.NamedExecContext(ctx, query, tagMaps)
 		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-UpdateCommunity failed to execute named context")
+			log.Error().Err(err).Any("payload", req).Msg("repo::UpdateCommunity - failed to execute named context")
 			return err
 		}
 	}
 
 	err = tx.Commit()
 	if err != nil {
-		log.Error().Err(err).Msg("repository::crownerRepo-UpdateCommunity failed to commit transaction")
+		log.Error().Err(err).Msg("repo::UpdateCommunity - failed to commit transaction")
 		return err
 	}
 
