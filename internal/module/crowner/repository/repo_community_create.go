@@ -59,7 +59,7 @@ func (c *crownerRepo) CreateCommunity(ctx context.Context, req *dto.CreateCommun
 				:about,
 				:image_url,
 				:image_filename,
-				TRUE
+				FALSE
 			)
 	`
 	arg["id"] = crownerUlid

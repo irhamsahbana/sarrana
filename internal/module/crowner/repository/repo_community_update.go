@@ -41,9 +41,18 @@ func (c *crownerRepo) UpdateCommunity(ctx context.Context, req *dto.UpdateCommun
 			latitude = :latitude,
 			longitude = :longitude,
 			about = :about,
-			acceptance_status = 1,
-			updated_at = NOW()
 	`
+	if req.Role != "superadmin" && req.Role != "admin" {
+		query += `
+			is_visible = FALSE,
+			acceptance_status = 1,
+		`
+	}
+
+	query += `
+		updated_at = NOW()
+	`
+
 	arg["title"] = req.Title
 	arg["slug"] = slug.Make(req.Title)
 	arg["city_id"] = req.CityId
