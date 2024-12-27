@@ -25,7 +25,7 @@ type UpdateAcceptanceStatusReq struct {
 	AcceptanceStatus string `json:"acceptance_status" validate:"oneof=idle accepted rejected"`
 }
 
-type UpdateCommListingReq struct {
+type UpdateListingReq struct {
 	UserId string
 
 	Id string `json:"id" validate:"ulid"`
@@ -42,7 +42,7 @@ type UpdateCommListingReq struct {
 	ImgFilename string
 }
 
-func (r *UpdateCommListingReq) RemoveImage() {
+func (r *UpdateListingReq) RemoveImage() {
 	r.Image = ""
 }
 

@@ -96,7 +96,7 @@ func (h *commercialHandler) Register(router fiber.Router) {
 	publisher.Post("/listings", h.createListing)
 	publisher.Get("/listings", h.getListings)
 	publisher.Get("/listings/:id", h.getCommercialListing)
-	publisher.Patch("/listings/:id", h.updateCommercialListing)
+	publisher.Patch("/listings/:id", h.updateListing)
 	publisher.Delete("/listings/:id", h.deleteCommercialListing)
 	publisher.Post("/plans", h.buyCommercialPlan)
 }
@@ -650,16 +650,16 @@ func (h *commercialHandler) deleteCommercialListing(c *fiber.Ctx) error {
 	return c.JSON(response.Success(nil, "Your listing has been deleted"))
 }
 
-func (h *commercialHandler) updateCommercialListing(c *fiber.Ctx) error {
+func (h *commercialHandler) updateListing(c *fiber.Ctx) error {
 	var (
-		req = new(entity.UpdateCommListingReq)
+		req = new(entity.UpdateListingReq)
 		ctx = c.Context()
 		v   = adapter.Adapters.Validator
 		l   = m.GetLocals(c)
 	)
 
 	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::updateCommercialListing - Failed to parse request body")
+		log.Error().Err(err).Msg("handler::updateListing - Failed to parse request body")
 		return c.Status(400).JSON(response.Error(err))
 	}
 
@@ -667,12 +667,12 @@ func (h *commercialHandler) updateCommercialListing(c *fiber.Ctx) error {
 	req.UserId = l.GetUserId()
 
 	if err := v.Validate(req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::updateCommercialListing - Invalid request payload")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::updateListing - Invalid request payload")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	if err := h.service.UpdateCommercialListing(ctx, req); err != nil {
+	if err := h.service.UpdateListing(ctx, req); err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}

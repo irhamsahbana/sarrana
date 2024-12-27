@@ -111,12 +111,11 @@ func (s *commercialService) UpdateCommercialProfile(ctx context.Context, req *en
 }
 
 func (s *commercialService) CreateListing(ctx context.Context, req *entity.CreateListingReq) (any, error) {
-	// wait group
 	var (
 		wg        sync.WaitGroup
 		errCustom = errmsg.NewHttpErrors(400)
 	)
-	wg.Add(3)
+	wg.Add(4)
 
 	go func() {
 		defer wg.Done()
@@ -253,10 +252,66 @@ func (s *commercialService) DeleteCommercialListing(ctx context.Context, req *en
 	return s.repo.DeleteCommercialListing(ctx, req)
 }
 
-func (s *commercialService) UpdateCommercialListing(ctx context.Context, req *entity.UpdateCommListingReq) error {
+func (s *commercialService) UpdateListing(ctx context.Context, req *entity.UpdateListingReq) error {
+	var (
+		wg          sync.WaitGroup
+		errCustom   = errmsg.NewHttpErrors(400)
+		currListing entity.GetCommercialListingRes
+	)
 	if req.Image != "" {
+		wg.Add(3)
+	} else {
+		wg.Add(2)
+	}
+
+	go func() {
+		defer wg.Done()
+		isTitleSafe, errTitle := s.safeGuard.IsTextSafe(ctx, req.Title)
+		if errTitle != nil {
+			errCustom.Add("title", errTitle.Error())
+		}
+		if !isTitleSafe {
+			errCustom.Add("title", "title is not safe.")
+		}
+
+	}()
+	go func() {
+		defer wg.Done()
+		isDescSafe, errDesc := s.safeGuard.IsTextSafe(ctx, req.Desc)
+		if errDesc != nil {
+			errCustom.Add("description", errDesc.Error())
+		}
+
+		if !isDescSafe {
+			errCustom.Add("description", "description is not safe.")
+		}
+	}()
+	if req.Image != "" {
+		go func() {
+			defer wg.Done()
+			isImgSafe, errImg := s.safeGuard.IsImageSafe(ctx, &req.Img)
+			if errImg != nil {
+				errCustom.Add("image", errImg.Error())
+			}
+			if !isImgSafe {
+				errCustom.Add("image", "image is not safe.")
+			}
+		}()
+	}
+
+	wg.Wait()
+
+	if errCustom.HasErrors() {
+		req.RemoveImage()
+		log.Warn().Err(errCustom).Any("payload", req).Msg("service::UpdateCommercialListing - invalid payload")
+		return errCustom
+	}
+
+	if req.Image != "" {
+		var err error
+
 		// get the current listing
-		currListing, err := s.repo.GetCommercialListing(ctx, &entity.GetCommercialListingReq{Id: req.Id, UserId: req.UserId})
+		currListing, err = s.repo.GetCommercialListing(ctx, &entity.GetCommercialListingReq{Id: req.Id, UserId: req.UserId})
 		if err != nil {
 			return err
 		}
@@ -276,19 +331,25 @@ func (s *commercialService) UpdateCommercialListing(ctx context.Context, req *en
 
 		req.Img = fileurl
 		req.ImgFilename = filename
+	}
 
+	err := s.repo.UpdateListing(ctx, req)
+	if err != nil {
+		return err
+	}
+
+	if req.Image != "" {
 		// delete the current image
 		if currListing.ImgFilename != nil {
 			req.RemoveImage()
 			err = storagemanager.DeleteFileFromDOSpace(ctx, *currListing.ImgFilename)
 			if err != nil {
 				log.Error().Err(err).Any("payload", req).Msg("service::UpdateCommercialListing - failed to delete image from DOSpace")
-				return err
 			}
 		}
 	}
 
-	return s.repo.UpdateCommercialListing(ctx, req)
+	return nil
 }
 
 func (s *commercialService) GetCommercials(ctx context.Context, req *entity.GetCommercialsReq) (entity.GetCommercialsRes, error) {

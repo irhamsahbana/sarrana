@@ -22,11 +22,11 @@ type CommercialRepository interface {
 
 	CreateListingWithCredits(ctx context.Context, req *entity.CreateListingReq) error
 	CreateListingDirectly(ctx context.Context, req *entity.CreateListingReq) (entity.DirectPublishResult, error)
+	UpdateListing(ctx context.Context, req *entity.UpdateListingReq) error
 
 	DeleteCommercialListing(ctx context.Context, req *entity.DeleteCommListingReq) error
 	GetCommercialListings(ctx context.Context, req *entity.GetListingsReq) (entity.GetListingsResp, error)
 	GetCommercialListing(ctx context.Context, req *entity.GetCommercialListingReq) (entity.GetCommercialListingRes, error)
-	UpdateCommercialListing(ctx context.Context, req *entity.UpdateCommListingReq) error
 	GetListingHistories(ctx context.Context, req *entity.GetListingHistoriesReq) (entity.GetListingHistoriesRes, error)
 	GetListingInterests(ctx context.Context, req *entity.GetListingInterestReq) (entity.GetListingInterestRes, error)
 	GetInterestedListings(ctx context.Context, req *entity.GetInterestedListingsReq) (entity.GetInterestedListingsRes, error)
@@ -57,8 +57,8 @@ type CommercialService interface {
 	CreateCommercialService(ctx context.Context, req *entity.CreateCommServiceReq) error
 	UpdateCommercialService(ctx context.Context, req *entity.UpdateCommercialServiceReq) error
 
-	UpdateCommercialListing(ctx context.Context, req *entity.UpdateCommListingReq) error
 	CreateListing(ctx context.Context, req *entity.CreateListingReq) (any, error)
+	UpdateListing(ctx context.Context, req *entity.UpdateListingReq) error
 	DeleteCommercialListing(ctx context.Context, req *entity.DeleteCommListingReq) error
 	GetCommercialListings(ctx context.Context, req *entity.GetListingsReq) (entity.GetListingsResp, error)
 	GetCommercialListing(ctx context.Context, req *entity.GetCommercialListingReq) (entity.GetCommercialListingRes, error)

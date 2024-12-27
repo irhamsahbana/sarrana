@@ -7,26 +7,26 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func (r *commercialRepo) UpdateCommercialListing(ctx context.Context, req *entity.UpdateCommListingReq) error {
+func (r *commercialRepo) UpdateListing(ctx context.Context, req *entity.UpdateListingReq) error {
 	var (
 		args = make([]interface{}, 0)
 	)
 
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateCommercialListing - Failed to begin transaction")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateListing - Failed to begin transaction")
 		return err
 	}
 	defer func() {
 		if err != nil {
 			errRollback := tx.Rollback()
 			if errRollback != nil {
-				log.Error().Err(errRollback).Any("payload", req).Msg("repo::UpdateCommercialListing - Failed to rollback transaction")
+				log.Error().Err(errRollback).Any("payload", req).Msg("repo::UpdateListing - Failed to rollback transaction")
 			}
 		} else {
 			errCommit := tx.Commit()
 			if errCommit != nil {
-				log.Error().Err(errCommit).Any("payload", req).Msg("repo::UpdateCommercialListing - Failed to commit transaction")
+				log.Error().Err(errCommit).Any("payload", req).Msg("repo::UpdateListing - Failed to commit transaction")
 			}
 		}
 	}()
@@ -34,7 +34,7 @@ func (r *commercialRepo) UpdateCommercialListing(ctx context.Context, req *entit
 	queryLock := `SELECT 1 FROM commercial_listings WHERE id = ? FOR UPDATE`
 	_, err = tx.ExecContext(ctx, tx.Rebind(queryLock), req.Id)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateCommercialListing - Failed to lock commercial listing")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateListing - Failed to lock commercial listing")
 		return err
 	}
 
@@ -71,7 +71,7 @@ func (r *commercialRepo) UpdateCommercialListing(ctx context.Context, req *entit
 	_, err = tx.ExecContext(ctx, tx.Rebind(query), args...)
 	if err != nil {
 		req.RemoveImage()
-		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateCommercialListing - Failed to update")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateListing - Failed to update")
 		return err
 	}
 
