@@ -46,10 +46,16 @@ func (r *commercialRepo) CreateListingWithCredits(ctx context.Context, req *enti
 			longitude,
 			image_url,
 			image_filename,
+			acceptance_status,
 			is_published
 		) VALUES (?, (SELECT id FROM commercials WHERE user_id = ?),
-		 ?, ?, ?, ?, ?, ?, ?, TRUE)
+		 ?, ?, ?, ?, ?, ?, ?, ?, TRUE)
 	`
+
+	acceptanceStatus := "accepted"
+	if req.IsSafeGuardError {
+		acceptanceStatus = "idle"
+	}
 
 	_, err = tx.ExecContext(ctx, tx.Rebind(query),
 		listingId,
@@ -61,6 +67,7 @@ func (r *commercialRepo) CreateListingWithCredits(ctx context.Context, req *enti
 		req.Longitude,
 		req.ImgURL,
 		req.ImgFilename,
+		acceptanceStatus,
 	)
 	if err != nil {
 		req.RemoveImage()

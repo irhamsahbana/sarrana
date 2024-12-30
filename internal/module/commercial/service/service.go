@@ -121,7 +121,7 @@ func (s *commercialService) CreateListing(ctx context.Context, req *entity.Creat
 		defer wg.Done()
 		isTitleSafe, errTitle := s.safeGuard.IsTextSafe(ctx, req.Title)
 		if errTitle != nil {
-			errCustom.Add("title", errTitle.Error())
+			req.IsSafeGuardError = true
 		}
 		if !isTitleSafe {
 			errCustom.Add("title", "title is not safe.")
@@ -132,7 +132,7 @@ func (s *commercialService) CreateListing(ctx context.Context, req *entity.Creat
 		defer wg.Done()
 		isDescSafe, errDesc := s.safeGuard.IsTextSafe(ctx, req.Description)
 		if errDesc != nil {
-			errCustom.Add("description", errDesc.Error())
+			req.IsSafeGuardError = true
 		}
 
 		if !isDescSafe {
@@ -143,7 +143,7 @@ func (s *commercialService) CreateListing(ctx context.Context, req *entity.Creat
 		defer wg.Done()
 		isImgSafe, errImg := s.safeGuard.IsImageSafe(ctx, &req.Img)
 		if errImg != nil {
-			errCustom.Add("image", errImg.Error())
+			req.IsSafeGuardError = true
 		}
 		if !isImgSafe {
 			errCustom.Add("image", "image is not safe.")
@@ -268,7 +268,7 @@ func (s *commercialService) UpdateListing(ctx context.Context, req *entity.Updat
 		defer wg.Done()
 		isTitleSafe, errTitle := s.safeGuard.IsTextSafe(ctx, req.Title)
 		if errTitle != nil {
-			errCustom.Add("title", errTitle.Error())
+			req.IsSafeGuardError = true
 		}
 		if !isTitleSafe {
 			errCustom.Add("title", "title is not safe.")
@@ -279,7 +279,7 @@ func (s *commercialService) UpdateListing(ctx context.Context, req *entity.Updat
 		defer wg.Done()
 		isDescSafe, errDesc := s.safeGuard.IsTextSafe(ctx, req.Desc)
 		if errDesc != nil {
-			errCustom.Add("description", errDesc.Error())
+			req.IsSafeGuardError = true
 		}
 
 		if !isDescSafe {
@@ -291,7 +291,7 @@ func (s *commercialService) UpdateListing(ctx context.Context, req *entity.Updat
 			defer wg.Done()
 			isImgSafe, errImg := s.safeGuard.IsImageSafe(ctx, &req.Img)
 			if errImg != nil {
-				errCustom.Add("image", errImg.Error())
+				req.IsSafeGuardError = true
 			}
 			if !isImgSafe {
 				errCustom.Add("image", "image is not safe.")

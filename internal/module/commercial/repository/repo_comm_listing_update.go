@@ -31,11 +31,23 @@ func (r *commercialRepo) UpdateListing(ctx context.Context, req *entity.UpdateLi
 		}
 	}()
 
-	queryLock := `SELECT 1 FROM commercial_listings WHERE id = ? FOR UPDATE`
-	_, err = tx.ExecContext(ctx, tx.Rebind(queryLock), req.Id)
+	var isPublished bool
+	var acceptanceStatus string
+	queryLock := `SELECT is_published FROM commercial_listings WHERE id = ? FOR UPDATE`
+	err = tx.GetContext(ctx, &isPublished, tx.Rebind(queryLock), req.Id)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateListing - Failed to lock commercial listing")
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateListing - Failed to lock row")
 		return err
+	}
+
+	if isPublished {
+		if req.IsSafeGuardError {
+			acceptanceStatus = "idle"
+		} else {
+			acceptanceStatus = "accepted"
+		}
+	} else {
+		acceptanceStatus = "idle"
 	}
 
 	query := `
@@ -59,14 +71,14 @@ func (r *commercialRepo) UpdateListing(ctx context.Context, req *entity.UpdateLi
 	}
 
 	query += `
-			acceptance_status = 'idle',
+			acceptance_status = ?,
 			is_published = FALSE,
 			is_edited = TRUE,
 			updated_at = NOW()
 		WHERE
 			id = ?
 	`
-	args = append(args, req.Id)
+	args = append(args, acceptanceStatus, req.Id)
 
 	_, err = tx.ExecContext(ctx, tx.Rebind(query), args...)
 	if err != nil {

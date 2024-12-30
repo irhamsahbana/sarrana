@@ -69,15 +69,14 @@ func (s *safeGuard) IsTextSafe(ctx context.Context, text string) (bool, error) {
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		log.Error().Int("status_code", resp.StatusCode).Msg("ServiceSafeGuard::IsTextSafe - Invalid status code")
-		var respBody map[string]interface{}
+		var respBody any
 		// get error message
 		err = json.NewDecoder(resp.Body).Decode(&respBody)
 		if err != nil {
 			log.Error().Err(err).Msg("ServiceSafeGuard::IsTextSafe - Failed to decode response body")
 			return false, err
 		}
-		log.Error().Any("response", respBody).Msg("ServiceSafeGuard::IsTextSafe - Response body")
+		log.Error().Int("status_code", resp.StatusCode).Any("response", respBody).Msg("ServiceSafeGuard::IsTextSafe - Response body")
 
 		return false, nil
 	}
@@ -126,15 +125,14 @@ func (s *safeGuard) IsImageSafe(ctx context.Context, image *string) (bool, error
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		log.Error().Int("status_code", resp.StatusCode).Msg("ServiceSafeGuard::IsImageSafe - Invalid status code")
-		var respBody map[string]interface{}
+		var respBody any
 		// get error message
 		err = json.NewDecoder(resp.Body).Decode(&respBody)
 		if err != nil {
 			log.Error().Err(err).Msg("ServiceSafeGuard::IsImageSafe - Failed to decode response body")
 			return false, err
 		}
-		log.Error().Any("response", respBody).Msg("ServiceSafeGuard::IsImageSafe - Response body")
+		log.Error().Int("status_code", resp.StatusCode).Any("response", respBody).Msg("ServiceSafeGuard::IsImageSafe - Response body")
 
 		return false, nil
 	}

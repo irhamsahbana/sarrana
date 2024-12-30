@@ -12,8 +12,9 @@ type CreateListingReq struct {
 	Duration    int64    `json:"duration" validate:"required"`
 
 	// internal use only
-	ImgURL      string
-	ImgFilename string
+	ImgURL           string
+	ImgFilename      string
+	IsSafeGuardError bool
 }
 
 func (r *CreateListingReq) RemoveImage() {
@@ -38,8 +39,9 @@ type UpdateListingReq struct {
 	Image  string   `json:"image" validate:"omitempty,base64"`
 
 	// internal use only
-	Img         string
-	ImgFilename string
+	Img              string
+	ImgFilename      string
+	IsSafeGuardError bool
 }
 
 func (r *UpdateListingReq) RemoveImage() {
