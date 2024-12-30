@@ -321,7 +321,7 @@ func (h *commercialHandler) createListing(c *fiber.Ctx) error {
 
 	var msg string
 	if !req.IsDirect {
-		msg = "Your listing has been created, please wait for admin acceptance"
+		msg = "Your listing has been published"
 	} else {
 		msg = "Your listing has been created, please make a payment to publish it"
 	}
