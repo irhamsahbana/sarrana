@@ -1,0 +1,83 @@
+package ports
+
+import (
+	"codebase-app/internal/module/business/entity"
+	"context"
+)
+
+type BusinessRepository interface {
+	RegisterPersonal(ctx context.Context, req *entity.RegisterPersonalReq) (entity.RegisterResult, error)
+	RegisterCompany(ctx context.Context, req *entity.RegisterCompanyReq) (entity.RegisterResult, error)
+
+	GetServices(ctx context.Context, req *entity.GetServicesReq) ([]entity.Service, error)
+	GetPlans(ctx context.Context) ([]entity.Plan, error)
+	GetPlansDuration(ctx context.Context) ([]entity.PlanDuration, error)
+	GetProfile(ctx context.Context, userId string) (entity.Profile, error)
+	GetCredits(ctx context.Context, userId string) (*int64, error)
+	UpdateProfile(ctx context.Context, req *entity.UpdateProfileReq) error
+
+	CreateService(ctx context.Context, req *entity.CreateServiceReq) error
+	UpdateService(ctx context.Context, req *entity.UpdateServiceReq) error
+
+	CreateListingWithCredits(ctx context.Context, req *entity.CreateListingReq) error
+	CreateListingDirectly(ctx context.Context, req *entity.CreateListingReq) (entity.DirectPublishResult, error)
+	UpdateListing(ctx context.Context, req *entity.UpdateListingReq) error
+
+	DeleteListing(ctx context.Context, req *entity.DeleteListingReq) error
+	GetListings(ctx context.Context, req *entity.GetListingsReq) (entity.GetListingsResp, error)
+	GetListing(ctx context.Context, req *entity.GetListingReq) (entity.GetListingResp, error)
+	GetListingHistories(ctx context.Context, req *entity.GetListingHistoriesReq) (entity.GetListingHistoriesResp, error)
+	GetListingInterests(ctx context.Context, req *entity.GetListingInterestReq) (entity.GetListingInterestResp, error)
+	GetInterestedListings(ctx context.Context, req *entity.GetInterestedListingsReq) (entity.GetInterestedListingsResp, error)
+
+	BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (entity.BuyPlanResult, error)
+	// HandleCommercialPayment(ctx context.Context, req *entity.StripeWebhookData) error
+
+	AcceptListing(ctx context.Context, req *entity.AcceptListingReq) error
+
+	PublishEmailVerification(ctx context.Context, email, token string) error
+
+	IsDurationExist(ctx context.Context, duration int64) error
+}
+
+type BusinessService interface {
+	RegisterPersonal(ctx context.Context, req *entity.RegisterPersonalReq) error
+	RegisterCompany(ctx context.Context, req *entity.RegisterCompanyReq) error
+
+	GetServices(ctx context.Context, req *entity.GetServicesReq) ([]entity.Service, error)
+	GetPlans(ctx context.Context) ([]entity.Plan, error)
+	GetPlansDuration(ctx context.Context) ([]entity.PlanDuration, error)
+	GetProfile(ctx context.Context, userId string) (entity.Profile, error)
+	GetCredits(ctx context.Context, userId string) (*int64, error)
+	UpdateProfile(ctx context.Context, req *entity.UpdateProfileReq) error
+
+	CreateService(ctx context.Context, req *entity.CreateServiceReq) error
+	UpdateService(ctx context.Context, req *entity.UpdateServiceReq) error
+
+	CreateListing(ctx context.Context, req *entity.CreateListingReq) (any, error)
+	UpdateListing(ctx context.Context, req *entity.UpdateListingReq) error
+	DeleteListing(ctx context.Context, req *entity.DeleteListingReq) error
+	GetListings(ctx context.Context, req *entity.GetListingsReq) (entity.GetListingsResp, error)
+	GetListing(ctx context.Context, req *entity.GetListingReq) (entity.GetListingResp, error)
+	GetListingHistories(ctx context.Context, req *entity.GetListingHistoriesReq) (entity.GetListingHistoriesResp, error)
+	GetListingInterests(ctx context.Context, req *entity.GetListingInterestReq) (entity.GetListingInterestResp, error)
+	GetInterestedListings(ctx context.Context, req *entity.GetInterestedListingsReq) (entity.GetInterestedListingsResp, error)
+
+	BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (entity.BuyPlanResp, error)
+
+	AcceptListing(ctx context.Context, req *entity.AcceptListingReq) error
+
+	// StripeWebhook(ctx context.Context, body []byte) error
+}
+
+type BusinessPublicRepository interface {
+	GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsRes, error)
+	GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingRes, error)
+	GetSearch(ctx context.Context, req *entity.GetPublicSearchReq) ([]entity.GetPublicSearchResp, error)
+}
+
+type BusinessPublicService interface {
+	GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsRes, error)
+	GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingRes, error)
+	GetSearch(ctx context.Context, req *entity.GetPublicSearchReq) ([]entity.GetPublicSearchResp, error)
+}

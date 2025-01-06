@@ -1,0 +1,1 @@
+DROP TABLE IF EXISTS business_listing_tags;

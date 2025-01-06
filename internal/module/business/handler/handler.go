@@ -1,0 +1,696 @@
+package handler
+
+import (
+	"codebase-app/internal/adapter"
+	integSafeGuard "codebase-app/internal/integration/service-safe-guard"
+	integStripe "codebase-app/internal/integration/stripe"
+	m "codebase-app/internal/middleware"
+	"codebase-app/internal/module/business/entity"
+	"codebase-app/internal/module/business/ports"
+	"codebase-app/internal/module/business/repository"
+	"codebase-app/internal/module/business/service"
+	"codebase-app/pkg/errmsg"
+	"codebase-app/pkg/response"
+
+	"github.com/gofiber/fiber/v2"
+	"github.com/rs/zerolog/log"
+)
+
+type businessHandler struct {
+	service       ports.BusinessService
+	ServicePublic ports.BusinessPublicService
+}
+
+func NewBusinessHandler(
+	stripe integStripe.StripeIntegrationContract,
+	safeGuard integSafeGuard.ServiceSafeGuard,
+) *businessHandler {
+	var (
+		repo = repository.NewBusinessRepository()
+		svc  = service.NewBusinessService(repo, stripe, safeGuard)
+
+		repoPublic    = repository.NewBusinessPublicRepository()
+		servicePublic = service.NewBusinessPublicService(repoPublic)
+
+		handler = new(businessHandler)
+	)
+	handler.service = svc
+	handler.ServicePublic = servicePublic
+
+	return handler
+}
+
+func (h *businessHandler) Register(router fiber.Router) {
+	// router.Post("webhook/stripe", h.stripeWebhook)
+
+	// public
+	router.Post("/register/individual", h.registerPersonal)
+	router.Post("/register/company", h.registerCompany)
+	router.Get("/services", h.getCommercialServices)
+	router.Get("/plans", h.getCommercialPlans)
+	router.Get("/durations", h.GetCommercialPlansDuration)
+	router.Get("/profiles", m.AuthBearer, h.getCommercialProfile)
+	router.Patch("/profiles", m.AuthBearer, h.updateCommercialProfile)
+
+	router.Get("search", h.getPublicSearch)
+	router.Get("/listings", h.getPublicListings)
+	router.Get("/listings/:id", h.getPublicListing)
+	// public end
+
+	router.Get("/listings/:id/histories",
+		m.AuthBearer,
+		m.AuthRole([]string{"superadmin", "admin", "commercial"}),
+		h.getListingHistories,
+	)
+	router.Get("/listings/:id/interests",
+		m.AuthBearer,
+		m.AuthRole([]string{"commercial"}),
+		h.getListingInterests,
+	)
+	router.Get("/interested-listings",
+		m.AuthBearer,
+		m.AuthRole([]string{"client"}),
+		h.getInterestedListings,
+	)
+	management := router.Group("/management",
+		m.AuthBearer,
+		m.AuthRole([]string{"superadmin", "admin"}),
+	)
+	management.Post("/services", h.createCommService)
+	management.Get("/services", h.getCommercialServices)
+	management.Put("/services/:id", h.updateCommService)
+	management.Get("/listings", h.getListings)
+	management.Get("/listings/:id", h.getCommercialListing)
+	management.Patch("/listings/:id/acceptance-status", h.updateAcceptanceStatus)
+
+	publisher := router.Group("/publisher", m.AuthBearer, m.AuthRole([]string{"commercial"}))
+	publisher.Get("/credits", h.getCommercialCredits)
+	publisher.Post("/listings", h.createListing)
+	publisher.Get("/listings", h.getListings)
+	publisher.Get("/listings/:id", h.getCommercialListing)
+	publisher.Patch("/listings/:id", h.updateListing)
+	publisher.Delete("/listings/:id", h.deleteCommercialListing)
+	publisher.Post("/plans", h.buyCommercialPlan)
+}
+
+func (h *businessHandler) registerPersonal(c *fiber.Ctx) error {
+	var (
+		req = new(entity.RegisterPersonalReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::registerPersonal - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	if err := v.Validate(req); err != nil {
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.RegisterPersonal(ctx, req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Your registration has been completed"))
+}
+
+func (h *businessHandler) registerCompany(c *fiber.Ctx) error {
+	var (
+		req = new(entity.RegisterCompanyReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::registerCompany - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	if err := v.Validate(req); err != nil {
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.RegisterCompany(ctx, req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Your registration has been completed"))
+}
+
+func (h *businessHandler) getCommercialServices(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetServicesReq)
+		ctx = c.Context()
+	)
+
+	if c.Path() == "/api/commercials/services" {
+		req.IsAccepted = true
+	}
+
+	result, err := h.service.GetServices(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) getCommercialPlans(c *fiber.Ctx) error {
+	var (
+		ctx = c.Context()
+	)
+
+	result, err := h.service.GetPlans(ctx)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) GetCommercialPlansDuration(c *fiber.Ctx) error {
+	var (
+		ctx = c.Context()
+	)
+
+	result, err := h.service.GetPlansDuration(ctx)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) getCommercialProfile(c *fiber.Ctx) error {
+	var (
+		ctx = c.Context()
+		l   = m.GetLocals(c)
+	)
+
+	result, err := h.service.GetProfile(ctx, l.GetUserId())
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) updateCommercialProfile(c *fiber.Ctx) error {
+	var (
+		req = new(entity.UpdateProfileReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::updateCommercialProfile - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::updateCommercialProfile - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.UpdateProfile(ctx, req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Your commercial has been updated"))
+}
+
+func (h *businessHandler) createCommService(c *fiber.Ctx) error {
+	var (
+		req = new(entity.CreateServiceReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::createCommService - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::createCommService - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.CreateService(ctx, req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Service has been created"))
+}
+
+func (h *businessHandler) updateCommService(c *fiber.Ctx) error {
+	var (
+		req = new(entity.UpdateServiceReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::updateCommService - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.Id = c.Params("id")
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::updateCommService - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.UpdateService(ctx, req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Service has been updated"))
+}
+
+func (h *businessHandler) getCommercialCredits(c *fiber.Ctx) error {
+	var (
+		l = m.GetLocals(c)
+	)
+
+	result, err := h.service.GetCredits(c.Context(), l.GetUserId())
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) createListing(c *fiber.Ctx) error {
+	var (
+		req = new(entity.CreateListingReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::createCommListing - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		req.RemoveImage()
+		log.Warn().Err(err).Any("payload", req).Msg("handler::createCommListing - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	anything, err := h.service.CreateListing(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	var msg string
+	if !req.IsDirect {
+		msg = "Your listing has been published"
+	} else {
+		msg = "Your listing has been created, please make a payment to publish it"
+	}
+
+	return c.JSON(response.Success(anything, msg))
+}
+
+func (h *businessHandler) getListings(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetListingsReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::getListings - Failed to parse query params")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.SetDefault()
+	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getListings - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.GetListings(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) getPublicListings(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetPublicListingsReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::getListings - Failed to parse query params")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.SetDefault()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getListings - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if code, errs := req.CustomValidation(); code != 0 {
+		log.Warn().Any("payload", req).Msg("handler::getListings - Invalid request payload")
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.ServicePublic.GetListings(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) getListingHistories(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetListingHistoriesReq)
+		ctx = c.Context()
+		l   = m.GetLocals(c)
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::getListingHistories - Failed to parse query params")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.Id = c.Params("id")
+	req.SetDefault()
+	req.Role = l.GetRole()
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getListingHistories - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.GetListingHistories(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) getPublicListing(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetPublicListingReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	req.Id = c.Params("id")
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getPublicListing - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.ServicePublic.GetListing(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) getPublicSearch(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetPublicSearchReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::getPublicSearch - Failed to parse query params")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getPublicSearch - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.ServicePublic.GetSearch(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) getCommercialListing(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetListingReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	req.Id = c.Params("id")
+	req.Role = l.GetRole()
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getCommercialListing - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.GetListing(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) getListingInterests(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetListingInterestReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::getListingInterests - Failed to parse query params")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.ListingId = c.Params("id")
+	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
+	req.SetDefault()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getCommercialListingInterest - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.GetListingInterests(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) getInterestedListings(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetInterestedListingsReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::getInterestedListings - Failed to parse query params")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+	req.SetDefault()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getInterestedListings - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.GetInterestedListings(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) updateAcceptanceStatus(c *fiber.Ctx) error {
+	var (
+		req = new(entity.AcceptListingReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::updateAcceptanceStatus - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.Id = c.Params("id")
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::updateAcceptanceStatus - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	err := h.service.AcceptListing(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, ""))
+}
+
+func (h *businessHandler) deleteCommercialListing(c *fiber.Ctx) error {
+	var (
+		req = new(entity.DeleteListingReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	req.Id = c.Params("id")
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::deleteCommercialListing - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.DeleteListing(ctx, req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Your listing has been deleted"))
+}
+
+func (h *businessHandler) updateListing(c *fiber.Ctx) error {
+	var (
+		req = new(entity.UpdateListingReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::updateListing - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.Id = c.Params("id")
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::updateListing - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.UpdateListing(ctx, req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Your listing has been updated, please wait for admin acceptance"))
+}
+
+func (h *businessHandler) buyCommercialPlan(c *fiber.Ctx) error {
+	var (
+		req = new(entity.BuyPlanReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::buyCommercialPlan - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::buyCommercialPlan - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	res, err := h.service.BuyPlan(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(res, ""))
+}

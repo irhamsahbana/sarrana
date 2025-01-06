@@ -1,0 +1,66 @@
+package entity
+
+import (
+	"codebase-app/pkg/types"
+)
+
+type GetListingsReq struct {
+	UserId string
+	Role   string
+
+	Page             int    `query:"page" validate:"required"`
+	Paginate         int    `query:"paginate" validate:"required"`
+	SortBy           string `query:"sort_by" validate:"oneof=created_at title"`
+	SortType         string `query:"sort_type" validate:"oneof=asc desc"`
+	AcceptanceStatus string `query:"acceptance_status" validate:"omitempty,oneof=idle accepted rejected"`
+	IsPublished      string `query:"is_published" validate:"omitempty,oneof=true false"`
+	Title            string `query:"title" validate:"omitempty,min=3"`
+	CommercialName   string `query:"commercial_name" validate:"omitempty,min=3"`
+	IsNeedAction     string `query:"is_need_action" validate:"omitempty,oneof=true false"`
+}
+
+func (r *GetListingsReq) SetDefault() {
+	if r.Page < 1 {
+		r.Page = 1
+	}
+
+	if r.Paginate < 1 {
+		r.Paginate = 10
+	}
+
+	if r.SortBy == "" {
+		r.SortBy = "created_at"
+	}
+
+	if r.SortType == "" {
+		r.SortType = "desc"
+	}
+}
+
+type GetListingsResp struct {
+	Items []ListingItem `json:"items"`
+	Meta  types.Meta    `json:"meta"`
+}
+
+type ListingItem struct {
+	Id               string  `json:"id" db:"id"`
+	BusinessName     *string `json:"business_name,omitempty" db:"business_name"`
+	Title            string  `json:"title" db:"title"`
+	City             string  `json:"city" db:"city"`
+	Province         string  `json:"province" db:"province"`
+	AcceptanceStatus string  `json:"acceptance_status" db:"acceptance_status"`
+	IsPublished      bool    `json:"is_published" db:"is_published"`
+	ImageURL         string  `json:"image_url" db:"image_url"`
+	CreatedAt        string  `json:"created_at" db:"created_at"`
+	EndDate          *string `json:"end_date" db:"end_date"`
+}
+
+type ToggleCommListingPublishmentReq struct {
+	UserId string
+
+	Id string `json:"id" validate:"required,ulid"`
+}
+
+type ToggleCommListingPublishmentRes struct {
+	Message string
+}

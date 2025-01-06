@@ -1,0 +1,29 @@
+package service
+
+import (
+	"codebase-app/internal/module/business/entity"
+	"codebase-app/internal/module/business/ports"
+	"context"
+)
+
+var _ ports.BusinessPublicService = &businessPublicService{}
+
+type businessPublicService struct {
+	repo ports.BusinessPublicRepository
+}
+
+func NewBusinessPublicService(repo ports.BusinessPublicRepository) *businessPublicService {
+	return &businessPublicService{repo}
+}
+
+func (s businessPublicService) GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsRes, error) {
+	return s.repo.GetListings(ctx, req)
+}
+
+func (s businessPublicService) GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingRes, error) {
+	return s.repo.GetListing(ctx, req)
+}
+
+func (s businessPublicService) GetSearch(ctx context.Context, req *entity.GetPublicSearchReq) ([]entity.GetPublicSearchResp, error) {
+	return s.repo.GetSearch(ctx, req)
+}

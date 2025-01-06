@@ -25,10 +25,10 @@ var (
 
 // saveBase64ToFile saves a base64 string to a file with a ULID as the filename.
 // The file extension is derived from the detected content type.
-func saveBase64ToFile(b64 string) (filePath string, err error) {
+func saveBase64ToFile(b64 *string) (filePath string, err error) {
 
 	// Decode the base64 string
-	data, err := base64.StdEncoding.DecodeString(b64)
+	data, err := base64.StdEncoding.DecodeString(*b64)
 	if err != nil {
 		return "", err
 	}
@@ -101,7 +101,7 @@ func UploadBase64ToDOSpace(
 	}
 
 	// Save the base64 string to a file
-	filePath, err := saveBase64ToFile(b64)
+	filePath, err := saveBase64ToFile(&b64)
 	if err != nil {
 		return "", "", err
 	}

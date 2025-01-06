@@ -1,0 +1,485 @@
+package service
+
+import (
+	integSafeGuard "codebase-app/internal/integration/service-safe-guard"
+	integStripe "codebase-app/internal/integration/stripe"
+	stripeEnt "codebase-app/internal/integration/stripe/entity"
+	"codebase-app/internal/module/business/entity"
+	"codebase-app/internal/module/business/ports"
+	"codebase-app/pkg/errmsg"
+	storagemanager "codebase-app/pkg/storage-manager"
+
+	// "encoding/json"
+	"strconv"
+	"sync"
+
+	"context"
+
+	"github.com/rs/zerolog/log"
+	// "github.com/stripe/stripe-go/v81"
+)
+
+var _ ports.BusinessService = &businessService{}
+
+type businessService struct {
+	repo      ports.BusinessRepository
+	stripeInt integStripe.StripeIntegrationContract
+	safeGuard integSafeGuard.ServiceSafeGuard
+}
+
+func NewBusinessService(
+	repo ports.BusinessRepository,
+	s integStripe.StripeIntegrationContract,
+	sf integSafeGuard.ServiceSafeGuard,
+) *businessService {
+	return &businessService{
+		repo:      repo,
+		stripeInt: s,
+		safeGuard: sf,
+	}
+}
+
+func (s *businessService) RegisterPersonal(ctx context.Context, req *entity.RegisterPersonalReq) error {
+	result, err := s.repo.RegisterPersonal(ctx, req)
+	if err != nil {
+		return err
+	}
+
+	err = s.repo.PublishEmailVerification(ctx, result.Email, result.Token)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (s *businessService) RegisterCompany(ctx context.Context, req *entity.RegisterCompanyReq) error {
+	filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "businesses", req.BusinessLicense, 5000)
+	if err != nil {
+		req.RemoveBusinessLicense()
+		if err == storagemanager.ErrMaxFileSizeExceeded {
+			log.Warn().Err(err).Any("payload", req).Msg("service::RegisterCompany - business license size exceeds the maximum allowed limit")
+			errCustom := errmsg.NewHttpErrors(400).Add("business_license", "business license size exceeds the maximum allowed limit: 5MB.")
+			return errCustom
+		}
+		log.Error().Err(err).Any("payload", req).Msg("service::RegisterCompany - failed to upload business license to DOSpace")
+		return err
+	}
+	req.BLFilename = filename
+	req.BLURL = fileurl
+
+	result, err := s.repo.RegisterCompany(ctx, req)
+	if err != nil {
+		return err
+	}
+
+	err = s.repo.PublishEmailVerification(ctx, result.Email, result.Token)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (s *businessService) GetServices(ctx context.Context, req *entity.GetServicesReq) ([]entity.Service, error) {
+	return s.repo.GetServices(ctx, req)
+}
+
+func (s *businessService) GetPlans(ctx context.Context) ([]entity.Plan, error) {
+	return s.repo.GetPlans(ctx)
+}
+
+func (s *businessService) GetPlansDuration(ctx context.Context) ([]entity.PlanDuration, error) {
+	return s.repo.GetPlansDuration(ctx)
+}
+
+func (s *businessService) GetProfile(ctx context.Context, userId string) (entity.Profile, error) {
+	return s.repo.GetProfile(ctx, userId)
+}
+
+func (s *businessService) GetCredits(ctx context.Context, userId string) (*int64, error) {
+	return s.repo.GetCredits(ctx, userId)
+}
+
+func (s *businessService) UpdateProfile(ctx context.Context, req *entity.UpdateProfileReq) error {
+	if req.Img != "" {
+		// get the current profile
+		currProfile, err := s.repo.GetProfile(ctx, req.UserId)
+		if err != nil {
+			return err
+		}
+
+		// upload to digitalocena
+		filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "businesses", req.Img, 250)
+		if err != nil {
+			req.RemoveImage()
+			if err == storagemanager.ErrMaxFileSizeExceeded {
+				log.Warn().Err(err).Any("payload", req).Msg("service::UpdateProfile - image size exceeds the maximum allowed limit")
+				errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB.")
+				return errCustom
+			}
+			log.Error().Err(err).Any("payload", req).Msg("service::UpdateProfile - failed to upload image to DOSpace")
+			return err
+		}
+
+		req.ImgName = filename
+		req.ImgUrl = fileurl
+
+		// delete the current image
+		if currProfile.ImgFIlename != nil {
+			req.RemoveImage()
+			err = storagemanager.DeleteFileFromDOSpace(ctx, *currProfile.ImgFIlename)
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("service::UpdateProfile - failed to delete image from DOSpace")
+				return err
+			}
+		}
+	}
+
+	return s.repo.UpdateProfile(ctx, req)
+}
+
+func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateListingReq) (any, error) {
+	var (
+		wg        sync.WaitGroup
+		errCustom = errmsg.NewHttpErrors(400)
+	)
+	wg.Add(4)
+
+	go func() {
+		defer wg.Done()
+		isTitleSafe, errTitle := s.safeGuard.IsTextSafe(ctx, req.Title)
+		if errTitle != nil {
+			req.IsSafeGuardError = true
+		}
+		if !isTitleSafe {
+			errCustom.Add("title", "title is not safe.")
+		}
+
+	}()
+	go func() {
+		defer wg.Done()
+		isDescSafe, errDesc := s.safeGuard.IsTextSafe(ctx, req.Description)
+		if errDesc != nil {
+			req.IsSafeGuardError = true
+		}
+
+		if !isDescSafe {
+			errCustom.Add("description", "description is not safe.")
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		isImgSafe, errImg := s.safeGuard.IsImageSafe(ctx, &req.Img)
+		if errImg != nil {
+			req.IsSafeGuardError = true
+		}
+		if !isImgSafe {
+			errCustom.Add("image", "image is not safe.")
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		errDuration := s.repo.IsDurationExist(ctx, req.Duration)
+		if errDuration != nil {
+			errCustom.Add("duration", "duration is not exist.")
+		}
+	}()
+	wg.Wait()
+
+	if errCustom.HasErrors() {
+		req.RemoveImage()
+		log.Warn().Err(errCustom).Any("payload", req).Msg("service::CreateCommercialListing - invalid payload")
+		return nil, errCustom
+	}
+
+	// upload to digitalocean
+	filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "commercials/listings", req.Img, 250)
+	if err != nil {
+		if err == storagemanager.ErrMaxFileSizeExceeded {
+			req.RemoveImage()
+			log.Warn().Err(err).Any("payload", req).Msg("service::CreateCommercialListing - image size exceeds the maximum allowed limit")
+			errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB.")
+			return nil, errCustom
+		}
+		log.Error().Err(err).Any("payload", req).Msg("service::CreateCommercialListing - failed to upload image to DOSpace")
+		return nil, err
+	}
+
+	req.ImgURL = fileurl
+	req.ImgFilename = filename
+	if !req.IsDirect {
+		err := s.repo.CreateListingWithCredits(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return nil, nil
+	} else {
+		var resp entity.BuyPlanResp
+		result, err := s.repo.CreateListingDirectly(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+
+		items := []stripeEnt.Item{
+			{
+				Productname:        result.Name,
+				Qty:                1,
+				ProductPriceInCent: int64(100 * result.Price),
+			},
+		}
+
+		metadata := map[string]string{
+			"payment_id": result.PaymentId,
+			"listing_id": result.ListingId,
+			"duration":   strconv.Itoa(int(result.Duration)),
+		}
+
+		session, err := s.stripeInt.CreateCheckoutSession(ctx, result.UserEmail, items, metadata)
+		if err != nil {
+			return nil, err
+		}
+
+		resp.Url = session.URL
+		return resp, nil
+	}
+}
+
+func (s *businessService) CreateService(ctx context.Context, req *entity.CreateServiceReq) error {
+	return s.repo.CreateService(ctx, req)
+}
+
+func (s *businessService) UpdateService(ctx context.Context, req *entity.UpdateServiceReq) error {
+	return s.repo.UpdateService(ctx, req)
+}
+
+func (s *businessService) GetListings(ctx context.Context, req *entity.GetListingsReq) (entity.GetListingsResp, error) {
+	return s.repo.GetListings(ctx, req)
+}
+
+func (s *businessService) GetListing(ctx context.Context, req *entity.GetListingReq) (entity.GetListingResp, error) {
+	return s.repo.GetListing(ctx, req)
+}
+
+func (s *businessService) GetListingHistories(ctx context.Context, req *entity.GetListingHistoriesReq) (entity.GetListingHistoriesResp, error) {
+	return s.repo.GetListingHistories(ctx, req)
+}
+
+func (s *businessService) GetListingInterests(ctx context.Context, req *entity.GetListingInterestReq) (entity.GetListingInterestResp, error) {
+	return s.repo.GetListingInterests(ctx, req)
+}
+
+func (s *businessService) GetInterestedListings(ctx context.Context, req *entity.GetInterestedListingsReq) (entity.GetInterestedListingsResp, error) {
+	return s.repo.GetInterestedListings(ctx, req)
+}
+
+func (s *businessService) DeleteListing(ctx context.Context, req *entity.DeleteListingReq) error {
+	return s.repo.DeleteListing(ctx, req)
+}
+
+func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateListingReq) error {
+	var (
+		wg          sync.WaitGroup
+		errCustom   = errmsg.NewHttpErrors(400)
+		currListing entity.GetListingResp
+	)
+	if req.Image != "" {
+		wg.Add(3)
+	} else {
+		wg.Add(2)
+	}
+
+	go func() {
+		defer wg.Done()
+		isTitleSafe, errTitle := s.safeGuard.IsTextSafe(ctx, req.Title)
+		if errTitle != nil {
+			req.IsSafeGuardError = true
+		}
+		if !isTitleSafe {
+			errCustom.Add("title", "title is not safe.")
+		}
+
+	}()
+	go func() {
+		defer wg.Done()
+		isDescSafe, errDesc := s.safeGuard.IsTextSafe(ctx, req.Desc)
+		if errDesc != nil {
+			req.IsSafeGuardError = true
+		}
+
+		if !isDescSafe {
+			errCustom.Add("description", "description is not safe.")
+		}
+	}()
+	if req.Image != "" {
+		go func() {
+			defer wg.Done()
+			isImgSafe, errImg := s.safeGuard.IsImageSafe(ctx, &req.Img)
+			if errImg != nil {
+				req.IsSafeGuardError = true
+			}
+			if !isImgSafe {
+				errCustom.Add("image", "image is not safe.")
+			}
+		}()
+	}
+
+	wg.Wait()
+
+	if errCustom.HasErrors() {
+		req.RemoveImage()
+		log.Warn().Err(errCustom).Any("payload", req).Msg("service::UpdateListing - invalid payload")
+		return errCustom
+	}
+
+	if req.Image != "" {
+		var err error
+
+		// get the current listing
+		currListing, err = s.repo.GetListing(ctx, &entity.GetListingReq{Id: req.Id, UserId: req.UserId})
+		if err != nil {
+			return err
+		}
+
+		// upload to digitalocena
+		filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "commercials/listings", req.Image, 250)
+		if err != nil {
+			req.RemoveImage()
+			if err == storagemanager.ErrMaxFileSizeExceeded {
+				log.Warn().Err(err).Any("payload", req).Msg("service::UpdateListing - image size exceeds the maximum allowed limit")
+				errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB.")
+				return errCustom
+			}
+			log.Error().Err(err).Any("payload", req).Msg("service::UpdateListing - failed to upload image to DOSpace")
+			return err
+		}
+
+		req.Img = fileurl
+		req.ImgFilename = filename
+	}
+
+	err := s.repo.UpdateListing(ctx, req)
+	if err != nil {
+		return err
+	}
+
+	if req.Image != "" {
+		// delete the current image
+		if currListing.ImgFilename != nil {
+			req.RemoveImage()
+			err = storagemanager.DeleteFileFromDOSpace(ctx, *currListing.ImgFilename)
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("service::UpdateListing - failed to delete image from DOSpace")
+			}
+		}
+	}
+
+	return nil
+}
+
+// func (s *businessService) GetCommercials(ctx context.Context, req *entity.GetCommercialsReq) (entity.GetCommercialsRes, error) {
+// 	return s.repo.GetCommercials(ctx, req)
+// }
+
+// func (s *businessService) GetCommercial(ctx context.Context, req *entity.GetCommercialReq) (entity.GetCommercialRes, error) {
+// 	return s.repo.GetCommercial(ctx, req)
+// }
+
+func (s *businessService) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (entity.BuyPlanResp, error) {
+	var resp entity.BuyPlanResp
+	result, err := s.repo.BuyPlan(ctx, req)
+	if err != nil {
+		return resp, err
+	}
+
+	items := []stripeEnt.Item{
+		{
+			Productname:        result.Name,
+			Qty:                req.Qty,
+			ProductPriceInCent: int64(100 * result.Price),
+		},
+	}
+
+	metadata := map[string]string{
+		"payment_id": result.PaymentId,
+	}
+
+	session, err := s.stripeInt.CreateCheckoutSession(ctx, result.UserEmail, items, metadata)
+	if err != nil {
+		return resp, err
+	}
+
+	resp.Url = session.URL
+
+	return resp, nil
+}
+
+// func (s *businessService) StripeWebhook(ctx context.Context, body []byte) error {
+// 	var event stripe.Event
+
+// 	err := json.Unmarshal(body, &event)
+// 	if err != nil {
+// 		log.Error().Err(err).Msg("service::StripeWebhook - failed to unmarshal body")
+// 		return err
+// 	}
+
+// 	switch event.Type {
+// 	case "checkout.session.completed":
+// 		var (
+// 			session  stripe.CheckoutSession
+// 			duration int
+// 		)
+// 		err := json.Unmarshal(event.Data.Raw, &session)
+// 		if err != nil {
+// 			log.Error().Err(err).Msg("service::StripeWebhook - failed to unmarshal session")
+// 			return err
+// 		}
+
+// 		if session.Metadata["listing_id"] != "" {
+// 			duration, err = strconv.Atoi(session.Metadata["duration"])
+// 			if err != nil {
+// 				log.Error().Err(err).Any("metadata", session.Metadata).Msg("service::StripeWebhook - failed to convert duration to int")
+// 				return err
+// 			}
+// 		}
+
+// 		data := &entity.StripeWebhookData{
+// 			PaymentId: session.Metadata["payment_id"],
+// 			ListingId: session.Metadata["listing_id"],
+// 			Duration:  duration,
+// 			Status:    string(session.Status),
+// 			Email:     session.CustomerEmail,
+// 		}
+
+// 		// handle payment
+// 		err = s.repo.HandleCommercialPayment(ctx, data)
+// 		if err != nil {
+// 			return err
+// 		}
+// 	case "checkout.session.expired":
+// 		var session stripe.CheckoutSession
+// 		err := json.Unmarshal(event.Data.Raw, &session)
+// 		if err != nil {
+// 			log.Error().Err(err).Msg("service::StripeWebhook - failed to unmarshal session")
+// 			return err
+// 		}
+
+// 		data := &entity.StripeWebhookData{
+// 			PaymentId: session.Metadata["payment_id"],
+// 			Status:    string(session.Status),
+// 			Email:     session.CustomerEmail,
+// 		}
+
+// 		// handle payment
+// 		err = s.repo.HandleCommercialPayment(ctx, data)
+// 		if err != nil {
+// 			return err
+// 		}
+// 	}
+
+// 	return nil
+// }
+
+func (s *businessService) AcceptListing(ctx context.Context, req *entity.AcceptListingReq) error {
+	return s.repo.AcceptListing(ctx, req)
+}
