@@ -31,27 +31,28 @@ func (r *businessRepo) UpdateListing(ctx context.Context, req *entity.UpdateList
 		}
 	}()
 
-	var isPublished bool
 	var acceptanceStatus string
-	queryLock := `SELECT is_published FROM business_listings WHERE id = ? FOR UPDATE`
-	err = tx.GetContext(ctx, &isPublished, tx.Rebind(queryLock), req.Id)
+	queryLock := `SELECT acceptance_status FROM business_listings WHERE id = ? FOR UPDATE`
+	err = tx.GetContext(ctx, &acceptanceStatus, tx.Rebind(queryLock), req.Id)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateListing - Failed to lock row")
 		return err
 	}
 
-	if isPublished {
+	if acceptanceStatus == "published" {
 		if req.IsSafeGuardError {
-			acceptanceStatus = "idle"
+			acceptanceStatus = "awating_approval"
 		} else {
-			acceptanceStatus = "accepted"
+			acceptanceStatus = "published"
 		}
+	} else if acceptanceStatus == "created" {
+		acceptanceStatus = "created"
 	} else {
-		acceptanceStatus = "idle"
+		acceptanceStatus = "awaiting_approval"
 	}
 
 	query := `
-		UPDATE commercial_listings
+		UPDATE business_listings
 		SET
 			title = ?,
 			description = ?,
@@ -72,11 +73,11 @@ func (r *businessRepo) UpdateListing(ctx context.Context, req *entity.UpdateList
 
 	query += `
 			acceptance_status = ?,
-			is_published = FALSE,
 			is_edited = TRUE,
 			updated_at = NOW()
 		WHERE
 			id = ?
+			AND deleted_at IS NULL
 	`
 	args = append(args, acceptanceStatus, req.Id)
 
