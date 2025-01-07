@@ -39,6 +39,7 @@ type UpdateListingReq struct {
 	Lat    *float64 `json:"latitude" validate:"latitude"`
 	Lon    *float64 `json:"longitude" validate:"longitude"`
 	Image  string   `json:"image" validate:"omitempty,base64"`
+	Tags   []string `json:"tags" validate:"required,min=3,unique_in_slice,dive,ulid,exist=tags.id"`
 
 	// internal use only
 	Img              string
