@@ -41,20 +41,20 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 			business_id,
 			city_id,
 			title,
+			price,
 			description,
 			latitude,
 			longitude,
 			image_url,
 			image_filename,
-			acceptance_status,
-			is_published
+			acceptance_status
 		) VALUES (?, (SELECT id FROM businesses WHERE user_id = ?),
-		 ?, ?, ?, ?, ?, ?, ?, ?, TRUE)
+		 ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`
 
-	acceptanceStatus := "accepted"
+	acceptanceStatus := "published"
 	if req.IsSafeGuardError {
-		acceptanceStatus = "idle"
+		acceptanceStatus = "awaiting approval"
 	}
 
 	_, err = tx.ExecContext(ctx, tx.Rebind(query),
@@ -62,6 +62,7 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 		req.UserId,
 		req.CityId,
 		req.Title,
+		req.Price,
 		req.Description,
 		req.Latitude,
 		req.Longitude,
@@ -73,6 +74,15 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 		req.RemoveImage()
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert")
 		return err
+	}
+
+	for _, tagId := range req.Tags {
+		query = `INSERT INTO business_listing_tags (listing_id, tag_id) VALUES (?, ?)`
+		_, err = tx.ExecContext(ctx, tx.Rebind(query), listingId, tagId)
+		if err != nil {
+			req.RemoveImage()
+			log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert tags")
+		}
 	}
 
 	err = r.lockCommercial(ctx, tx, req.UserId)
@@ -93,6 +103,7 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 	}
 
 	if creditsLeft < creditsNeeded {
+		req.RemoveImage()
 		log.Warn().Any("payload", req).Msg("repo::CreateListing - Insufficient credits")
 		return errmsg.NewHttpErrors(403).Message("Insufficient credits to continue publication")
 	}
@@ -154,13 +165,14 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 			business_id,
 			city_id,
 			title,
+			price,
 			description,
 			latitude,
 			longitude,
 			image_url,
 			image_filename
 		) VALUES (?, (SELECT id FROM businesses WHERE user_id = ?),
-		 ?, ?, ?, ?, ?, ?, ?)
+		 ?, ?, ?, ?, ?, ?, ?, ?)
 	`
 
 	_, err = tx.ExecContext(ctx, tx.Rebind(query),
@@ -168,6 +180,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 		req.UserId,
 		req.CityId,
 		req.Title,
+		req.Price,
 		req.Description,
 		req.Latitude,
 		req.Longitude,
@@ -178,6 +191,15 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 		req.RemoveImage()
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert")
 		return res, err
+	}
+
+	for _, tagId := range req.Tags {
+		query = `INSERT INTO business_listing_tags (listing_id, tag_id) VALUES (?, ?)`
+		_, err = tx.ExecContext(ctx, tx.Rebind(query), listingId, tagId)
+		if err != nil {
+			req.RemoveImage()
+			log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert tags")
+		}
 	}
 
 	type plan struct {
@@ -201,11 +223,11 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 	res.Price = p.Price
 
 	query = `
-		INSERT INTO payments (id, user_id, amount)
-		VALUES (?, ?, ?) RETURNING (SELECT email FROM users WHERE id = ?)
+		INSERT INTO payments (id, user_id, listing_id, amount)
+		VALUES (?, ?, ?, ?) RETURNING (SELECT email FROM users WHERE id = ?)
 	`
 
-	err = tx.QueryRowxContext(ctx, tx.Rebind(query), paymentId, req.UserId, p.Price, req.UserId).Scan(&res.UserEmail)
+	err = tx.QueryRowxContext(ctx, tx.Rebind(query), paymentId, req.UserId, listingId, p.Price, req.UserId).Scan(&res.UserEmail)
 	if err != nil {
 		req.RemoveImage()
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert payment")
@@ -242,21 +264,21 @@ func (r *businessRepo) getCreditsLeft(ctx context.Context, tx *sqlx.Tx, userId s
 	var creditsLeft int64
 	err := tx.GetContext(ctx, &creditsLeft, r.db.Rebind(query), userId)
 	if err != nil {
-		log.Error().Err(err).Str("user_id", userId).Msg("repo::PublishCommercialListing - Failed to retrieve credits left")
+		log.Error().Err(err).Str("user_id", userId).Msg("repo::PublishListing - Failed to retrieve credits left")
 	}
 	return creditsLeft, err
 }
 
 func (r *businessRepo) getCreditsNeeded(ctx context.Context, tx *sqlx.Tx, duration int64) (int64, error) {
-	query := `SELECT credits FROM businesses_plans WHERE duration = ?`
+	query := `SELECT credits FROM business_plans WHERE duration = ?`
 	var creditsNeeded int64
 	err := tx.GetContext(ctx, &creditsNeeded, r.db.Rebind(query), duration)
 	if err != nil {
 		if err == sql.ErrNoRows {
-			log.Warn().Int64("duration", duration).Msg("repo::PublishCommercialListing - Duration not found")
+			log.Warn().Int64("duration", duration).Msg("repo::PublishListing - Duration not found")
 			return 0, errmsg.NewHttpErrors(404).Message("Duration not found")
 		}
-		log.Error().Err(err).Any("duration", duration).Msg("repo::PublishCommercialListing - Failed to retrieve credits needed")
+		log.Error().Err(err).Any("duration", duration).Msg("repo::PublishListing - Failed to retrieve credits needed")
 	}
 	return creditsNeeded, err
 }

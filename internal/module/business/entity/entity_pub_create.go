@@ -3,6 +3,7 @@ package entity
 type CreateListingReq struct {
 	UserId      string   `validate:"ulid"`
 	Title       string   `json:"title" validate:"required"`
+	Price       float64  `json:"price" validate:"required"`
 	Description string   `json:"description" validate:"required"`
 	CityId      string   `json:"city_id" validate:"ulid,exist=cities.id"`
 	Latitude    *float64 `json:"latitude" validate:"latitude"`
@@ -10,6 +11,7 @@ type CreateListingReq struct {
 	Img         string   `json:"image" validate:"base64"`
 	IsDirect    bool     `json:"is_direct"`
 	Duration    int64    `json:"duration" validate:"required"`
+	Tags        []string `json:"tags" validate:"required,min=3,unique_in_slice,dive,ulid,exist=tags.id"`
 
 	// internal use only
 	ImgURL           string
