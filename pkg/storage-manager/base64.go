@@ -69,12 +69,12 @@ func saveBase64ToFile(b64 *string) (filePath string, err error) {
 }
 
 // CheckBase64Size checks if the base64 string size exceeds the specified limit in KB.
-func checkBase64Size(b64 string, maxSizeKB int) error {
+func checkBase64Size(b64 *string, maxSizeKB int) error {
 	// Remove padding characters if present
-	b64 = strings.TrimRight(b64, "=")
+	*b64 = strings.TrimRight(*b64, "=")
 
 	// Calculate the size in bytes
-	sizeInBytes := (len(b64) * 3) / 4
+	sizeInBytes := (len(*b64) * 3) / 4
 
 	// Convert the size to KB
 	sizeInKB := sizeInBytes / 1024
@@ -95,7 +95,7 @@ func UploadBase64ToDOSpace(
 	err error,
 ) {
 	// Check if the base64 string size exceeds the maximum allowed size
-	err = checkBase64Size(b64, maxSizeKB)
+	err = checkBase64Size(&b64, maxSizeKB)
 	if err != nil {
 		return "", "", err
 	}

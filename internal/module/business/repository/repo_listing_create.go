@@ -48,7 +48,7 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 			image_filename,
 			acceptance_status,
 			is_published
-		) VALUES (?, (SELECT id FROM commercials WHERE user_id = ?),
+		) VALUES (?, (SELECT id FROM businesses WHERE user_id = ?),
 		 ?, ?, ?, ?, ?, ?, ?, ?, TRUE)
 	`
 
@@ -158,10 +158,9 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 			latitude,
 			longitude,
 			image_url,
-			image_filename,
-			is_published
+			image_filename
 		) VALUES (?, (SELECT id FROM businesses WHERE user_id = ?),
-		 ?, ?, ?, ?, ?, ?, ?, FALSE)
+		 ?, ?, ?, ?, ?, ?, ?)
 	`
 
 	_, err = tx.ExecContext(ctx, tx.Rebind(query),
@@ -202,18 +201,19 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 	res.Price = p.Price
 
 	query = `
-		INSERT INTO business_payments (id, user_id, listing_id, amount)
-		VALUES (?, ?, ?, ?) RETURNING (SELECT email FROM users WHERE id = ?)
+		INSERT INTO payments (id, user_id, amount)
+		VALUES (?, ?, ?) RETURNING (SELECT email FROM users WHERE id = ?)
 	`
 
-	err = tx.QueryRowxContext(ctx, tx.Rebind(query), paymentId, req.UserId, listingId, p.Price, req.UserId).Scan(&res.UserEmail)
+	err = tx.QueryRowxContext(ctx, tx.Rebind(query), paymentId, req.UserId, p.Price, req.UserId).Scan(&res.UserEmail)
 	if err != nil {
+		req.RemoveImage()
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert payment")
 		return res, err
 	}
 
 	query = `
-		INSERT INTO business_payment_items (
+		INSERT INTO payment_items (
 			id,
 			payment_id,
 			name,
@@ -224,6 +224,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 	`
 	_, err = tx.ExecContext(ctx, r.db.Rebind(query), ulid.Make().String(), paymentId, p.Name, 1, p.Price, p.Price)
 	if err != nil {
+		req.RemoveImage()
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert payment item")
 	}
 
@@ -282,7 +283,7 @@ func (r *businessRepo) logCreditUsage(ctx context.Context, tx *sqlx.Tx, listingI
 
 func (r *businessRepo) updateCredits(ctx context.Context, tx *sqlx.Tx, userId string, duration int64) error {
 	query := `
-		UPDATE commercials
+		UPDATE businesses
 		SET credits = credits - (SELECT credits FROM business_plans WHERE duration = ?)
 		WHERE user_id = ?
 	`

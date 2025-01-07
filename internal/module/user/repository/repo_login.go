@@ -31,6 +31,8 @@ func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.Log
 		roleName = "admin"
 	case "superadmin":
 		roleName = "admin"
+	case "business":
+		roleName = "business"
 	}
 
 	query = `

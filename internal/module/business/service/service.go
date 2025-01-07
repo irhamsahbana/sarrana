@@ -189,20 +189,20 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 
 	if errCustom.HasErrors() {
 		req.RemoveImage()
-		log.Warn().Err(errCustom).Any("payload", req).Msg("service::CreateCommercialListing - invalid payload")
+		log.Warn().Err(errCustom).Any("payload", req).Msg("service::CreateListing - invalid payload")
 		return nil, errCustom
 	}
 
 	// upload to digitalocean
-	filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "commercials/listings", req.Img, 250)
+	filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "businesses/listings", req.Img, 250)
 	if err != nil {
 		if err == storagemanager.ErrMaxFileSizeExceeded {
 			req.RemoveImage()
-			log.Warn().Err(err).Any("payload", req).Msg("service::CreateCommercialListing - image size exceeds the maximum allowed limit")
+			log.Warn().Err(err).Any("payload", req).Msg("service::CreateListing - image size exceeds the maximum allowed limit")
 			errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB.")
 			return nil, errCustom
 		}
-		log.Error().Err(err).Any("payload", req).Msg("service::CreateCommercialListing - failed to upload image to DOSpace")
+		log.Error().Err(err).Any("payload", req).Msg("service::CreateListing - failed to upload image to DOSpace")
 		return nil, err
 	}
 
