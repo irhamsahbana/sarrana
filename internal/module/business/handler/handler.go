@@ -41,8 +41,6 @@ func NewBusinessHandler(
 }
 
 func (h *businessHandler) Register(router fiber.Router) {
-	// router.Post("webhook/stripe", h.stripeWebhook)
-
 	// public
 	router.Post("/register/individual", h.registerPersonal)
 	router.Post("/register/company", h.registerCompany)

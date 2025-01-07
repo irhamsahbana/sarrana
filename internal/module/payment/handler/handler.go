@@ -34,6 +34,7 @@ func NewPaymentHandler(
 
 func (h *paymentHandler) Register(router fiber.Router) {
 	router.Get("/verify", h.getPaymentDetail)
+	router.Post("webhook/stripe", h.stripeWebhook)
 }
 
 func (h *paymentHandler) getPaymentDetail(c *fiber.Ctx) error {
@@ -61,4 +62,18 @@ func (h *paymentHandler) getPaymentDetail(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(result, ""))
+}
+
+func (h *paymentHandler) stripeWebhook(c *fiber.Ctx) error {
+	var (
+		ctx = c.Context()
+	)
+
+	err := h.service.StripeWebhook(ctx, c.Body())
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.SendStatus(200)
 }
