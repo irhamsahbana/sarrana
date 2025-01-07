@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS business_listings (
     ) STORED,
     image_url TEXT,
     image_filename TEXT,
-    acceptance_status VARCHAR(255) DEFAULT 'created', -- created, awaiting approval, published, rejected
+    acceptance_status VARCHAR(255) DEFAULT 'created', -- created, awaiting_approval, published, rejected
     interest_counter BIGINT DEFAULT 0,
     duration INT,
     start_date TIMESTAMP WITH TIME ZONE,

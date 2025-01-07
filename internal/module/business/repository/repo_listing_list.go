@@ -33,57 +33,55 @@ func (r *businessRepo) GetListings(ctx context.Context, req *entity.GetListingsR
 		)
 		SELECT
 			COUNT(*) OVER() AS total_data,
-			cl.id,
-			cl.title,
+			l.id,
+			l.title,
 			ci.name AS city,
 			st.name AS province,
-			cl.acceptance_status,
-			cl.is_published,
-			cl.image_url,
-			cl.created_at,
-			cl.end_date,
+			l.acceptance_status,
+			l.image_url,
+			l.created_at,
+			l.end_date,
 			CASE
-				WHEN ur.name = 'admin' OR ur.name = 'superadmin' THEN cm.name
+				WHEN ur.name = 'admin' OR ur.name = 'superadmin' THEN b.name
 				ELSE NULL
 			END AS business_name
-			-- TO_CHAR(cl.created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_at
+			-- TO_CHAR(l.created_at, 'YYYY-MM-DD HH24:MI:SS') AS created_at
 		FROM
-			business_listings cl
+			business_listings l
 		JOIN
-			businesses cm ON cl.business_id = cm.id
+			businesses b ON l.business_id = b.id
 		JOIN
 			user_role ur ON 1 = 1
 		JOIN
-			cities ci ON cl.city_id = ci.id
+			cities ci ON l.city_id = ci.id
 		JOIN
 			states st ON ci.state_id = st.id
 		WHERE
-			cl.deleted_at IS NULL
+			l.deleted_at IS NULL
 	`
 	args = append(args, req.UserId)
 
 	if req.Role != "admin" && req.Role != "superadmin" {
-		query += ` AND cm.user_id = ?`
+		query += ` AND b.user_id = ?`
 		args = append(args, req.UserId)
 	}
 
 	if req.AcceptanceStatus != "" {
-		query += ` AND cl.acceptance_status = ?`
-		args = append(args, req.AcceptanceStatus)
-	}
-
-	if req.IsPublished != "" {
-		query += ` AND cl.is_published = ?`
-		args = append(args, req.IsPublished == "true")
+		if req.AcceptanceStatus == "expired" {
+			query += ` AND l.end_date < NOW()`
+		} else {
+			query += ` AND l.acceptance_status = ?`
+			args = append(args, req.AcceptanceStatus)
+		}
 	}
 
 	if req.CommercialName != "" {
-		query += ` AND cm.name ILIKE ?`
+		query += ` AND b.name ILIKE ?`
 		args = append(args, "%"+req.CommercialName+"%")
 	}
 
 	if req.Title != "" {
-		query += ` AND cl.title ILIKE ?`
+		query += ` AND l.title ILIKE ?`
 		args = append(args, "%"+req.Title+"%")
 	}
 
@@ -91,21 +89,21 @@ func (r *businessRepo) GetListings(ctx context.Context, req *entity.GetListingsR
 		if req.IsNeedAction != "" {
 			if req.IsNeedAction == "true" {
 				query += ` AND (
-					(cl.acceptance_status = 'idle' AND cl.is_published = TRUE)
-					OR cl.is_edited = TRUE
+					l.acceptance_status = 'awaiting_approval'
+					OR l.is_edited = TRUE
 				)`
 			} else {
 				query += ` AND (
-					(cl.acceptance_status != 'idle' OR cl.is_published = FALSE)
-					AND cl.is_edited = FALSE
+					l.acceptance_status != 'awaiting_approval'
+					AND l.is_edited = FALSE
 				)`
 			}
 		}
 	}
 
 	sortByMap := map[string]string{
-		"created_at": "cl.created_at",
-		"title":      "cl.title",
+		"created_at": "l.created_at",
+		"title":      "l.title",
 	}
 
 	query += ` ORDER BY ` + sortByMap[req.SortBy] + ` ` + req.SortType + ` LIMIT ? OFFSET ?`
@@ -113,7 +111,7 @@ func (r *businessRepo) GetListings(ctx context.Context, req *entity.GetListingsR
 
 	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query), args...)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::GetCommercialListings - Failed to query")
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetListings - Failed to query")
 		return entity.GetListingsResp{}, err
 	}
 

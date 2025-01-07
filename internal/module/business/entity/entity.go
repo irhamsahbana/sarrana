@@ -12,7 +12,7 @@ type GetListingsReq struct {
 	Paginate         int    `query:"paginate" validate:"required"`
 	SortBy           string `query:"sort_by" validate:"oneof=created_at title"`
 	SortType         string `query:"sort_type" validate:"oneof=asc desc"`
-	AcceptanceStatus string `query:"acceptance_status" validate:"omitempty,oneof=idle accepted rejected"`
+	AcceptanceStatus string `query:"acceptance_status" validate:"omitempty,oneof=created awaiting_approval approved rejected expired"`
 	IsPublished      string `query:"is_published" validate:"omitempty,oneof=true false"`
 	Title            string `query:"title" validate:"omitempty,min=3"`
 	CommercialName   string `query:"commercial_name" validate:"omitempty,min=3"`
@@ -49,7 +49,6 @@ type ListingItem struct {
 	City             string  `json:"city" db:"city"`
 	Province         string  `json:"province" db:"province"`
 	AcceptanceStatus string  `json:"acceptance_status" db:"acceptance_status"`
-	IsPublished      bool    `json:"is_published" db:"is_published"`
 	ImageURL         string  `json:"image_url" db:"image_url"`
 	CreatedAt        string  `json:"created_at" db:"created_at"`
 	EndDate          *string `json:"end_date" db:"end_date"`

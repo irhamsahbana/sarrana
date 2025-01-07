@@ -57,12 +57,12 @@ func (h *businessHandler) Register(router fiber.Router) {
 
 	router.Get("/listings/:id/histories",
 		m.AuthBearer,
-		m.AuthRole([]string{"superadmin", "admin", "commercial"}),
+		m.AuthRole([]string{"superadmin", "admin", "business"}),
 		h.getListingHistories,
 	)
 	router.Get("/listings/:id/interests",
 		m.AuthBearer,
-		m.AuthRole([]string{"commercial"}),
+		m.AuthRole([]string{"business"}),
 		h.getListingInterests,
 	)
 	router.Get("/interested-listings",
@@ -82,12 +82,12 @@ func (h *businessHandler) Register(router fiber.Router) {
 	management.Patch("/listings/:id/acceptance-status", h.updateAcceptanceStatus)
 
 	publisher := router.Group("/publisher", m.AuthBearer, m.AuthRole([]string{"business"}))
-	publisher.Get("/credits", h.getCommercialCredits)
+	publisher.Get("/credits", h.getCredits)
 	publisher.Post("/listings", h.createListing)
 	publisher.Get("/listings", h.getListings)
 	publisher.Get("/listings/:id", h.getCommercialListing)
 	publisher.Patch("/listings/:id", h.updateListing)
-	publisher.Delete("/listings/:id", h.deleteCommercialListing)
+	publisher.Delete("/listings/:id", h.deleteListing)
 	publisher.Post("/plans", h.buyCommercialPlan)
 }
 
@@ -286,7 +286,7 @@ func (h *businessHandler) updateCommService(c *fiber.Ctx) error {
 	return c.JSON(response.Success(nil, "Service has been updated"))
 }
 
-func (h *businessHandler) getCommercialCredits(c *fiber.Ctx) error {
+func (h *businessHandler) getCredits(c *fiber.Ctx) error {
 	var (
 		l = m.GetLocals(c)
 	)
@@ -608,7 +608,7 @@ func (h *businessHandler) updateAcceptanceStatus(c *fiber.Ctx) error {
 	return c.JSON(response.Success(nil, ""))
 }
 
-func (h *businessHandler) deleteCommercialListing(c *fiber.Ctx) error {
+func (h *businessHandler) deleteListing(c *fiber.Ctx) error {
 	var (
 		req = new(entity.DeleteListingReq)
 		ctx = c.Context()
@@ -620,7 +620,7 @@ func (h *businessHandler) deleteCommercialListing(c *fiber.Ctx) error {
 	req.UserId = l.GetUserId()
 
 	if err := v.Validate(req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::deleteCommercialListing - Invalid request payload")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::deleteListing - Invalid request payload")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}

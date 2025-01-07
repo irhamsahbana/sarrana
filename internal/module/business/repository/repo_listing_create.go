@@ -54,7 +54,7 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 
 	acceptanceStatus := "published"
 	if req.IsSafeGuardError {
-		acceptanceStatus = "awaiting approval"
+		acceptanceStatus = "awaiting_approval"
 	}
 
 	_, err = tx.ExecContext(ctx, tx.Rebind(query),
