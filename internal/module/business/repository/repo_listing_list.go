@@ -35,6 +35,7 @@ func (r *businessRepo) GetListings(ctx context.Context, req *entity.GetListingsR
 			COUNT(*) OVER() AS total_data,
 			l.id,
 			l.title,
+			l.price,
 			ci.name AS city,
 			st.name AS province,
 			l.acceptance_status,
