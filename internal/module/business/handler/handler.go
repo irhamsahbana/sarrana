@@ -55,6 +55,11 @@ func (h *businessHandler) Register(router fiber.Router) {
 	router.Get("/listings/:id", h.getPublicListing)
 	// public end
 
+	router.Post("/rate/:id",
+		m.AuthBearer,
+		m.AuthRole([]string{"business"}),
+		h.rateBusiness,
+	)
 	router.Get("/listings/:id/histories",
 		m.AuthBearer,
 		m.AuthRole([]string{"superadmin", "admin", "business"}),
@@ -65,11 +70,13 @@ func (h *businessHandler) Register(router fiber.Router) {
 		m.AuthRole([]string{"business"}),
 		h.getListingInterests,
 	)
+
 	router.Get("/interested-listings",
 		m.AuthBearer,
 		m.AuthRole([]string{"client"}),
 		h.getInterestedListings,
 	)
+
 	management := router.Group("/management",
 		m.AuthBearer,
 		m.AuthRole([]string{"superadmin", "admin"}),
@@ -691,4 +698,35 @@ func (h *businessHandler) buyCommercialPlan(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(res, ""))
+}
+
+func (h *businessHandler) rateBusiness(c *fiber.Ctx) error {
+	var (
+		req = new(entity.RateBusinessReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::rateBusiness - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+	req.BusinessId = c.Params("id")
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::rateBusiness - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	err := h.service.RateBusiness(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Your rating has been submitted"))
 }

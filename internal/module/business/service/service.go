@@ -483,3 +483,7 @@ func (s *businessService) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (
 func (s *businessService) AcceptListing(ctx context.Context, req *entity.AcceptListingReq) error {
 	return s.repo.AcceptListing(ctx, req)
 }
+
+func (s *businessService) RateBusiness(ctx context.Context, req *entity.RateBusinessReq) error {
+	return s.repo.RateBusiness(ctx, req)
+}

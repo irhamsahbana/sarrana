@@ -30,6 +30,8 @@ type BusinessRepository interface {
 	GetListingInterests(ctx context.Context, req *entity.GetListingInterestReq) (entity.GetListingInterestResp, error)
 	GetInterestedListings(ctx context.Context, req *entity.GetInterestedListingsReq) (entity.GetInterestedListingsResp, error)
 
+	RateBusiness(ctx context.Context, req *entity.RateBusinessReq) error
+
 	BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (entity.BuyPlanResult, error)
 	// HandleCommercialPayment(ctx context.Context, req *entity.StripeWebhookData) error
 
@@ -62,6 +64,8 @@ type BusinessService interface {
 	GetListingHistories(ctx context.Context, req *entity.GetListingHistoriesReq) (entity.GetListingHistoriesResp, error)
 	GetListingInterests(ctx context.Context, req *entity.GetListingInterestReq) (entity.GetListingInterestResp, error)
 	GetInterestedListings(ctx context.Context, req *entity.GetInterestedListingsReq) (entity.GetInterestedListingsResp, error)
+
+	RateBusiness(ctx context.Context, req *entity.RateBusinessReq) error
 
 	BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (entity.BuyPlanResp, error)
 
