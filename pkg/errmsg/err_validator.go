@@ -171,6 +171,8 @@ func errorValidationHandler[T any](err error, payload *T) (int, map[string][]str
 			message = fmt.Sprintf("%s must be a valid base64 string.", fieldInMsg)
 		case "unique_in_slice":
 			message = fmt.Sprintf("%s elements must be unique.", fieldInMsg)
+		case "alphanum":
+			message = fmt.Sprintf("%s must contain only letters and numbers.", fieldInMsg)
 		}
 
 		errorMessages[field] = append(errorMessages[field], message)

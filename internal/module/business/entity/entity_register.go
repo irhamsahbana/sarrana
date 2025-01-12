@@ -6,11 +6,13 @@ import (
 )
 
 type RegisterPersonalReq struct {
+	Username    string `json:"username" validate:"required,min=5,max=20,alphanum"`
 	Fname       string `json:"first_name" validate:"required"`
 	Lname       string `json:"last_name" validate:"required"`
 	Email       string `json:"email" validate:"required,email"`
 	Pass        string `json:"password" validate:"required,strong_password"`
 	PassConfirm string `json:"password_confirmation" validate:"required,eqfield=Pass"`
+	Address     string `json:"address" validate:"required,min=5"`
 
 	CityId string `json:"city_id" validate:"ulid,exist=cities.id"`
 }

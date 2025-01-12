@@ -42,9 +42,9 @@ func (r *businessRepo) RegisterPersonal(ctx context.Context, req *entity.Registe
 	userId := ulid.Make().String()
 	query := `
 		INSERT INTO users (
-			id, role_id, first_name, last_name, email, password
+			id, role_id, first_name, last_name, email, password, username
 		) VALUES (
-		 	?, (SELECT id FROM roles WHERE name = 'business'), ?, ?, ?, ?
+		 	?, (SELECT id FROM roles WHERE name = 'business'), ?, ?, ?, ?, ?
 		)
 	`
 
@@ -56,7 +56,7 @@ func (r *businessRepo) RegisterPersonal(ctx context.Context, req *entity.Registe
 	}
 
 	_, err = tx.ExecContext(ctx, r.db.Rebind(query),
-		userId, req.Fname, req.Lname, req.Email, hashedPass,
+		userId, req.Fname, req.Lname, req.Email, hashedPass, req.Username,
 	)
 	if err != nil {
 		if errPq, ok := err.(*pq.Error); ok {
@@ -65,6 +65,9 @@ func (r *businessRepo) RegisterPersonal(ctx context.Context, req *entity.Registe
 				case "users_email_role_id_key":
 					log.Warn().Err(err).Any("payload", req).Msg("repo::RegisterPersonal - Email already registered")
 					return res, errmsg.NewHttpErrors(409).Message("You are already a registered member. Please sign in").Add("email", "email already registered")
+				case "users_username_role_id_key":
+					log.Warn().Err(err).Any("payload", req).Msg("repo::RegisterPersonal - Username already registered")
+					return res, errmsg.NewHttpErrors(409).Message("Username already taken").Add("username", "username already registered")
 				default:
 					log.Warn().Err(err).Any("payload", req).Msg("repo::RegisterPersonal - Unknown constraint violation")
 					return res, errmsg.NewHttpErrors(500)
@@ -78,14 +81,14 @@ func (r *businessRepo) RegisterPersonal(ctx context.Context, req *entity.Registe
 	businessId := ulid.Make().String()
 	query = `
 		INSERT INTO businesses (
-			id, user_id, city_id, name
+			id, user_id, city_id, name, address
 		) VALUES (
-			?, ?, ?, ?
+			?, ?, ?, ?, ?
 		)
 	`
 
 	_, err = tx.ExecContext(ctx, r.db.Rebind(query),
-		businessId, userId, req.CityId, req.Fname+" "+req.Lname,
+		businessId, userId, req.CityId, req.Fname+" "+req.Lname, req.Address,
 	)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::RegisterPersonal - Failed to insert business")
