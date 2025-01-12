@@ -54,7 +54,7 @@ func (s *businessService) RegisterPersonal(ctx context.Context, req *entity.Regi
 }
 
 func (s *businessService) RegisterCompany(ctx context.Context, req *entity.RegisterCompanyReq) error {
-	filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "businesses", req.BusinessLicense, 5000)
+	filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "businesses", &req.BusinessLicense, 5000)
 	if err != nil {
 		req.RemoveBusinessLicense()
 		if err == storagemanager.ErrMaxFileSizeExceeded {
@@ -110,7 +110,7 @@ func (s *businessService) UpdateProfile(ctx context.Context, req *entity.UpdateP
 		}
 
 		// upload to digitalocena
-		filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "businesses", req.Img, 250)
+		filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "businesses", &req.Img, 250)
 		if err != nil {
 			req.RemoveImage()
 			if err == storagemanager.ErrMaxFileSizeExceeded {
@@ -194,7 +194,7 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 	}
 
 	// upload to digitalocean
-	filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "businesses/listings", req.Img, 250)
+	filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "businesses/listings", &req.Img, 250)
 	if err != nil {
 		if err == storagemanager.ErrMaxFileSizeExceeded {
 			req.RemoveImage()
@@ -342,7 +342,7 @@ func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateL
 		}
 
 		// upload to digitalocena
-		filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "commercials/listings", req.Image, 250)
+		filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "commercials/listings", &req.Image, 250)
 		if err != nil {
 			req.RemoveImage()
 			if err == storagemanager.ErrMaxFileSizeExceeded {

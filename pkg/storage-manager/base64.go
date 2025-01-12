@@ -16,6 +16,7 @@ import (
 	"github.com/aws/aws-sdk-go-v2/service/s3"
 	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 	"github.com/oklog/ulid/v2"
+	"github.com/rs/zerolog/log"
 )
 
 var (
@@ -30,6 +31,7 @@ func saveBase64ToFile(b64 *string) (filePath string, err error) {
 	// Decode the base64 string
 	data, err := base64.StdEncoding.DecodeString(*b64)
 	if err != nil {
+		log.Error().Err(err).Msg("failed to decode base64 string")
 		return "", err
 	}
 
@@ -62,6 +64,7 @@ func saveBase64ToFile(b64 *string) (filePath string, err error) {
 	// Save the file to disk
 	err = os.WriteFile(filePath, data, 0644) // 0644 means read-write for owner and read-only for others
 	if err != nil {
+		log.Error().Err(err).Msg("failed to save file to disk")
 		return "", err
 	}
 
@@ -89,19 +92,19 @@ func checkBase64Size(b64 *string, maxSizeKB int) error {
 
 func UploadBase64ToDOSpace(
 	ctx context.Context,
-	dir, b64 string,
+	dir string, b64 *string,
 	maxSizeKB int) (
 	filename, url string,
 	err error,
 ) {
 	// Check if the base64 string size exceeds the maximum allowed size
-	err = checkBase64Size(&b64, maxSizeKB)
+	err = checkBase64Size(b64, maxSizeKB)
 	if err != nil {
 		return "", "", err
 	}
 
 	// Save the base64 string to a file
-	filePath, err := saveBase64ToFile(&b64)
+	filePath, err := saveBase64ToFile(b64)
 	if err != nil {
 		return "", "", err
 	}
