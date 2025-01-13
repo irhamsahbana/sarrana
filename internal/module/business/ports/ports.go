@@ -75,13 +75,13 @@ type BusinessService interface {
 }
 
 type BusinessPublicRepository interface {
-	GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsRes, error)
-	GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingRes, error)
+	GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsResp, error)
+	GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingResp, error)
 	GetSearch(ctx context.Context, req *entity.GetPublicSearchReq) ([]entity.GetPublicSearchResp, error)
 }
 
 type BusinessPublicService interface {
-	GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsRes, error)
-	GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingRes, error)
+	GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsResp, error)
+	GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingResp, error)
 	GetSearch(ctx context.Context, req *entity.GetPublicSearchReq) ([]entity.GetPublicSearchResp, error)
 }

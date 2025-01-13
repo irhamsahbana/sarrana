@@ -16,11 +16,11 @@ func NewBusinessPublicService(repo ports.BusinessPublicRepository) *businessPubl
 	return &businessPublicService{repo}
 }
 
-func (s businessPublicService) GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsRes, error) {
+func (s businessPublicService) GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsResp, error) {
 	return s.repo.GetListings(ctx, req)
 }
 
-func (s businessPublicService) GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingRes, error) {
+func (s businessPublicService) GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingResp, error) {
 	return s.repo.GetListing(ctx, req)
 }
 

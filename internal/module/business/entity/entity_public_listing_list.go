@@ -84,7 +84,7 @@ type PublicListingItem struct {
 	TotalReviews int      `json:"total_reviews" db:"total_reviews"`
 }
 
-type GetPublicListingsRes struct {
+type GetPublicListingsResp struct {
 	Items []PublicListingItem `json:"items"`
 	Meta  types.Meta          `json:"meta"`
 }

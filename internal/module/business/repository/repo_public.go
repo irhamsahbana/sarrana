@@ -25,14 +25,14 @@ func NewBusinessPublicRepository() *businessPublic {
 	}
 }
 
-func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsRes, error) {
+func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsResp, error) {
 	type dao struct {
 		TotalData int `db:"total_data"`
 		entity.PublicListingItem
 	}
 
 	var (
-		res  entity.GetPublicListingsRes
+		res  entity.GetPublicListingsResp
 		data = make([]dao, 0)
 		args = make([]interface{}, 0)
 	)
@@ -127,40 +127,50 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 	return res, nil
 }
 
-func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingRes, error) {
-	var res entity.GetPublicListingRes
+func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingResp, error) {
+	var res entity.GetPublicListingResp
 	query := `
 		SELECT
-			cl.id,
-			cl.title,
-			ci.name AS city,
-			st.name AS province,
-			cl.image_url,
-			cl.latitude,
-			cl.longitude,
-			cl.description,
-			cm.name AS business_name,
-			cm.image_url AS business_image_url,
-			cs.name AS service_name,
-			cm.about
+			l.id,
+			l.title,
+			l.price,
+			l.payment_type,
+			l.image_url,
+			l.description,
+			b.name AS cmp_name,
+			b.image_url AS cmp_image_url,
+			b.about as cmp_about,
+			b.address,
+			b.rating,
+			b.total_reviews,
+			ST_Distance(
+				ST_GeographyFromText('SRID=4326;POINT(' || ? || ' ' || ? || ')'),
+				l.coordinates
+			) / 1000 AS distance,
+			CASE
+				WHEN b.license_url IS NOT NULL
+				THEN b.phone_number
+				ELSE NULL
+			END AS phone,
+			CASE
+				WHEN b.license_url IS NOT NULL
+				THEN u.email
+				ELSE NULL
+			END AS email
 		FROM
-			business_listings cl
+			business_listings l
 		JOIN
-			commercials cm ON cl.business_id = cm.id
+			businesses b ON l.business_id = b.id
 		JOIN
-			business_services cs ON cm.service_id = cs.id
-		JOIN
-			cities ci ON cl.city_id = ci.id
-		JOIN
-			states st ON ci.state_id = st.id
+			users u ON b.user_id = u.id
 		WHERE
-			cl.id = ?
-			AND cl.acceptance_status = 'accepted'
-			AND cl.is_edited = FALSE
-			AND cl.end_date >= NOW()
+			l.id = ?
+			AND l.acceptance_status = 'published'
+			AND l.is_edited = FALSE
+			AND l.end_date >= NOW()
 	`
 
-	err := adapter.Adapters.CrownersPostgres.GetContext(ctx, &res, r.db.Rebind(query), req.Id)
+	err := adapter.Adapters.CrownersPostgres.GetContext(ctx, &res, r.db.Rebind(query), req.LngStr, req.LatStr, req.Id)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			log.Warn().Err(err).Any("payload", req).Msg("repo::GetListing - no rows found")

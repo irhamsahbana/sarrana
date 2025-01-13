@@ -452,6 +452,11 @@ func (h *businessHandler) getPublicListing(c *fiber.Ctx) error {
 		v   = adapter.Adapters.Validator
 	)
 
+	if err := c.QueryParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::getPublicListing - Failed to parse query params")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
 	req.Id = c.Params("id")
 
 	if err := v.Validate(req); err != nil {

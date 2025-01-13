@@ -1,0 +1,28 @@
+package entity
+
+type GetPublicListingReq struct {
+	Id string `params:"id" validate:"required,ulid"`
+
+	LatStr string `query:"lat" validate:"latitude"`
+	LngStr string `query:"lng" validate:"longitude"`
+}
+
+type GetPublicListingResp struct {
+	Id          string  `json:"id" db:"id"`
+	Title       string  `json:"title" db:"title"`
+	Slug        string  `json:"slug"`
+	Price       float64 `json:"price" db:"price"`
+	PaymentType string  `json:"payment_type" db:"payment_type"`
+	Distance    float64 `json:"distance" db:"distance"`
+	ImageURL    *string `json:"image_url" db:"image_url"`
+	Description string  `json:"description" db:"description"`
+
+	CmpName      string   `json:"cmp_name" db:"cmp_name"`
+	CmpImg       *string  `json:"cmp_image_url" db:"cmp_image_url"`
+	CmpAbout     *string  `json:"cmp_about" db:"cmp_about"`
+	Phone        *string  `json:"phone,omitempty" db:"phone"`
+	Email        *string  `json:"email,omitempty" db:"email"`
+	Address      string   `json:"address" db:"address"`
+	Rating       *float64 `json:"rating" db:"rating"`
+	TotalReviews int      `json:"total_reviews" db:"total_reviews"`
+}
