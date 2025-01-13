@@ -8,6 +8,7 @@ import (
 	"strconv"
 
 	"github.com/jmoiron/sqlx"
+	"github.com/lib/pq"
 	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
 )
@@ -42,14 +43,16 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 			city_id,
 			title,
 			price,
+			payment_type,
 			description,
 			latitude,
 			longitude,
 			image_url,
 			image_filename,
-			acceptance_status
+			acceptance_status,
+			hashtags
 		) VALUES (?, (SELECT id FROM businesses WHERE user_id = ?),
-		 ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`
 
 	acceptanceStatus := "published"
@@ -63,26 +66,19 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 		req.CityId,
 		req.Title,
 		req.Price,
+		req.PaymentType,
 		req.Description,
 		req.Latitude,
 		req.Longitude,
 		req.ImgURL,
 		req.ImgFilename,
 		acceptanceStatus,
+		pq.Array(req.Hashtags),
 	)
 	if err != nil {
 		req.RemoveImage()
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert")
 		return err
-	}
-
-	for _, tagId := range req.Tags {
-		query = `INSERT INTO business_listing_tags (listing_id, tag_id) VALUES (?, ?)`
-		_, err = tx.ExecContext(ctx, tx.Rebind(query), listingId, tagId)
-		if err != nil {
-			req.RemoveImage()
-			log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert tags")
-		}
 	}
 
 	err = r.lockCommercial(ctx, tx, req.UserId)
@@ -166,13 +162,15 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 			city_id,
 			title,
 			price,
+			payment_type,
 			description,
 			latitude,
 			longitude,
 			image_url,
-			image_filename
+			image_filename,
+			hashtags
 		) VALUES (?, (SELECT id FROM businesses WHERE user_id = ?),
-		 ?, ?, ?, ?, ?, ?, ?, ?)
+		 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`
 
 	_, err = tx.ExecContext(ctx, tx.Rebind(query),
@@ -181,25 +179,18 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 		req.CityId,
 		req.Title,
 		req.Price,
+		req.PaymentType,
 		req.Description,
 		req.Latitude,
 		req.Longitude,
 		req.ImgURL,
 		req.ImgFilename,
+		pq.Array(req.Hashtags),
 	)
 	if err != nil {
 		req.RemoveImage()
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert")
 		return res, err
-	}
-
-	for _, tagId := range req.Tags {
-		query = `INSERT INTO business_listing_tags (listing_id, tag_id) VALUES (?, ?)`
-		_, err = tx.ExecContext(ctx, tx.Rebind(query), listingId, tagId)
-		if err != nil {
-			req.RemoveImage()
-			log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert tags")
-		}
 	}
 
 	type plan struct {

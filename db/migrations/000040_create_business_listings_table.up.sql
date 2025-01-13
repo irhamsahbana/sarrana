@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS business_listings (
     city_id CHAR(26) NOT NULL,
     title VARCHAR(255) NOT NULL,
     price DECIMAL(19, 4) NOT NULL DEFAULT 0,
+    payment_type VARCHAR(255) NOT NULL, -- per_session, per_hour, starting_price
     description TEXT,
     latitude DECIMAL(10, 8),
     longitude DECIMAL(11, 8),
@@ -17,6 +18,7 @@ CREATE TABLE IF NOT EXISTS business_listings (
     acceptance_status VARCHAR(255) DEFAULT 'created', -- created, awaiting_approval, published, rejected
     interest_counter BIGINT DEFAULT 0,
     duration INT,
+    hashtags VARCHAR(255)[] NOT NULL DEFAULT '{}',
     start_date TIMESTAMP WITH TIME ZONE,
     end_date TIMESTAMP WITH TIME ZONE,
     is_edited BOOLEAN NOT NULL DEFAULT FALSE,

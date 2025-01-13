@@ -85,14 +85,14 @@ func (h *businessHandler) Register(router fiber.Router) {
 	management.Get("/services", h.getCommercialServices)
 	management.Put("/services/:id", h.updateCommService)
 	management.Get("/listings", h.getListings)
-	management.Get("/listings/:id", h.getCommercialListing)
+	management.Get("/listings/:id", h.getListing)
 	management.Patch("/listings/:id/acceptance-status", h.updateAcceptanceStatus)
 
 	publisher := router.Group("/publisher", m.AuthBearer, m.AuthRole([]string{"business"}))
 	publisher.Get("/credits", h.getCredits)
 	publisher.Post("/listings", h.createListing)
 	publisher.Get("/listings", h.getListings)
-	publisher.Get("/listings/:id", h.getCommercialListing)
+	publisher.Get("/listings/:id", h.getListing)
 	publisher.Patch("/listings/:id", h.updateListing)
 	publisher.Delete("/listings/:id", h.deleteListing)
 	publisher.Post("/plans", h.buyCommercialPlan)
@@ -495,7 +495,7 @@ func (h *businessHandler) getPublicSearch(c *fiber.Ctx) error {
 	return c.JSON(response.Success(result, ""))
 }
 
-func (h *businessHandler) getCommercialListing(c *fiber.Ctx) error {
+func (h *businessHandler) getListing(c *fiber.Ctx) error {
 	var (
 		req = new(entity.GetListingReq)
 		ctx = c.Context()
@@ -508,7 +508,7 @@ func (h *businessHandler) getCommercialListing(c *fiber.Ctx) error {
 	req.UserId = l.GetUserId()
 
 	if err := v.Validate(req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::getCommercialListing - Invalid request payload")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getListing - Invalid request payload")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}

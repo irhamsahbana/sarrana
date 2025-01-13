@@ -47,6 +47,7 @@ type ListingItem struct {
 	BusinessName     *string `json:"business_name,omitempty" db:"business_name"`
 	Title            string  `json:"title" db:"title"`
 	Price            float64 `json:"price" db:"price"`
+	PaymentType      string  `json:"payment_type" db:"payment_type"`
 	City             string  `json:"city" db:"city"`
 	Province         string  `json:"province" db:"province"`
 	AcceptanceStatus string  `json:"acceptance_status" db:"acceptance_status"`

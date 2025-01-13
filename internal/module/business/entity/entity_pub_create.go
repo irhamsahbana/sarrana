@@ -4,6 +4,7 @@ type CreateListingReq struct {
 	UserId      string   `validate:"ulid"`
 	Title       string   `json:"title" validate:"required"`
 	Price       float64  `json:"price" validate:"required"`
+	PaymentType string   `json:"payment_type" validate:"required,oneof=per_session per_hour starting_price"`
 	Description string   `json:"description" validate:"required"`
 	CityId      string   `json:"city_id" validate:"ulid,exist=cities.id"`
 	Latitude    *float64 `json:"latitude" validate:"latitude"`
@@ -11,7 +12,7 @@ type CreateListingReq struct {
 	Img         string   `json:"image" validate:"base64"`
 	IsDirect    bool     `json:"is_direct"`
 	Duration    int64    `json:"duration" validate:"required"`
-	Tags        []string `json:"tags" validate:"required,min=3,unique_in_slice,dive,ulid,exist=tags.id"`
+	Hashtags    []string `json:"hashtags" validate:"required,min=3,unique_in_slice"`
 
 	// internal use only
 	ImgURL           string
@@ -33,13 +34,15 @@ type UpdateListingReq struct {
 
 	Id string `json:"id" validate:"ulid"`
 
-	Title  string   `json:"title" validate:"required"`
-	Desc   string   `json:"description" validate:"required"`
-	CityId string   `json:"city_id" validate:"ulid,exist=cities.id"`
-	Lat    *float64 `json:"latitude" validate:"latitude"`
-	Lon    *float64 `json:"longitude" validate:"longitude"`
-	Image  string   `json:"image" validate:"omitempty,base64"`
-	Tags   []string `json:"tags" validate:"required,min=3,unique_in_slice,dive,ulid,exist=tags.id"`
+	Title       string   `json:"title" validate:"required"`
+	Price       float64  `json:"price" validate:"required"`
+	PaymentType string   `json:"payment_type" validate:"required,oneof=per_session per_hour starting_price"`
+	Desc        string   `json:"description" validate:"required"`
+	CityId      string   `json:"city_id" validate:"ulid,exist=cities.id"`
+	Lat         *float64 `json:"latitude" validate:"latitude"`
+	Lon         *float64 `json:"longitude" validate:"longitude"`
+	Image       string   `json:"image" validate:"omitempty,base64"`
+	Hashtags    []string `json:"hashtags" validate:"required,min=3,unique_in_slice"`
 
 	// internal use only
 	Img              string

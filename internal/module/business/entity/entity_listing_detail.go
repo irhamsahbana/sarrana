@@ -1,6 +1,10 @@
 package entity
 
-import "time"
+import (
+	"time"
+
+	"github.com/lib/pq"
+)
 
 type GetListingReq struct {
 	UserId string
@@ -12,7 +16,6 @@ type GetListingReq struct {
 type GetListingResp struct {
 	Id               string  `json:"id" db:"id"`
 	BusinessId       *string `json:"business_id,omitempty" db:"business_id"`
-	ServiceId        *string `json:"service_id" db:"service_id"`
 	CityId           string  `json:"city_id" db:"city_id"`
 	ProvinceId       string  `json:"province_id" db:"province_id"`
 	City             string  `json:"city" db:"city"`
@@ -20,6 +23,7 @@ type GetListingResp struct {
 	BusinessName     *string `json:"business_name,omitempty" db:"business_name"`
 	Title            string  `json:"title" db:"title"`
 	Price            float64 `json:"price" db:"price"`
+	PaymentType      string  `json:"payment_type" db:"payment_type"`
 	Desc             string  `json:"description" db:"description"`
 	ImgUrl           string  `json:"image_url" db:"image_url"`
 	AcceptanceStatus string  `json:"acceptance_status" db:"acceptance_status"`
@@ -31,14 +35,7 @@ type GetListingResp struct {
 	StartDate *time.Time `json:"start_date" db:"start_date"`
 	EndDate   *time.Time `json:"end_date" db:"end_date"`
 
-	ServiceName *string `json:"service_name" db:"service_name"`
-	IsAccepted  *bool   `json:"is_accepted" db:"is_accepted"`
-	Tags        []Tag   `json:"tags"`
+	Hashtags pq.StringArray `json:"hashtags" db:"hashtags"`
 
 	ImgFilename *string `json:"-" db:"image_filename"`
-}
-
-type Tag struct {
-	Id    string `json:"id" db:"id"`
-	Title string `json:"title" db:"title"`
 }

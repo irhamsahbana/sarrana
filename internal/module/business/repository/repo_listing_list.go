@@ -36,6 +36,7 @@ func (r *businessRepo) GetListings(ctx context.Context, req *entity.GetListingsR
 			l.id,
 			l.title,
 			l.price,
+			l.payment_type,
 			ci.name AS city,
 			st.name AS province,
 			l.acceptance_status,

@@ -8,6 +8,7 @@ import (
 	"codebase-app/internal/module/business/ports"
 	"codebase-app/pkg/errmsg"
 	storagemanager "codebase-app/pkg/storage-manager"
+	"strings"
 
 	// "encoding/json"
 	"strconv"
@@ -144,7 +145,7 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 		wg        sync.WaitGroup
 		errCustom = errmsg.NewHttpErrors(400)
 	)
-	wg.Add(4)
+	wg.Add(5)
 
 	go func() {
 		defer wg.Done()
@@ -183,6 +184,21 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 		errDuration := s.repo.IsDurationExist(ctx, req.Duration)
 		if errDuration != nil {
 			errCustom.Add("duration", "duration is not exist.")
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		var hashtags strings.Builder
+		for _, tag := range req.Hashtags {
+			hashtags.WriteString(tag + " ")
+		}
+
+		isHashtagsSafe, errHashtags := s.safeGuard.IsTextSafe(ctx, hashtags.String())
+		if errHashtags != nil {
+			req.IsSafeGuardError = true
+		}
+		if !isHashtagsSafe {
+			errCustom.Add("hashtags", "hashtags is not safe.")
 		}
 	}()
 	wg.Wait()
@@ -284,9 +300,9 @@ func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateL
 		currListing entity.GetListingResp
 	)
 	if req.Image != "" {
-		wg.Add(3)
+		wg.Add(4)
 	} else {
-		wg.Add(2)
+		wg.Add(3)
 	}
 
 	go func() {
@@ -309,6 +325,21 @@ func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateL
 
 		if !isDescSafe {
 			errCustom.Add("description", "description is not safe.")
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		var hashtags strings.Builder
+		for _, tag := range req.Hashtags {
+			hashtags.WriteString(tag + " ")
+		}
+
+		isHashtagsSafe, errHashtags := s.safeGuard.IsTextSafe(ctx, hashtags.String())
+		if errHashtags != nil {
+			req.IsSafeGuardError = true
+		}
+		if !isHashtagsSafe {
+			errCustom.Add("hashtags", "hashtags is not safe.")
 		}
 	}()
 	if req.Image != "" {

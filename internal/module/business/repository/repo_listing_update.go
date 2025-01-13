@@ -4,6 +4,7 @@ import (
 	"codebase-app/internal/module/business/entity"
 	"context"
 
+	"github.com/lib/pq"
 	"github.com/rs/zerolog/log"
 )
 
@@ -55,12 +56,16 @@ func (r *businessRepo) UpdateListing(ctx context.Context, req *entity.UpdateList
 		UPDATE business_listings
 		SET
 			title = ?,
+			price = ?,
+			payment_type = ?,
+			hashtags = ?,
 			description = ?,
 			city_id = ?,
 			latitude = ?,
 			longitude = ?,
 	`
-	args = append(args, req.Title, req.Desc, req.CityId, req.Lat, req.Lon)
+	args = append(args, req.Title, req.Price, req.PaymentType, pq.Array(req.Hashtags),
+		req.Desc, req.CityId, req.Lat, req.Lon)
 
 	if req.Img != "" {
 		query += `
@@ -86,29 +91,6 @@ func (r *businessRepo) UpdateListing(ctx context.Context, req *entity.UpdateList
 		req.RemoveImage()
 		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateListing - Failed to update")
 		return err
-	}
-
-	queryDelete := `
-		DELETE FROM business_listing_tags
-		WHERE
-			listing_id = ?
-	`
-	_, err = tx.ExecContext(ctx, tx.Rebind(queryDelete), req.Id)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateListing - Failed to delete tags")
-		return err
-	}
-
-	queryInsert := `
-		INSERT INTO business_listing_tags (listing_id, tag_id)
-		VALUES (?, ?)
-	`
-	for _, tag := range req.Tags {
-		_, err = tx.ExecContext(ctx, tx.Rebind(queryInsert), req.Id, tag)
-		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repo::UpdateListing - Failed to insert tags")
-			return err
-		}
 	}
 
 	return nil
