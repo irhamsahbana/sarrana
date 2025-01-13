@@ -76,11 +76,12 @@ type PublicListingItem struct {
 	ImageURL *string `json:"image_url" db:"image_url"`
 	City     string  `json:"city" db:"city"`
 	Province string  `json:"province" db:"province"`
+	Distance float64 `json:"distance" db:"distance"`
 
-	CmpName      string  `json:"cmp_name" db:"cmp_name"`
-	CmpImageURL  *string `json:"cmp_image_url" db:"cmp_image_url"`
-	Rating       float64 `json:"rating" db:"rating"`
-	TotalReviews int     `json:"total_reviews" db:"total_reviews"`
+	CmpName      string   `json:"cmp_name" db:"cmp_name"`
+	CmpImageURL  *string  `json:"cmp_image_url" db:"cmp_image_url"`
+	Rating       *float64 `json:"rating" db:"rating"`
+	TotalReviews int      `json:"total_reviews" db:"total_reviews"`
 }
 
 type GetPublicListingsRes struct {

@@ -49,7 +49,12 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 			b.name AS cmp_name,
 			b.image_url AS cmp_image_url,
 			b.rating,
-			b.total_reviews
+			b.total_reviews,
+			-- distance calculation in kilometers
+			ST_Distance(
+				ST_GeographyFromText('SRID=4326;POINT(' || ? || ' ' || ? || ')'),
+				l.coordinates
+			) / 1000 AS distance
 
 		FROM
 			business_listings l
@@ -65,6 +70,7 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 			AND l.is_edited = FALSE
 			AND l.end_date >= NOW()
 	`
+	args = append(args, req.LngStr, req.LatStr)
 
 	if req.Title != "" {
 		query += " AND l.title ILIKE ?"
