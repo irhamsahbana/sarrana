@@ -5,6 +5,7 @@ import (
 	"codebase-app/pkg/errmsg"
 	"context"
 	"database/sql"
+	"fmt"
 	"strconv"
 
 	"github.com/jmoiron/sqlx"
@@ -40,6 +41,9 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 		INSERT INTO business_listings (
 			id,
 			business_id,
+			start_date,
+			end_date,
+			duration,
 			city_id,
 			title,
 			price,
@@ -51,9 +55,16 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 			image_filename,
 			acceptance_status,
 			hashtags
-		) VALUES (?, (SELECT id FROM businesses WHERE user_id = ?),
-		 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		) VALUES (
+		 ?,
+		 (SELECT id FROM businesses WHERE user_id = ?),
+		 NOW(),
 	`
+	query += fmt.Sprintf(` NOW() + INTERVAL '%d months',`, req.Duration)
+
+	query += `
+		 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+	)`
 
 	acceptanceStatus := "published"
 	if req.IsSafeGuardError {
@@ -63,6 +74,7 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 	_, err = tx.ExecContext(ctx, tx.Rebind(query),
 		listingId,
 		req.UserId,
+		req.Duration,
 		req.CityId,
 		req.Title,
 		req.Price,

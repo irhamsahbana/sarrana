@@ -397,8 +397,9 @@ func (h *businessHandler) getPublicListings(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	if code, errs := req.CustomValidation(); code != 0 {
-		log.Warn().Any("payload", req).Msg("handler::getListings - Invalid request payload")
+	if err := req.Validate(); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getListings - Invalid request payload")
+		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 

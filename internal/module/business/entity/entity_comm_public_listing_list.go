@@ -1,21 +1,21 @@
 package entity
 
 import (
+	"codebase-app/pkg/errmsg"
 	"codebase-app/pkg/types"
 	"strconv"
 )
 
 type GetPublicListingsReq struct {
-	Page      int    `query:"page" validate:"required"`
-	Paginate  int    `query:"paginate" validate:"required"`
-	SortType  string `query:"sort_type" validate:"oneof=asc desc"`
-	SortBy    string `query:"sort_by" validate:"oneof=title oldest latest"`
-	Title     string `query:"title"`
-	CityId    string `query:"city_id" validate:"omitempty,ulid"`
-	LatStr    string `query:"lat" validate:"omitempty,latitude"`
-	LngStr    string `query:"lng" validate:"omitempty,longitude"`
-	RadStr    string `query:"rad" validate:"omitempty,numeric"`
-	ServiceId string `query:"service_id" validate:"omitempty,ulid"`
+	Page     int    `query:"page" validate:"required"`
+	Paginate int    `query:"paginate" validate:"required"`
+	SortType string `query:"sort_type" validate:"oneof=asc desc"`
+	SortBy   string `query:"sort_by" validate:"oneof=title oldest latest"`
+	Title    string `query:"title"`
+	CityId   string `query:"city_id" validate:"omitempty,ulid"`
+	LatStr   string `query:"lat" validate:"latitude"`
+	LngStr   string `query:"lng" validate:"longitude"`
+	RadStr   string `query:"rad" validate:"numeric"`
 
 	Rad float64
 }
@@ -38,46 +38,49 @@ func (r *GetPublicListingsReq) SetDefault() {
 	}
 }
 
-func (r *GetPublicListingsReq) CustomValidation() (int, map[string][]string) {
-	var errs = make(map[string][]string)
+func (r *GetPublicListingsReq) Validate() error {
+	err := errmsg.NewHttpErrors(400)
 
 	if r.LatStr != "" || r.LngStr != "" || r.RadStr != "" {
 		if r.LatStr == "" {
-			errs["lat"] = append(errs["lat"], "lat is required when lng or rad is provided")
+			err.Add("lat", "lat is required when lng or rad is provided")
 		}
-
 		if r.LngStr == "" {
-			errs["lng"] = append(errs["lng"], "lng is required when lat or rad is provided")
+			err.Add("lng", "lng is required when lat or rad is provided")
 		}
 
 		if r.RadStr == "" {
-			errs["rad"] = append(errs["rad"], "rad is required when lat or lng is provided")
+			err.Add("rad", "rad is required when lat or lng is provided")
 		}
 	}
 
 	if r.RadStr != "" {
-		var err error
-		r.Rad, err = strconv.ParseFloat(r.RadStr, 64)
-		if err != nil {
-			errs["rad"] = append(errs["rad"], "rad must be a valid number")
+		var errparse error
+		r.Rad, errparse = strconv.ParseFloat(r.RadStr, 64)
+		if errparse != nil {
+			err.Add("rad", "rad must be a valid number")
 		}
 	}
 
-	if len(errs) > 0 {
-		return 400, errs
+	if err.HasErrors() {
+		return err
+	} else {
+		return nil
 	}
-
-	return 0, nil
 }
 
 type PublicListingItem struct {
-	Id          string  `json:"id" db:"id"`
-	Title       string  `json:"title" db:"title"`
-	Slug        string  `json:"slug"`
-	ServiceName string  `json:"service_name" db:"service_name"`
-	ImageURL    *string `json:"image_url" db:"image_url"`
-	City        string  `json:"city" db:"city"`
-	Province    string  `json:"province" db:"province"`
+	Id       string  `json:"id" db:"id"`
+	Title    string  `json:"title" db:"title"`
+	Slug     string  `json:"slug"`
+	ImageURL *string `json:"image_url" db:"image_url"`
+	City     string  `json:"city" db:"city"`
+	Province string  `json:"province" db:"province"`
+
+	CmpName      string  `json:"cmp_name" db:"cmp_name"`
+	CmpImageURL  *string `json:"cmp_image_url" db:"cmp_image_url"`
+	Rating       float64 `json:"rating" db:"rating"`
+	TotalReviews int     `json:"total_reviews" db:"total_reviews"`
 }
 
 type GetPublicListingsRes struct {

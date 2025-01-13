@@ -41,46 +41,43 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 	query := `
 		SELECT
 			COUNT(*) OVER() AS total_data,
-			cl.id,
-			cl.title,
-			cl.image_url,
-			cs.name AS service_name,
+			l.id,
+			l.title,
+			l.image_url,
 			ci.name AS city,
-			st.name AS province
+			st.name AS province,
+			b.name AS cmp_name,
+			b.image_url AS cmp_image_url,
+			b.rating,
+			b.total_reviews
+
 		FROM
-			commercial_listings cl
+			business_listings l
 		JOIN
-			commercials cm ON cl.commercial_id = cm.id
+			businesses b ON l.business_id = b.id
 		JOIN
-			commercial_services cs ON cm.service_id = cs.id
-		JOIN
-			cities ci ON cl.city_id = ci.id
+			cities ci ON l.city_id = ci.id
 		JOIN
 			states st ON ci.state_id = st.id
 		WHERE
-			cl.deleted_at IS NULL
-			AND cl.acceptance_status = 'accepted'
-			AND cl.is_edited = FALSE
-			AND cl.end_date >= NOW()
+			l.deleted_at IS NULL
+			AND l.acceptance_status = 'published'
+			AND l.is_edited = FALSE
+			AND l.end_date >= NOW()
 	`
 
 	if req.Title != "" {
-		query += " AND cl.title ILIKE ?"
+		query += " AND l.title ILIKE ?"
 		args = append(args, "%"+req.Title+"%")
 	}
 
 	if req.CityId != "" {
-		query += " AND cl.city_id = ?"
+		query += " AND l.city_id = ?"
 		args = append(args, req.CityId)
 	}
 
-	if req.ServiceId != "" {
-		query += " AND cm.service_id = ?"
-		args = append(args, req.ServiceId)
-	}
-
 	if req.LatStr != "" && req.LngStr != "" && req.RadStr != "" {
-		query += ` AND ST_DWithin(cl.coordinates, ST_GeographyFromText('SRID=4326;POINT(' || ? || ' ' || ? || ')'), ?)`
+		query += ` AND ST_DWithin(l.coordinates, ST_GeographyFromText('SRID=4326;POINT(' || ? || ' ' || ? || ')'), ?)`
 		args = append(args, req.LngStr, req.LatStr, req.Rad*1000)
 	}
 
@@ -90,15 +87,15 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 	}
 
 	if req.SortBy == "title" {
-		query += " ORDER BY cl.title " + orderMap[req.SortType]
+		query += " ORDER BY l.title " + orderMap[req.SortType]
 	}
 
 	if req.SortBy == "latest" {
-		query += " ORDER BY cl.updated_at DESC"
+		query += " ORDER BY l.updated_at DESC"
 	}
 
 	if req.SortBy == "oldest" {
-		query += " ORDER BY cl.updated_at ASC"
+		query += " ORDER BY l.updated_at ASC"
 	}
 
 	query += " LIMIT ? OFFSET ?"
@@ -136,16 +133,16 @@ func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicLis
 			cl.latitude,
 			cl.longitude,
 			cl.description,
-			cm.name AS commercial_name,
-			cm.image_url AS commercial_image_url,
+			cm.name AS business_name,
+			cm.image_url AS business_image_url,
 			cs.name AS service_name,
 			cm.about
 		FROM
-			commercial_listings cl
+			business_listings cl
 		JOIN
-			commercials cm ON cl.commercial_id = cm.id
+			commercials cm ON cl.business_id = cm.id
 		JOIN
-			commercial_services cs ON cm.service_id = cs.id
+			business_services cs ON cm.service_id = cs.id
 		JOIN
 			cities ci ON cl.city_id = ci.id
 		JOIN
@@ -182,17 +179,17 @@ func (r businessPublic) GetSearch(ctx context.Context, req *entity.GetPublicSear
 			ci.name AS city,
 			st.name AS province,
 			cs.name AS service_name,
-			cm.name AS commercial_name
+			cm.name AS business_name
 		FROM
-			commercial_listings cl
+			business_listings cl
 		JOIN
 			cities ci ON cl.city_id = ci.id
 		JOIN
 			states st ON ci.state_id = st.id
 		JOIN
-			commercials cm ON cl.commercial_id = cm.id
+			commercials cm ON cl.business_id = cm.id
 		JOIN
-			commercial_services cs ON cm.service_id = cs.id
+			business_services cs ON cm.service_id = cs.id
 		WHERE
 			cl.title ILIKE ?
 			AND cl.acceptance_status = 'accepted'
