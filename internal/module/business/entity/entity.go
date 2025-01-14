@@ -12,7 +12,7 @@ type GetListingsReq struct {
 	Paginate         int    `query:"paginate" validate:"required"`
 	SortBy           string `query:"sort_by" validate:"oneof=created_at title"`
 	SortType         string `query:"sort_type" validate:"oneof=asc desc"`
-	AcceptanceStatus string `query:"acceptance_status" validate:"omitempty,oneof=created awaiting_approval approved rejected expired"`
+	AcceptanceStatus string `query:"acceptance_status" validate:"omitempty,oneof=created awaiting_approval published rejected expired"`
 	IsPublished      string `query:"is_published" validate:"omitempty,oneof=true false"`
 	Title            string `query:"title" validate:"omitempty,min=3"`
 	CommercialName   string `query:"commercial_name" validate:"omitempty,min=3"`
