@@ -113,7 +113,8 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 	if creditsLeft < creditsNeeded {
 		req.RemoveImage()
 		log.Warn().Any("payload", req).Msg("repo::CreateListing - Insufficient credits")
-		return errmsg.NewHttpErrors(403).Message("Insufficient credits to continue publication")
+		err = errmsg.NewHttpErrors(403).Message("Insufficient credits to continue publication")
+		return err
 	}
 
 	err = r.logListingHistory(ctx, tx, listingId)
