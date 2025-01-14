@@ -1,0 +1,95 @@
+package repository
+
+import (
+	"codebase-app/internal/adapter"
+	"codebase-app/internal/module/business/entity"
+	"codebase-app/internal/module/business/ports"
+	"context"
+
+	"github.com/jmoiron/sqlx"
+	"github.com/rs/zerolog/log"
+)
+
+var _ ports.AdminRepository = &admin{}
+
+type admin struct {
+	db *sqlx.DB
+}
+
+func NewAdminRepository() *admin {
+	return &admin{
+		db: adapter.Adapters.CrownersPostgres,
+	}
+}
+
+func (r admin) GetListings(ctx context.Context, req *entity.GetAdminListingsReq) (entity.GetAdminListingsResp, error) {
+	type dao struct {
+		TotalData int `db:"total_data"`
+		entity.AdminListingItem
+	}
+	var (
+		res  entity.GetAdminListingsResp
+		data = make([]dao, 0, req.Paginate)
+		args = make([]any, 0, 3)
+	)
+	res.Items = make([]entity.AdminListingItem, 0, req.Paginate)
+
+	query := `
+		SELECT
+			COUNT(*) OVER() AS total_data,
+			l.id,
+			l.title,
+			l.image_url,
+			c.name AS city,
+			st.name AS province,
+			l.acceptance_status,
+			l.created_at,
+			l.updated_at
+		FROM business_listings l
+		JOIN cities c ON l.city_id = c.id
+		JOIN states st ON c.state_id = st.id
+		WHERE
+			l.deleted_at IS NULL
+	`
+
+	if req.Title != "" {
+		query += " AND l.title ILIKE '%' || ? || '%'"
+		args = append(args, req.Title)
+	}
+
+	if req.AccStatus != "" {
+		query += " AND l.acceptance_status = ?"
+		args = append(args, req.AccStatus)
+	}
+
+	if req.IsEdited != "" {
+		query += " AND l.is_edited = ?"
+		args = append(args, req.IsEdited)
+	}
+
+	query += `
+		ORDER BY l.updated_at DESC
+		LIMIT ? OFFSET ?
+	`
+	args = append(args, req.Paginate, (req.Page-1)*req.Paginate)
+
+	if err := r.db.SelectContext(ctx, &data, r.db.Rebind(query), args...); err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetListings - failed to get listings")
+		return res, err
+	}
+
+	for _, d := range data {
+		res.Meta.TotalData = d.TotalData
+		res.Items = append(res.Items, d.AdminListingItem)
+	}
+
+	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
+
+	return res, nil
+}
+
+func (r admin) GetListing(ctx context.Context, req *entity.GetAdminListingReq) (entity.GetAdminListingResp, error) {
+	var res entity.GetAdminListingResp
+
+	return res, nil
+}

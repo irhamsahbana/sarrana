@@ -19,6 +19,7 @@ import (
 type businessHandler struct {
 	service       ports.BusinessService
 	ServicePublic ports.BusinessPublicService
+	svcAdmin      ports.AdminService
 }
 
 func NewBusinessHandler(
@@ -32,10 +33,14 @@ func NewBusinessHandler(
 		repoPublic    = repository.NewBusinessPublicRepository()
 		servicePublic = service.NewBusinessPublicService(repoPublic)
 
+		repoAdmin    = repository.NewAdminRepository()
+		serviceAdmin = service.NewAdminService(repoAdmin)
+
 		handler = new(businessHandler)
 	)
 	handler.service = svc
 	handler.ServicePublic = servicePublic
+	handler.svcAdmin = serviceAdmin
 
 	return handler
 }
@@ -84,8 +89,8 @@ func (h *businessHandler) Register(router fiber.Router) {
 	management.Post("/services", h.createCommService)
 	management.Get("/services", h.getCommercialServices)
 	management.Put("/services/:id", h.updateCommService)
-	management.Get("/listings", h.getListings)
-	management.Get("/listings/:id", h.getListing)
+	management.Get("/listings", h.getAdminListings)
+	management.Get("/listings/:id", h.getAdminListing)
 	management.Patch("/listings/:id/acceptance-status", h.updateAcceptanceStatus)
 
 	publisher := router.Group("/publisher", m.AuthBearer, m.AuthRole([]string{"business"}))
@@ -242,7 +247,6 @@ func (h *businessHandler) updateCommercialProfile(c *fiber.Ctx) error {
 func (h *businessHandler) createCommService(c *fiber.Ctx) error {
 	var (
 		req = new(entity.CreateServiceReq)
-		ctx = c.Context()
 		v   = adapter.Adapters.Validator
 	)
 
@@ -257,7 +261,7 @@ func (h *businessHandler) createCommService(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	if err := h.service.CreateService(ctx, req); err != nil {
+	if err := h.service.CreateService(c.Context(), req); err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -404,6 +408,58 @@ func (h *businessHandler) getPublicListings(c *fiber.Ctx) error {
 	}
 
 	result, err := h.ServicePublic.GetListings(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) getAdminListings(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetAdminListingsReq)
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::getAdminListings - Failed to parse query params")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.SetDefault()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getAdminListings - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.svcAdmin.GetListings(c.Context(), req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) getAdminListing(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetAdminListingReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	req.Id = c.Params("id")
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getAdminListing - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.svcAdmin.GetListing(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))

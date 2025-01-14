@@ -1,5 +1,20 @@
 package types
 
+type MetaQuery struct {
+	Page     int `query:"page" validate:"required"`
+	Paginate int `query:"paginate" validate:"required"`
+}
+
+func (r *MetaQuery) SetDefault() {
+	if r.Page < 1 {
+		r.Page = 1
+	}
+
+	if r.Paginate < 1 {
+		r.Paginate = 10
+	}
+}
+
 type Meta struct {
 	Page      int `json:"page"`
 	Paginate  int `json:"paginate"`
