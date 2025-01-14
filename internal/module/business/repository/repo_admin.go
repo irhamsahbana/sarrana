@@ -91,5 +91,37 @@ func (r admin) GetListings(ctx context.Context, req *entity.GetAdminListingsReq)
 func (r admin) GetListing(ctx context.Context, req *entity.GetAdminListingReq) (entity.GetAdminListingResp, error) {
 	var res entity.GetAdminListingResp
 
+	query := `
+		SELECT
+			l.id,
+			l.city_id,
+			c.state_id AS province_id,
+			b.service_id,
+			c.name AS city,
+			st.name AS province,
+			l.latitude,
+			l.longitude,
+			b.name AS service_name,
+			s.is_accepted,
+			l.title,
+			l.description,
+			l.image_url,
+			l.acceptance_status,
+			l.is_edited
+		FROM business_listings l
+		JOIN cities c ON l.city_id = c.id
+		JOIN states st ON c.state_id = st.id
+		JOIN businesses b ON l.business_id = b.id
+		LEFT JOIN business_services s ON b.service_id = s.id
+		WHERE
+			l.id = ?
+			AND l.deleted_at IS NULL
+	`
+
+	if err := r.db.GetContext(ctx, &res, r.db.Rebind(query), req.Id); err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetListing - failed to get listing")
+		return res, err
+	}
+
 	return res, nil
 }
