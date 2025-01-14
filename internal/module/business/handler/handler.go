@@ -86,6 +86,8 @@ func (h *businessHandler) Register(router fiber.Router) {
 		m.AuthBearer,
 		m.AuthRole([]string{"superadmin", "admin"}),
 	)
+	management.Get("/registries", h.getRegistries)
+	management.Get("/registries/:id", h.getRegistry)
 	management.Post("/services", h.createCommService)
 	management.Get("/services", h.getCommercialServices)
 	management.Put("/services/:id", h.updateCommService)
@@ -242,6 +244,57 @@ func (h *businessHandler) updateCommercialProfile(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(nil, "Your commercial has been updated"))
+}
+
+func (h *businessHandler) getRegistries(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetAdminRegistriesReq)
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::getRegistries - Failed to parse query params")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.SetDefault()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getRegistries - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.svcAdmin.GetRegistries(c.Context(), req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) getRegistry(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetAdminRegistryReq)
+		v   = adapter.Adapters.Validator
+	)
+
+	req.Id = c.Params("id")
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::GetRegistry - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.svcAdmin.GetRegistry(c.Context(), req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
 }
 
 func (h *businessHandler) createCommService(c *fiber.Ctx) error {

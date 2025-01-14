@@ -23,3 +23,11 @@ func (s adminService) GetListings(ctx context.Context, req *entity.GetAdminListi
 func (s adminService) GetListing(ctx context.Context, req *entity.GetAdminListingReq) (entity.GetAdminListingResp, error) {
 	return s.repo.GetListing(ctx, req)
 }
+
+func (s adminService) GetRegistries(ctx context.Context, req *entity.GetAdminRegistriesReq) (entity.GetAdminRegistriesResp, error) {
+	return s.repo.GetRegistries(ctx, req)
+}
+
+func (s adminService) GetRegistry(ctx context.Context, req *entity.GetAdminRegistryReq) (entity.GetAdminRegistryResp, error) {
+	return s.repo.GetRegistry(ctx, req)
+}

@@ -125,3 +125,118 @@ func (r admin) GetListing(ctx context.Context, req *entity.GetAdminListingReq) (
 
 	return res, nil
 }
+
+func (r admin) GetRegistries(ctx context.Context, req *entity.GetAdminRegistriesReq) (entity.GetAdminRegistriesResp, error) {
+	type dao struct {
+		TotalData int `db:"total_data"`
+		entity.AdminRegistryItem
+	}
+	var (
+		res  entity.GetAdminRegistriesResp
+		data = make([]dao, 0, req.Paginate)
+		args = make([]any, 0, 3)
+	)
+	res.Items = make([]entity.AdminRegistryItem, 0, req.Paginate)
+
+	query := `
+		SELECT
+			COUNT(*) OVER() AS total_data,
+			b.id,
+			b.name,
+			c.name AS city,
+			st.name AS province,
+			s.name AS service_name,
+			s.is_accepted AS is_service_accepted,
+			CASE
+				WHEN b.license_url IS NOT NULL THEN TRUE
+				ELSE FALSE
+			END AS is_company,
+			b.created_at
+		FROM businesses b
+		JOIN cities c ON b.city_id = c.id
+		JOIN states st ON c.state_id = st.id
+		LEFT JOIN business_services s ON b.service_id = s.id
+		WHERE
+			b.deleted_at IS NULL
+	`
+
+	if req.Name != "" {
+		query += " AND b.name ILIKE '%' || ? || '%'"
+		args = append(args, req.Name)
+	}
+
+	if req.ServiceId != "" {
+		if req.ServiceId == "null" {
+			query += " AND b.service_id IS NULL"
+		} else {
+			query += " AND b.service_id = ?"
+			args = append(args, req.ServiceId)
+		}
+	}
+
+	if req.IsCompany != "" {
+		if req.IsCompany == "true" {
+			query += " AND b.license_url IS NOT NULL"
+		} else {
+			query += " AND b.license_url IS NULL"
+		}
+	}
+
+	query += `
+		ORDER BY ` + req.SortBy + ` ` + req.SortType + `
+		LIMIT ? OFFSET ?
+	`
+	args = append(args, req.Paginate, (req.Page-1)*req.Paginate)
+
+	if err := r.db.SelectContext(ctx, &data, r.db.Rebind(query), args...); err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetRegistries - failed to get registries")
+		return res, err
+	}
+
+	for _, d := range data {
+		res.Meta.TotalData = d.TotalData
+		res.Items = append(res.Items, d.AdminRegistryItem)
+	}
+
+	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
+
+	return res, nil
+}
+
+func (r admin) GetRegistry(ctx context.Context, req *entity.GetAdminRegistryReq) (entity.GetAdminRegistryResp, error) {
+	var res entity.GetAdminRegistryResp
+
+	query := `
+		SELECT
+			b.id,
+			b.service_id,
+			c.name AS city,
+			st.name AS province,
+			b.name,
+			b.address,
+			b.phone_number,
+			b.license_url,
+			b.image_url,
+			b.latitude,
+			b.longitude,
+			s.id AS service_id,
+			s.name AS service_name,
+			s.is_accepted AS is_service_accepted,
+			b.about
+		FROM businesses b
+		JOIN cities c ON b.city_id = c.id
+		JOIN states st ON c.state_id = st.id
+		LEFT JOIN business_services s ON b.service_id = s.id
+
+		WHERE
+			b.id = ?
+			AND b.deleted_at IS NULL
+	`
+
+	if err := r.db.GetContext(ctx, &res, r.db.Rebind(query), req.Id); err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetRegistry - failed to get registry")
+		return res, err
+	}
+
+	return res, nil
+}
