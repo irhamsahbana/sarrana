@@ -51,7 +51,7 @@ func sendEmailVerification(to []string, payload *dto.EmailVerificationEventPaylo
 
 	baseUrl := feUrl.ClientBaseURL
 	if payload.Mode == "commercial" {
-		baseUrl = feUrl.CommercialBaseURL
+		baseUrl = feUrl.ClientBaseURL
 	}
 
 	body := `
