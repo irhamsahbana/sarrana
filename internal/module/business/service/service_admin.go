@@ -31,3 +31,7 @@ func (s adminService) GetRegistries(ctx context.Context, req *entity.GetAdminReg
 func (s adminService) GetRegistry(ctx context.Context, req *entity.GetAdminRegistryReq) (entity.GetAdminRegistryResp, error) {
 	return s.repo.GetRegistry(ctx, req)
 }
+
+func (s adminService) UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRegistryAccStatusReq) error {
+	return s.repo.UpdateRegistryAccStatus(ctx, req)
+}

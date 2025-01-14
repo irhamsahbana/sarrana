@@ -91,6 +91,7 @@ type AdminRepository interface {
 	GetListing(ctx context.Context, req *entity.GetAdminListingReq) (entity.GetAdminListingResp, error)
 	GetRegistries(ctx context.Context, req *entity.GetAdminRegistriesReq) (entity.GetAdminRegistriesResp, error)
 	GetRegistry(ctx context.Context, req *entity.GetAdminRegistryReq) (entity.GetAdminRegistryResp, error)
+	UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRegistryAccStatusReq) error
 }
 
 type AdminService interface {
@@ -98,4 +99,5 @@ type AdminService interface {
 	GetListing(ctx context.Context, req *entity.GetAdminListingReq) (entity.GetAdminListingResp, error)
 	GetRegistries(ctx context.Context, req *entity.GetAdminRegistriesReq) (entity.GetAdminRegistriesResp, error)
 	GetRegistry(ctx context.Context, req *entity.GetAdminRegistryReq) (entity.GetAdminRegistryResp, error)
+	UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRegistryAccStatusReq) error
 }

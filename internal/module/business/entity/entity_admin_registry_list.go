@@ -35,5 +35,6 @@ type AdminRegistryItem struct {
 	ServiceName       *string `json:"service_name" db:"service_name"`
 	IsServiceAccepted *bool   `json:"is_service_accepted" db:"is_service_accepted"`
 	IsCompany         bool    `json:"is_company" db:"is_company"`
+	AccStatus         string  `json:"acceptance_status" db:"acceptance_status"`
 	CreatedAt         string  `json:"created_at" db:"created_at"`
 }

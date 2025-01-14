@@ -145,6 +145,7 @@ func (r admin) GetRegistries(ctx context.Context, req *entity.GetAdminRegistries
 			COUNT(*) OVER() AS total_data,
 			b.id,
 			b.name,
+			b.acceptance_status,
 			c.name AS city,
 			st.name AS province,
 			s.name AS service_name,
@@ -241,4 +242,20 @@ func (r admin) GetRegistry(ctx context.Context, req *entity.GetAdminRegistryReq)
 	}
 
 	return res, nil
+}
+
+func (r admin) UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRegistryAccStatusReq) error {
+	query := `
+		UPDATE businesses
+		SET acceptance_status = ?
+		WHERE
+			id = ?
+			AND deleted_at IS NULL
+	`
+	if _, err := r.db.ExecContext(ctx, r.db.Rebind(query), req.AccStatus, req.Id); err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateRegistryAccStatus - failed to update registry acceptance status")
+		return err
+	}
+
+	return nil
 }

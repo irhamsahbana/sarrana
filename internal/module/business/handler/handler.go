@@ -88,12 +88,12 @@ func (h *businessHandler) Register(router fiber.Router) {
 	)
 	management.Get("/registries", h.getRegistries)
 	management.Get("/registries/:id", h.getRegistry)
+	management.Patch("/registries/:id/acceptance-status", h.updateRegistryAccStatus)
 	management.Post("/services", h.createCommService)
 	management.Get("/services", h.getCommercialServices)
 	management.Put("/services/:id", h.updateCommService)
 	management.Get("/listings", h.getAdminListings)
 	management.Get("/listings/:id", h.getAdminListing)
-	management.Patch("/listings/:id/acceptance-status", h.updateAcceptanceStatus)
 
 	publisher := router.Group("/publisher", m.AuthBearer, m.AuthRole([]string{"business"}))
 	publisher.Get("/credits", h.getCredits)
@@ -701,27 +701,27 @@ func (h *businessHandler) getInterestedListings(c *fiber.Ctx) error {
 	return c.JSON(response.Success(result, ""))
 }
 
-func (h *businessHandler) updateAcceptanceStatus(c *fiber.Ctx) error {
+func (h *businessHandler) updateRegistryAccStatus(c *fiber.Ctx) error {
 	var (
-		req = new(entity.AcceptListingReq)
+		req = new(entity.UpdateRegistryAccStatusReq)
 		ctx = c.Context()
 		v   = adapter.Adapters.Validator
 	)
 
 	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::updateAcceptanceStatus - Failed to parse request body")
-		return c.Status(400).JSON(response.Error(err))
+		log.Error().Err(err).Msg("handler::UpdateRegistryAccStatusReq - Failed to parse request body")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
 	req.Id = c.Params("id")
 
 	if err := v.Validate(req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::updateAcceptanceStatus - Invalid request payload")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::UpdateRegistryAccStatusReq - Invalid request payload")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	err := h.service.AcceptListing(ctx, req)
+	err := h.svcAdmin.UpdateRegistryAccStatus(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
