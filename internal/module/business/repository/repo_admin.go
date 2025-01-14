@@ -39,6 +39,7 @@ func (r admin) GetListings(ctx context.Context, req *entity.GetAdminListingsReq)
 			COUNT(*) OVER() AS total_data,
 			l.id,
 			l.title,
+			b.name AS business_name,
 			l.image_url,
 			c.name AS city,
 			st.name AS province,
@@ -46,6 +47,7 @@ func (r admin) GetListings(ctx context.Context, req *entity.GetAdminListingsReq)
 			l.created_at,
 			l.updated_at
 		FROM business_listings l
+		JOIN businesses b ON l.business_id = b.id
 		JOIN cities c ON l.city_id = c.id
 		JOIN states st ON c.state_id = st.id
 		WHERE
