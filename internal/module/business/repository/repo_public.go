@@ -133,7 +133,10 @@ func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicLis
 		SELECT
 			l.id,
 			l.title,
-			l.price,
+			CASE
+				WHEN l.price = 0 THEN 'Ask for price'
+				ELSE TO_CHAR(l.price, 'FM9999999999990.00')
+			END AS price,
 			l.payment_type,
 			l.image_url,
 			l.description,

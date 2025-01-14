@@ -3,7 +3,7 @@ package entity
 type CreateListingReq struct {
 	UserId      string   `validate:"ulid"`
 	Title       string   `json:"title" validate:"required"`
-	Price       float64  `json:"price" validate:"required"`
+	Price       float64  `json:"price" validate:"min=0"`
 	PaymentType string   `json:"payment_type" validate:"required,oneof=per_session per_hour starting_price"`
 	Description string   `json:"description" validate:"required"`
 	CityId      string   `json:"city_id" validate:"ulid,exist=cities.id"`

@@ -11,7 +11,7 @@ type GetPublicListingResp struct {
 	Id          string  `json:"id" db:"id"`
 	Title       string  `json:"title" db:"title"`
 	Slug        string  `json:"slug"`
-	Price       float64 `json:"price" db:"price"`
+	Price       string  `json:"price" db:"price"`
 	PaymentType string  `json:"payment_type" db:"payment_type"`
 	Distance    float64 `json:"distance" db:"distance"`
 	ImageURL    *string `json:"image_url" db:"image_url"`
