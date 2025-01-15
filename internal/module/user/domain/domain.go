@@ -17,6 +17,7 @@ type User struct {
 	Lname           string     `db:"last_name"`
 	Email           string     `db:"email"`
 	Pass            string     `db:"password"`
+	Username        *string    `db:"username"`
 	LastLogin       *time.Time `db:"last_login"`
 	LastPassChange  *time.Time `db:"last_password_changes"`
 	EmailVerifiedAt *time.Time `db:"email_verified_at"`
