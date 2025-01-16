@@ -5,7 +5,6 @@ import (
 	"codebase-app/pkg/errmsg"
 	"context"
 	"database/sql"
-	"fmt"
 	"strconv"
 
 	"github.com/jmoiron/sqlx"
@@ -59,8 +58,8 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 		 ?,
 		 (SELECT id FROM businesses WHERE user_id = ?),
 		 NOW(),
+		 NOW() + INTERVAL '1 day' * ?,
 	`
-	query += fmt.Sprintf(` NOW() + INTERVAL '%d months',`, req.Duration)
 
 	query += `
 		 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
@@ -74,6 +73,7 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 	_, err = tx.ExecContext(ctx, tx.Rebind(query),
 		listingId,
 		req.UserId,
+		req.Duration,
 		req.Duration,
 		req.CityId,
 		req.Title,

@@ -31,10 +31,16 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 		entity.PublicListingItem
 	}
 
+	type lbooster struct {
+		ListingId string `db:"listing_id"`
+		Code      string `db:"code"`
+	}
+
 	var (
-		res  entity.GetPublicListingsResp
-		data = make([]dao, 0)
-		args = make([]interface{}, 0)
+		res        entity.GetPublicListingsResp
+		listingIds = make([]string, 0, req.Paginate)
+		data       = make([]dao, 0, req.Paginate)
+		args       = make([]any, 0, 10)
 	)
 	res.Items = make([]entity.PublicListingItem, 0)
 
@@ -46,7 +52,11 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 			l.image_url,
 			ci.name AS city,
 			st.name AS province,
-			b.name AS cmp_name,
+			CASE
+				WHEN b.license_url IS NOT NULL
+				THEN b.name
+				ELSE u.username
+			END AS cmp_name,
 			b.image_url AS cmp_image_url,
 			b.rating,
 			b.total_reviews,
@@ -64,6 +74,8 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 			business_listings l
 		JOIN
 			businesses b ON l.business_id = b.id
+		JOIN
+			users u ON b.user_id = u.id
 		JOIN
 			cities ci ON l.city_id = ci.id
 		JOIN
@@ -118,8 +130,10 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 	}
 
 	for _, d := range data {
+		listingIds = append(listingIds, d.Id)
 		d.Slug = slug.Make(d.Title)
 		res.Items = append(res.Items, d.PublicListingItem)
+		res.Items[len(res.Items)-1].Boosters = make([]string, 0)
 	}
 
 	if len(data) > 0 {
@@ -127,6 +141,42 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 	}
 
 	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
+
+	if len(listingIds) > 0 {
+		query := `
+			SELECT
+				lb.listing_id,
+				b.code
+			FROM
+				business_listing_boosters lb
+			JOIN
+				business_boosters b ON lb.booster_id = b.id
+			WHERE lb.listing_id IN (?)
+		`
+		query, argsIn, err := sqlx.In(query, listingIds)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repo::GetListings - failed to select context")
+			return res, err
+		}
+
+		var boosters []lbooster
+		err = r.db.SelectContext(ctx, &boosters, r.db.Rebind(query), argsIn...)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repo::GetListings - failed to select context")
+			return res, err
+		}
+
+		for i := range res.Items {
+			for _, b := range boosters {
+				if res.Items[i].Id == b.ListingId {
+					res.Items[i].Boosters = append(res.Items[i].Boosters, b.Code)
+				}
+				if b.Code == "color" {
+					res.Items[i].IsBostColor = true
+				}
+			}
+		}
+	}
 
 	return res, nil
 }

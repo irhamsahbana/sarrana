@@ -83,6 +83,8 @@ type PublicListingItem struct {
 	Rating       *float64 `json:"rating" db:"rating"`
 	TotalReviews int      `json:"total_reviews" db:"total_reviews"`
 	IsCompany    bool     `json:"is_company" db:"is_company"`
+	Boosters     []string `json:"boosters"`
+	IsBostColor  bool     `json:"is_boost_color"`
 }
 
 type GetPublicListingsResp struct {
