@@ -9,6 +9,7 @@ type GetAdminRegistriesReq struct {
 	SortBy    string `query:"sort_by" validate:"omitempty,oneof=created_at name"`
 	SortType  string `query:"sort_type" validate:"omitempty,oneof=asc desc"`
 	IsCompany string `query:"is_company" validate:"omitempty,oneof=true false"`
+	AccStatus string `query:"acceptance_status" validate:"omitempty,oneof=in_review approved"`
 }
 
 func (r *GetAdminRegistriesReq) SetDefault() {

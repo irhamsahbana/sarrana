@@ -185,6 +185,11 @@ func (r admin) GetRegistries(ctx context.Context, req *entity.GetAdminRegistries
 		}
 	}
 
+	if req.AccStatus != "" {
+		query += " AND b.acceptance_status = ?"
+		args = append(args, req.AccStatus)
+	}
+
 	query += `
 		ORDER BY ` + req.SortBy + ` ` + req.SortType + `
 		LIMIT ? OFFSET ?
