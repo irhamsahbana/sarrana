@@ -225,6 +225,8 @@ func (r admin) GetRegistry(ctx context.Context, req *entity.GetAdminRegistryReq)
 			b.phone_number,
 			b.license_url,
 			b.image_url,
+			b.acceptance_status,
+			b.document_url,
 			b.latitude,
 			b.longitude,
 			s.id AS service_id,

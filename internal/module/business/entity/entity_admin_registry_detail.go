@@ -15,6 +15,8 @@ type GetAdminRegistryResp struct {
 	Province     string  `json:"province" db:"province"`
 	Phone        *string `json:"phone" db:"phone_number"`
 	LicenseURL   *string `json:"license_url" db:"license_url"`
+	DocumentURL  *string `json:"document_url" db:"document_url"`
+	AccStatus    string  `json:"acceptance_status" db:"acceptance_status"`
 	ImgURL       *string `json:"image_url" db:"image_url"`
 	Lat          *string `json:"latitude" db:"latitude"`
 	Lng          *string `json:"longitude" db:"longitude"`
