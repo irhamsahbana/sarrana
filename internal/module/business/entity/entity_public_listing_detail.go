@@ -25,4 +25,5 @@ type GetPublicListingResp struct {
 	Address      string   `json:"address" db:"address"`
 	Rating       *float64 `json:"rating" db:"rating"`
 	TotalReviews int      `json:"total_reviews" db:"total_reviews"`
+	IsCompany    bool     `json:"is_company" db:"is_company"`
 }

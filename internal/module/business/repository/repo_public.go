@@ -163,7 +163,12 @@ func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicLis
 				WHEN b.license_url IS NOT NULL
 				THEN u.email
 				ELSE NULL
-			END AS email
+			END AS email,
+			CASE
+				WHEN b.license_url IS NOT NULL
+				THEN TRUE
+				ELSE FALSE
+			END AS is_company
 		FROM
 			business_listings l
 		JOIN
