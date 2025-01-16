@@ -50,7 +50,11 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 			b.image_url AS cmp_image_url,
 			b.rating,
 			b.total_reviews,
-			-- distance calculation in kilometers
+			CASE
+				WHEN b.license_url IS NOT NULL
+				THEN TRUE
+				ELSE FALSE
+			END AS is_company,
 			ST_Distance(
 				ST_GeographyFromText('SRID=4326;POINT(' || ? || ' ' || ? || ')'),
 				l.coordinates
