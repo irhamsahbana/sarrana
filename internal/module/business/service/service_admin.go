@@ -24,6 +24,10 @@ func (s adminService) GetListing(ctx context.Context, req *entity.GetAdminListin
 	return s.repo.GetListing(ctx, req)
 }
 
+func (s adminService) UpdateListingStatus(ctx context.Context, req *entity.UpdateListingStatusReq) error {
+	return s.repo.UpdateListingStatus(ctx, req)
+}
+
 func (s adminService) GetRegistries(ctx context.Context, req *entity.GetAdminRegistriesReq) (entity.GetAdminRegistriesResp, error) {
 	return s.repo.GetRegistries(ctx, req)
 }

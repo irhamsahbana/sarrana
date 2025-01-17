@@ -91,6 +91,7 @@ type BusinessPublicService interface {
 type AdminRepository interface {
 	GetListings(ctx context.Context, req *entity.GetAdminListingsReq) (entity.GetAdminListingsResp, error)
 	GetListing(ctx context.Context, req *entity.GetAdminListingReq) (entity.GetAdminListingResp, error)
+	UpdateListingStatus(ctx context.Context, req *entity.UpdateListingStatusReq) error
 	GetRegistries(ctx context.Context, req *entity.GetAdminRegistriesReq) (entity.GetAdminRegistriesResp, error)
 	GetRegistry(ctx context.Context, req *entity.GetAdminRegistryReq) (entity.GetAdminRegistryResp, error)
 	UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRegistryAccStatusReq) error
@@ -99,6 +100,7 @@ type AdminRepository interface {
 type AdminService interface {
 	GetListings(ctx context.Context, req *entity.GetAdminListingsReq) (entity.GetAdminListingsResp, error)
 	GetListing(ctx context.Context, req *entity.GetAdminListingReq) (entity.GetAdminListingResp, error)
+	UpdateListingStatus(ctx context.Context, req *entity.UpdateListingStatusReq) error
 	GetRegistries(ctx context.Context, req *entity.GetAdminRegistriesReq) (entity.GetAdminRegistriesResp, error)
 	GetRegistry(ctx context.Context, req *entity.GetAdminRegistryReq) (entity.GetAdminRegistryResp, error)
 	UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRegistryAccStatusReq) error

@@ -95,6 +95,7 @@ func (h *businessHandler) Register(router fiber.Router) {
 	management.Put("/services/:id", h.updateCommService)
 	management.Get("/listings", h.getAdminListings)
 	management.Get("/listings/:id", h.getAdminListing)
+	management.Patch("/listings/:id/acceptance-status", h.updateListingStatus)
 
 	publisher := router.Group("/publisher", m.AuthBearer, m.AuthRole([]string{"business"}))
 	publisher.Get("/credits", h.getCredits)
@@ -540,6 +541,34 @@ func (h *businessHandler) getAdminListing(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) updateListingStatus(c *fiber.Ctx) error {
+	var (
+		req = new(entity.UpdateListingStatusReq)
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::updateListingStatus - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.Id = c.Params("id")
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::updateListingStatus - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	err := h.svcAdmin.UpdateListingStatus(c.Context(), req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, ""))
 }
 
 func (h *businessHandler) getListingHistories(c *fiber.Ctx) error {

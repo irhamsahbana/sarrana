@@ -128,6 +128,22 @@ func (r admin) GetListing(ctx context.Context, req *entity.GetAdminListingReq) (
 	return res, nil
 }
 
+func (r admin) UpdateListingStatus(ctx context.Context, req *entity.UpdateListingStatusReq) error {
+	query := `
+		UPDATE business_listings
+		SET acceptance_status = ?
+		WHERE
+			id = ?
+			AND deleted_at IS NULL
+	`
+	if _, err := r.db.ExecContext(ctx, r.db.Rebind(query), req.AccStatus, req.Id); err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::updateListingStatus - failed to update listing status")
+		return err
+	}
+
+	return nil
+}
+
 func (r admin) GetRegistries(ctx context.Context, req *entity.GetAdminRegistriesReq) (entity.GetAdminRegistriesResp, error) {
 	type dao struct {
 		TotalData int `db:"total_data"`
