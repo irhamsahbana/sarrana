@@ -242,7 +242,11 @@ func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicLis
 			l.payment_type,
 			l.image_url,
 			l.description,
-			b.name AS cmp_name,
+			CASE
+				WHEN b.license_url IS NOT NULL
+				THEN b.name
+				ELSE u.username
+			END AS cmp_name,
 			b.image_url AS cmp_image_url,
 			b.about as cmp_about,
 			b.address,
