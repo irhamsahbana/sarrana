@@ -96,11 +96,20 @@ func (r admin) GetListing(ctx context.Context, req *entity.GetAdminListingReq) (
 	query := `
 		SELECT
 			l.id,
-			l.city_id,
-			c.state_id AS province_id,
 			b.service_id,
+			b.id AS business_id,
 			c.name AS city,
 			st.name AS province,
+			CASE
+				WHEN b.license_url IS NOT NULL
+				THEN b.name
+				ELSE u.username
+			END AS cmp_name,
+			CASE
+				WHEN b.license_url IS NOT NULL
+				THEN TRUE
+				ELSE FALSE
+			END AS is_company,
 			l.latitude,
 			l.longitude,
 			b.name AS service_name,
@@ -111,9 +120,10 @@ func (r admin) GetListing(ctx context.Context, req *entity.GetAdminListingReq) (
 			l.acceptance_status,
 			l.is_edited
 		FROM business_listings l
+		JOIN businesses b ON l.business_id = b.id
+		JOIN users u ON b.user_id = u.id
 		JOIN cities c ON l.city_id = c.id
 		JOIN states st ON c.state_id = st.id
-		JOIN businesses b ON l.business_id = b.id
 		LEFT JOIN business_services s ON b.service_id = s.id
 		WHERE
 			l.id = ?
