@@ -54,6 +54,7 @@ func (h *businessHandler) Register(router fiber.Router) {
 	router.Get("/durations", h.GetCommercialPlansDuration)
 	router.Get("/profiles", m.AuthBearer, h.getCommercialProfile)
 	router.Patch("/profiles", m.AuthBearer, h.updateCommercialProfile)
+	router.Get("/registries/:id", h.getPublicRegistry)
 
 	router.Get("search", h.getPublicSearch)
 	router.Get("/listings", h.getPublicListings)
@@ -285,6 +286,30 @@ func (h *businessHandler) getRegistry(c *fiber.Ctx) error {
 	}
 
 	result, err := h.svcAdmin.GetRegistry(c.Context(), req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) getPublicRegistry(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetPublicRegistryReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	req.Id = c.Params("id")
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getPublicRegistry - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.ServicePublic.GetRegistry(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))

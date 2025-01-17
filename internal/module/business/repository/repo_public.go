@@ -25,6 +25,53 @@ func NewBusinessPublicRepository() *businessPublic {
 	}
 }
 
+func (r businessPublic) GetRegistry(ctx context.Context, req *entity.GetPublicRegistryReq) (entity.GetPublicRegistryResp, error) {
+	var res entity.GetPublicRegistryResp
+
+	query := `
+		SELECT
+			b.id,
+			CASE
+				WHEN b.license_url IS NOT NULL
+				THEN b.name
+				ELSE u.username
+			END AS cmp_name,
+			CASE
+				WHEN b.license_url IS NOT NULL
+				THEN b.phone_number
+				ELSE NULL
+			END AS phone_number,
+			CASE
+				WHEN b.license_url IS NOT NULL
+				THEN u.email
+				ELSE NULL
+			END AS email,
+			b.address,
+			b.image_url,
+			b.latitude,
+			b.longitude,
+			b.about
+		FROM businesses b
+		JOIN users u ON b.user_id = u.id
+		WHERE
+			b.id = ?
+			AND b.deleted_at IS NULL
+			AND b.acceptance_status = 'approved'
+	`
+
+	err := r.db.GetContext(ctx, &res, r.db.Rebind(query), req.Id)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Err(err).Any("payload", req).Msg("repo::GetRegistry - no rows found")
+			return res, errmsg.NewHttpErrors(404).Message("Business not found")
+		}
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetRegistry - failed to get context")
+		return res, err
+	}
+
+	return res, nil
+}
+
 func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsResp, error) {
 	type dao struct {
 		TotalData int `db:"total_data"`
@@ -48,6 +95,7 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 		SELECT
 			COUNT(*) OVER() AS total_data,
 			l.id,
+			b.id AS business_id,
 			l.title,
 			l.image_url,
 			ci.name AS city,

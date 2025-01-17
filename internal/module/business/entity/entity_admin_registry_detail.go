@@ -13,7 +13,7 @@ type GetAdminRegistryResp struct {
 	Address      *string `json:"address" db:"address"`
 	City         string  `json:"city" db:"city"`
 	Province     string  `json:"province" db:"province"`
-	Phone        *string `json:"phone" db:"phone_number"`
+	Phone        *string `json:"phone_number" db:"phone_number"`
 	LicenseURL   *string `json:"license_url" db:"license_url"`
 	DocumentURL  *string `json:"document_url" db:"document_url"`
 	AccStatus    string  `json:"acceptance_status" db:"acceptance_status"`

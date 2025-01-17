@@ -16,6 +16,10 @@ func NewBusinessPublicService(repo ports.BusinessPublicRepository) *businessPubl
 	return &businessPublicService{repo}
 }
 
+func (s businessPublicService) GetRegistry(ctx context.Context, req *entity.GetPublicRegistryReq) (entity.GetPublicRegistryResp, error) {
+	return s.repo.GetRegistry(ctx, req)
+}
+
 func (s businessPublicService) GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsResp, error) {
 	return s.repo.GetListings(ctx, req)
 }

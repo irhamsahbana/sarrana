@@ -70,13 +70,14 @@ func (r *GetPublicListingsReq) Validate() error {
 }
 
 type PublicListingItem struct {
-	Id       string  `json:"id" db:"id"`
-	Title    string  `json:"title" db:"title"`
-	Slug     string  `json:"slug"`
-	ImageURL *string `json:"image_url" db:"image_url"`
-	City     string  `json:"city" db:"city"`
-	Province string  `json:"province" db:"province"`
-	Distance float64 `json:"distance" db:"distance"`
+	Id         string  `json:"id" db:"id"`
+	BusinessId string  `json:"business_id" db:"business_id"`
+	Title      string  `json:"title" db:"title"`
+	Slug       string  `json:"slug"`
+	ImageURL   *string `json:"image_url" db:"image_url"`
+	City       string  `json:"city" db:"city"`
+	Province   string  `json:"province" db:"province"`
+	Distance   float64 `json:"distance" db:"distance"`
 
 	CmpName      string   `json:"cmp_name" db:"cmp_name"`
 	CmpImageURL  *string  `json:"cmp_image_url" db:"cmp_image_url"`
