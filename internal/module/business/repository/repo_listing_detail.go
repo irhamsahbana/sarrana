@@ -49,9 +49,10 @@ func (r *businessRepo) GetListing(ctx context.Context, req *entity.GetListingReq
 			l.end_date,
 			l.hashtags,
 			CASE
-				WHEN ur.name = 'admin' OR ur.name = 'superadmin' THEN b.name
-				ELSE NULL
-			END AS business_name,
+				WHEN b.license_url IS NOT NULL
+				THEN b.name
+				ELSE u.username
+			END AS cmp_name,
 			CASE
 				WHEN ur.name = 'admin' OR ur.name = 'superadmin' THEN b.id
 				ELSE NULL
@@ -60,6 +61,8 @@ func (r *businessRepo) GetListing(ctx context.Context, req *entity.GetListingReq
 			business_listings l
 		JOIN
 			businesses b ON l.business_id = b.id
+		JOIN
+			users u ON b.user_id = u.id
 		JOIN
 			user_role ur ON 1 = 1
 		JOIN

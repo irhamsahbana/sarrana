@@ -20,7 +20,7 @@ type GetListingResp struct {
 	ProvinceId       string  `json:"province_id" db:"province_id"`
 	City             string  `json:"city" db:"city"`
 	Province         string  `json:"province" db:"province"`
-	BusinessName     *string `json:"business_name,omitempty" db:"business_name"`
+	CmpName          string  `json:"cmp_name" db:"cmp_name"`
 	Title            string  `json:"title" db:"title"`
 	Price            string  `json:"price" db:"price"`
 	PaymentType      string  `json:"payment_type" db:"payment_type"`
