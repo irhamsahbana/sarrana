@@ -20,4 +20,7 @@ type GetAdminListingResp struct {
 	ImgURL            *string `json:"image_url" db:"image_url"`
 	AccStatus         string  `json:"acceptance_status" db:"acceptance_status"`
 	IsEdited          bool    `json:"is_edited" db:"is_edited"`
+	Duration          *int64  `json:"duration" db:"duration"`
+	StartDate         *string `json:"start_date" db:"start_date"`
+	EndDate           *string `json:"end_date" db:"end_date"`
 }
