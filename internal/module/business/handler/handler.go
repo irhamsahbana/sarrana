@@ -49,7 +49,7 @@ func (h *businessHandler) Register(router fiber.Router) {
 	// public
 	router.Post("/register/individual", h.registerPersonal)
 	router.Post("/register/company", h.registerCompany)
-	router.Get("/services", h.getCommercialServices)
+	router.Get("/services", h.getServices)
 	router.Get("/plans", h.getCommercialPlans)
 	router.Get("/durations", h.GetCommercialPlansDuration)
 	router.Get("/profiles", m.AuthBearer, h.getCommercialProfile)
@@ -90,7 +90,7 @@ func (h *businessHandler) Register(router fiber.Router) {
 	management.Get("/registries/:id", h.getRegistry)
 	management.Patch("/registries/:id/acceptance-status", h.updateRegistryAccStatus)
 	management.Post("/services", h.createCommService)
-	management.Get("/services", h.getCommercialServices)
+	// management.Get("/services", h.getCommercialServices)
 	management.Put("/services/:id", h.updateCommService)
 	management.Get("/listings", h.getAdminListings)
 	management.Get("/listings/:id", h.getAdminListing)
@@ -155,15 +155,11 @@ func (h *businessHandler) registerCompany(c *fiber.Ctx) error {
 	return c.JSON(response.Success(nil, "Your registration has been completed"))
 }
 
-func (h *businessHandler) getCommercialServices(c *fiber.Ctx) error {
+func (h *businessHandler) getServices(c *fiber.Ctx) error {
 	var (
 		req = new(entity.GetServicesReq)
 		ctx = c.Context()
 	)
-
-	if c.Path() == "/api/commercials/services" {
-		req.IsAccepted = true
-	}
 
 	result, err := h.service.GetServices(ctx, req)
 	if err != nil {
