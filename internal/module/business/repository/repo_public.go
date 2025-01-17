@@ -46,6 +46,13 @@ func (r businessPublic) GetRegistry(ctx context.Context, req *entity.GetPublicRe
 				THEN u.email
 				ELSE NULL
 			END AS email,
+			CASE
+				WHEN b.license_url IS NOT NULL
+				THEN TRUE
+				ELSE FALSE
+			END AS is_company,
+			b.rating,
+			b.total_reviews,
 			b.address,
 			b.image_url,
 			b.latitude,

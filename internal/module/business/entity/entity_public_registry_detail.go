@@ -5,13 +5,16 @@ type GetPublicRegistryReq struct {
 }
 
 type GetPublicRegistryResp struct {
-	Id      string  `json:"id" db:"id"`
-	CmpName string  `json:"cmp_name" db:"cmp_name"`
-	About   *string `json:"about" db:"about"`
-	Address *string `json:"address" db:"address"`
-	Phone   *string `json:"phone_number" db:"phone_number"`
-	Email   *string `json:"email" db:"email"`
-	ImgURL  *string `json:"image_url" db:"image_url"`
-	Lat     *string `json:"latitude" db:"latitude"`
-	Lng     *string `json:"longitude" db:"longitude"`
+	Id        string  `json:"id" db:"id"`
+	CmpName   string  `json:"cmp_name" db:"cmp_name"`
+	About     *string `json:"about" db:"about"`
+	Address   *string `json:"address" db:"address"`
+	Phone     *string `json:"phone_number" db:"phone_number"`
+	Email     *string `json:"email" db:"email"`
+	ImgURL    *string `json:"image_url" db:"image_url"`
+	Lat       *string `json:"latitude" db:"latitude"`
+	Lng       *string `json:"longitude" db:"longitude"`
+	IsCompany bool    `json:"is_company" db:"is_company"`
+	Rating    *int64  `json:"rating" db:"rating"`
+	Reviews   *int64  `json:"total_reviews" db:"total_reviews"`
 }
