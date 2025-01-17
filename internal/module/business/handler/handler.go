@@ -91,7 +91,7 @@ func (h *businessHandler) Register(router fiber.Router) {
 	management.Get("/registries/:id", h.getRegistry)
 	management.Patch("/registries/:id/acceptance-status", h.updateRegistryAccStatus)
 	management.Post("/services", h.createCommService)
-	// management.Get("/services", h.getCommercialServices)
+	management.Get("/services", h.getServices)
 	management.Put("/services/:id", h.updateCommService)
 	management.Get("/listings", h.getAdminListings)
 	management.Get("/listings/:id", h.getAdminListing)
