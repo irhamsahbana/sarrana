@@ -261,14 +261,6 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 	}
 }
 
-func (s *businessService) CreateService(ctx context.Context, req *entity.CreateServiceReq) error {
-	return s.repo.CreateService(ctx, req)
-}
-
-func (s *businessService) UpdateService(ctx context.Context, req *entity.UpdateServiceReq) error {
-	return s.repo.UpdateService(ctx, req)
-}
-
 func (s *businessService) GetListings(ctx context.Context, req *entity.GetListingsReq) (entity.GetListingsResp, error) {
 	return s.repo.GetListings(ctx, req)
 }

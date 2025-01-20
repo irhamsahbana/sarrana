@@ -16,6 +16,14 @@ func NewAdminService(repo ports.AdminRepository) *adminService {
 	return &adminService{repo}
 }
 
+func (s adminService) CreateService(ctx context.Context, req *entity.CreateServiceReq) error {
+	return s.repo.CreateService(ctx, req)
+}
+
+func (s adminService) UpdateService(ctx context.Context, req *entity.UpdateServiceReq) error {
+	return s.repo.UpdateService(ctx, req)
+}
+
 func (s adminService) GetListings(ctx context.Context, req *entity.GetAdminListingsReq) (entity.GetAdminListingsResp, error) {
 	return s.repo.GetListings(ctx, req)
 }

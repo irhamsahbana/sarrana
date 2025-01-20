@@ -16,9 +16,6 @@ type BusinessRepository interface {
 	GetCredits(ctx context.Context, userId string) (*int64, error)
 	UpdateProfile(ctx context.Context, req *entity.UpdateProfileReq) error
 
-	CreateService(ctx context.Context, req *entity.CreateServiceReq) error
-	UpdateService(ctx context.Context, req *entity.UpdateServiceReq) error
-
 	CreateListingWithCredits(ctx context.Context, req *entity.CreateListingReq) error
 	CreateListingDirectly(ctx context.Context, req *entity.CreateListingReq) (entity.DirectPublishResult, error)
 	UpdateListing(ctx context.Context, req *entity.UpdateListingReq) error
@@ -53,9 +50,6 @@ type BusinessService interface {
 	GetCredits(ctx context.Context, userId string) (*int64, error)
 	UpdateProfile(ctx context.Context, req *entity.UpdateProfileReq) error
 
-	CreateService(ctx context.Context, req *entity.CreateServiceReq) error
-	UpdateService(ctx context.Context, req *entity.UpdateServiceReq) error
-
 	CreateListing(ctx context.Context, req *entity.CreateListingReq) (any, error)
 	UpdateListing(ctx context.Context, req *entity.UpdateListingReq) error
 	DeleteListing(ctx context.Context, req *entity.DeleteListingReq) error
@@ -89,6 +83,8 @@ type BusinessPublicService interface {
 }
 
 type AdminRepository interface {
+	CreateService(ctx context.Context, req *entity.CreateServiceReq) error
+	UpdateService(ctx context.Context, req *entity.UpdateServiceReq) error
 	GetListings(ctx context.Context, req *entity.GetAdminListingsReq) (entity.GetAdminListingsResp, error)
 	GetListing(ctx context.Context, req *entity.GetAdminListingReq) (entity.GetAdminListingResp, error)
 	UpdateListingStatus(ctx context.Context, req *entity.UpdateListingStatusReq) error
@@ -98,6 +94,8 @@ type AdminRepository interface {
 }
 
 type AdminService interface {
+	CreateService(ctx context.Context, req *entity.CreateServiceReq) error
+	UpdateService(ctx context.Context, req *entity.UpdateServiceReq) error
 	GetListings(ctx context.Context, req *entity.GetAdminListingsReq) (entity.GetAdminListingsResp, error)
 	GetListing(ctx context.Context, req *entity.GetAdminListingReq) (entity.GetAdminListingResp, error)
 	UpdateListingStatus(ctx context.Context, req *entity.UpdateListingStatusReq) error

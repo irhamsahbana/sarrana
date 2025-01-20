@@ -90,7 +90,7 @@ func (h *businessHandler) Register(router fiber.Router) {
 	management.Get("/registries", h.getRegistries)
 	management.Get("/registries/:id", h.getRegistry)
 	management.Patch("/registries/:id/acceptance-status", h.updateRegistryAccStatus)
-	management.Post("/services", h.createCommService)
+	management.Post("/services", h.createService)
 	management.Get("/services", h.getServices)
 	management.Put("/services/:id", h.updateCommService)
 	management.Get("/listings", h.getAdminListings)
@@ -319,29 +319,29 @@ func (h *businessHandler) getPublicRegistry(c *fiber.Ctx) error {
 	return c.JSON(response.Success(result, ""))
 }
 
-func (h *businessHandler) createCommService(c *fiber.Ctx) error {
+func (h *businessHandler) createService(c *fiber.Ctx) error {
 	var (
 		req = new(entity.CreateServiceReq)
 		v   = adapter.Adapters.Validator
 	)
 
 	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::createCommService - Failed to parse request body")
+		log.Error().Err(err).Msg("handler::createService - Failed to parse request body")
 		return c.Status(400).JSON(response.Error(err))
 	}
 
 	if err := v.Validate(req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::createCommService - Invalid request payload")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::createService - Invalid request payload")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	if err := h.service.CreateService(c.Context(), req); err != nil {
+	if err := h.svcAdmin.CreateService(c.Context(), req); err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	return c.JSON(response.Success(nil, "Service has been created"))
+	return c.Status(201).JSON(response.Success(nil, "Service has been created"))
 }
 
 func (h *businessHandler) updateCommService(c *fiber.Ctx) error {
@@ -364,7 +364,7 @@ func (h *businessHandler) updateCommService(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	if err := h.service.UpdateService(ctx, req); err != nil {
+	if err := h.svcAdmin.UpdateService(ctx, req); err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}
