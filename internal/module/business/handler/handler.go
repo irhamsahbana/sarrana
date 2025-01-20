@@ -90,14 +90,15 @@ func (h *businessHandler) Register(router fiber.Router) {
 	management.Get("/registries", h.getRegistries)
 	management.Get("/registries/:id", h.getRegistry)
 	management.Patch("/registries/:id/acceptance-status", h.updateRegistryAccStatus)
-	management.Post("/services", h.createCommService)
+	management.Post("/services", h.createService)
 	management.Get("/services", h.getServices)
-	management.Put("/services/:id", h.updateCommService)
+	management.Put("/services/:id", h.updateService)
 	management.Get("/listings", h.getAdminListings)
 	management.Get("/listings/:id", h.getAdminListing)
 	management.Patch("/listings/:id/acceptance-status", h.updateListingStatus)
 
 	publisher := router.Group("/publisher", m.AuthBearer, m.AuthRole([]string{"business"}))
+	publisher.Patch("/registry-docs", h.updateRegistryFile)
 	publisher.Get("/credits", h.getCredits)
 	publisher.Post("/listings", h.createListing)
 	publisher.Get("/listings", h.getListings)
@@ -155,6 +156,35 @@ func (h *businessHandler) registerCompany(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(nil, "Your registration has been completed"))
+}
+
+func (h *businessHandler) updateRegistryFile(c *fiber.Ctx) error {
+	var (
+		req = new(entity.UpdateRegistryFileReq)
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::updateRegistryFile - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		req.RemoveFile()
+		log.Warn().Err(err).Any("payload", req).Msg("handler::updateRegistryFile - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.UpdateRegistryFile(c.Context(), req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, ""))
 }
 
 func (h *businessHandler) getServices(c *fiber.Ctx) error {
@@ -319,32 +349,32 @@ func (h *businessHandler) getPublicRegistry(c *fiber.Ctx) error {
 	return c.JSON(response.Success(result, ""))
 }
 
-func (h *businessHandler) createCommService(c *fiber.Ctx) error {
+func (h *businessHandler) createService(c *fiber.Ctx) error {
 	var (
 		req = new(entity.CreateServiceReq)
 		v   = adapter.Adapters.Validator
 	)
 
 	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::createCommService - Failed to parse request body")
+		log.Error().Err(err).Msg("handler::createService - Failed to parse request body")
 		return c.Status(400).JSON(response.Error(err))
 	}
 
 	if err := v.Validate(req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::createCommService - Invalid request payload")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::createService - Invalid request payload")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	if err := h.service.CreateService(c.Context(), req); err != nil {
+	if err := h.svcAdmin.CreateService(c.Context(), req); err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	return c.JSON(response.Success(nil, "Service has been created"))
+	return c.Status(201).JSON(response.Success(nil, "Service has been created"))
 }
 
-func (h *businessHandler) updateCommService(c *fiber.Ctx) error {
+func (h *businessHandler) updateService(c *fiber.Ctx) error {
 	var (
 		req = new(entity.UpdateServiceReq)
 		ctx = c.Context()
@@ -364,7 +394,7 @@ func (h *businessHandler) updateCommService(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	if err := h.service.UpdateService(ctx, req); err != nil {
+	if err := h.svcAdmin.UpdateService(ctx, req); err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
 	}

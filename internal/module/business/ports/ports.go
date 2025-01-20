@@ -8,6 +8,7 @@ import (
 type BusinessRepository interface {
 	RegisterPersonal(ctx context.Context, req *entity.RegisterPersonalReq) (entity.RegisterResult, error)
 	RegisterCompany(ctx context.Context, req *entity.RegisterCompanyReq) (entity.RegisterResult, error)
+	UpdateRegistryFile(ctx context.Context, req *entity.UpdateRegistryFileReq) error
 
 	GetServices(ctx context.Context, req *entity.GetServicesReq) ([]entity.Service, error)
 	GetPlans(ctx context.Context) ([]entity.Plan, error)
@@ -15,9 +16,6 @@ type BusinessRepository interface {
 	GetProfile(ctx context.Context, userId string) (entity.Profile, error)
 	GetCredits(ctx context.Context, userId string) (*int64, error)
 	UpdateProfile(ctx context.Context, req *entity.UpdateProfileReq) error
-
-	CreateService(ctx context.Context, req *entity.CreateServiceReq) error
-	UpdateService(ctx context.Context, req *entity.UpdateServiceReq) error
 
 	CreateListingWithCredits(ctx context.Context, req *entity.CreateListingReq) error
 	CreateListingDirectly(ctx context.Context, req *entity.CreateListingReq) (entity.DirectPublishResult, error)
@@ -40,11 +38,13 @@ type BusinessRepository interface {
 	PublishEmailVerification(ctx context.Context, email, token string) error
 
 	IsDurationExist(ctx context.Context, duration int64) error
+	IsBusinessCompany(ctx context.Context, userId string) (bool, error)
 }
 
 type BusinessService interface {
 	RegisterPersonal(ctx context.Context, req *entity.RegisterPersonalReq) error
 	RegisterCompany(ctx context.Context, req *entity.RegisterCompanyReq) error
+	UpdateRegistryFile(ctx context.Context, req *entity.UpdateRegistryFileReq) error
 
 	GetServices(ctx context.Context, req *entity.GetServicesReq) ([]entity.Service, error)
 	GetPlans(ctx context.Context) ([]entity.Plan, error)
@@ -52,9 +52,6 @@ type BusinessService interface {
 	GetProfile(ctx context.Context, userId string) (entity.Profile, error)
 	GetCredits(ctx context.Context, userId string) (*int64, error)
 	UpdateProfile(ctx context.Context, req *entity.UpdateProfileReq) error
-
-	CreateService(ctx context.Context, req *entity.CreateServiceReq) error
-	UpdateService(ctx context.Context, req *entity.UpdateServiceReq) error
 
 	CreateListing(ctx context.Context, req *entity.CreateListingReq) (any, error)
 	UpdateListing(ctx context.Context, req *entity.UpdateListingReq) error
@@ -89,6 +86,8 @@ type BusinessPublicService interface {
 }
 
 type AdminRepository interface {
+	CreateService(ctx context.Context, req *entity.CreateServiceReq) error
+	UpdateService(ctx context.Context, req *entity.UpdateServiceReq) error
 	GetListings(ctx context.Context, req *entity.GetAdminListingsReq) (entity.GetAdminListingsResp, error)
 	GetListing(ctx context.Context, req *entity.GetAdminListingReq) (entity.GetAdminListingResp, error)
 	UpdateListingStatus(ctx context.Context, req *entity.UpdateListingStatusReq) error
@@ -98,6 +97,8 @@ type AdminRepository interface {
 }
 
 type AdminService interface {
+	CreateService(ctx context.Context, req *entity.CreateServiceReq) error
+	UpdateService(ctx context.Context, req *entity.UpdateServiceReq) error
 	GetListings(ctx context.Context, req *entity.GetAdminListingsReq) (entity.GetAdminListingsResp, error)
 	GetListing(ctx context.Context, req *entity.GetAdminListingReq) (entity.GetAdminListingResp, error)
 	UpdateListingStatus(ctx context.Context, req *entity.UpdateListingStatusReq) error

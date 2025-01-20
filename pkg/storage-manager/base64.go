@@ -27,7 +27,6 @@ var (
 // saveBase64ToFile saves a base64 string to a file with a ULID as the filename.
 // The file extension is derived from the detected content type.
 func saveBase64ToFile(b64 *string) (filePath string, err error) {
-
 	// Decode the base64 string
 	data, err := base64.StdEncoding.DecodeString(*b64)
 	if err != nil {
@@ -69,6 +68,20 @@ func saveBase64ToFile(b64 *string) (filePath string, err error) {
 	}
 
 	return filePath, nil
+}
+
+func CheckBase64SType(b64 *string) (string, error) {
+	// Decode the base64 string
+	data, err := base64.StdEncoding.DecodeString(*b64)
+	if err != nil {
+		log.Error().Err(err).Msg("failed to decode base64 string")
+		return "", err
+	}
+
+	// Detect the MIME type of the data
+	mimeType := http.DetectContentType(data)
+
+	return mimeType, nil
 }
 
 // CheckBase64Size checks if the base64 string size exceeds the specified limit in KB.

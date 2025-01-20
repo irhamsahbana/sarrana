@@ -120,14 +120,14 @@ func (r admin) GetListing(ctx context.Context, req *entity.GetAdminListingReq) (
 			l.acceptance_status,
 			l.is_edited
 		FROM business_listings l
-		JOIN businesses b ON l.business_id = b.id
 		JOIN users u ON b.user_id = u.id
 		JOIN cities c ON l.city_id = c.id
 		JOIN states st ON c.state_id = st.id
 		LEFT JOIN business_services s ON b.service_id = s.id
 		WHERE
-			l.id = ?
-			AND l.deleted_at IS NULL
+		l.id = ?
+		AND l.deleted_at IS NULL
+		JOIN businesses b ON l.business_id = b.id
 	`
 
 	if err := r.db.GetContext(ctx, &res, r.db.Rebind(query), req.Id); err != nil {
@@ -290,5 +290,13 @@ func (r admin) UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRe
 		return err
 	}
 
+	return nil
+}
+
+func (r admin) CreateService(ctx context.Context, req *entity.CreateServiceReq) error {
+	return nil
+}
+
+func (r admin) UpdateService(ctx context.Context, req *entity.UpdateServiceReq) error {
 	return nil
 }
