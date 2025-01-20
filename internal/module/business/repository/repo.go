@@ -2,6 +2,7 @@ package repository
 
 import (
 	"codebase-app/internal/adapter"
+	"codebase-app/internal/module/business/entity"
 	"codebase-app/internal/module/business/ports"
 	"codebase-app/pkg/errmsg"
 	"context"
@@ -57,4 +58,101 @@ func (r *businessRepo) IsDurationExist(ctx context.Context, duration int64) erro
 	}
 
 	return nil
+}
+
+func (r businessRepo) UpdateRegistryFile(ctx context.Context, req *entity.UpdateRegistryFileReq) error {
+	var (
+		query string
+		args  = make([]any, 0, 3)
+	)
+
+	switch req.DocType {
+	case "image":
+		query = `
+			UPDATE businesses
+			SET
+				image_url = ?,
+				image_filename = ?
+			WHERE user_id = ?
+			AND deleted_at IS NULL
+		`
+		args = append(args, req.URL, req.Filename, req.UserId)
+
+		queryOldFile := `SELECT image_filename FROM businesses WHERE user_id = ? AND deleted_at IS NULL`
+		err := r.db.GetContext(ctx, &req.OldFilename, r.db.Rebind(queryOldFile), req.UserId)
+		if err != nil && err != sql.ErrNoRows {
+			req.RemoveFile()
+			log.Error().Err(err).Any("payload", req).Msg("repo::UpdateRegistryFile - failed to get old filename")
+		}
+	case "license":
+		query = `
+			UPDATE businesses
+			SET
+				license_url = ?,
+				license_filename = ?
+			WHERE user_id = ?
+			AND deleted_at IS NULL
+		`
+		args = append(args, req.URL, req.Filename, req.UserId)
+
+		queryOldFile := `SELECT license_filename FROM businesses WHERE user_id = ? AND deleted_at IS NULL`
+		err := r.db.GetContext(ctx, &req.OldFilename, r.db.Rebind(queryOldFile), req.UserId)
+		if err != nil && err != sql.ErrNoRows {
+			req.RemoveFile()
+			log.Error().Err(err).Any("payload", req).Msg("repo::UpdateRegistryFile - failed to get old filename")
+		}
+	case "document":
+		query = `
+			UPDATE businesses
+			SET
+				document_url = ?,
+				document_filename = ?
+			WHERE user_id = ?
+			AND deleted_at IS NULL
+		`
+		args = append(args, req.URL, req.Filename, req.UserId)
+
+		queryOldFile := `SELECT document_filename FROM businesses WHERE user_id = ? AND deleted_at IS NULL`
+		err := r.db.GetContext(ctx, &req.OldFilename, r.db.Rebind(queryOldFile), req.UserId)
+		if err != nil && err != sql.ErrNoRows {
+			req.RemoveFile()
+			log.Error().Err(err).Any("payload", req).Msg("repo::UpdateRegistryFile - failed to get old filename")
+		}
+	}
+
+	_, err := r.db.ExecContext(ctx, r.db.Rebind(query), args...)
+	if err != nil {
+		req.RemoveFile()
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateRegistryFile - failed to update registry file")
+		return err
+	}
+
+	return nil
+}
+
+func (r businessRepo) IsBusinessCompany(ctx context.Context, userId string) (bool, error) {
+	var isCompany bool
+	query := `
+		SELECT
+			CASE
+				WHEN b.license_url IS NOT NULL THEN TRUE
+				ELSE FALSE
+			END AS is_company
+		FROM
+			businesses b
+		WHERE
+			b.user_id = ?
+			AND b.deleted_at IS NULL
+	`
+	err := r.db.GetContext(ctx, &isCompany, r.db.Rebind(query), userId)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Any("payload", userId).Msg("repo::IsBusinessCompany - user not found")
+			return false, errmsg.NewHttpErrors(404).Message("User not found or you are not a business")
+		}
+		log.Error().Err(err).Any("payload", userId).Msg("repo::IsBusinessCompany - failed to query")
+		return false, err
+	}
+
+	return isCompany, nil
 }
