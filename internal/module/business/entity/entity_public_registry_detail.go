@@ -6,6 +6,7 @@ type GetPublicRegistryReq struct {
 
 type GetPublicRegistryResp struct {
 	Id        string  `json:"id" db:"id"`
+	UserId    string  `json:"user_id" db:"user_id"`
 	CmpName   string  `json:"cmp_name" db:"cmp_name"`
 	About     *string `json:"about" db:"about"`
 	Address   *string `json:"address" db:"address"`

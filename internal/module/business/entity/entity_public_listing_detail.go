@@ -17,6 +17,7 @@ type GetPublicListingResp struct {
 	ImageURL    *string `json:"image_url" db:"image_url"`
 	Description string  `json:"description" db:"description"`
 
+	CmpId        string   `json:"cmp_id" db:"cmp_id"`
 	CmpName      string   `json:"cmp_name" db:"cmp_name"`
 	CmpImg       *string  `json:"cmp_image_url" db:"cmp_image_url"`
 	CmpAbout     *string  `json:"cmp_about" db:"cmp_about"`
@@ -26,4 +27,6 @@ type GetPublicListingResp struct {
 	Rating       *float64 `json:"rating" db:"rating"`
 	TotalReviews int      `json:"total_reviews" db:"total_reviews"`
 	IsCompany    bool     `json:"is_company" db:"is_company"`
+
+	UserId string `json:"user_id" db:"user_id"`
 }

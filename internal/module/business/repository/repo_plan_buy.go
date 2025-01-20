@@ -77,7 +77,7 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 	res.Price = p.Price
 
 	query = `
-		INSERT INTO business_payments (id, user_id, amount)
+		INSERT INTO payments (id, user_id, amount)
 		VALUES (?, ?, ?)
 	`
 
@@ -88,7 +88,7 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 	}
 
 	query = `
-		INSERT INTO business_payment_items (
+		INSERT INTO payment_items (
 			id,
 			payment_id,
 			name,
