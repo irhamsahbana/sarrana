@@ -7,6 +7,7 @@ import (
 	"codebase-app/pkg/errmsg"
 	"context"
 	"database/sql"
+	"time"
 
 	"github.com/gosimple/slug"
 	"github.com/jmoiron/sqlx"
@@ -57,7 +58,8 @@ func (r businessPublic) GetRegistry(ctx context.Context, req *entity.GetPublicRe
 			b.image_url,
 			b.latitude,
 			b.longitude,
-			b.about
+			b.about,
+			u.id AS user_id
 		FROM businesses b
 		JOIN users u ON b.user_id = u.id
 		WHERE
@@ -105,6 +107,12 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 			b.id AS business_id,
 			l.title,
 			l.image_url,
+			l.description,
+			CASE
+				WHEN l.price = 0 THEN 'Ask for price'
+				ELSE TO_CHAR(l.price, 'FM9999999999990.00')
+			END AS price,
+			REPLACE(l.payment_type, '_', ' ') as payment_type,
 			ci.name AS city,
 			st.name AS province,
 			CASE
@@ -226,10 +234,14 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 				if res.Items[i].Id == b.ListingId {
 					res.Items[i].Boosters = append(res.Items[i].Boosters, b.Code)
 				}
-				if b.Code == "color" {
-					res.Items[i].IsBostColor = true
-				}
+				// if b.Code == "color" {
+				// 	res.Items[i].IsBoostColor = true
+				// }
 			}
+
+			// *TODO, change after booster implemented
+			res.Items[i].IsBoostColor = time.Now().UnixNano()%2 == 0
+			res.Items[i].IsBoostSize = time.Now().UnixNano()%2 == 0
 		}
 	}
 
@@ -246,7 +258,7 @@ func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicLis
 				WHEN l.price = 0 THEN 'Ask for price'
 				ELSE TO_CHAR(l.price, 'FM9999999999990.00')
 			END AS price,
-			l.payment_type,
+			REPLACE(l.payment_type, '_', ' ') as payment_type,
 			l.image_url,
 			l.description,
 			CASE
@@ -254,6 +266,7 @@ func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicLis
 				THEN b.name
 				ELSE u.username
 			END AS cmp_name,
+			b.id AS cmp_id,
 			b.image_url AS cmp_image_url,
 			b.about as cmp_about,
 			b.address,
@@ -277,7 +290,8 @@ func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicLis
 				WHEN b.license_url IS NOT NULL
 				THEN TRUE
 				ELSE FALSE
-			END AS is_company
+			END AS is_company,
+			u.id as user_id
 		FROM
 			business_listings l
 		JOIN

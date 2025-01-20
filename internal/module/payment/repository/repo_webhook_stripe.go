@@ -54,7 +54,7 @@ func (r *paymentRepo) HandlePayment(ctx context.Context, req *entity.StripeWebho
 
 		// for non direct payment / using credits
 		if req.ListingId == "" {
-			err = addCommercialCredits(tx, ctx, req.PaymentId)
+			err = addBusinessCredits(tx, ctx, req.PaymentId)
 			if err != nil {
 				return err
 			}
@@ -170,7 +170,7 @@ func updatePaymentStatus(tx *sqlx.Tx, ctx context.Context, status, invoiceNumber
 	return err
 }
 
-func addCommercialCredits(tx *sqlx.Tx, ctx context.Context, paymentId string) error {
+func addBusinessCredits(tx *sqlx.Tx, ctx context.Context, paymentId string) error {
 	queryCredits := `
 		WITH aggregate_credit AS (
 			SELECT
@@ -207,7 +207,7 @@ func createCreditsLog(tx *sqlx.Tx, ctx context.Context, paymentId string) error 
 		) VALUES (
 			(
 				SELECT
-					c.id
+					b.id
 				FROM
 					payments p
 				LEFT JOIN businesses b ON p.user_id = b.user_id

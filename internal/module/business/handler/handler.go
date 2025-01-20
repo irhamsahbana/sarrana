@@ -50,8 +50,8 @@ func (h *businessHandler) Register(router fiber.Router) {
 	router.Post("/register/individual", h.registerPersonal)
 	router.Post("/register/company", h.registerCompany)
 	router.Get("/services", h.getServices)
-	router.Get("/plans", h.getCommercialPlans)
-	router.Get("/durations", h.GetCommercialPlansDuration)
+	router.Get("/plans", h.getBusinessPlans)
+	router.Get("/durations", h.GetBusinessPlansDuration)
 	router.Get("/profiles", m.AuthBearer, h.getCommercialProfile)
 	router.Patch("/profiles", m.AuthBearer, h.updateCommercialProfile)
 	router.Get("/registries/:id", h.getPublicRegistry)
@@ -104,7 +104,7 @@ func (h *businessHandler) Register(router fiber.Router) {
 	publisher.Get("/listings/:id", h.getListing)
 	publisher.Patch("/listings/:id", h.updateListing)
 	publisher.Delete("/listings/:id", h.deleteListing)
-	publisher.Post("/plans", h.buyCommercialPlan)
+	publisher.Post("/plans", h.buyBusinessPlan)
 }
 
 func (h *businessHandler) registerPersonal(c *fiber.Ctx) error {
@@ -172,7 +172,7 @@ func (h *businessHandler) getServices(c *fiber.Ctx) error {
 	return c.JSON(response.Success(result, ""))
 }
 
-func (h *businessHandler) getCommercialPlans(c *fiber.Ctx) error {
+func (h *businessHandler) getBusinessPlans(c *fiber.Ctx) error {
 	var (
 		ctx = c.Context()
 	)
@@ -186,7 +186,7 @@ func (h *businessHandler) getCommercialPlans(c *fiber.Ctx) error {
 	return c.JSON(response.Success(result, ""))
 }
 
-func (h *businessHandler) GetCommercialPlansDuration(c *fiber.Ctx) error {
+func (h *businessHandler) GetBusinessPlansDuration(c *fiber.Ctx) error {
 	var (
 		ctx = c.Context()
 	)
@@ -835,7 +835,7 @@ func (h *businessHandler) updateListing(c *fiber.Ctx) error {
 	return c.JSON(response.Success(nil, "Your listing has been updated, please wait for admin acceptance"))
 }
 
-func (h *businessHandler) buyCommercialPlan(c *fiber.Ctx) error {
+func (h *businessHandler) buyBusinessPlan(c *fiber.Ctx) error {
 	var (
 		req = new(entity.BuyPlanReq)
 		ctx = c.Context()
@@ -844,14 +844,14 @@ func (h *businessHandler) buyCommercialPlan(c *fiber.Ctx) error {
 	)
 
 	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::buyCommercialPlan - Failed to parse request body")
+		log.Error().Err(err).Msg("handler::buyBusinessPlan - Failed to parse request body")
 		return c.Status(400).JSON(response.Error(err))
 	}
 
 	req.UserId = l.GetUserId()
 
 	if err := v.Validate(req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::buyCommercialPlan - Invalid request payload")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::buyBusinessPlan - Invalid request payload")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}

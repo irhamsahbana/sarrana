@@ -70,14 +70,17 @@ func (r *GetPublicListingsReq) Validate() error {
 }
 
 type PublicListingItem struct {
-	Id         string  `json:"id" db:"id"`
-	BusinessId string  `json:"business_id" db:"business_id"`
-	Title      string  `json:"title" db:"title"`
-	Slug       string  `json:"slug"`
-	ImageURL   *string `json:"image_url" db:"image_url"`
-	City       string  `json:"city" db:"city"`
-	Province   string  `json:"province" db:"province"`
-	Distance   float64 `json:"distance" db:"distance"`
+	Id          string  `json:"id" db:"id"`
+	BusinessId  string  `json:"business_id" db:"business_id"`
+	Title       string  `json:"title" db:"title"`
+	Slug        string  `json:"slug"`
+	ImageURL    *string `json:"image_url" db:"image_url"`
+	City        string  `json:"city" db:"city"`
+	Province    string  `json:"province" db:"province"`
+	Distance    float64 `json:"distance" db:"distance"`
+	Description string  `json:"description" db:"description"`
+	Price       string  `json:"price" db:"price"`
+	PaymentType string  `json:"payment_type" db:"payment_type"`
 
 	CmpName      string   `json:"cmp_name" db:"cmp_name"`
 	CmpImageURL  *string  `json:"cmp_image_url" db:"cmp_image_url"`
@@ -85,7 +88,8 @@ type PublicListingItem struct {
 	TotalReviews int      `json:"total_reviews" db:"total_reviews"`
 	IsCompany    bool     `json:"is_company" db:"is_company"`
 	Boosters     []string `json:"boosters"`
-	IsBostColor  bool     `json:"is_boost_color"`
+	IsBoostColor bool     `json:"is_boost_color"`
+	IsBoostSize  bool     `json:"is_boost_size"`
 }
 
 type GetPublicListingsResp struct {
