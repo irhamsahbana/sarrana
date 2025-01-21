@@ -59,9 +59,15 @@ func (r businessPublic) GetRegistry(ctx context.Context, req *entity.GetPublicRe
 			b.latitude,
 			b.longitude,
 			b.about,
-			u.id AS user_id
+			c.name as city,
+			st.name as province,
+			u.id AS user_id,
+			s.name as service_name
 		FROM businesses b
 		JOIN users u ON b.user_id = u.id
+		JOIN cities c ON b.city_id = c.id
+		JOIN states st ON c.state_id = st.id
+		LEFT JOIN business_services s ON b.service_id = s.id
 		WHERE
 			b.id = ?
 			AND b.deleted_at IS NULL

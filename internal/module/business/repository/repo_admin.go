@@ -112,13 +112,16 @@ func (r admin) GetListing(ctx context.Context, req *entity.GetAdminListingReq) (
 			END AS is_company,
 			l.latitude,
 			l.longitude,
-			b.name AS service_name,
+			s.name AS service_name,
 			s.is_accepted,
 			l.title,
 			l.description,
 			l.image_url,
 			l.acceptance_status,
-			l.is_edited
+			l.is_edited,
+			l.duration,
+			l.start_date,
+			l.end_date
 		FROM business_listings l
 		JOIN users u ON b.user_id = u.id
 		JOIN cities c ON l.city_id = c.id
