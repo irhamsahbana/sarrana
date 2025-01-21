@@ -52,8 +52,8 @@ func (h *businessHandler) Register(router fiber.Router) {
 	router.Get("/services", h.getServices)
 	router.Get("/plans", h.getBusinessPlans)
 	router.Get("/durations", h.GetBusinessPlansDuration)
-	router.Get("/profiles", m.AuthBearer, h.getCommercialProfile)
-	router.Patch("/profiles", m.AuthBearer, h.updateCommercialProfile)
+	router.Get("/profiles", m.AuthBearer, h.getProfile)
+	router.Patch("/profiles", m.AuthBearer, h.updateProfile)
 	router.Get("/registries/:id", h.getPublicRegistry)
 
 	router.Get("search", h.getPublicSearch)
@@ -230,7 +230,7 @@ func (h *businessHandler) GetBusinessPlansDuration(c *fiber.Ctx) error {
 	return c.JSON(response.Success(result, ""))
 }
 
-func (h *businessHandler) getCommercialProfile(c *fiber.Ctx) error {
+func (h *businessHandler) getProfile(c *fiber.Ctx) error {
 	var (
 		ctx = c.Context()
 		l   = m.GetLocals(c)
@@ -245,7 +245,7 @@ func (h *businessHandler) getCommercialProfile(c *fiber.Ctx) error {
 	return c.JSON(response.Success(result, ""))
 }
 
-func (h *businessHandler) updateCommercialProfile(c *fiber.Ctx) error {
+func (h *businessHandler) updateProfile(c *fiber.Ctx) error {
 	var (
 		req = new(entity.UpdateProfileReq)
 		ctx = c.Context()
@@ -254,14 +254,14 @@ func (h *businessHandler) updateCommercialProfile(c *fiber.Ctx) error {
 	)
 
 	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::updateCommercialProfile - Failed to parse request body")
+		log.Error().Err(err).Msg("handler::updateProfile - Failed to parse request body")
 		return c.Status(400).JSON(response.Error(err))
 	}
 
 	req.UserId = l.GetUserId()
 
 	if err := v.Validate(req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::updateCommercialProfile - Invalid request payload")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::updateProfile - Invalid request payload")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -271,7 +271,7 @@ func (h *businessHandler) updateCommercialProfile(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	return c.JSON(response.Success(nil, "Your commercial has been updated"))
+	return c.JSON(response.Success(nil, "Your profile has been updated"))
 }
 
 func (h *businessHandler) getRegistries(c *fiber.Ctx) error {

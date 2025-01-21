@@ -185,40 +185,6 @@ func (s *businessService) GetCredits(ctx context.Context, userId string) (*int64
 }
 
 func (s *businessService) UpdateProfile(ctx context.Context, req *entity.UpdateProfileReq) error {
-	if req.Img != "" {
-		// get the current profile
-		currProfile, err := s.repo.GetProfile(ctx, req.UserId)
-		if err != nil {
-			return err
-		}
-
-		// upload to digitalocena
-		filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "businesses", &req.Img, 250)
-		if err != nil {
-			req.RemoveImage()
-			if err == storagemanager.ErrMaxFileSizeExceeded {
-				log.Warn().Err(err).Any("payload", req).Msg("service::UpdateProfile - image size exceeds the maximum allowed limit")
-				errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB.")
-				return errCustom
-			}
-			log.Error().Err(err).Any("payload", req).Msg("service::UpdateProfile - failed to upload image to DOSpace")
-			return err
-		}
-
-		req.ImgName = filename
-		req.ImgUrl = fileurl
-
-		// delete the current image
-		if currProfile.ImgFIlename != nil {
-			req.RemoveImage()
-			err = storagemanager.DeleteFileFromDOSpace(ctx, *currProfile.ImgFIlename)
-			if err != nil {
-				log.Error().Err(err).Any("payload", req).Msg("service::UpdateProfile - failed to delete image from DOSpace")
-				return err
-			}
-		}
-	}
-
 	return s.repo.UpdateProfile(ctx, req)
 }
 
