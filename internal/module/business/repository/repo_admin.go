@@ -7,6 +7,7 @@ import (
 	"context"
 
 	"github.com/jmoiron/sqlx"
+	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
 )
 
@@ -297,9 +298,31 @@ func (r admin) UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRe
 }
 
 func (r admin) CreateService(ctx context.Context, req *entity.CreateServiceReq) error {
+	query := `
+		INSERT INTO business_services (id, name, is_accepted)
+		VALUES (?, ?, TRUE)
+	`
+
+	if _, err := r.db.ExecContext(ctx, r.db.Rebind(query), ulid.Make().String(), req.Name); err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateService - failed to create service")
+		return err
+	}
+
 	return nil
 }
 
 func (r admin) UpdateService(ctx context.Context, req *entity.UpdateServiceReq) error {
+	query := `
+		UPDATE business_services
+		SET name = ?
+		WHERE
+			id = ?
+	`
+
+	if _, err := r.db.ExecContext(ctx, r.db.Rebind(query), req.Name, req.Id); err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateService - failed to update service")
+		return err
+	}
+
 	return nil
 }
