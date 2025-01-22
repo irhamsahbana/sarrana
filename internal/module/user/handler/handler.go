@@ -5,6 +5,7 @@ import (
 	"codebase-app/internal/infrastructure/config"
 	integfcm "codebase-app/internal/integration/fcm"
 	integoauthgoogle "codebase-app/internal/integration/oauth2google"
+	integtwilio "codebase-app/internal/integration/twilio"
 	m "codebase-app/internal/middleware"
 	"codebase-app/internal/module/user/entity"
 	"codebase-app/internal/module/user/ports"
@@ -22,6 +23,7 @@ import (
 type User struct {
 	service      ports.UserService
 	oauth2google integoauthgoogle.Oauth2googleContract
+	twilio       integtwilio.TwilioIntegrationContract
 }
 
 // var googleOauthConfig oauth2.Config
@@ -29,9 +31,11 @@ type User struct {
 func NewUserHandler(
 	oauthgoogle integoauthgoogle.Oauth2googleContract,
 	fcm integfcm.FCMContract,
+	tw integtwilio.TwilioIntegrationContract,
 ) *User {
 	handler := &User{
 		oauth2google: oauthgoogle,
+		twilio:       tw,
 	}
 
 	repo := repository.NewUserRepo()
@@ -73,6 +77,8 @@ func (h *User) Register(router fiber.Router) {
 	auth.Post("/login", h.login)
 	auth.Post("/email-verification", userLimiter(1, 5*time.Minute), h.verifyEmail)
 	auth.Post("/resend-verification", m.AuthBearer, userLimiter(1, 5*time.Minute), h.resendEmailVerification)
+	auth.Post("/send-phone-verification", userLimiter(1, 2*time.Minute), h.sendPhoneVerificationCode)
+	auth.Post("/phone-verification", userLimiter(1, 2*time.Minute), m.AuthBearer, h.verifyPhone)
 	auth.Post("/forgot-password", userLimiter(1, 5*time.Minute), h.forgotPassword)
 	auth.Post("/validate-reset-password-token", h.validateResetPasswordToken)
 	auth.Post("/reset-password", h.resetPassword)
@@ -93,6 +99,77 @@ func (h *User) Register(router fiber.Router) {
 	user.Patch("/profile-picture", m.AuthBearer, h.updateProfilePicture)
 	user.Patch("/email", userLimiter(1, 5*time.Minute), m.AuthBearer, h.updateEmail)
 	user.Patch("/phone-number", m.AuthBearer, userLimiter(1, 5*time.Minute), h.updatePhone)
+}
+
+func (h *User) sendPhoneVerificationCode(c *fiber.Ctx) error {
+	var (
+		req = new(entity.SendPhoneVerificationCodeReq)
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Warn().Err(err).Msg("handler::sendPhoneVerificationCode - failed to parse request body")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::sendPhoneVerificationCode - validation error")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := req.Validate(); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::sendPhoneVerificationCode - validation error")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.twilio.SendVerificationCode(req.Phone); err != nil {
+		log.Warn().Err(err).Msg("handler::sendPhoneVerificationCode - failed to send verification code")
+		return c.Status(fiber.StatusInternalServerError).JSON(response.Error("Failed to send verification code"))
+	}
+
+	return c.JSON(response.Success(nil, "Verification code sent"))
+}
+
+func (h *User) verifyPhone(c *fiber.Ctx) error {
+	var (
+		req = new(entity.VerifyPhoneReq)
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Warn().Err(err).Msg("handler::verifyPhone - failed to parse request body")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.UserId = l.UserId
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::verifyPhone - validation error")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := req.Validate(); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::verifyPhone - validation error")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	_, err := h.twilio.VerifyCode(req.Phone, req.Code)
+	if err != nil {
+		log.Warn().Err(err).Msg("handler::verifyPhone - failed to verify code")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error("Invalid verification code"))
+	}
+
+	if err := h.service.UpdatePhoneVerication(c.Context(), req); err != nil {
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Phone number verified"))
 }
 
 func (h *User) profile(c *fiber.Ctx) error {

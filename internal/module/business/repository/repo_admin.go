@@ -4,6 +4,7 @@ import (
 	"codebase-app/internal/adapter"
 	"codebase-app/internal/module/business/entity"
 	"codebase-app/internal/module/business/ports"
+	"codebase-app/pkg/errmsg"
 	"context"
 
 	"github.com/jmoiron/sqlx"
@@ -298,13 +299,30 @@ func (r admin) UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRe
 }
 
 func (r admin) CreateService(ctx context.Context, req *entity.CreateServiceReq) error {
-	query := `
-		INSERT INTO business_services (id, name, is_accepted)
-		VALUES (?, ?, TRUE)
+	var exist bool
+	queryCheck := `
+		SELECT EXISTS(
+			SELECT 1
+			FROM business_services
+			WHERE UPPER(name) = UPPER(?)
+		)
 	`
 
-	if _, err := r.db.ExecContext(ctx, r.db.Rebind(query), ulid.Make().String(), req.Name); err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::CreateService - failed to create service")
+	err := r.db.GetContext(ctx, &exist, r.db.Rebind(queryCheck), req.Name)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateService - Failed to check if service name exists")
+		return err
+	}
+
+	if exist {
+		log.Warn().Any("payload", req).Msg("repo::CreateService - Service name already exists")
+		return errmsg.NewHttpErrors(409).Add("name", "service name already exists.")
+	}
+
+	query := `INSERT INTO business_services (id, name, is_accepted) VALUES (?, ?, TRUE)`
+	_, err = r.db.ExecContext(ctx, r.db.Rebind(query), ulid.Make().String(), req.Name)
+	if err != nil {
+		log.Error().Err(err).Msg("repo::CreateService - Failed to create commercial service")
 		return err
 	}
 
@@ -312,15 +330,36 @@ func (r admin) CreateService(ctx context.Context, req *entity.CreateServiceReq) 
 }
 
 func (r admin) UpdateService(ctx context.Context, req *entity.UpdateServiceReq) error {
-	query := `
-		UPDATE business_services
-		SET name = ?
-		WHERE
-			id = ?
+	// checking if there is same service name, except the current service
+	var exist bool
+	queryCheck := `
+		SELECT EXISTS(
+			SELECT 1
+			FROM business_services
+			WHERE UPPER(name) = UPPER(?)
+			AND id != ?
+		)
 	`
 
-	if _, err := r.db.ExecContext(ctx, r.db.Rebind(query), req.Name, req.Id); err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateService - failed to update service")
+	err := r.db.GetContext(ctx, &exist, r.db.Rebind(queryCheck), req.Name, req.Id)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateService - Failed to check if service name exists")
+		return err
+	}
+
+	if exist {
+		return errmsg.NewHttpErrors(409).Add("name", "service name already exists.")
+	}
+
+	query := `
+		UPDATE business_services
+		SET
+			name = ?,
+			is_accepted = ?
+		WHERE id = ?`
+	_, err = r.db.ExecContext(ctx, r.db.Rebind(query), req.Name, req.IsAccepted, req.Id)
+	if err != nil {
+		log.Error().Err(err).Msg("repo::UpdateService - Failed to update commercial service")
 		return err
 	}
 

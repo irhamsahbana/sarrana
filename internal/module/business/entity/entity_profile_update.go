@@ -1,6 +1,9 @@
 package entity
 
-import "codebase-app/pkg/errmsg"
+import (
+	"codebase-app/pkg"
+	"codebase-app/pkg/errmsg"
+)
 
 type UpdateProfileReq struct {
 	UserId string
@@ -11,7 +14,7 @@ type UpdateProfileReq struct {
 
 	Name    string  `json:"name" validate:"required,min=3"`
 	Address string  `json:"address" validate:"required,min=3"`
-	Phone   string  `json:"phone_number" validate:"required,min=3"`
+	Phone   string  `json:"phone_number" validate:"required,min=10"`
 	Lat     float64 `json:"latitude" validate:"latitude"`
 	Lng     float64 `json:"longitude" validate:"longitude"`
 	About   string  `json:"about" validate:"required,min=3"`
@@ -28,6 +31,11 @@ func (r *UpdateProfileReq) Validate() error {
 	if r.ServiceId == nil && r.ServiceOther == nil {
 		err.Add("service_id", "service id or service other is required")
 		err.Add("service_other", "service id or service other is required")
+	}
+
+	isCanadianNumber := pkg.IsCanadianPhoneNumber(r.Phone)
+	if !isCanadianNumber {
+		err.Add("phone_number", "phone number must be a valid Canadian phone number")
 	}
 
 	if err.HasErrors() {

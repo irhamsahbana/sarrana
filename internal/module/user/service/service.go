@@ -31,6 +31,10 @@ func (s *userService) UserProfile(ctx context.Context, req *entity.UserProfileRe
 	return s.repo.UserProfile(ctx, req)
 }
 
+func (s *userService) UpdatePhoneVerication(ctx context.Context, req *entity.VerifyPhoneReq) error {
+	return s.repo.UpdatePhoneVerication(ctx, req)
+}
+
 func (s *userService) UpdateInterest(ctx context.Context, req *dto.UpdateInterestRequest) error {
 	err := s.repo.UpdateInterest(ctx, req)
 	if err != nil {

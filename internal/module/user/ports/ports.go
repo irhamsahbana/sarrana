@@ -11,6 +11,7 @@ type UserRepository interface {
 	Register(ctx context.Context, req *dto.RegisterRequest) (domain.RegisterResult, error)
 	VerifyEmail(ctx context.Context, req *dto.EmailVerificationRequest) error
 	ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) (domain.ResendEmailVerificationResult, error)
+	UpdatePhoneVerication(ctx context.Context, req *entity.VerifyPhoneReq) error
 
 	Login(ctx context.Context, req *dto.LoginRequest) (domain.LoginResult, error)
 	LoginWithSocial(ctx context.Context, req *dto.LoginSocialRequest) (domain.LoginResult, error)
@@ -42,6 +43,7 @@ type UserService interface {
 	Register(ctx context.Context, req *dto.RegisterRequest) (dto.RegisterResponse, error)
 	VerifyEmail(ctx context.Context, req *dto.EmailVerificationRequest) (dto.EmailVerificationResponse, error)
 	ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) error
+	UpdatePhoneVerication(ctx context.Context, req *entity.VerifyPhoneReq) error
 
 	Login(ctx context.Context, req *dto.LoginRequest) (dto.LoginResponse, error)
 	LoginWithSocial(ctx context.Context, req *dto.LoginSocialRequest) (dto.LoginResponse, error)

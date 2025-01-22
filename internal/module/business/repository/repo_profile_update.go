@@ -40,6 +40,31 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 		}
 	}
 
+	type profile struct {
+		Phone           *string `db:"phone_number"`
+		phoneVerifiedAt *string `db:"phone_number_verified_at"`
+	}
+
+	var p profile
+
+	queryProfile := `
+		SELECT
+			phone_number,
+			phone_number_verified_at
+		FROM businesses
+		WHERE user_id = ? AND deleted_at IS NULL
+	`
+
+	err = tx.GetContext(ctx, &p, tx.Rebind(queryProfile), req.UserId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateProfile - Failed to get profile")
+		return errmsg.NewHttpErrors(500).Message("Failed to get profile")
+	}
+
+	if p.Phone != nil && *p.Phone != req.Phone { // phone number changed
+		p.phoneVerifiedAt = nil
+	}
+
 	args := make([]any, 0, 8)
 	query := `
 		UPDATE businesses
@@ -48,6 +73,7 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 			service_id = ?,
 			name = ?,
 			phone_number = ?,
+			phone_number_verified_at = ?,
 			latitude = ?,
 			longitude = ?,
 			about = ?,
@@ -55,7 +81,7 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 	`
 	args = append(args,
 		req.CityId, req.ServiceId, req.Name,
-		req.Phone,
+		req.Phone, p.phoneVerifiedAt,
 		req.Lat, req.Lng,
 		req.About, req.Address,
 	)

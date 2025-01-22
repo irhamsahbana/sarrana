@@ -7,6 +7,7 @@ import (
 	integoauthgoogle "codebase-app/internal/integration/oauth2google"
 	integSafeGuard "codebase-app/internal/integration/service-safe-guard"
 	integstripe "codebase-app/internal/integration/stripe"
+	integtwilio "codebase-app/internal/integration/twilio"
 	"codebase-app/internal/middleware"
 
 	articleHandler "codebase-app/internal/module/article/handler"
@@ -31,13 +32,14 @@ func SetupRoutes(app *fiber.App) {
 		dospace     = integdospace.NewDigitalOceanSpaceIntegration()
 		oauthgoogle = integoauthgoogle.NewOauth2googleIntegration()
 		stripe      = integstripe.NewStripeIntegration()
+		twilio      = integtwilio.NewTwilioIntegration()
 		safeGuard   = integSafeGuard.NewServiceSafeGuard()
 	)
 
 	// add /api prefix to all routes
 	api := app.Group("/api")
 	regionHandler.NewRegionHandler().Register(api)
-	userHandler.NewUserHandler(oauthgoogle, fcm).Register(api)
+	userHandler.NewUserHandler(oauthgoogle, fcm, twilio).Register(api)
 	tagHandler.NewTagHandler().Register(api)
 	crownerHandler.NewCrownerHandler(dospace, fcm).Register(api)
 	questionAnswerHandler.NewQAHandler().Register(api)
