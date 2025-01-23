@@ -42,7 +42,7 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 
 	type profile struct {
 		Phone           *string `db:"phone_number"`
-		phoneVerifiedAt *string `db:"phone_number_verified_at"`
+		PhoneVerifiedAt *string `db:"phone_number_verified_at"`
 	}
 
 	var p profile
@@ -62,7 +62,7 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 	}
 
 	if p.Phone != nil && *p.Phone != req.Phone { // phone number changed
-		p.phoneVerifiedAt = nil
+		p.PhoneVerifiedAt = nil
 	}
 
 	args := make([]any, 0, 8)
@@ -81,7 +81,7 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 	`
 	args = append(args,
 		req.CityId, req.ServiceId, req.Name,
-		req.Phone, p.phoneVerifiedAt,
+		req.Phone, p.PhoneVerifiedAt,
 		req.Lat, req.Lng,
 		req.About, req.Address,
 	)

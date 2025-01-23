@@ -22,6 +22,7 @@ func (r *businessRepo) GetProfile(ctx context.Context, userId string) (entity.Pr
 			ci.name AS city,
 			st.name AS province,
 			b.phone_number,
+			b.phone_number_verified_at,
 			b.license_url,
 			b.document_url,
 			b.image_url,
@@ -29,11 +30,21 @@ func (r *businessRepo) GetProfile(ctx context.Context, userId string) (entity.Pr
 			b.latitude,
 			b.longitude,
 			b.about,
-			cs.name AS service_name
+			CASE
+				WHEN b.license_url IS NOT NULL
+				THEN TRUE
+				ELSE FALSE
+			END AS is_company,
+			cs.name AS service_name,
+			cs.is_accepted AS is_service_accepted,
+			u.email,
+			u.email_verified_at
 		FROM
 			businesses b
 		JOIN
 			cities ci ON b.city_id = ci.id
+		JOIN
+			users u ON u.id = b.user_id
 		JOIN
 			states st ON ci.state_id = st.id
 		LEFT JOIN
