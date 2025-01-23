@@ -28,6 +28,13 @@ var (
 // The file extension is derived from the detected content type.
 func saveBase64ToFile(b64 *string) (filePath string, err error) {
 	// Decode the base64 string
+
+	// check if the base64 string is padded
+	if len(*b64)%4 != 0 {
+		padding := strings.Repeat("=", 4-len(*b64)%4)
+		*b64 = *b64 + padding
+	}
+
 	data, err := base64.StdEncoding.DecodeString(*b64)
 	if err != nil {
 		log.Error().Err(err).Msg("failed to decode base64 string")
