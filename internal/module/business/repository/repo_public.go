@@ -167,6 +167,14 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 		args = append(args, req.CityId)
 	}
 
+	if req.Provider != "" {
+		if req.Provider == "company" {
+			query += " AND b.license_url IS NOT NULL"
+		} else {
+			query += " AND b.license_url IS NULL"
+		}
+	}
+
 	if req.LatStr != "" && req.LngStr != "" && req.RadStr != "" {
 		query += ` AND ST_DWithin(l.coordinates, ST_GeographyFromText('SRID=4326;POINT(' || ? || ' ' || ? || ')'), ?)`
 		args = append(args, req.LngStr, req.LatStr, req.Rad*1000)

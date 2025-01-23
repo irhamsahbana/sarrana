@@ -8,6 +8,7 @@ import (
 
 	// import "codebase-app/internal/pkg/validator"
 	"github.com/microcosm-cc/bluemonday"
+	"github.com/twilio/twilio-go"
 	"github.com/typesense/typesense-go/v2/typesense"
 
 	firebase "firebase.google.com/go"
@@ -47,6 +48,7 @@ type Adapter struct {
 	CrownersStorage        *s3.Client
 	CrownersStorageManager *manager.Uploader
 	TypesenseClient        *typesense.Client
+	TwilioClient           *twilio.RestClient
 
 	VenamonGolog              *tele.Bot
 	CrownersFirebaseAdminSDK  *firebase.App
@@ -96,7 +98,7 @@ func (a *Adapter) Unsync() error {
 	// }
 
 	if len(errs) > 0 {
-		err := fmt.Errorf(strings.Join(errs, "\n"))
+		err := fmt.Errorf("%s", strings.Join(errs, "\n"))
 		log.Error().Msgf("Error while disconnecting adapters: %v", err)
 		return err
 	}

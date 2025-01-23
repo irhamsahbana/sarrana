@@ -100,6 +100,12 @@ type Config struct {
 		SuccessURL string `env:"STRIPE_SUCCESS_URL"`
 		CancelURL  string `env:"STRIPE_CANCEL_URL"`
 	}
+	Twilio struct {
+		ServiceId        string `env:"TWILIO_SERVICE_ID"`
+		AccountSID       string `env:"TWILIO_ACCOUNT_SID"`
+		AuthToken        string `env:"TWILIO_AUTH_TOKEN"`
+		CountryConstaint string `env:"TWILIO_COUNTRY_CONSTRAINT" env-default:"CANADA"`
+	}
 	Service struct {
 		SafeGuard struct {
 			BaseURL          string `env:"SERVICE_SAFEGUARD_BASE_URL"`
