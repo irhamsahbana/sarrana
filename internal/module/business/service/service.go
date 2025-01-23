@@ -558,3 +558,7 @@ func (s *businessService) AcceptListing(ctx context.Context, req *entity.AcceptL
 func (s *businessService) RateBusiness(ctx context.Context, req *entity.RateBusinessReq) error {
 	return s.repo.RateBusiness(ctx, req)
 }
+
+func (s *businessService) CalculateListing(ctx context.Context, req *entity.CalculateListingReq) (entity.CalculateListingResp, error) {
+	return s.repo.CalculateListing(ctx, req)
+}
