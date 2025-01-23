@@ -5,14 +5,12 @@ import (
 	"codebase-app/internal/module/business/entity"
 	"codebase-app/internal/module/business/ports"
 	"codebase-app/pkg/errmsg"
-	"codebase-app/pkg/fee"
 	"context"
 	"database/sql"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/rs/zerolog/log"
-	"github.com/shopspring/decimal"
 )
 
 var _ ports.BusinessRepository = &businessRepo{}
@@ -157,144 +155,4 @@ func (r businessRepo) IsBusinessCompany(ctx context.Context, userId string) (boo
 	}
 
 	return isCompany, nil
-}
-
-func (r businessRepo) CalculateListing(ctx context.Context, req *entity.CalculateListingReq) (entity.CalculateListingResp, error) {
-	type plan struct {
-		Name     string  `db:"name"`
-		Duration int64   `db:"duration"`
-		Credits  int64   `db:"credits"`
-		Price    float64 `db:"price"`
-	}
-	type booster struct {
-		Name    string          `db:"name"`
-		Price   decimal.Decimal `db:"price"`
-		Credits decimal.Decimal `db:"credits"`
-	}
-	var (
-		res        entity.CalculateListingResp
-		p          plan
-		boosters   []booster
-		TotalPrice decimal.Decimal
-	)
-	res.Items = make([]entity.ItemCalculation, 0, 3)
-	res.Method = req.Method
-
-	queryDuration := `
-		SELECT
-			bp.name,
-			bp.duration,
-			bp.credits,
-			bp.price
-		FROM
-			business_plans bp
-		WHERE
-			bp.duration = ?
-			AND bp.duration IS NOT NULL
-	`
-
-	err := r.db.GetContext(ctx, &p, r.db.Rebind(queryDuration), req.Duration)
-	if err != nil {
-		if err == sql.ErrNoRows {
-			log.Warn().Err(err).Any("payload", req).Msg("repo::CalculateListing - failed to query duration")
-			return res, errmsg.NewHttpErrors(404).Message("Duration not found")
-		}
-		log.Error().Err(err).Any("payload", req).Msg("repo::CalculateListing - failed to query duration")
-		return res, err
-	}
-
-	queryBoosters := `
-		SELECT
-			b.name,
-			b.price,
-			b.credits
-		FROM
-			business_boosters b
-		WHERE
-			b.code IN (?)
-	`
-	if len(req.Boosters) > 0 {
-		query, args, err := sqlx.In(queryBoosters, req.Boosters)
-		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repo::CalculateListing - failed to create in query")
-			return res, err
-		}
-
-		err = r.db.SelectContext(ctx, &boosters, r.db.Rebind(query), args...)
-		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repo::CalculateListing - failed to query boosters")
-			return res, err
-		}
-	}
-
-	if req.Method == "credits" {
-		res.Items = append(res.Items, entity.ItemCalculation{
-			Name: p.Name,
-			Cost: decimal.NewFromInt(p.Credits),
-		})
-
-		queryCredits := `
-			SELECT
-				b.credits
-			FROM
-				businesses b
-			WHERE
-				b.user_id = ?
-				AND b.deleted_at IS NULL
-		`
-
-		var credits decimal.Decimal
-		err := r.db.GetContext(ctx, &credits, r.db.Rebind(queryCredits), req.UserId)
-		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repo::CalculateListing - failed to query credits")
-			return res, err
-		}
-		creditsNeedToPay := decimal.NewFromInt(p.Credits)
-		for _, b := range boosters {
-			creditsNeedToPay = creditsNeedToPay.Add(b.Credits)
-			res.Items = append(res.Items, entity.ItemCalculation{
-				Name: b.Name,
-				Cost: b.Credits,
-			})
-		}
-
-		IsSufficient := credits.GreaterThanOrEqual(creditsNeedToPay)
-
-		if !IsSufficient {
-			Shortfall := creditsNeedToPay.Sub(credits)
-			res.Shortfall = &Shortfall
-		} else {
-			shortfall := decimal.NewFromInt(0)
-			res.Shortfall = &shortfall
-		}
-
-		res.TotalCredits = &credits
-		res.IsSufficient = &IsSufficient
-	} else if req.Method == "direct" {
-		res.Items = append(res.Items, entity.ItemCalculation{
-			Name: p.Name,
-			Cost: decimal.NewFromFloat(p.Price),
-		})
-
-		TotalPrice = decimal.NewFromFloat(p.Price)
-		TaxPercentage := decimal.NewFromFloat(0.1)
-
-		for _, b := range boosters {
-			TotalPrice = TotalPrice.Add(b.Price)
-			res.Items = append(res.Items, entity.ItemCalculation{
-				Name: b.Name,
-				Cost: b.Price,
-			})
-		}
-
-		totalPriceNeedToPay, _ := fee.CalculatePrice(TotalPrice, TaxPercentage, decimal.NewFromInt(0), true)
-
-		res.TaxPerCentage = &TaxPercentage
-		res.TotalPrice = &TotalPrice
-		res.TotalPayment = &totalPriceNeedToPay
-	} else {
-		return res, errmsg.NewHttpErrors(400).Message("Invalid method")
-	}
-
-	return res, nil
 }
