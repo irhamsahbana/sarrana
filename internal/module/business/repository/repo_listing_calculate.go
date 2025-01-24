@@ -155,7 +155,8 @@ func (r businessRepo) processCreditsMethod(
 		shortfall = creditsNeeded.Sub(credits)
 	}
 
-	res.TotalCredits = &credits
+	res.CreditBalance = &credits
+	res.TotalCredits = &creditsNeeded
 	res.Shortfall = &shortfall
 	res.IsSufficient = &isSufficient
 

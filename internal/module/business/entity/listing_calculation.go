@@ -16,9 +16,10 @@ type CalculateListingResp struct {
 	TaxAmount     *decimal.Decimal `json:"tax_amount"`
 	TotalPayment  *decimal.Decimal `json:"total_payment"`
 
-	TotalCredits *decimal.Decimal `json:"credit_balance"`
-	IsSufficient *bool            `json:"is_sufficient"`
-	Shortfall    *decimal.Decimal `json:"shortfall"`
+	CreditBalance *decimal.Decimal `json:"credit_balance"`
+	TotalCredits  *decimal.Decimal `json:"total_credits"`
+	IsSufficient  *bool            `json:"is_sufficient"`
+	Shortfall     *decimal.Decimal `json:"shortfall"`
 }
 
 type ItemCalculation struct {
