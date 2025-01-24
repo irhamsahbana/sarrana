@@ -63,6 +63,12 @@ type DirectPublishResult struct {
 	Name      string                 `json:"name"`
 	Price     float64                `json:"price"`
 	Boosters  []DirectPublishBooster `json:"boosters"`
+	TaxAmount *TaxAmount             `json:"tax_amount"`
+}
+
+type TaxAmount struct {
+	Name  string
+	Price int64
 }
 
 type DirectPublishBooster struct {

@@ -3,6 +3,7 @@ package repository
 import (
 	"codebase-app/internal/module/business/entity"
 	"codebase-app/pkg/errmsg"
+	"codebase-app/pkg/fee"
 	"context"
 	"database/sql"
 
@@ -151,6 +152,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 	`
 	paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, p.Name, p.Price, p.Price)
 
+	//calculate boosters
 	if len(res.Boosters) > 0 {
 		for _, booster := range res.Boosters {
 			query += `, (?, ?, ?, 1, ?, ?)`
@@ -160,6 +162,18 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 		}
 	}
 
+	// calculate tax
+	query += `, (?, ?, ?, 1, ?, ?)`
+
+	finalAmount, _ := fee.CalculatePrice(paymentAmount, decimal.NewFromFloat(0.1), decimal.Zero, true)
+	taxAmount := finalAmount.Sub(paymentAmount)
+	res.TaxAmount = &entity.TaxAmount{
+		Name:  "Tax 10%",
+		Price: taxAmount.Mul(decimal.NewFromFloat(100)).IntPart(),
+	}
+
+	paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, "Tax 10%", taxAmount.StringFixed(4), taxAmount.StringFixed(4))
+
 	_, err = tx.ExecContext(ctx, r.db.Rebind(query), paymentItemsArgs...)
 	if err != nil {
 		req.RemoveImage()
@@ -168,7 +182,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 	}
 
 	query = `UPDATE payments SET amount = ? WHERE id = ?`
-	_, err = tx.ExecContext(ctx, r.db.Rebind(query), paymentAmount.StringFixed(4), paymentId)
+	_, err = tx.ExecContext(ctx, r.db.Rebind(query), finalAmount.StringFixed(4), paymentId)
 	if err != nil {
 		req.RemoveImage()
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to update payment amount")

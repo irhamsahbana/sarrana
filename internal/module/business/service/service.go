@@ -315,6 +315,14 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 			})
 		}
 
+		if result.TaxAmount != nil {
+			items = append(items, stripeEnt.Item{
+				Productname:        result.TaxAmount.Name,
+				Qty:                1,
+				ProductPriceInCent: result.TaxAmount.Price,
+			})
+		}
+
 		metadata := map[string]string{
 			"payment_id": result.PaymentId,
 			"listing_id": result.ListingId,

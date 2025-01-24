@@ -206,7 +206,5 @@ func (r businessRepo) IsCreateableListing(ctx context.Context, userId string) er
 		return errmsg.NewHttpErrors(403).Message("Please set your service category first")
 	}
 
-	log.Debug().Any("createable", c).Msg("repo::IsCreateableListing - createable")
-
 	return nil
 }
