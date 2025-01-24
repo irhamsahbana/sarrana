@@ -193,7 +193,7 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 		wg        sync.WaitGroup
 		errCustom = errmsg.NewHttpErrors(400)
 	)
-	wg.Add(5)
+	wg.Add(6)
 
 	go func() {
 		defer wg.Done()
@@ -247,6 +247,15 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 		}
 		if !isHashtagsSafe {
 			errCustom.Add("hashtags", "hashtags is not safe")
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		if !req.IsDirect {
+			err := s.repo.IsCreditsSufficient(ctx, req)
+			if err != nil {
+				errCustom.Add("credits", "insufficient credits").SetCode(403).Message("Insufficient credits")
+			}
 		}
 	}()
 	wg.Wait()

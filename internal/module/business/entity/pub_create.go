@@ -13,6 +13,7 @@ type CreateListingReq struct {
 	IsDirect    bool     `json:"is_direct"`
 	Duration    int64    `json:"duration" validate:"required"`
 	Hashtags    []string `json:"hashtags" validate:"required,min=3,unique_in_slice"`
+	Boosters    []string `json:"boosters" validate:"omitempty,dive,oneof=color uplifter premium"`
 
 	// internal use only
 	ImgURL           string

@@ -18,6 +18,7 @@ type BusinessRepository interface {
 	UpdateProfile(ctx context.Context, req *entity.UpdateProfileReq) error
 
 	CreateListingWithCredits(ctx context.Context, req *entity.CreateListingReq) error
+	IsCreditsSufficient(ctx context.Context, req *entity.CreateListingReq) error
 	CreateListingDirectly(ctx context.Context, req *entity.CreateListingReq) (entity.DirectPublishResult, error)
 	UpdateListing(ctx context.Context, req *entity.UpdateListingReq) error
 
