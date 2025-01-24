@@ -165,18 +165,18 @@ func (r businessRepo) IsCreateableListing(ctx context.Context, userId string) er
 
 	query := `
 		SELECT
-			(
-				IF b.license_url IS NOT NULL THEN TRUE
+			CASE
+				WHEN b.license_url IS NOT NULL THEN TRUE
 				ELSE
 					CASE
 						WHEN b.phone_number_verified_at IS NOT NULL THEN TRUE
 						ELSE FALSE
 					END
-			) AS is_business_phone_verified,
-			(
-				IF b.service_id IS NOT NULL THEN TRUE
+			END AS is_business_phone_verified,
+			CASE
+				WHEN b.service_id IS NOT NULL THEN TRUE
 				ELSE FALSE
-			) AS is_business_service_exist
+			END AS is_business_service_exist
 		FROM
 			businesses b
 		WHERE
@@ -203,8 +203,10 @@ func (r businessRepo) IsCreateableListing(ctx context.Context, userId string) er
 
 	if !c.IsBusinessServiceExist {
 		log.Warn().Any("payload", userId).Msg("repo::IsCreateableListing - service not exist")
-		return errmsg.NewHttpErrors(403).Message("Please set your service first")
+		return errmsg.NewHttpErrors(403).Message("Please set your service category first")
 	}
+
+	log.Debug().Any("createable", c).Msg("repo::IsCreateableListing - createable")
 
 	return nil
 }
