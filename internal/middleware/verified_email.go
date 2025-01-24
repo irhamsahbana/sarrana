@@ -16,7 +16,7 @@ package middleware
 // 	if !ok {
 // 		log.Error().Msg("middleware::VerifiedEmailMiddleware - Unauthorized [User Id not set]")
 // 		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{
-// 			"message": "Your email is not verified. Please verify your email before inquire the product.",
+// 			"message": "Your email is not verified. Please verify your email before inquire the product",
 // 			"success": false,
 // 		})
 // 	}
@@ -27,7 +27,7 @@ package middleware
 // 	if err != nil {
 // 		log.Error().Err(err).Msg("middleware::VerifiedEmailMiddleware - Unauthorized [User not found]")
 // 		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{
-// 			"message": "Your email is not verified. Please verify your email before inquire the product.",
+// 			"message": "Your email is not verified. Please verify your email before inquire the product",
 // 			"success": false,
 // 		})
 // 	}
@@ -35,7 +35,7 @@ package middleware
 // 	if user.EmailVerifiedAt == nil {
 // 		log.Error().Msg("middleware::VerifiedEmailMiddleware - Unauthorized [Email not verified]")
 // 		return c.Status(fiber.StatusForbidden).JSON(fiber.Map{
-// 			"message": "Your email is not verified. Please verify your email before inquire the product.",
+// 			"message": "Your email is not verified. Please verify your email before inquire the product",
 // 			"success": false,
 // 		})
 // 	}

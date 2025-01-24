@@ -86,7 +86,7 @@ func (s *commercialService) UpdateCommercialProfile(ctx context.Context, req *en
 			req.RemoveImage()
 			if err == storagemanager.ErrMaxFileSizeExceeded {
 				log.Warn().Err(err).Any("payload", req).Msg("service::UpdateCommercialProfile - image size exceeds the maximum allowed limit")
-				errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB.")
+				errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB")
 				return errCustom
 			}
 			log.Error().Err(err).Any("payload", req).Msg("service::UpdateCommercialProfile - failed to upload image to DOSpace")
@@ -124,7 +124,7 @@ func (s *commercialService) CreateListing(ctx context.Context, req *entity.Creat
 			req.IsSafeGuardError = true
 		}
 		if !isTitleSafe {
-			errCustom.Add("title", "title is not safe.")
+			errCustom.Add("title", "title is not safe")
 		}
 
 	}()
@@ -136,7 +136,7 @@ func (s *commercialService) CreateListing(ctx context.Context, req *entity.Creat
 		}
 
 		if !isDescSafe {
-			errCustom.Add("description", "description is not safe.")
+			errCustom.Add("description", "description is not safe")
 		}
 	}()
 	go func() {
@@ -146,14 +146,14 @@ func (s *commercialService) CreateListing(ctx context.Context, req *entity.Creat
 			req.IsSafeGuardError = true
 		}
 		if !isImgSafe {
-			errCustom.Add("image", "image is not safe.")
+			errCustom.Add("image", "image is not safe")
 		}
 	}()
 	go func() {
 		defer wg.Done()
 		errDuration := s.repo.IsDurationExist(ctx, req.Duration)
 		if errDuration != nil {
-			errCustom.Add("duration", "duration is not exist.")
+			errCustom.Add("duration", "duration is not exist")
 		}
 	}()
 	wg.Wait()
@@ -170,7 +170,7 @@ func (s *commercialService) CreateListing(ctx context.Context, req *entity.Creat
 		if err == storagemanager.ErrMaxFileSizeExceeded {
 			req.RemoveImage()
 			log.Warn().Err(err).Any("payload", req).Msg("service::CreateCommercialListing - image size exceeds the maximum allowed limit")
-			errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB.")
+			errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB")
 			return nil, errCustom
 		}
 		log.Error().Err(err).Any("payload", req).Msg("service::CreateCommercialListing - failed to upload image to DOSpace")
@@ -271,7 +271,7 @@ func (s *commercialService) UpdateListing(ctx context.Context, req *entity.Updat
 			req.IsSafeGuardError = true
 		}
 		if !isTitleSafe {
-			errCustom.Add("title", "title is not safe.")
+			errCustom.Add("title", "title is not safe")
 		}
 
 	}()
@@ -283,7 +283,7 @@ func (s *commercialService) UpdateListing(ctx context.Context, req *entity.Updat
 		}
 
 		if !isDescSafe {
-			errCustom.Add("description", "description is not safe.")
+			errCustom.Add("description", "description is not safe")
 		}
 	}()
 	if req.Image != "" {
@@ -294,7 +294,7 @@ func (s *commercialService) UpdateListing(ctx context.Context, req *entity.Updat
 				req.IsSafeGuardError = true
 			}
 			if !isImgSafe {
-				errCustom.Add("image", "image is not safe.")
+				errCustom.Add("image", "image is not safe")
 			}
 		}()
 	}
@@ -322,7 +322,7 @@ func (s *commercialService) UpdateListing(ctx context.Context, req *entity.Updat
 			req.RemoveImage()
 			if err == storagemanager.ErrMaxFileSizeExceeded {
 				log.Warn().Err(err).Any("payload", req).Msg("service::UpdateCommercialListing - image size exceeds the maximum allowed limit")
-				errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB.")
+				errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB")
 				return errCustom
 			}
 			log.Error().Err(err).Any("payload", req).Msg("service::UpdateCommercialListing - failed to upload image to DOSpace")

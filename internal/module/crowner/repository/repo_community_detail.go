@@ -81,7 +81,7 @@ func (c *crownerRepo) DetailCommunity(ctx context.Context, req *dto.DetailCommun
 	if err != nil {
 		if err == sql.ErrNoRows {
 			log.Warn().Any("payload", req).Msg("repository::crownerRepo-DetailCommunity community not found")
-			return res, errmsg.NewHttpErrors(404, errmsg.WithErrors("id", "community not found."))
+			return res, errmsg.NewHttpErrors(404, errmsg.WithErrors("id", "community not found"))
 		}
 		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-DetailCommunity failed to get named context")
 		return res, err

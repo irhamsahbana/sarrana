@@ -27,7 +27,7 @@ func (r *commercialRepo) CreateCommercialService(ctx context.Context, req *entit
 	}
 
 	if exist {
-		return errmsg.NewHttpErrors(409).Add("name", "service name already exists.")
+		return errmsg.NewHttpErrors(409).Add("name", "service name already exists")
 	}
 
 	query := `INSERT INTO commercial_services (id, name, is_accepted) VALUES (?, ?, TRUE)`
@@ -59,7 +59,7 @@ func (r *commercialRepo) UpdateCommercialService(ctx context.Context, req *entit
 	}
 
 	if exist {
-		return errmsg.NewHttpErrors(409).Add("name", "service name already exists.")
+		return errmsg.NewHttpErrors(409).Add("name", "service name already exists")
 	}
 
 	query := `

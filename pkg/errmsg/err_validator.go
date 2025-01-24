@@ -54,58 +54,58 @@ func errorValidationHandler[T any](err error, payload *T) (int, map[string][]str
 		// get validate tag that causes the error
 		switch err.Tag() {
 		case "required":
-			message = fmt.Sprintf("%s is required.", fieldInMsg)
+			message = fmt.Sprintf("%s is required", fieldInMsg)
 		case "email":
-			message = fmt.Sprintf("%s is not a valid email address.", field)
+			message = fmt.Sprintf("%s is not a valid email address", field)
 		case "email_blacklist":
-			message = fmt.Sprintf("email %v is not allowed.", value)
+			message = fmt.Sprintf("email %v is not allowed", value)
 		case "strong_password":
-			message = fmt.Sprintf("%s must be at least 12 characters and contain at least one uppercase letter, one lowercase letter, and one number.", fieldInMsg)
+			message = fmt.Sprintf("%s must be at least 12 characters and contain at least one uppercase letter, one lowercase letter, and one number", fieldInMsg)
 		case "exist":
-			message = "resource is not exist."
+			message = "resource is not exist"
 		case "datetime":
-			message = fmt.Sprintf("%s is not a valid datetime format (Ex: %s).", fieldInMsg, err.Param())
+			message = fmt.Sprintf("%s is not a valid datetime format (Ex: %s)", fieldInMsg, err.Param())
 		case "ulid":
-			message = fmt.Sprintf("%s is not a valid ULID.", fieldInMsg)
+			message = fmt.Sprintf("%s is not a valid ULID", fieldInMsg)
 		case "min":
 			// check if the field is a number or a string
 			if valueType.Kind() == reflect.Int || valueType.Kind() == reflect.Int8 || valueType.Kind() == reflect.Int16 || valueType.Kind() == reflect.Int32 || valueType.Kind() == reflect.Int64 || valueType.Kind() == reflect.Float32 || valueType.Kind() == reflect.Float64 {
-				message = fmt.Sprintf("%s must be at least %s.", fieldInMsg, err.Param())
+				message = fmt.Sprintf("%s must be at least %s", fieldInMsg, err.Param())
 			}
 			if valueType.Kind() == reflect.String {
-				message = fmt.Sprintf("%s must be at least %s characters.", fieldInMsg, err.Param())
+				message = fmt.Sprintf("%s must be at least %s characters", fieldInMsg, err.Param())
 			}
 			if valueType.Kind() == reflect.Slice {
-				message = fmt.Sprintf("%s must have at least %s items.", fieldInMsg, err.Param())
+				message = fmt.Sprintf("%s must have at least %s items", fieldInMsg, err.Param())
 			}
 		case "max":
 			// check if the field is a number or a string
 			if _, ok := value.(int); ok {
-				message = fmt.Sprintf("%s must not be greater than %s.", fieldInMsg, err.Param())
+				message = fmt.Sprintf("%s must not be greater than %s", fieldInMsg, err.Param())
 			}
 			if _, ok := value.(float64); ok {
-				message = fmt.Sprintf("%s must not be greater than %s.", fieldInMsg, err.Param())
+				message = fmt.Sprintf("%s must not be greater than %s", fieldInMsg, err.Param())
 			}
 			if _, ok := value.(string); ok {
-				message = fmt.Sprintf("%s must not be greater than %s characters.", fieldInMsg, err.Param())
+				message = fmt.Sprintf("%s must not be greater than %s characters", fieldInMsg, err.Param())
 			}
 			if valueType.Kind() == reflect.Slice {
-				message = fmt.Sprintf("%s must not have more than %s items.", fieldInMsg, err.Param())
+				message = fmt.Sprintf("%s must not have more than %s items", fieldInMsg, err.Param())
 			}
 		case "gt":
-			message = fmt.Sprintf("%s must be greater than %s.", fieldInMsg, err.Param())
+			message = fmt.Sprintf("%s must be greater than %s", fieldInMsg, err.Param())
 		case "gte":
-			message = fmt.Sprintf("%s must be greater than or equal to %s.", fieldInMsg, err.Param())
+			message = fmt.Sprintf("%s must be greater than or equal to %s", fieldInMsg, err.Param())
 		case "lt":
-			message = fmt.Sprintf("%s must be less than %s.", fieldInMsg, err.Param())
+			message = fmt.Sprintf("%s must be less than %s", fieldInMsg, err.Param())
 		case "lte":
-			message = fmt.Sprintf("%s must be less than or equal to %s.", fieldInMsg, err.Param())
+			message = fmt.Sprintf("%s must be less than or equal to %s", fieldInMsg, err.Param())
 		case "latitude":
-			message = fmt.Sprintf("%s must be a valid latitude.", fieldInMsg)
+			message = fmt.Sprintf("%s must be a valid latitude", fieldInMsg)
 		case "longitude":
-			message = fmt.Sprintf("%s must be a valid longitude.", fieldInMsg)
+			message = fmt.Sprintf("%s must be a valid longitude", fieldInMsg)
 		case "numeric":
-			message = fmt.Sprintf("%s must be a number.", fieldInMsg)
+			message = fmt.Sprintf("%s must be a number", fieldInMsg)
 		case "eqfield":
 			eqField := err.Param()
 			eqFieldName := ""
@@ -128,7 +128,7 @@ func errorValidationHandler[T any](err error, payload *T) (int, map[string][]str
 				eqFieldName = strings.ReplaceAll(eqFieldParamsTag, "_", " ")
 			}
 
-			message = fmt.Sprintf("%s must be equal to %s.", fieldInMsg, eqFieldName)
+			message = fmt.Sprintf("%s must be equal to %s", fieldInMsg, eqFieldName)
 		case "required_if":
 			requiredIfField := err.Param()
 			fieldParts := strings.Split(requiredIfField, " ")
@@ -160,19 +160,19 @@ func errorValidationHandler[T any](err error, payload *T) (int, map[string][]str
 				requiredIfFieldName = strings.ReplaceAll(requiredIfFieldParamsTag, "_", " ")
 			}
 
-			message = fmt.Sprintf("%s is required when %s is %s.", fieldInMsg, requiredIfFieldName, requiredIfFieldValue)
+			message = fmt.Sprintf("%s is required when %s is %s", fieldInMsg, requiredIfFieldName, requiredIfFieldValue)
 
 		case "oneof":
 			oneOfValues := strings.Split(err.Param(), " ")
 			oneOfValues[len(oneOfValues)-1] = "or " + oneOfValues[len(oneOfValues)-1]
 			oneOfValuesStr := strings.Join(oneOfValues, ", ")
-			message = fmt.Sprintf("%s must be one of %s.", fieldInMsg, oneOfValuesStr)
+			message = fmt.Sprintf("%s must be one of %s", fieldInMsg, oneOfValuesStr)
 		case "base64":
-			message = fmt.Sprintf("%s must be a valid base64 string.", fieldInMsg)
+			message = fmt.Sprintf("%s must be a valid base64 string", fieldInMsg)
 		case "unique_in_slice":
-			message = fmt.Sprintf("%s elements must be unique.", fieldInMsg)
+			message = fmt.Sprintf("%s elements must be unique", fieldInMsg)
 		case "alphanum":
-			message = fmt.Sprintf("%s must contain only letters and numbers.", fieldInMsg)
+			message = fmt.Sprintf("%s must contain only letters and numbers", fieldInMsg)
 		}
 
 		errorMessages[field] = append(errorMessages[field], message)

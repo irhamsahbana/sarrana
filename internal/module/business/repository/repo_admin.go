@@ -316,7 +316,7 @@ func (r admin) CreateService(ctx context.Context, req *entity.CreateServiceReq) 
 
 	if exist {
 		log.Warn().Any("payload", req).Msg("repo::CreateService - Service name already exists")
-		return errmsg.NewHttpErrors(409).Add("name", "service name already exists.")
+		return errmsg.NewHttpErrors(409).Add("name", "service name already exists")
 	}
 
 	query := `INSERT INTO business_services (id, name, is_accepted) VALUES (?, ?, TRUE)`
@@ -348,7 +348,7 @@ func (r admin) UpdateService(ctx context.Context, req *entity.UpdateServiceReq) 
 	}
 
 	if exist {
-		return errmsg.NewHttpErrors(409).Add("name", "service name already exists.")
+		return errmsg.NewHttpErrors(409).Add("name", "service name already exists")
 	}
 
 	query := `

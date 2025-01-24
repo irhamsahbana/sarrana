@@ -90,7 +90,7 @@ func (r *crownerRepo) DetailCommunityTutor(ctx context.Context, req *dto.DetailC
 	if err != nil {
 		if err == sql.ErrNoRows {
 			log.Warn().Any("payload", req).Msg("repository::crownerRepo-DetailCommunityTutor crowner not found")
-			return res, errmsg.NewHttpErrors(404, errmsg.WithErrors("id", "community tutor not found."))
+			return res, errmsg.NewHttpErrors(404, errmsg.WithErrors("id", "community tutor not found"))
 		}
 		log.Error().Err(err).Any("payload", req).Msg("repository::crownerRepo-DetailCommunityTutor failed to get named context")
 		return res, err

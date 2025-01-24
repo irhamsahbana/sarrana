@@ -30,7 +30,7 @@ func (s *articleService) CreateArticle(ctx context.Context, req *entity.CreateAr
 		req.RemoveImage()
 		if err == storagemanager.ErrMaxFileSizeExceeded {
 			log.Warn().Err(err).Any("payload", req).Msg("service::CreateArticle - image size exceeds the maximum allowed limit")
-			errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 100KB.")
+			errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 100KB")
 			return res, errCustom
 		}
 
@@ -60,7 +60,7 @@ func (s *articleService) UpdateArticle(ctx context.Context, req *entity.UpdateAr
 			req.RemoveImage()
 			if err == storagemanager.ErrMaxFileSizeExceeded {
 				log.Warn().Err(err).Any("payload", req).Msg("service::UpdateArticle - image size exceeds the maximum allowed limit")
-				errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 100KB.")
+				errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 100KB")
 				return res, errCustom
 			}
 

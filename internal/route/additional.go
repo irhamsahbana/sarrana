@@ -86,7 +86,7 @@ func fallbackHandler(c *fiber.Ctx) error {
 		Str("ua", ua).
 		Str("ip", ip).
 		Msg("Route not found")
-	return c.Status(fiber.StatusNotFound).JSON(response.Error("Route not found."))
+	return c.Status(fiber.StatusNotFound).JSON(response.Error("Route not found"))
 }
 
 func somethingToTest(api fiber.Router, fcm integfcm.FCMContract) {

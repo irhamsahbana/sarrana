@@ -23,11 +23,11 @@ type RegisterCommercialReq struct {
 func (r *RegisterCommercialReq) Validate() error {
 	errs := errmsg.NewHttpErrors(400)
 	if r.ServiceOther != "" && r.ServiceId != "" {
-		errs.Add("service_other", "service_other and service_id cannot be filled at the same time.")
+		errs.Add("service_other", "service_other and service_id cannot be filled at the same time")
 	}
 
 	if r.ServiceOther == "" && r.ServiceId == "" {
-		errs.Add("service_id", "service_id or service_other is required.")
+		errs.Add("service_id", "service_id or service_other is required")
 	}
 
 	if errs.HasErrors() {

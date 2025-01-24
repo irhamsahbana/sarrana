@@ -60,7 +60,7 @@ func (s *businessService) RegisterCompany(ctx context.Context, req *entity.Regis
 		req.RemoveBusinessLicense()
 		if err == storagemanager.ErrMaxFileSizeExceeded {
 			log.Warn().Err(err).Any("payload", req).Msg("service::RegisterCompany - business license size exceeds the maximum allowed limit")
-			errCustom := errmsg.NewHttpErrors(400).Add("business_license", "business license size exceeds the maximum allowed limit: 5MB.")
+			errCustom := errmsg.NewHttpErrors(400).Add("business_license", "business license size exceeds the maximum allowed limit: 5MB")
 			return errCustom
 		}
 		log.Error().Err(err).Any("payload", req).Msg("service::RegisterCompany - failed to upload business license to DOSpace")
@@ -112,24 +112,24 @@ func (s *businessService) UpdateRegistryFile(ctx context.Context, req *entity.Up
 		sizeLimit = 5000
 		if fType != "application/pdf" {
 			req.RemoveFile()
-			log.Warn().Any("payload", req).Msg("service::UpdateRegistryFile - file type is not allowed. only pdf is allowed.")
-			return errmsg.NewHttpErrors(400).Add("file", "file type is not allowed. only pdf is allowed.")
+			log.Warn().Any("payload", req).Msg("service::UpdateRegistryFile - file type is not allowed. only pdf is allowed")
+			return errmsg.NewHttpErrors(400).Add("file", "file type is not allowed. only pdf is allowed")
 		}
 	case "document":
 		dir = "businesses"
 		sizeLimit = 5000
 		if fType != "application/pdf" {
 			req.RemoveFile()
-			log.Warn().Any("payload", req).Msg("service::UpdateRegistryFile - file type is not allowed. only pdf is allowed.")
-			return errmsg.NewHttpErrors(400).Add("file", "file type is not allowed. only pdf is allowed.")
+			log.Warn().Any("payload", req).Msg("service::UpdateRegistryFile - file type is not allowed. only pdf is allowed")
+			return errmsg.NewHttpErrors(400).Add("file", "file type is not allowed. only pdf is allowed")
 		}
 	case "image":
 		dir = "businesses"
 		sizeLimit = 250
 		if fType != "image/jpeg" && fType != "image/png" {
 			req.RemoveFile()
-			log.Warn().Any("payload", req).Msg("service::UpdateRegistryFile - file type is not allowed. only jpeg and png are allowed.")
-			return errmsg.NewHttpErrors(400).Add("file", "file type is not allowed. only jpeg and png are allowed.")
+			log.Warn().Any("payload", req).Msg("service::UpdateRegistryFile - file type is not allowed. only jpeg and png are allowed")
+			return errmsg.NewHttpErrors(400).Add("file", "file type is not allowed. only jpeg and png are allowed")
 		}
 	}
 
@@ -139,7 +139,7 @@ func (s *businessService) UpdateRegistryFile(ctx context.Context, req *entity.Up
 		if err == storagemanager.ErrMaxFileSizeExceeded {
 			req.RemoveFile()
 			log.Warn().Err(err).Any("payload", req).Msg("service::UpdateRegistryFile - file size exceeds the maximum allowed limit")
-			return errmsg.NewHttpErrors(400).Add("file", "file size exceeds the maximum allowed limit.")
+			return errmsg.NewHttpErrors(400).Add("file", "file size exceeds the maximum allowed limit")
 		}
 		log.Error().Err(err).Any("payload", req).Msg("service::UpdateRegistryFile - failed to upload file to DOSpace")
 		return err
@@ -202,7 +202,7 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 			req.IsSafeGuardError = true
 		}
 		if !isTitleSafe {
-			errCustom.Add("title", "title is not safe.")
+			errCustom.Add("title", "title is not safe")
 		}
 
 	}()
@@ -214,7 +214,7 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 		}
 
 		if !isDescSafe {
-			errCustom.Add("description", "description is not safe.")
+			errCustom.Add("description", "description is not safe")
 		}
 	}()
 	go func() {
@@ -224,14 +224,14 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 			req.IsSafeGuardError = true
 		}
 		if !isImgSafe {
-			errCustom.Add("image", "image is not safe.")
+			errCustom.Add("image", "image is not safe")
 		}
 	}()
 	go func() {
 		defer wg.Done()
 		errDuration := s.repo.IsDurationExist(ctx, req.Duration)
 		if errDuration != nil {
-			errCustom.Add("duration", "duration is not exist.")
+			errCustom.Add("duration", "duration is not exist")
 		}
 	}()
 	go func() {
@@ -246,7 +246,7 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 			req.IsSafeGuardError = true
 		}
 		if !isHashtagsSafe {
-			errCustom.Add("hashtags", "hashtags is not safe.")
+			errCustom.Add("hashtags", "hashtags is not safe")
 		}
 	}()
 	wg.Wait()
@@ -263,7 +263,7 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 		if err == storagemanager.ErrMaxFileSizeExceeded {
 			req.RemoveImage()
 			log.Warn().Err(err).Any("payload", req).Msg("service::CreateListing - image size exceeds the maximum allowed limit")
-			errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB.")
+			errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB")
 			return nil, errCustom
 		}
 		log.Error().Err(err).Any("payload", req).Msg("service::CreateListing - failed to upload image to DOSpace")
@@ -352,7 +352,7 @@ func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateL
 			req.IsSafeGuardError = true
 		}
 		if !isTitleSafe {
-			errCustom.Add("title", "title is not safe.")
+			errCustom.Add("title", "title is not safe")
 		}
 
 	}()
@@ -364,7 +364,7 @@ func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateL
 		}
 
 		if !isDescSafe {
-			errCustom.Add("description", "description is not safe.")
+			errCustom.Add("description", "description is not safe")
 		}
 	}()
 	go func() {
@@ -379,7 +379,7 @@ func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateL
 			req.IsSafeGuardError = true
 		}
 		if !isHashtagsSafe {
-			errCustom.Add("hashtags", "hashtags is not safe.")
+			errCustom.Add("hashtags", "hashtags is not safe")
 		}
 	}()
 	if req.Image != "" {
@@ -390,7 +390,7 @@ func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateL
 				req.IsSafeGuardError = true
 			}
 			if !isImgSafe {
-				errCustom.Add("image", "image is not safe.")
+				errCustom.Add("image", "image is not safe")
 			}
 		}()
 	}
@@ -418,7 +418,7 @@ func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateL
 			req.RemoveImage()
 			if err == storagemanager.ErrMaxFileSizeExceeded {
 				log.Warn().Err(err).Any("payload", req).Msg("service::UpdateListing - image size exceeds the maximum allowed limit")
-				errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB.")
+				errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB")
 				return errCustom
 			}
 			log.Error().Err(err).Any("payload", req).Msg("service::UpdateListing - failed to upload image to DOSpace")

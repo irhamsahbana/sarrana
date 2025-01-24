@@ -61,7 +61,7 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 
 	if p.Name != "Custom Plan" && req.Qty > 1 {
 		log.Error().Any("payload", req).Msg("repo::BuyPlan - Invalid quantity")
-		return res, errmsg.NewHttpErrors(400).Add("qty", "only 1 quantity is allowed for this plan.")
+		return res, errmsg.NewHttpErrors(400).Add("qty", "only 1 quantity is allowed for this plan")
 	}
 
 	query = `SELECT email FROM users WHERE id = ?`

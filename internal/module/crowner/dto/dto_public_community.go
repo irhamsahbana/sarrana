@@ -56,22 +56,22 @@ func (r *ListPublicCommunityRequest) CustomValidation() (int, map[string][]strin
 	if r.RadStr != "" {
 		rad, err := strconv.Atoi(r.RadStr)
 		if err != nil {
-			errors["rad"] = append(errors["rad"], "rad must be a number.")
+			errors["rad"] = append(errors["rad"], "rad must be a number")
 		}
 		r.Rad = rad
 	}
 
 	if r.LatStr != "" || r.LngStr != "" || r.RadStr != "" {
 		if r.LatStr == "" {
-			errors["lat"] = append(errors["lat"], "lat is required when lng or rad is provided.")
+			errors["lat"] = append(errors["lat"], "lat is required when lng or rad is provided")
 		}
 
 		if r.LngStr == "" {
-			errors["lng"] = append(errors["lng"], "lng is required when lat or rad is provided.")
+			errors["lng"] = append(errors["lng"], "lng is required when lat or rad is provided")
 		}
 
 		if r.RadStr == "" {
-			errors["rad"] = append(errors["rad"], "rad is required when lat or lng is provided.")
+			errors["rad"] = append(errors["rad"], "rad is required when lat or lng is provided")
 		}
 	}
 

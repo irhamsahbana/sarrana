@@ -54,7 +54,7 @@ func (r *qaRepo) CreateQuestion(ctx context.Context, req *entity.CreateQuestionR
 
 	if !entityExist {
 		log.Warn().Any("payload", req).Msg("repo::CreateQuestion - entity_id not found")
-		return res, errmsg.NewHttpErrors(404, errmsg.WithErrors("entity_id", "entity_id not found."))
+		return res, errmsg.NewHttpErrors(404, errmsg.WithErrors("entity_id", "entity_id not found"))
 	}
 
 	query := `

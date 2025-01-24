@@ -62,11 +62,11 @@ func (r *ListPublicEventRequest) CustomValidation() (int, map[string][]string) {
 	errors := make(map[string][]string)
 
 	if r.StartDate != "" && r.EndDate == "" {
-		errors["end_date"] = append(errors["end_date"], "end_date is required when start_date is provided.")
+		errors["end_date"] = append(errors["end_date"], "end_date is required when start_date is provided")
 	}
 
 	if r.StartDate == "" && r.EndDate != "" {
-		errors["start_date"] = append(errors["start_date"], "start_date is required when end_date is provided.")
+		errors["start_date"] = append(errors["start_date"], "start_date is required when end_date is provided")
 	}
 
 	// start_date must be before end_date and vice versa
@@ -75,8 +75,8 @@ func (r *ListPublicEventRequest) CustomValidation() (int, map[string][]string) {
 		endDate, _ := time.Parse("2006-01-02", r.EndDate)
 
 		if startDate.After(endDate) {
-			errors["start_date"] = append(errors["start_date"], "start_date must be before or equal to end_date.")
-			errors["end_date"] = append(errors["end_date"], "end_date must be after or equal to start_date.")
+			errors["start_date"] = append(errors["start_date"], "start_date must be before or equal to end_date")
+			errors["end_date"] = append(errors["end_date"], "end_date must be after or equal to start_date")
 		}
 	}
 
@@ -84,7 +84,7 @@ func (r *ListPublicEventRequest) CustomValidation() (int, map[string][]string) {
 	if r.PriceMin != "" {
 		priceMin, err := strconv.ParseFloat(r.PriceMin, 64)
 		if err != nil {
-			errors["price_min"] = append(errors["price_min"], "price_min must be a number.")
+			errors["price_min"] = append(errors["price_min"], "price_min must be a number")
 		}
 		r.PriceMinNum = priceMin
 	}
@@ -92,7 +92,7 @@ func (r *ListPublicEventRequest) CustomValidation() (int, map[string][]string) {
 	if r.PriceMax != "" {
 		priceMax, err := strconv.ParseFloat(r.PriceMax, 64)
 		if err != nil {
-			errors["price_max"] = append(errors["price_max"], "price_max must be a number.")
+			errors["price_max"] = append(errors["price_max"], "price_max must be a number")
 		}
 		r.PriceMaxNum = priceMax
 	}
@@ -100,26 +100,26 @@ func (r *ListPublicEventRequest) CustomValidation() (int, map[string][]string) {
 	if r.RadStr != "" {
 		rad, err := strconv.Atoi(r.RadStr)
 		if err != nil {
-			errors["rad"] = append(errors["rad"], "rad must be a number.")
+			errors["rad"] = append(errors["rad"], "rad must be a number")
 		}
 		r.Rad = rad
 
 		if rad <= 0 {
-			errors["rad"] = append(errors["rad"], "rad must be greater than 0.")
+			errors["rad"] = append(errors["rad"], "rad must be greater than 0")
 		}
 	}
 
 	if r.LatStr != "" || r.LngStr != "" || r.RadStr != "" {
 		if r.LatStr == "" {
-			errors["lat"] = append(errors["lat"], "lat is required when lng or rad are provided.")
+			errors["lat"] = append(errors["lat"], "lat is required when lng or rad are provided")
 		}
 
 		if r.LngStr == "" {
-			errors["lng"] = append(errors["lng"], "lng is required when lat or rad are provided.")
+			errors["lng"] = append(errors["lng"], "lng is required when lat or rad are provided")
 		}
 
 		if r.RadStr == "" {
-			errors["rad"] = append(errors["rad"], "rad is required when lat and lng are provided.")
+			errors["rad"] = append(errors["rad"], "rad is required when lat and lng are provided")
 		}
 	}
 

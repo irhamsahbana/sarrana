@@ -61,7 +61,7 @@ func (h *User) validateResetPasswordToken(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	return c.JSON(response.Success(nil, "Your token is valid."))
+	return c.JSON(response.Success(nil, "Your token is valid"))
 }
 
 func (h *User) resetPassword(c *fiber.Ctx) error {

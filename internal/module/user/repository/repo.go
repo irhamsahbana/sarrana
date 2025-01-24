@@ -331,7 +331,7 @@ func (r *userRepo) UploadFile(ctx context.Context, req *dto.UploadFileRequest) (
 	var res = domain.UploadFileResult{}
 
 	if req.File == nil {
-		return res, errmsg.NewHttpErrors(400, errmsg.WithErrors("file", "file is required."))
+		return res, errmsg.NewHttpErrors(400, errmsg.WithErrors("file", "file is required"))
 	}
 
 	var (

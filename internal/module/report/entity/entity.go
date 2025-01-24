@@ -19,11 +19,11 @@ type CreateReportRequest struct {
 func (r *CreateReportRequest) CustomValidation() error {
 	if r.EntityType == "crowners" {
 		if r.EntitySubType == nil {
-			return errmsg.NewHttpErrors(400).Add("entity_sub_type", "entity sub type is required if entity type is crowners.")
+			return errmsg.NewHttpErrors(400).Add("entity_sub_type", "entity sub type is required if entity type is crowners")
 		}
 
 		if *r.EntitySubType != "events" && *r.EntitySubType != "communities" && *r.EntitySubType != "community-tutors" {
-			return errmsg.NewHttpErrors(400).Add("entity_sub_type", "entity sub type only can be events, communities, community-tutors.")
+			return errmsg.NewHttpErrors(400).Add("entity_sub_type", "entity sub type only can be events, communities, community-tutors")
 		}
 	}
 
@@ -45,11 +45,11 @@ type NotifySuperadminRequest struct {
 func (r *NotifySuperadminRequest) CustomValidation() error {
 	if r.EntityType == "crowners" {
 		if r.EntitySubType == nil {
-			return errmsg.NewHttpErrors(400).Add("entity_sub_type", "entity sub type is required if entity type is crowners.")
+			return errmsg.NewHttpErrors(400).Add("entity_sub_type", "entity sub type is required if entity type is crowners")
 		}
 
 		if *r.EntitySubType != "events" && *r.EntitySubType != "communities" && *r.EntitySubType != "community-tutors" {
-			return errmsg.NewHttpErrors(400).Add("entity_sub_type", "entity sub type only can be events, communities, community-tutors.")
+			return errmsg.NewHttpErrors(400).Add("entity_sub_type", "entity sub type only can be events, communities, community-tutors")
 		}
 	}
 

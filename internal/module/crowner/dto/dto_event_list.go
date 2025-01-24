@@ -67,11 +67,11 @@ func (r *ListEventRequest) CustomValidation() (int, map[string][]string) {
 	errors := make(map[string][]string)
 
 	if r.StartDate != "" && r.EndDate == "" {
-		errors["end_date"] = append(errors["end_date"], "end_date is required when start_date is provided.")
+		errors["end_date"] = append(errors["end_date"], "end_date is required when start_date is provided")
 	}
 
 	if r.StartDate == "" && r.EndDate != "" {
-		errors["start_date"] = append(errors["start_date"], "start_date is required when end_date is provided.")
+		errors["start_date"] = append(errors["start_date"], "start_date is required when end_date is provided")
 	}
 
 	// start_date must be before end_date and vice versa
@@ -80,8 +80,8 @@ func (r *ListEventRequest) CustomValidation() (int, map[string][]string) {
 		endDate, _ := time.Parse("2006-01-02", r.EndDate)
 
 		if startDate.After(endDate) {
-			errors["start_date"] = append(errors["start_date"], "start_date must be before or equal to end_date.")
-			errors["end_date"] = append(errors["end_date"], "end_date must be after or equal to start_date.")
+			errors["start_date"] = append(errors["start_date"], "start_date must be before or equal to end_date")
+			errors["end_date"] = append(errors["end_date"], "end_date must be after or equal to start_date")
 		}
 	}
 

@@ -93,7 +93,7 @@ func (r *commercialRepo) RegisterCommercial(
 
 		if serviceOtherId != "" {
 			log.Warn().Any("payload", req).Msg("repo::RegisterCommercial - Service already exist")
-			return res, errmsg.NewHttpErrors(409).Add("service_other", "service already exist.")
+			return res, errmsg.NewHttpErrors(409).Add("service_other", "service already exist")
 		}
 
 		query := `

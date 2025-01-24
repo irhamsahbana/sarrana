@@ -28,7 +28,7 @@ func errorPqHandler(errPq *pq.Error) (int, *HttpError) {
 			columnMsg = strings.ReplaceAll(column, "_", " ")
 		}
 
-		costumErr.Add(column, "invalid "+columnMsg+".")
+		costumErr.Add(column, "invalid "+columnMsg+"")
 	} else if errPq.Code.Name() == "unique_violation" {
 		costumErr.SetCode(409)
 		regex := regexp.MustCompile(`Key \(([^)]+)\)`)
@@ -43,12 +43,12 @@ func errorPqHandler(errPq *pq.Error) (int, *HttpError) {
 			columns := strings.Join(sliceOfColumns, "_and_")
 			column = columns
 			columnMsg = "combination of " + strings.ReplaceAll(columns, "_", " ")
-			costumErr.Add(column, fmt.Sprintf("%s already exists.", columnMsg))
+			costumErr.Add(column, fmt.Sprintf("%s already exists", columnMsg))
 		} else { // unique_violation is not compound key
 			columnMsg = strings.ReplaceAll(column, "_", " ")
-			msg := fmt.Sprintf("%s already exists.", columnMsg)
+			msg := fmt.Sprintf("%s already exists", columnMsg)
 			if column == "email" {
-				msg = "email already registered."
+				msg = "email already registered"
 			}
 			costumErr.Add(column, msg)
 		}
@@ -60,7 +60,7 @@ func errorPqHandler(errPq *pq.Error) (int, *HttpError) {
 			column = matches[1]
 			// tableName := matches[2]
 			columnNameMsg := strings.ReplaceAll(column, "_", " ")
-			costumErr.Add(column, fmt.Sprintf("%s can't be empty.", columnNameMsg))
+			costumErr.Add(column, fmt.Sprintf("%s can't be empty", columnNameMsg))
 		}
 	}
 

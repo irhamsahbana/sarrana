@@ -35,7 +35,7 @@ func (h *User) verifyEmail(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	return c.Status(fiber.StatusOK).JSON(response.Success(nil, "Email verified successfully."))
+	return c.Status(fiber.StatusOK).JSON(response.Success(nil, "Email verified successfully"))
 }
 
 func (h *User) resendEmailVerification(c *fiber.Ctx) error {

@@ -31,7 +31,7 @@ func TestLoad(t *testing.T) {
 	err := Load(Opts{
 		Config:    &cfg,
 		Filenames: []string{"test.yaml"},
-		Paths:     []string{".", "./config"},
+		Paths:     []string{"", "./config"},
 	})
 
 	assert.Error(t, err)
@@ -57,7 +57,7 @@ func TestConfigEnv(t *testing.T) {
 	err := Load(Opts{
 		Config:    &cfg,
 		Filenames: []string{"test.yaml"},
-		Paths:     []string{".", "./config"},
+		Paths:     []string{"", "./config"},
 	})
 
 	assert.Error(t, err)
@@ -73,7 +73,7 @@ func TestConfigFunc(t *testing.T) {
 	err := Load(Opts{
 		Config:    &cfg,
 		Filenames: []string{"test.yaml"},
-		Paths:     []string{".", "./config"},
+		Paths:     []string{"", "./config"},
 	})
 
 	assert.Error(t, err)
