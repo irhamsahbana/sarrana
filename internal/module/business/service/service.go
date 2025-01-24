@@ -302,6 +302,14 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 			},
 		}
 
+		for _, booster := range result.Boosters {
+			items = append(items, stripeEnt.Item{
+				Productname:        booster.Name,
+				Qty:                1,
+				ProductPriceInCent: int64(100 * booster.Price),
+			})
+		}
+
 		metadata := map[string]string{
 			"payment_id": result.PaymentId,
 			"listing_id": result.ListingId,
