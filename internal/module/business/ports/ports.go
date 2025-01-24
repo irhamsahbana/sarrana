@@ -34,8 +34,6 @@ type BusinessRepository interface {
 	BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (entity.BuyPlanResult, error)
 	// HandleCommercialPayment(ctx context.Context, req *entity.StripeWebhookData) error
 
-	AcceptListing(ctx context.Context, req *entity.AcceptListingReq) error
-
 	PublishEmailVerification(ctx context.Context, email, token string) error
 
 	IsDurationExist(ctx context.Context, duration int64) error
@@ -68,8 +66,6 @@ type BusinessService interface {
 
 	BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (entity.BuyPlanResp, error)
 
-	AcceptListing(ctx context.Context, req *entity.AcceptListingReq) error
-
 	// StripeWebhook(ctx context.Context, body []byte) error
 }
 
@@ -77,14 +73,12 @@ type BusinessPublicRepository interface {
 	GetRegistry(ctx context.Context, req *entity.GetPublicRegistryReq) (entity.GetPublicRegistryResp, error)
 	GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsResp, error)
 	GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingResp, error)
-	GetSearch(ctx context.Context, req *entity.GetPublicSearchReq) ([]entity.GetPublicSearchResp, error)
 }
 
 type BusinessPublicService interface {
 	GetRegistry(ctx context.Context, req *entity.GetPublicRegistryReq) (entity.GetPublicRegistryResp, error)
 	GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsResp, error)
 	GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingResp, error)
-	GetSearch(ctx context.Context, req *entity.GetPublicSearchReq) ([]entity.GetPublicSearchResp, error)
 }
 
 type AdminRepository interface {

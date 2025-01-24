@@ -56,7 +56,6 @@ func (h *businessHandler) Register(router fiber.Router) {
 	router.Patch("/profiles", m.AuthBearer, h.updateProfile)
 	router.Get("/registries/:id", h.getPublicRegistry)
 
-	router.Get("search", h.getPublicSearch)
 	router.Get("/listings", h.getPublicListings)
 	router.Get("/listings/:id", h.getPublicListing)
 	// public end
@@ -419,33 +418,6 @@ func (h *businessHandler) getPublicListing(c *fiber.Ctx) error {
 	}
 
 	result, err := h.ServicePublic.GetListing(ctx, req)
-	if err != nil {
-		code, errs := errmsg.Errors[error](err)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	return c.JSON(response.Success(result, ""))
-}
-
-func (h *businessHandler) getPublicSearch(c *fiber.Ctx) error {
-	var (
-		req = new(entity.GetPublicSearchReq)
-		ctx = c.Context()
-		v   = adapter.Adapters.Validator
-	)
-
-	if err := c.QueryParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::getPublicSearch - Failed to parse query params")
-		return c.Status(400).JSON(response.Error(err))
-	}
-
-	if err := v.Validate(req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::getPublicSearch - Invalid request payload")
-		code, errs := errmsg.Errors(err, req)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	result, err := h.ServicePublic.GetSearch(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))

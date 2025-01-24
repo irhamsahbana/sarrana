@@ -27,7 +27,3 @@ func (s businessPublicService) GetListings(ctx context.Context, req *entity.GetP
 func (s businessPublicService) GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingResp, error) {
 	return s.repo.GetListing(ctx, req)
 }
-
-func (s businessPublicService) GetSearch(ctx context.Context, req *entity.GetPublicSearchReq) ([]entity.GetPublicSearchResp, error) {
-	return s.repo.GetSearch(ctx, req)
-}
