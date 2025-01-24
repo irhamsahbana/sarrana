@@ -27,7 +27,6 @@ type clbooster struct {
 func (r businessRepo) CalculateListing(ctx context.Context, req *entity.CalculateListingReq) (entity.CalculateListingResp, error) {
 	var res entity.CalculateListingResp
 	res.Items = make([]entity.ItemCalculation, 0, 3)
-	res.Method = req.Method
 
 	// Query the plan details based on duration
 	plan, err := r.getPlanByDuration(ctx, req.Duration)
@@ -41,15 +40,31 @@ func (r businessRepo) CalculateListing(ctx context.Context, req *entity.Calculat
 		return res, err
 	}
 
-	// Process based on the method (credits or direct)
-	switch req.Method {
-	case "credits":
-		return r.processCreditsMethod(ctx, req, plan, boosters)
-	case "direct":
-		return r.processDirectMethod(req, plan, boosters)
-	default:
-		return res, errmsg.NewHttpErrors(400).Message("Invalid method")
+	res.Items = append(res.Items, entity.ItemCalculation{
+		Name:    plan.Name,
+		Price:   decimal.NewFromFloat(plan.Price),
+		Credits: decimal.NewFromInt(plan.Credits),
+	})
+
+	for _, b := range boosters {
+		res.Items = append(res.Items, entity.ItemCalculation{
+			Name:    b.Name,
+			Price:   b.Price,
+			Credits: b.Credits,
+		})
 	}
+
+	err = r.processCreditsMethod(ctx, req, &res, plan, boosters)
+	if err != nil {
+		return res, err
+	}
+
+	err = r.processDirectMethod(&res, plan, boosters)
+	if err != nil {
+		return res, err
+	}
+
+	return res, nil
 }
 
 func (r businessRepo) getPlanByDuration(ctx context.Context, duration int64) (clplan, error) {
@@ -107,14 +122,12 @@ func (r businessRepo) getBoostersByCodes(ctx context.Context, codes []string) ([
 	return boosters, nil
 }
 
-func (r businessRepo) processCreditsMethod(ctx context.Context, req *entity.CalculateListingReq, p clplan, boosters []clbooster) (entity.CalculateListingResp, error) {
-	var res entity.CalculateListingResp
-	res.Method = req.Method
-	res.Items = append(res.Items, entity.ItemCalculation{
-		Name: p.Name,
-		Cost: decimal.NewFromInt(p.Credits),
-	})
-
+func (r businessRepo) processCreditsMethod(
+	ctx context.Context,
+	req *entity.CalculateListingReq,
+	res *entity.CalculateListingResp,
+	p clplan,
+	boosters []clbooster) error {
 	query := `
 		SELECT
 			b.credits
@@ -128,16 +141,12 @@ func (r businessRepo) processCreditsMethod(ctx context.Context, req *entity.Calc
 	var credits decimal.Decimal
 	if err := r.db.GetContext(ctx, &credits, r.db.Rebind(query), req.UserId); err != nil {
 		log.Error().Err(err).Msg("Failed to query user credits")
-		return res, err
+		return err
 	}
 
 	creditsNeeded := decimal.NewFromInt(p.Credits)
 	for _, b := range boosters {
 		creditsNeeded = creditsNeeded.Add(b.Credits)
-		res.Items = append(res.Items, entity.ItemCalculation{
-			Name: b.Name,
-			Cost: b.Credits,
-		})
 	}
 
 	isSufficient := credits.GreaterThanOrEqual(creditsNeeded)
@@ -150,32 +159,27 @@ func (r businessRepo) processCreditsMethod(ctx context.Context, req *entity.Calc
 	res.Shortfall = &shortfall
 	res.IsSufficient = &isSufficient
 
-	return res, nil
+	return nil
 }
 
-func (r businessRepo) processDirectMethod(req *entity.CalculateListingReq, p clplan, boosters []clbooster) (entity.CalculateListingResp, error) {
-	var res entity.CalculateListingResp
-	res.Method = req.Method
-	res.Items = append(res.Items, entity.ItemCalculation{
-		Name: p.Name,
-		Cost: decimal.NewFromFloat(p.Price),
-	})
+func (r businessRepo) processDirectMethod(
+	res *entity.CalculateListingResp,
+	p clplan,
+	boosters []clbooster) error {
 
 	totalPrice := decimal.NewFromFloat(p.Price)
 	for _, b := range boosters {
 		totalPrice = totalPrice.Add(b.Price)
-		res.Items = append(res.Items, entity.ItemCalculation{
-			Name: b.Name,
-			Cost: b.Price,
-		})
 	}
 
 	taxPercentage := decimal.NewFromFloat(0.1)
 	totalPayment, _ := fee.CalculatePrice(totalPrice, taxPercentage, decimal.Zero, true)
+	taxAmount := totalPayment.Sub(totalPrice)
 
 	res.TaxPerCentage = &taxPercentage
 	res.TotalPrice = &totalPrice
+	res.TaxAmount = &taxAmount
 	res.TotalPayment = &totalPayment
 
-	return res, nil
+	return nil
 }
