@@ -156,3 +156,55 @@ func (r businessRepo) IsBusinessCompany(ctx context.Context, userId string) (boo
 
 	return isCompany, nil
 }
+
+func (r businessRepo) IsCreateableListing(ctx context.Context, userId string) error {
+	type createable struct {
+		IsBusinessPhoneVerified bool `db:"is_business_phone_verified"`
+		IsBusinessServiceExist  bool `db:"is_business_service_exist"`
+	}
+
+	query := `
+		SELECT
+			(
+				IF b.license_url IS NOT NULL THEN TRUE
+				ELSE
+					CASE
+						WHEN b.phone_number_verified_at IS NOT NULL THEN TRUE
+						ELSE FALSE
+					END
+			) AS is_business_phone_verified,
+			(
+				IF b.service_id IS NOT NULL THEN TRUE
+				ELSE FALSE
+			) AS is_business_service_exist
+		FROM
+			businesses b
+		WHERE
+			b.user_id = ?
+			AND b.deleted_at IS NULL
+	`
+
+	var c createable
+
+	err := r.db.GetContext(ctx, &c, r.db.Rebind(query), userId)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Any("payload", userId).Msg("repo::IsCreateableListing - user not found")
+			return errmsg.NewHttpErrors(404).Message("User not found or you are not a business")
+		}
+		log.Error().Err(err).Any("payload", userId).Msg("repo::IsCreateableListing - failed to query")
+		return err
+	}
+
+	if !c.IsBusinessPhoneVerified {
+		log.Warn().Any("payload", userId).Msg("repo::IsCreateableListing - phone number not verified")
+		return errmsg.NewHttpErrors(403).Message("Please verify your phone number first")
+	}
+
+	if !c.IsBusinessServiceExist {
+		log.Warn().Any("payload", userId).Msg("repo::IsCreateableListing - service not exist")
+		return errmsg.NewHttpErrors(403).Message("Please set your service first")
+	}
+
+	return nil
+}

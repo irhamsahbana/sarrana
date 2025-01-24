@@ -39,6 +39,7 @@ type BusinessRepository interface {
 
 	IsDurationExist(ctx context.Context, duration int64) error
 	IsBusinessCompany(ctx context.Context, userId string) (bool, error)
+	IsCreateableListing(ctx context.Context, userId string) error
 }
 
 type BusinessService interface {

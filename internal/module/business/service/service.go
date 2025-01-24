@@ -189,6 +189,11 @@ func (s *businessService) UpdateProfile(ctx context.Context, req *entity.UpdateP
 }
 
 func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateListingReq) (any, error) {
+	err := s.repo.IsCreateableListing(ctx, req.UserId)
+	if err != nil {
+		return nil, err
+	}
+
 	var (
 		wg        sync.WaitGroup
 		errCustom = errmsg.NewHttpErrors(400)
