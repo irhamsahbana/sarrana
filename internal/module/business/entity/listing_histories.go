@@ -9,19 +9,13 @@ type GetListingHistoriesReq struct {
 	UserId string
 	Role   string
 
-	Id       string `params:"id" validate:"ulid"`
-	Page     int    `query:"page" validate:"required"`
-	Paginate int    `query:"paginate" validate:"required"`
+	Id string `params:"id" validate:"ulid"`
+
+	types.MetaQuery
 }
 
 func (r *GetListingHistoriesReq) SetDefault() {
-	if r.Paginate < 1 {
-		r.Paginate = 10
-	}
-
-	if r.Page < 1 {
-		r.Page = 1
-	}
+	r.MetaQuery.SetDefault()
 }
 
 type GetListingHistoriesResp struct {
