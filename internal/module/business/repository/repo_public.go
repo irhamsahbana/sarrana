@@ -286,6 +286,8 @@ func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicLis
 			b.address,
 			b.rating,
 			b.total_reviews,
+			l.latitude,
+			l.longitude,
 			ST_Distance(
 				ST_GeographyFromText('SRID=4326;POINT(' || ? || ' ' || ? || ')'),
 				l.coordinates
@@ -305,11 +307,14 @@ func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicLis
 				THEN TRUE
 				ELSE FALSE
 			END AS is_company,
+			s.name AS service_name,
 			u.id as user_id
 		FROM
 			business_listings l
 		JOIN
 			businesses b ON l.business_id = b.id
+		LEFT JOIN 
+			business_services s ON b.service_id = s.id
 		JOIN
 			users u ON b.user_id = u.id
 		WHERE
