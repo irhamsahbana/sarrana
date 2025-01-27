@@ -58,6 +58,7 @@ func (h *businessHandler) Register(router fiber.Router) {
 
 	router.Get("/listings", h.getPublicListings)
 	router.Get("/listings/:id", h.getPublicListing)
+	router.Get("/listings/:id/related-listings", h.getPublicRelatedListings)
 	// public end
 
 	router.Post("/rate/:id",
@@ -426,6 +427,36 @@ func (h *businessHandler) getPublicListing(c *fiber.Ctx) error {
 	return c.JSON(response.Success(result, ""))
 }
 
+func (h *businessHandler) getPublicRelatedListings(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetPublicRelatedListingsReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::getPublicRelatedListings - Failed to parse query params")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.Id = c.Params("id")
+	req.SetDefault()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getPublicRelatedListings - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.ServicePublic.GetRelatedListings(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+}
+
 func (h *businessHandler) getListing(c *fiber.Ctx) error {
 	var (
 		req = new(entity.GetListingReq)
@@ -629,35 +660,4 @@ func (h *businessHandler) buyBusinessPlan(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(res, ""))
-}
-
-func (h *businessHandler) rateBusiness(c *fiber.Ctx) error {
-	var (
-		req = new(entity.RateBusinessReq)
-		ctx = c.Context()
-		v   = adapter.Adapters.Validator
-		l   = m.GetLocals(c)
-	)
-
-	if err := c.BodyParser(req); err != nil {
-		log.Error().Err(err).Msg("handler::rateBusiness - Failed to parse request body")
-		return c.Status(400).JSON(response.Error(err))
-	}
-
-	req.UserId = l.GetUserId()
-	req.BusinessId = c.Params("id")
-
-	if err := v.Validate(req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::rateBusiness - Invalid request payload")
-		code, errs := errmsg.Errors(err, req)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	err := h.service.RateBusiness(ctx, req)
-	if err != nil {
-		code, errs := errmsg.Errors[error](err)
-		return c.Status(code).JSON(response.Error(errs))
-	}
-
-	return c.JSON(response.Success(nil, "Your rating has been submitted"))
 }

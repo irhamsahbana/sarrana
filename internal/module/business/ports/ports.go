@@ -75,12 +75,14 @@ type BusinessPublicRepository interface {
 	GetRegistry(ctx context.Context, req *entity.GetPublicRegistryReq) (entity.GetPublicRegistryResp, error)
 	GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsResp, error)
 	GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingResp, error)
+	GetRelatedListings(ctx context.Context, req *entity.GetPublicRelatedListingsReq) (entity.GetPublicListingsResp, error)
 }
 
 type BusinessPublicService interface {
 	GetRegistry(ctx context.Context, req *entity.GetPublicRegistryReq) (entity.GetPublicRegistryResp, error)
 	GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsResp, error)
 	GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingResp, error)
+	GetRelatedListings(ctx context.Context, req *entity.GetPublicRelatedListingsReq) (entity.GetPublicListingsResp, error)
 }
 
 type AdminRepository interface {
