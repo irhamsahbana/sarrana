@@ -41,6 +41,27 @@ func (r *businessRepo) UpdateListing(ctx context.Context, req *entity.UpdateList
 		return err
 	}
 
+	isHaveColorBooster := false
+	query := `
+		SELECT EXISTS (
+			SELECT 1
+			FROM business_listings_boosters lb
+			JOIN business_boosters b ON lb.booster_id = b.id
+			WHERE lb.listing_id = ?
+			AND b.code = 'color'
+		) AS is_have_color_booster
+	`
+	err = tx.GetContext(ctx, &isHaveColorBooster, tx.Rebind(query), req.Id)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateListing - Failed to check color booster")
+		return err
+	}
+
+	if !isHaveColorBooster && req.ColorHex != nil {
+		log.Warn().Any("payload", req).Msg("repo::UpdateListing - ColorHex is not allowed without color booster")
+		return errmsg.NewHttpErrors(400).Add("color_hexadecimal", "color hexadecimal is not allowed without color booster")
+	}
+
 	// Validate acceptance status
 	if status.AccStatus == "awaiting_approval" || status.AccStatus == "rejected" {
 		log.Warn().Any("payload", req).Msg("Listing is not published yet or rejected")
@@ -128,12 +149,13 @@ func buildUpdateListingQuery(req *entity.UpdateListingReq, stat status) (string,
 
 	// Add final clause and arguments
 	query += `
+			color_hexadecimal = ?,
 			updated_at = NOW()
 		WHERE
 			id = ?
 			AND deleted_at IS NULL
 	`
-	args = append(args, req.Id)
+	args = append(args, req.ColorHex, req.Id)
 	return query, args
 }
 
