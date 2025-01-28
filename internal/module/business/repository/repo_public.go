@@ -338,3 +338,180 @@ func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicLis
 
 	return res, nil
 }
+
+func (r *businessPublic) GetRelatedListings(ctx context.Context, req *entity.GetPublicRelatedListingsReq) (entity.GetPublicListingsResp, error) {
+	type dao struct {
+		TotalData int `db:"total_data"`
+		entity.PublicListingItem
+	}
+
+	type lbooster struct {
+		ListingId string `db:"listing_id"`
+		Code      string `db:"code"`
+	}
+
+	var (
+		res        entity.GetPublicListingsResp
+		listingIds = make([]string, 0, req.Paginate)
+		data       = make([]dao, 0, req.Paginate)
+		args       = make([]any, 0, 10)
+	)
+	res.Items = make([]entity.PublicListingItem, 0)
+
+	query := `
+		SELECT
+			COUNT(*) OVER() AS total_data,
+			l.id,
+			b.id AS business_id,
+			l.title,
+			l.image_url,
+			l.description,
+			CASE
+				WHEN l.price = 0 THEN 'Ask for price'
+				ELSE TO_CHAR(l.price, 'FM9999999999990.00')
+			END AS price,
+			REPLACE(l.payment_type, '_', ' ') as payment_type,
+			ci.name AS city,
+			st.name AS province,
+			CASE
+				WHEN b.license_url IS NOT NULL
+				THEN b.name
+				ELSE u.username
+			END AS cmp_name,
+			b.image_url AS cmp_image_url,
+			b.rating,
+			b.total_reviews,
+			CASE
+				WHEN b.license_url IS NOT NULL
+				THEN TRUE
+				ELSE FALSE
+			END AS is_company,
+			ST_Distance(
+				ST_GeographyFromText('SRID=4326;POINT(' || ? || ' ' || ? || ')'),
+				l.coordinates
+			) / 1000 AS distance
+
+		FROM
+			business_listings l
+		JOIN
+			businesses b ON l.business_id = b.id
+		JOIN
+			users u ON b.user_id = u.id
+		JOIN
+			cities ci ON l.city_id = ci.id
+		JOIN
+			states st ON ci.state_id = st.id
+		WHERE
+			l.deleted_at IS NULL
+			AND l.acceptance_status = 'published'
+			AND l.is_edited = FALSE
+			AND l.end_date >= NOW()
+			AND l.id != ?
+	`
+	args = append(args, req.LngStr, req.LatStr, req.Id)
+
+	if req.Title != "" {
+		query += " AND l.title ILIKE ?"
+		args = append(args, "%"+req.Title+"%")
+	}
+
+	if req.CityId != "" {
+		query += " AND l.city_id = ?"
+		args = append(args, req.CityId)
+	}
+
+	if req.Provider != "" {
+		if req.Provider == "company" {
+			query += " AND b.license_url IS NOT NULL"
+		} else {
+			query += " AND b.license_url IS NULL"
+		}
+	}
+
+	if req.LatStr != "" && req.LngStr != "" && req.RadStr != "" {
+		query += ` AND ST_DWithin(l.coordinates, ST_GeographyFromText('SRID=4326;POINT(' || ? || ' ' || ? || ')'), ?)`
+		args = append(args, req.LngStr, req.LatStr, req.Rad*1000)
+	}
+
+	orderMap := map[string]string{
+		"asc":  "ASC",
+		"desc": "DESC",
+	}
+
+	if req.SortBy == "title" {
+		query += " ORDER BY l.title " + orderMap[req.SortType]
+	}
+
+	if req.SortBy == "latest" {
+		query += " ORDER BY l.updated_at DESC"
+	}
+
+	if req.SortBy == "oldest" {
+		query += " ORDER BY l.updated_at ASC"
+	}
+
+	query += " LIMIT ? OFFSET ?"
+	args = append(args, req.Paginate, (req.Page-1)*req.Paginate)
+
+	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query), args...)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetRelatedListings - failed to select context")
+		return res, err
+	}
+
+	for _, d := range data {
+		listingIds = append(listingIds, d.Id)
+		d.Slug = slug.Make(d.Title)
+		res.Items = append(res.Items, d.PublicListingItem)
+		res.Items[len(res.Items)-1].Boosters = make([]string, 0)
+	}
+
+	if len(data) > 0 {
+		res.Meta.TotalData = data[0].TotalData
+	}
+
+	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
+
+	if len(listingIds) > 0 {
+		query := `
+			SELECT
+				lb.listing_id,
+				b.code
+			FROM
+				business_listing_boosters lb
+			JOIN
+				business_boosters b ON lb.booster_id = b.id
+			WHERE lb.listing_id IN (?)
+		`
+		query, argsIn, err := sqlx.In(query, listingIds)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repo::GetRelatedListings - failed to select context")
+			return res, err
+		}
+
+		var boosters []lbooster
+		err = r.db.SelectContext(ctx, &boosters, r.db.Rebind(query), argsIn...)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repo::GetRelatedListings - failed to select context")
+			return res, err
+		}
+
+		for i := range res.Items {
+			for _, b := range boosters {
+				if res.Items[i].Id == b.ListingId {
+					res.Items[i].Boosters = append(res.Items[i].Boosters, b.Code)
+				}
+				// if b.Code == "color" {
+				// 	res.Items[i].IsBoostColor = true
+				// }
+			}
+
+			// *TODO, change after booster implemented
+			res.Items[i].IsBoostColor = time.Now().UnixNano()%2 == 0
+			res.Items[i].IsBoostSize = time.Now().UnixNano()%2 == 0
+		}
+	}
+
+	return res, nil
+
+}

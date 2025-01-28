@@ -18,6 +18,7 @@ type BusinessRepository interface {
 	UpdateProfile(ctx context.Context, req *entity.UpdateProfileReq) error
 
 	CreateListingWithCredits(ctx context.Context, req *entity.CreateListingReq) error
+	IsCreditsSufficient(ctx context.Context, req *entity.CreateListingReq) error
 	CreateListingDirectly(ctx context.Context, req *entity.CreateListingReq) (entity.DirectPublishResult, error)
 	UpdateListing(ctx context.Context, req *entity.UpdateListingReq) error
 
@@ -38,6 +39,7 @@ type BusinessRepository interface {
 
 	IsDurationExist(ctx context.Context, duration int64) error
 	IsBusinessCompany(ctx context.Context, userId string) (bool, error)
+	IsCreateableListing(ctx context.Context, userId string) error
 }
 
 type BusinessService interface {
@@ -73,12 +75,14 @@ type BusinessPublicRepository interface {
 	GetRegistry(ctx context.Context, req *entity.GetPublicRegistryReq) (entity.GetPublicRegistryResp, error)
 	GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsResp, error)
 	GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingResp, error)
+	GetRelatedListings(ctx context.Context, req *entity.GetPublicRelatedListingsReq) (entity.GetPublicListingsResp, error)
 }
 
 type BusinessPublicService interface {
 	GetRegistry(ctx context.Context, req *entity.GetPublicRegistryReq) (entity.GetPublicRegistryResp, error)
 	GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsResp, error)
 	GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingResp, error)
+	GetRelatedListings(ctx context.Context, req *entity.GetPublicRelatedListingsReq) (entity.GetPublicListingsResp, error)
 }
 
 type AdminRepository interface {

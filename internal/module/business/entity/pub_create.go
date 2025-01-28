@@ -13,6 +13,7 @@ type CreateListingReq struct {
 	IsDirect    bool     `json:"is_direct"`
 	Duration    int64    `json:"duration" validate:"required"`
 	Hashtags    []string `json:"hashtags" validate:"required,min=3,unique_in_slice"`
+	Boosters    []string `json:"boosters" validate:"omitempty,unique_in_slice,dive,oneof=color uplifter premium"`
 
 	// internal use only
 	ImgURL           string
@@ -55,10 +56,22 @@ func (r *UpdateListingReq) RemoveImage() {
 }
 
 type DirectPublishResult struct {
-	PaymentId string  `json:"payment_id"`
-	ListingId string  `json:"listing_id"`
-	Duration  int64   `json:"duration"`
-	UserEmail string  `json:"user_email"`
-	Name      string  `json:"name"`
-	Price     float64 `json:"price"`
+	PaymentId string                 `json:"payment_id"`
+	ListingId string                 `json:"listing_id"`
+	Duration  int64                  `json:"duration"`
+	UserEmail string                 `json:"user_email"`
+	Name      string                 `json:"name"`
+	Price     float64                `json:"price"`
+	Boosters  []DirectPublishBooster `json:"boosters"`
+	TaxAmount *TaxAmount             `json:"tax_amount"`
+}
+
+type TaxAmount struct {
+	Name  string
+	Price int64
+}
+
+type DirectPublishBooster struct {
+	Name  string  `json:"name" db:"name"`
+	Price float64 `json:"price" db:"price"`
 }

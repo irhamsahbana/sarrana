@@ -189,11 +189,16 @@ func (s *businessService) UpdateProfile(ctx context.Context, req *entity.UpdateP
 }
 
 func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateListingReq) (any, error) {
+	err := s.repo.IsCreateableListing(ctx, req.UserId)
+	if err != nil {
+		return nil, err
+	}
+
 	var (
 		wg        sync.WaitGroup
 		errCustom = errmsg.NewHttpErrors(400)
 	)
-	wg.Add(5)
+	wg.Add(6)
 
 	go func() {
 		defer wg.Done()
@@ -249,6 +254,15 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 			errCustom.Add("hashtags", "hashtags is not safe")
 		}
 	}()
+	go func() {
+		defer wg.Done()
+		if !req.IsDirect {
+			err := s.repo.IsCreditsSufficient(ctx, req)
+			if err != nil {
+				errCustom.Add("credits", "insufficient credits").SetCode(403).Message("Insufficient credits")
+			}
+		}
+	}()
 	wg.Wait()
 
 	if errCustom.HasErrors() {
@@ -291,6 +305,22 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 				Qty:                1,
 				ProductPriceInCent: int64(100 * result.Price),
 			},
+		}
+
+		for _, booster := range result.Boosters {
+			items = append(items, stripeEnt.Item{
+				Productname:        booster.Name,
+				Qty:                1,
+				ProductPriceInCent: int64(100 * booster.Price),
+			})
+		}
+
+		if result.TaxAmount != nil {
+			items = append(items, stripeEnt.Item{
+				Productname:        result.TaxAmount.Name,
+				Qty:                1,
+				ProductPriceInCent: result.TaxAmount.Price,
+			})
 		}
 
 		metadata := map[string]string{
@@ -339,11 +369,7 @@ func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateL
 		errCustom   = errmsg.NewHttpErrors(400)
 		currListing entity.GetListingResp
 	)
-	if req.Image != "" {
-		wg.Add(4)
-	} else {
-		wg.Add(3)
-	}
+	wg.Add(4)
 
 	go func() {
 		defer wg.Done()
@@ -382,18 +408,20 @@ func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateL
 			errCustom.Add("hashtags", "hashtags is not safe")
 		}
 	}()
-	if req.Image != "" {
-		go func() {
-			defer wg.Done()
-			isImgSafe, errImg := s.safeGuard.IsImageSafe(ctx, &req.Img)
-			if errImg != nil {
-				req.IsSafeGuardError = true
-			}
-			if !isImgSafe {
-				errCustom.Add("image", "image is not safe")
-			}
-		}()
-	}
+	go func() {
+		defer wg.Done()
+		if req.Image == "" {
+			return
+		}
+
+		isImgSafe, errImg := s.safeGuard.IsImageSafe(ctx, &req.Img)
+		if errImg != nil {
+			req.IsSafeGuardError = true
+		}
+		if !isImgSafe {
+			errCustom.Add("image", "image is not safe")
+		}
+	}()
 
 	wg.Wait()
 
@@ -413,7 +441,7 @@ func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateL
 		}
 
 		// upload to digitalocena
-		filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "commercials/listings", &req.Image, 250)
+		filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "businesses/listings", &req.Image, 250)
 		if err != nil {
 			req.RemoveImage()
 			if err == storagemanager.ErrMaxFileSizeExceeded {
@@ -431,6 +459,12 @@ func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateL
 
 	err := s.repo.UpdateListing(ctx, req)
 	if err != nil {
+		req.RemoveImage()
+		err = storagemanager.DeleteFileFromDOSpace(ctx, req.ImgFilename)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("service::UpdateListing - failed to delete image from DOSpace")
+		}
+
 		return err
 	}
 

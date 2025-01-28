@@ -6,9 +6,15 @@ import (
 	"strconv"
 )
 
+type GetPublicRelatedListingsReq struct {
+	Id string `params:"id" validate:"ulid"`
+
+	GetPublicListingsReq
+}
+
 type GetPublicListingsReq struct {
-	Page     int    `query:"page" validate:"required"`
-	Paginate int    `query:"paginate" validate:"required"`
+	types.MetaQuery
+
 	SortType string `query:"sort_type" validate:"oneof=asc desc"`
 	SortBy   string `query:"sort_by" validate:"oneof=title oldest latest"`
 	Title    string `query:"title"`
@@ -22,13 +28,7 @@ type GetPublicListingsReq struct {
 }
 
 func (r *GetPublicListingsReq) SetDefault() {
-	if r.Page < 1 {
-		r.Page = 1
-	}
-
-	if r.Paginate < 1 {
-		r.Paginate = 10
-	}
+	r.MetaQuery.SetDefault()
 
 	if r.SortType == "" {
 		r.SortType = "asc"
