@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS business_listings (
     image_filename TEXT,
     acceptance_status VARCHAR(255) DEFAULT 'created', -- created, awaiting_approval, published, rejected
     interest_counter BIGINT DEFAULT 0,
-    color_hex VARCHAR(255),
+    color_hexadecimal VARCHAR(255),
     duration INT,
     hashtags VARCHAR(255)[] NOT NULL DEFAULT '{}',
     start_date TIMESTAMP WITH TIME ZONE,
@@ -35,7 +35,8 @@ CREATE TABLE IF NOT EXISTS business_listings (
     FOREIGN KEY (city_id) REFERENCES cities (id)
 );
 
+-- add column to business_listings table for color_hexadecimal
+ALTER TABLE business_listings ADD COLUMN color_hexadecimal VARCHAR(255);
 
 CREATE INDEX business_listings_coordinates_idx ON business_listings USING GIST (coordinates);
-
 CREATE INDEX business_listings_embedding_idx ON business_listings USING ivfflat(embedding) WITH (lists=100);

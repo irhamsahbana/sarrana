@@ -33,6 +33,12 @@ func (h *businessHandler) createListing(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
+	if err := req.Validate(); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::createCommListing - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
 	anything, err := h.service.CreateListing(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)

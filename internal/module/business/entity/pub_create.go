@@ -1,5 +1,7 @@
 package entity
 
+import "codebase-app/pkg/errmsg"
+
 type CreateListingReq struct {
 	UserId      string   `validate:"ulid"`
 	Title       string   `json:"title" validate:"required"`
@@ -14,15 +16,35 @@ type CreateListingReq struct {
 	Duration    int64    `json:"duration" validate:"required"`
 	Hashtags    []string `json:"hashtags" validate:"required,min=3,unique_in_slice"`
 	Boosters    []string `json:"boosters" validate:"omitempty,unique_in_slice,dive,oneof=color uplifter premium"`
+	ColorHex    *string  `json:"color_hexadecimal" validate:"omitempty,hexcolor,oneof=#258ad8 #d87925 #E9E1D3"`
 
 	// internal use only
-	ImgURL           string
-	ImgFilename      string
-	IsSafeGuardError bool
+	IsHasColorBooster bool
+	ImgURL            string
+	ImgFilename       string
+	IsSafeGuardError  bool
 }
 
 func (r *CreateListingReq) RemoveImage() {
 	r.Img = ""
+}
+
+func (r *CreateListingReq) Validate() error {
+	for _, booster := range r.Boosters {
+		if booster == "color" {
+			r.IsHasColorBooster = true
+		}
+	}
+
+	if !r.IsHasColorBooster && r.ColorHex != nil {
+		return errmsg.NewHttpErrors(400).Add("color_hexadecimal", "color_hexadecimal is not allowed without color booster")
+	}
+
+	if r.IsHasColorBooster && r.ColorHex == nil {
+		return errmsg.NewHttpErrors(400).Add("color_hexadecimal", "color_hexadecimal is required when color booster is selected")
+	}
+
+	return nil
 }
 
 type UpdateAcceptanceStatusReq struct {
