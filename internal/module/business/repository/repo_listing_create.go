@@ -131,3 +131,76 @@ func (r *businessRepo) getBoosterCreditsNeeded(ctx context.Context, tx *sqlx.Tx,
 
 	return b.Credits, err
 }
+
+func (r *businessRepo) RepublishListingWithCredits(ctx context.Context, req *entity.RepublishListingReq) error {
+	tx, err := r.db.Beginx()
+	if err != nil {
+		log.Error().Err(err).Msg("repo::RepublishListing - Failed to start transaction")
+		return errmsg.NewHttpErrors(500).Message("Failed to start transaction")
+	}
+	defer func() {
+		if err != nil {
+			errRB := tx.Rollback()
+			if errRB != nil {
+				log.Error().Err(errRB).Msg("repo::RepublishListing - Failed to rollback transaction")
+			}
+			return
+		}
+		errCommit := tx.Commit()
+		if errCommit != nil {
+			log.Error().Err(errCommit).Msg("repo::RepublishListing - Failed to commit transaction")
+		}
+	}()
+
+	if err := r.lockBusiness(ctx, tx, req.UserId); err != nil {
+		log.Error().Err(err).Str("user_id", req.UserId).Msg("repo::RepublishListing - Failed to lock business")
+		return errmsg.NewHttpErrors(500).Message("Failed to lock business")
+	}
+
+	creditsLeft, err := r.getCreditsLeft(ctx, tx, req.UserId)
+	if err != nil {
+		return err
+	}
+
+	creditsNeeded, err := r.getCreditsNeeded(ctx, tx, req.Duration)
+	if err != nil {
+		return err
+	}
+
+	reqCreate := &entity.CreateListingReq{
+		UserId:   req.UserId,
+		Boosters: req.Boosters,
+	}
+
+	boosterCreditsNeeded, err := r.getBoosterCreditsNeeded(ctx, tx, reqCreate)
+	if err != nil {
+		return err
+	}
+
+	totalCreditsNeeded := creditsNeeded + boosterCreditsNeeded
+
+	if creditsLeft < totalCreditsNeeded {
+		log.Warn().Any("payload", req).Msg("repo::RepublishListing - Insufficient credits")
+		return errmsg.NewHttpErrors(400).Message("Insufficient credits")
+	}
+
+	err = r.updateCredits(ctx, tx, req.UserId, totalCreditsNeeded)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::RepublishListing - Failed to update credits")
+		return errmsg.NewHttpErrors(500).Message("Failed to update credits")
+	}
+
+	err = r.logListingHistory(ctx, tx, req.Id)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::RepublishListing - Failed to log listing history")
+		return errmsg.NewHttpErrors(500).Message("Failed to log listing history")
+	}
+
+	err = r.logCreditUsage(ctx, tx, req.Id, reqCreate)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::RepublishListing - Failed to log credit usage")
+		return errmsg.NewHttpErrors(500).Message("Failed to log credit usage")
+	}
+
+	return nil
+}

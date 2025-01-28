@@ -189,7 +189,7 @@ func (s *businessService) UpdateProfile(ctx context.Context, req *entity.UpdateP
 }
 
 func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateListingReq) (any, error) {
-	err := s.repo.IsCreateableListing(ctx, req.UserId)
+	err := s.repo.IsBusinessVerified(ctx, req.UserId)
 	if err != nil {
 		return nil, err
 	}
@@ -337,6 +337,26 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 		resp.Url = session.URL
 		return resp, nil
 	}
+}
+
+func (s *businessService) RePublishListing(ctx context.Context, req *entity.RepublishListingReq) (any, error) {
+	err := s.repo.IsBusinessVerified(ctx, req.UserId)
+	if err != nil {
+		return nil, err
+	}
+
+	if !req.IsDirect {
+		err = s.repo.RepublishListingWithCredits(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		// var resp entity.BuyPlanResp
+
+		// result, err := s.repo.Re
+	}
+
+	return nil, nil
 }
 
 func (s *businessService) GetListings(ctx context.Context, req *entity.GetListingsReq) (entity.GetListingsResp, error) {

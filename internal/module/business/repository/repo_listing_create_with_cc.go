@@ -191,3 +191,180 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 
 	return res, nil
 }
+
+func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity.RepublishListingReq) (entity.DirectPublishResult, error) {
+	var (
+		res entity.DirectPublishResult
+		p   entity.Plan
+	)
+	res.IsRepublish = true
+
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::RepublishListing - Failed to begin transaction")
+		return res, err
+	}
+	defer func() {
+		if err != nil {
+			if errRollback := tx.Rollback(); errRollback != nil {
+				log.Error().Err(errRollback).Msg("repo::RepublishListing - Failed to rollback transaction")
+			}
+			return
+		}
+		if errCommit := tx.Commit(); errCommit != nil {
+			log.Error().Err(errCommit).Msg("repo::RepublishListing - Failed to commit transaction")
+		}
+	}()
+
+	query := `SELECT name, price FROM business_plans WHERE duration = ?`
+	err = tx.GetContext(ctx, &p, r.db.Rebind(query), req.Duration)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Int64("duration", req.Duration).Msg("repo::RepublishListing - Duration not found")
+			return res, errmsg.NewHttpErrors(404).Message("Duration not found")
+		}
+		log.Error().Err(err).Any("payload", req).Msg("repo::RepublishListing - Failed to query plan name")
+	}
+
+	type listing struct {
+		Id               string  `db:"id"`
+		UserId           string  `db:"user_id"`
+		Title            string  `db:"title"`
+		Email            string  `db:"email"`
+		ExpirationStatus *string `db:"expiration_status"` //between active, expired, and null
+	}
+
+	query = `
+		SELECT
+			id,
+			(
+				SELECT user_id
+				FROM businesses
+				WHERE id = business_id
+			) AS user_id,
+			title,
+			CASE
+				WHEN end_date IS NULL THEN NULL
+				WHEN end_date < NOW() THEN 'expired'
+				ELSE 'active'
+			END AS expiration_status,
+			(
+				SELECT email
+				FROM users
+				WHERE id = (
+					SELECT user_id
+					FROM businesses
+					WHERE id = business_id
+				)
+			) AS email
+		FROM business_listings
+		WHERE id = ? AND deleted_at IS NULL
+	`
+
+	var l listing
+	err = tx.GetContext(ctx, &l, tx.Rebind(query), req.Id, req.Id)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Any("payload", req).Msg("repo::RepublishListing - Listing not found")
+			return res, errmsg.NewHttpErrors(404).Message("Listing not found")
+		}
+		log.Error().Err(err).Any("payload", req).Msg("repo::RepublishListing - Failed to get listing")
+		return res, err
+	}
+
+	if l.UserId != req.UserId {
+		log.Warn().Any("payload", req).Msg("repo::RepublishListing - User not authorized")
+		return res, errmsg.NewHttpErrors(403).Message("User not authorized")
+	}
+
+	if l.ExpirationStatus != nil && *l.ExpirationStatus == "active" {
+		log.Warn().Any("payload", req).Msg("repo::RepublishListing - Listing still active")
+		return res, errmsg.NewHttpErrors(400).Message("Listing still active")
+	}
+
+	deleteBoostersQuery := `DELETE FROM business_listing_boosters WHERE listing_id = ?`
+	_, err = tx.ExecContext(ctx, tx.Rebind(deleteBoostersQuery), req.Id)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::RepublishListing - Failed to delete boosters")
+		return res, err
+	}
+
+	res.Name = p.Name + " for " + l.Title
+	res.Price = p.Price
+
+	var (
+		paymentId     = ulid.Make().String()
+		paymentAmount = decimal.NewFromFloat(p.Price)
+	)
+
+	query = `
+		INSERT INTO payments (id, user_id, listing_id, amount)
+		VALUES (?, ?, ?, 0) RETURNING (SELECT email FROM users WHERE id = ?)
+	`
+
+	err = tx.QueryRowxContext(ctx, tx.Rebind(query), ulid.Make().String(), req.UserId, req.Id, req.UserId).Scan(&res.UserEmail)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::RepublishListing - Failed to insert payment")
+		return res, err
+	}
+
+	// query boostes
+	if len(req.Boosters) > 0 {
+		query = `SELECT name, price FROM business_boosters WHERE code IN (?)`
+		query, args, err := sqlx.In(query, req.Boosters)
+		if err != nil {
+			log.Error().Err(err).Msg("Failed to create IN query for boosters")
+			return res, err
+		}
+
+		err = tx.SelectContext(ctx, &res.Boosters, tx.Rebind(query), args...)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repo::RepublishListing - Failed to query boosters")
+			return res, err
+		}
+	}
+
+	paymentItemsArgs := make([]any, 0, 5+len(res.Boosters)*5)
+	query = `
+		INSERT INTO payment_items (
+			id,
+			payment_id,
+			name,
+			qty,
+			per_item_amount,
+			total_amount
+		) VALUES (?, ?, ?, 1, ?, ?)
+	`
+	paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, p.Name, p.Price, p.Price)
+
+	//calculate boosters
+	if len(res.Boosters) > 0 {
+		for _, booster := range res.Boosters {
+			query += `, (?, ?, ?, 1, ?, ?)`
+			paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, booster.Name, booster.Price, booster.Price)
+
+			paymentAmount = paymentAmount.Add(decimal.NewFromFloat(booster.Price))
+		}
+	}
+
+	// calculate tax
+	query += `, (?, ?, ?, 1, ?, ?)`
+
+	finalAmount, _ := fee.CalculatePrice(paymentAmount, decimal.NewFromFloat(0.1), decimal.Zero, true)
+	taxAmount := finalAmount.Sub(paymentAmount)
+	res.TaxAmount = &entity.TaxAmount{
+		Name:  "Tax 10%",
+		Price: taxAmount.Mul(decimal.NewFromFloat(100)).IntPart(),
+	}
+
+	paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, "Tax 10%", taxAmount.StringFixed(4), taxAmount.StringFixed(4))
+
+	_, err = tx.ExecContext(ctx, r.db.Rebind(query), paymentItemsArgs...)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert payment items")
+		return res, err
+	}
+
+	return res, nil
+
+}

@@ -103,6 +103,7 @@ func (h *businessHandler) Register(router fiber.Router) {
 	publisher.Post("/listings", h.createListing)
 	publisher.Get("/listings", h.getListings)
 	publisher.Get("/listings/:id", h.getListing)
+	publisher.Post("/listings/:id/re-publish", h.rePublishListing)
 	publisher.Patch("/listings/:id", h.updateListing)
 	publisher.Delete("/listings/:id", h.deleteListing)
 	publisher.Post("/plans", h.buyBusinessPlan)
