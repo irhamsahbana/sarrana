@@ -58,7 +58,7 @@ func (h *businessHandler) Register(router fiber.Router) {
 
 	router.Get("/listings", h.getPublicListings)
 	router.Get("/listings/:id", h.getPublicListing)
-	router.Get("/listings/:id/related-listings", h.getPublicRelatedListings)
+	router.Get("/related-listings", h.getPublicRelatedListings)
 	// public end
 
 	router.Post("/rate/:id",
@@ -261,7 +261,6 @@ func (h *businessHandler) getPublicRelatedListings(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
-	req.Id = c.Params("id")
 	req.SetDefault()
 
 	if err := v.Validate(req); err != nil {

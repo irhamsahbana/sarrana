@@ -406,9 +406,23 @@ func (r *businessPublic) GetRelatedListings(ctx context.Context, req *entity.Get
 			AND l.acceptance_status = 'published'
 			AND l.is_edited = FALSE
 			AND l.end_date >= NOW()
-			AND l.id != ?
 	`
-	args = append(args, req.LngStr, req.LatStr, req.Id)
+	args = append(args, req.LngStr, req.LatStr)
+
+	// only listing id or business id, not both
+	if (req.ListingId != "" && req.BusinessId != "") || (req.ListingId == "" && req.BusinessId == "") {
+		return res, errmsg.NewHttpErrors(400).Message("Either listing id or business id must be provided")
+	}
+
+	if req.ListingId != "" {
+		query += " AND l.id != ?"
+		args = append(args, req.ListingId)
+	}
+
+	if req.BusinessId != "" {
+		query += " AND b.id = ?"
+		args = append(args, req.BusinessId)
+	}
 
 	if req.Title != "" {
 		query += " AND l.title ILIKE ?"

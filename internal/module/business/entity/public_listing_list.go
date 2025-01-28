@@ -7,7 +7,8 @@ import (
 )
 
 type GetPublicRelatedListingsReq struct {
-	Id string `params:"id" validate:"ulid"`
+	ListingId  string `query:"listing_id" validate:"omitempty,ulid"`
+	BusinessId string `query:"business_id" validate:"omitempty,ulid"`
 
 	GetPublicListingsReq
 }
