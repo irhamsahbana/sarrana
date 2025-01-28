@@ -14,6 +14,8 @@ type GetPublicListingResp struct {
 	Price       string  `json:"price" db:"price"`
 	PaymentType string  `json:"payment_type" db:"payment_type"`
 	Distance    float64 `json:"distance" db:"distance"`
+	Lat         float64 `json:"latitude" db:"latitude"`
+	Long        float64 `json:"longitude" db:"longitude"`
 	ImageURL    *string `json:"image_url" db:"image_url"`
 	Description string  `json:"description" db:"description"`
 
@@ -24,6 +26,7 @@ type GetPublicListingResp struct {
 	Phone        *string  `json:"phone,omitempty" db:"phone"`
 	Email        *string  `json:"email,omitempty" db:"email"`
 	Address      string   `json:"address" db:"address"`
+	ServiceName  string   `json:"service_name" db:"service_name"`
 	Rating       *float64 `json:"rating" db:"rating"`
 	TotalReviews int      `json:"total_reviews" db:"total_reviews"`
 	IsCompany    bool     `json:"is_company" db:"is_company"`

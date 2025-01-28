@@ -107,6 +107,24 @@ func (r *qaRepo) CreateQuestion(ctx context.Context, req *entity.CreateQuestionR
 				)
 		`
 		link = "{{commercial_base_url}}" + config.Envs.FrontendURL.CommercialListingDetail + req.EntityId
+
+	case "business_listings":
+		query = `
+			SELECT
+				user_id
+			FROM
+				businesses
+			WHERE
+				id = (
+					SELECT
+						business_id
+					FROM
+						business_listings WHERE id = ?
+						AND deleted_at IS NULL
+				)
+		`
+		link = "{{businesses_base_url}}" + config.Envs.FrontendURL.BusinessListingDetail + req.EntityId
+
 	}
 
 	err = tx.GetContext(ctx, &authorId, tx.Rebind(query), req.EntityId)

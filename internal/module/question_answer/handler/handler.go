@@ -36,7 +36,7 @@ func (h *qaHandler) Register(router fiber.Router) {
 	discussions.Get("/:question_id/answers", h.getQuestionAnswers)
 	discussions.Post("/:question_id/answers",
 		m.AuthBearer,
-		m.AuthRole([]string{"client", "commercial"}),
+		m.AuthRole([]string{"client", "commercial", "business"}),
 		h.createAnswer,
 	)
 	discussions.Delete("/:qa_id", m.AuthBearer, m.AuthRole([]string{"client", "commercial"}), h.deleteQuestionAnswer)
