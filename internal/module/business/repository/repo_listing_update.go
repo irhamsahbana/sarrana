@@ -62,6 +62,11 @@ func (r *businessRepo) UpdateListing(ctx context.Context, req *entity.UpdateList
 		return errmsg.NewHttpErrors(400).Add("color_hexadecimal", "color hexadecimal is not allowed without color booster")
 	}
 
+	if isHaveColorBooster && req.ColorHex == nil {
+		log.Warn().Any("payload", req).Msg("repo::UpdateListing - ColorHex is required when color booster is selected")
+		return errmsg.NewHttpErrors(400).Add("color_hexadecimal", "color hexadecimal is required when color booster is selected")
+	}
+
 	// Validate acceptance status
 	if status.AccStatus == "awaiting_approval" || status.AccStatus == "rejected" {
 		log.Warn().Any("payload", req).Msg("Listing is not published yet or rejected")
