@@ -83,6 +83,9 @@ func (r *NotifRepository) GetNotifications(ctx context.Context, req *entity.GetN
 			} else if strings.Contains(*d.Link, "{{commercial_base_url}}") {
 				link = strings.Replace(*d.Link, "{{commercial_base_url}}", config.Envs.FrontendURL.CommercialBaseURL, -1)
 				res.Items[len(res.Items)-1].Link = &link
+			} else if strings.Contains(*d.Link, "{{business_base_url}}") {
+				link = strings.Replace(*d.Link, "{{business_base_url}}", config.Envs.FrontendURL.BusinessBaseURL, -1)
+				res.Items[len(res.Items)-1].Link = &link
 			} else {
 				res.Items[len(res.Items)-1].Link = d.Link
 			}

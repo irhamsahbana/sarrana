@@ -96,6 +96,15 @@ func (r *qaRepo) GetQuestions(ctx context.Context, req *entity.GetQuestionsReque
 			id = (SELECT commercial_id FROM commercial_listings WHERE id = ?)
 	`
 
+	queryEntityTypeBusinessListings := `
+		SELECT
+			user_id
+		FROM
+			businesses
+		WHERE
+			id = (SELECT business_id FROM business_listings WHERE id = ?)
+	`
+
 	if len(data) > 0 {
 		if req.EntityType == "crowners" {
 			err := r.db.GetContext(ctx, &AuthorUserId, r.db.Rebind(queryEntityTypeCrowners), req.EntityId)
@@ -105,6 +114,12 @@ func (r *qaRepo) GetQuestions(ctx context.Context, req *entity.GetQuestionsReque
 		}
 		if req.EntityType == "commercial_listings" {
 			err := r.db.GetContext(ctx, &AuthorUserId, r.db.Rebind(queryEntityTypeCommercialListings), req.EntityId)
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repo::GetQuestions failed to get questions")
+			}
+		}
+		if req.EntityType == "business_listings" {
+			err := r.db.GetContext(ctx, &AuthorUserId, r.db.Rebind(queryEntityTypeBusinessListings), req.EntityId)
 			if err != nil {
 				log.Error().Err(err).Any("payload", req).Msg("repo::GetQuestions failed to get questions")
 			}

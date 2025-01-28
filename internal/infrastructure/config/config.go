@@ -37,6 +37,7 @@ type Config struct {
 		ClientBaseURL     string `env:"FRONTEND_CLIENT_BASE_URL" env-default:"http://localhost:5000"`
 		AdminBaseURL      string `env:"FRONTEND_ADMIN_BASE_URL" env-default:"http://localhost:6000"`
 		CommercialBaseURL string `env:"FRONTEND_COMMERCIAL_BASE_URL" env-default:"http://localhost:7000"`
+		BusinessBaseURL   string `env:"FRONTEND_BUSINESS_BASE_URL" env-default:"http://localhost:7000"`
 
 		EmailVerification string `env:"FRONTEND_EMAIL_VERIFICATION_URL" env-default:"/auth/email-verification"`
 		PasswordReset     string `env:"FRONTEND_PASSWORD_RESET_URL" env-default:"/auth/reset-password"`
@@ -51,6 +52,7 @@ type Config struct {
 		AdminDiscussionDetail       string `env:"FRONTEND_ADMIN_DISCUSSION_DETAIL_URL" env-default:"/discussions/"`
 
 		CommercialListingDetail string `env:"FRONTEND_COMMERCIAL_LISTING_DETAIL_URL" env-default:"/listing/"`
+		BusinessListingDetail   string `env:"FRONTEND_BUSINESS_LISTING_DETAIL_URL" env-default:"/listing/"`
 	}
 	CrownersPostgres struct {
 		Host     string `env:"CROWNERS_POSTGRES_HOST" env-default:"localhost"`
