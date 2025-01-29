@@ -79,15 +79,14 @@ func (r *UpdateListingReq) RemoveImage() {
 }
 
 type DirectPublishResult struct {
-	PaymentId   string                 `json:"payment_id"`
-	ListingId   string                 `json:"listing_id"`
-	Duration    int64                  `json:"duration"`
-	UserEmail   string                 `json:"user_email"`
-	Name        string                 `json:"name"`
-	Price       float64                `json:"price"`
-	Boosters    []DirectPublishBooster `json:"boosters"`
-	TaxAmount   *TaxAmount             `json:"tax_amount"`
-	IsRepublish bool                   `json:"is_republish"`
+	PaymentId string                 `json:"payment_id"`
+	ListingId string                 `json:"listing_id"`
+	Duration  int64                  `json:"duration"`
+	UserEmail string                 `json:"user_email"`
+	Name      string                 `json:"name"`
+	Price     float64                `json:"price"`
+	Boosters  []DirectPublishBooster `json:"boosters"`
+	TaxAmount *TaxAmount             `json:"tax_amount"`
 }
 
 type TaxAmount struct {

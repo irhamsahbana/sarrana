@@ -125,7 +125,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 		return res, err
 	}
 
-	// query boostes
+	// get boosters
 	if len(req.Boosters) > 0 {
 		query = `SELECT name, price FROM business_boosters WHERE code IN (?)`
 		query, args, err := sqlx.In(query, req.Boosters)
@@ -141,6 +141,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 		}
 	}
 
+	// add plan to payment items
 	paymentItemsArgs := make([]any, 0, 5+len(res.Boosters)*5)
 	query = `
 		INSERT INTO payment_items (
@@ -154,7 +155,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 	`
 	paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, p.Name, p.Price, p.Price)
 
-	//calculate boosters
+	//add boosters to payment items
 	if len(res.Boosters) > 0 {
 		for _, booster := range res.Boosters {
 			query += `, (?, ?, ?, 1, ?, ?)`
@@ -164,7 +165,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 		}
 	}
 
-	// calculate tax
+	// add tax to payment items
 	query += `, (?, ?, ?, 1, ?, ?)`
 
 	finalAmount, _ := fee.CalculatePrice(paymentAmount, decimal.NewFromFloat(0.1), decimal.Zero, true)
@@ -183,6 +184,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 		return res, err
 	}
 
+	// update payment amount
 	query = `UPDATE payments SET amount = ? WHERE id = ?`
 	_, err = tx.ExecContext(ctx, r.db.Rebind(query), finalAmount.StringFixed(4), paymentId)
 	if err != nil {
@@ -314,7 +316,7 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 		return res, err
 	}
 
-	// query boostes
+	// get boosters
 	if len(req.Boosters) > 0 {
 		query = `SELECT name, price FROM business_boosters WHERE code IN (?)`
 		query, args, err := sqlx.In(query, req.Boosters)
@@ -330,7 +332,8 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 		}
 	}
 
-	paymentItemsArgs := make([]any, 0, 5+len(res.Boosters)*5)
+	// add plan to payment items
+	paymentItemsArgs := make([]any, 0, 10+len(res.Boosters)*5)
 	query = `
 		INSERT INTO payment_items (
 			id,
@@ -343,7 +346,7 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 	`
 	paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, p.Name, p.Price, p.Price)
 
-	//calculate boosters
+	// add boosters to payment items
 	if len(res.Boosters) > 0 {
 		for _, booster := range res.Boosters {
 			query += `, (?, ?, ?, 1, ?, ?)`
@@ -353,7 +356,7 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 		}
 	}
 
-	// calculate tax
+	// add tax to payment items
 	query += `, (?, ?, ?, 1, ?, ?)`
 
 	finalAmount, _ := fee.CalculatePrice(paymentAmount, decimal.NewFromFloat(0.1), decimal.Zero, true)
