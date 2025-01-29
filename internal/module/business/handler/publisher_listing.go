@@ -192,7 +192,7 @@ func (h *businessHandler) rePublishListing(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	result, err := h.service.RePublishListing(c.Context(), req)
+	result, err := h.service.RepublishListing(c.Context(), req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))

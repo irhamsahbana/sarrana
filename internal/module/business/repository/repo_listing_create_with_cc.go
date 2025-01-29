@@ -199,7 +199,6 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 		res entity.DirectPublishResult
 		p   entity.Plan
 	)
-	res.IsRepublish = true
 
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
@@ -222,7 +221,7 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 	err = tx.GetContext(ctx, &p, r.db.Rebind(query), req.Duration)
 	if err != nil {
 		if err == sql.ErrNoRows {
-			log.Warn().Int64("duration", req.Duration).Msg("repo::RepublishListing - Duration not found")
+			log.Warn().Any("payload", req).Msg("repo::RepublishListing - Duration not found")
 			return res, errmsg.NewHttpErrors(404).Message("Duration not found")
 		}
 		log.Error().Err(err).Any("payload", req).Msg("repo::RepublishListing - Failed to query plan name")
@@ -242,7 +241,11 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 			(
 				SELECT user_id
 				FROM businesses
-				WHERE id = business_id
+				WHERE id = (
+					SELECT business_id
+					FROM business_listings
+					WHERE id = ? AND deleted_at IS NULL
+				)
 			) AS user_id,
 			title,
 			CASE
@@ -253,18 +256,14 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 			(
 				SELECT email
 				FROM users
-				WHERE id = (
-					SELECT user_id
-					FROM businesses
-					WHERE id = business_id
-				)
+				WHERE id = ?
 			) AS email
 		FROM business_listings
 		WHERE id = ? AND deleted_at IS NULL
 	`
 
 	var l listing
-	err = tx.GetContext(ctx, &l, tx.Rebind(query), req.Id, req.Id)
+	err = tx.GetContext(ctx, &l, tx.Rebind(query), req.Id, req.UserId, req.Id)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			log.Warn().Any("payload", req).Msg("repo::RepublishListing - Listing not found")
@@ -273,6 +272,8 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 		log.Error().Err(err).Any("payload", req).Msg("repo::RepublishListing - Failed to get listing")
 		return res, err
 	}
+
+	log.Debug().Any("listing", l).Msg("repo::RepublishListing - Listing found")
 
 	if l.UserId != req.UserId {
 		log.Warn().Any("payload", req).Msg("repo::RepublishListing - User not authorized")
@@ -291,20 +292,23 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 		return res, err
 	}
 
-	res.Name = p.Name + " for " + l.Title
-	res.Price = p.Price
-
 	var (
 		paymentId     = ulid.Make().String()
 		paymentAmount = decimal.NewFromFloat(p.Price)
 	)
 
+	res.Name = p.Name + " for " + l.Title + " [republish]"
+	res.Price = p.Price
+	res.PaymentId = paymentId
+	res.ListingId = req.Id
+	res.UserEmail = l.Email
+
 	query = `
 		INSERT INTO payments (id, user_id, listing_id, amount)
-		VALUES (?, ?, ?, 0) RETURNING (SELECT email FROM users WHERE id = ?)
+		VALUES (?, ?, ?, 0)
 	`
 
-	err = tx.QueryRowxContext(ctx, tx.Rebind(query), ulid.Make().String(), req.UserId, req.Id, req.UserId).Scan(&res.UserEmail)
+	_, err = tx.ExecContext(ctx, tx.Rebind(query), paymentId, req.UserId, req.Id)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::RepublishListing - Failed to insert payment")
 		return res, err
@@ -364,6 +368,13 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 	_, err = tx.ExecContext(ctx, r.db.Rebind(query), paymentItemsArgs...)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert payment items")
+		return res, err
+	}
+
+	query = `UPDATE payments SET amount = ? WHERE id = ?`
+	_, err = tx.ExecContext(ctx, r.db.Rebind(query), finalAmount.StringFixed(4), paymentId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to update payment amount")
 		return res, err
 	}
 

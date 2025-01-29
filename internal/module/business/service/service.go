@@ -340,7 +340,7 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 	}
 }
 
-func (s *businessService) RePublishListing(ctx context.Context, req *entity.RepublishListingReq) (any, error) {
+func (s *businessService) RepublishListing(ctx context.Context, req *entity.RepublishListingReq) (any, error) {
 	err := s.repo.IsBusinessVerified(ctx, req.UserId)
 	if err != nil {
 		return nil, err
@@ -351,13 +351,55 @@ func (s *businessService) RePublishListing(ctx context.Context, req *entity.Repu
 		if err != nil {
 			return nil, err
 		}
+
+		return nil, nil
 	} else {
-		// var resp entity.BuyPlanResp
+		var resp entity.BuyPlanResp
 
-		// result, err := s.repo.Re
+		result, err := s.repo.RepublishListingDirectly(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+
+		items := []stripeEnt.Item{
+			{
+				Productname:        result.Name,
+				Qty:                1,
+				ProductPriceInCent: int64(100 * result.Price),
+			},
+		}
+
+		for _, booster := range result.Boosters {
+			items = append(items, stripeEnt.Item{
+				Productname:        booster.Name,
+				Qty:                1,
+				ProductPriceInCent: int64(100 * booster.Price),
+			})
+		}
+
+		if result.TaxAmount != nil {
+			items = append(items, stripeEnt.Item{
+				Productname:        result.TaxAmount.Name,
+				Qty:                1,
+				ProductPriceInCent: result.TaxAmount.Price,
+			})
+		}
+
+		metadata := map[string]string{
+			"payment_id": result.PaymentId,
+			"listing_id": result.ListingId,
+			"duration":   strconv.Itoa(int(result.Duration)),
+		}
+
+		session, err := s.stripeInt.CreateCheckoutSession(ctx, result.UserEmail, items, metadata)
+		if err != nil {
+			return nil, err
+		}
+
+		resp.Url = session.URL
+
+		return resp, nil
 	}
-
-	return nil, nil
 }
 
 func (s *businessService) GetListings(ctx context.Context, req *entity.GetListingsReq) (entity.GetListingsResp, error) {
