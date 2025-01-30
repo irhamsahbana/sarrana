@@ -1,8 +1,11 @@
 package service
 
 import (
+	integfcm "codebase-app/internal/integration/fcm"
+	entityfcm "codebase-app/internal/integration/fcm/entity"
 	"codebase-app/internal/module/business/entity"
 	"codebase-app/internal/module/business/ports"
+
 	"context"
 )
 
@@ -10,10 +13,11 @@ var _ ports.AdminService = &adminService{}
 
 type adminService struct {
 	repo ports.AdminRepository
+	fcm  integfcm.FCMContract
 }
 
-func NewAdminService(repo ports.AdminRepository) *adminService {
-	return &adminService{repo}
+func NewAdminService(repo ports.AdminRepository, fcm integfcm.FCMContract) *adminService {
+	return &adminService{repo: repo, fcm: fcm}
 }
 
 func (s adminService) CreateService(ctx context.Context, req *entity.CreateServiceReq) error {
@@ -46,4 +50,20 @@ func (s adminService) GetRegistry(ctx context.Context, req *entity.GetAdminRegis
 
 func (s adminService) UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRegistryAccStatusReq) error {
 	return s.repo.UpdateRegistryAccStatus(ctx, req)
+}
+
+func (s adminService) CreateDocsRequest(ctx context.Context, req *entity.CreateAdminRegistryDocsRequest) error {
+	if err := s.repo.CreateDocsRequest(ctx, req); err != nil {
+		return err
+	}
+
+	s.fcm.SendNotifToUser(ctx, &entityfcm.NotifyUserRequest{
+		NotifierUserId: req.UserId,
+		NotifiedUserId: req.RegistryId,
+
+		Title: "New Document Request",
+		Body:  req.Msg,
+	})
+
+	return nil
 }

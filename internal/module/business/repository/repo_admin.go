@@ -6,6 +6,7 @@ import (
 	"codebase-app/internal/module/business/ports"
 	"codebase-app/pkg/errmsg"
 	"context"
+	"database/sql"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/oklog/ulid/v2"
@@ -360,6 +361,52 @@ func (r admin) UpdateService(ctx context.Context, req *entity.UpdateServiceReq) 
 	_, err = r.db.ExecContext(ctx, r.db.Rebind(query), req.Name, req.IsAccepted, req.Id)
 	if err != nil {
 		log.Error().Err(err).Msg("repo::UpdateService - Failed to update commercial service")
+		return err
+	}
+
+	return nil
+}
+
+func (r admin) CreateDocsRequest(ctx context.Context, req *entity.CreateAdminRegistryDocsRequest) error {
+	isExist := false
+	query := `
+		SELECT EXISTS(
+			SELECT 1
+			FROM businesses
+			WHERE id = ?
+			AND deleted_at IS NULL
+		)
+	`
+
+	err := r.db.GetContext(ctx, &isExist, r.db.Rebind(query), req.RegistryId)
+	if err != nil {
+		if err != sql.ErrNoRows {
+			log.Error().Err(err).Any("payload", req).Msg("repo::CreateDocsRequest - failed to check if business exists")
+			return err
+		}
+		return errmsg.NewHttpErrors(404).Add("id", "business not found").Message("Business not found")
+	}
+
+	query = `
+		INSERT INTO notifications (
+			id, notifier_user_id, notified_user_id, entity_id, entity_type, title, message
+		) VALUES (
+			?, ?,
+			(SELECT user_id FROM businesses WHERE id = ? AND deleted_at IS NULL),
+			?, ?, ?, ?)
+	`
+
+	_, err = r.db.ExecContext(ctx, r.db.Rebind(query),
+		ulid.Make().String(),
+		req.UserId,
+		req.RegistryId,
+		req.RegistryId,
+		"businesses",
+		"New Document Request",
+		req.Msg,
+	)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateDocsRequest - failed to create document request")
 		return err
 	}
 

@@ -49,7 +49,7 @@ func SetupRoutes(app *fiber.App) {
 	articleHandler.NewArticleHandler().Register(api)
 	commercialHandler.NewCommercialHandler(stripe, safeGuard).Register(api.Group("/commercials"))
 	paymentHandler.NewPaymentHandler(stripe).Register(api.Group("/payments"))
-	businessHandler.NewBusinessHandler(stripe, safeGuard).Register(api.Group("/businesses"))
+	businessHandler.NewBusinessHandler(stripe, fcm, safeGuard).Register(api.Group("/businesses"))
 
 	if config.Envs.App.Environtment != "production" {
 		testingSection(api, fcm)

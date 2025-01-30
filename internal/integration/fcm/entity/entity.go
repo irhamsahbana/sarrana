@@ -5,8 +5,8 @@ const (
 )
 
 type NotifyUserRequest struct {
-	NotifiedUserId string `json:"notified_user_id" validate:"required,ulid"`
 	NotifierUserId string `json:"notifier_user_id" validate:"required,ulid"`
+	NotifiedUserId string `json:"notified_user_id" validate:"required,ulid"`
 
 	Title   string `json:"title" validate:"required"`
 	Body    string `json:"body" validate:"required"`

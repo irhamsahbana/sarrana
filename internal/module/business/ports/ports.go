@@ -35,7 +35,6 @@ type BusinessRepository interface {
 	RateBusiness(ctx context.Context, req *entity.RateBusinessReq) error
 
 	BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (entity.BuyPlanResult, error)
-	// HandleCommercialPayment(ctx context.Context, req *entity.StripeWebhookData) error
 
 	PublishEmailVerification(ctx context.Context, email, token string) error
 
@@ -70,8 +69,6 @@ type BusinessService interface {
 	RateBusiness(ctx context.Context, req *entity.RateBusinessReq) error
 
 	BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (entity.BuyPlanResp, error)
-
-	// StripeWebhook(ctx context.Context, body []byte) error
 }
 
 type BusinessPublicRepository interface {
@@ -97,6 +94,8 @@ type AdminRepository interface {
 	GetRegistries(ctx context.Context, req *entity.GetAdminRegistriesReq) (entity.GetAdminRegistriesResp, error)
 	GetRegistry(ctx context.Context, req *entity.GetAdminRegistryReq) (entity.GetAdminRegistryResp, error)
 	UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRegistryAccStatusReq) error
+
+	CreateDocsRequest(ctx context.Context, req *entity.CreateAdminRegistryDocsRequest) error
 }
 
 type AdminService interface {
@@ -108,4 +107,6 @@ type AdminService interface {
 	GetRegistries(ctx context.Context, req *entity.GetAdminRegistriesReq) (entity.GetAdminRegistriesResp, error)
 	GetRegistry(ctx context.Context, req *entity.GetAdminRegistryReq) (entity.GetAdminRegistryResp, error)
 	UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRegistryAccStatusReq) error
+
+	CreateDocsRequest(ctx context.Context, req *entity.CreateAdminRegistryDocsRequest) error
 }

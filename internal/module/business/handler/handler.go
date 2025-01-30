@@ -2,6 +2,7 @@ package handler
 
 import (
 	"codebase-app/internal/adapter"
+	integfcm "codebase-app/internal/integration/fcm"
 	integSafeGuard "codebase-app/internal/integration/service-safe-guard"
 	integStripe "codebase-app/internal/integration/stripe"
 	m "codebase-app/internal/middleware"
@@ -24,6 +25,7 @@ type businessHandler struct {
 
 func NewBusinessHandler(
 	stripe integStripe.StripeIntegrationContract,
+	fcm integfcm.FCMContract,
 	safeGuard integSafeGuard.ServiceSafeGuard,
 ) *businessHandler {
 	var (
@@ -34,7 +36,7 @@ func NewBusinessHandler(
 		servicePublic = service.NewBusinessPublicService(repoPublic)
 
 		repoAdmin    = repository.NewAdminRepository()
-		serviceAdmin = service.NewAdminService(repoAdmin)
+		serviceAdmin = service.NewAdminService(repoAdmin, fcm)
 
 		handler = new(businessHandler)
 	)
@@ -89,6 +91,7 @@ func (h *businessHandler) Register(router fiber.Router) {
 	)
 	management.Get("/registries", h.getRegistries)
 	management.Get("/registries/:id", h.getRegistry)
+	management.Post("/registries/:id/document-requests", h.createRegistryDocsRequest)
 	management.Patch("/registries/:id/acceptance-status", h.updateRegistryAccStatus)
 	management.Post("/services", h.createService)
 	management.Get("/services", h.getServices)

@@ -145,3 +145,32 @@ func (h *businessHandler) rateBusiness(c *fiber.Ctx) error {
 
 	return c.JSON(response.Success(nil, "Your rating has been submitted"))
 }
+
+func (h *businessHandler) createRegistryDocsRequest(c *fiber.Ctx) error {
+	var (
+		req = new(entity.CreateAdminRegistryDocsRequest)
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::createRegistryDocsRequest - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+	req.RegistryId = c.Params("id")
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::createRegistryDocsRequest - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.svcAdmin.CreateDocsRequest(c.Context(), req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Your request has been submitted"))
+}
