@@ -119,7 +119,10 @@ func (r admin) GetListing(ctx context.Context, req *entity.GetAdminListingReq) (
 			l.title,
 			l.description,
 			l.image_url,
-			l.acceptance_status,
+			CASE
+				WHEN end_date < NOW() THEN 'expired'
+				ELSE l.acceptance_status
+			END AS acceptance_status,
 			l.is_edited,
 			l.duration,
 			l.start_date,
