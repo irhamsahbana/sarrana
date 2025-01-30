@@ -120,20 +120,23 @@ func (r admin) GetListing(ctx context.Context, req *entity.GetAdminListingReq) (
 			l.title,
 			l.description,
 			l.image_url,
-			l.acceptance_status,
+			CASE
+				WHEN end_date < NOW() THEN 'expired'
+				ELSE l.acceptance_status
+			END AS acceptance_status,
 			l.is_edited,
 			l.duration,
 			l.start_date,
 			l.end_date
 		FROM business_listings l
+		JOIN businesses b ON l.business_id = b.id
 		JOIN users u ON b.user_id = u.id
 		JOIN cities c ON l.city_id = c.id
 		JOIN states st ON c.state_id = st.id
 		LEFT JOIN business_services s ON b.service_id = s.id
 		WHERE
-		l.id = ?
-		AND l.deleted_at IS NULL
-		JOIN businesses b ON l.business_id = b.id
+			l.id = ?
+			AND l.deleted_at IS NULL
 	`
 
 	if err := r.db.GetContext(ctx, &res, r.db.Rebind(query), req.Id); err != nil {

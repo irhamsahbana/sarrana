@@ -5,10 +5,11 @@ import (
 )
 
 type CreateQuestionRequest struct {
-	UserId     string `validate:"required"`
-	EntityId   string `json:"entity_id" validate:"required,ulid"`
-	Message    string `json:"message" validate:"required"`
-	EntityType string `json:"entity_type" validate:"required,oneof=crowners commercial_listings business_listings"`
+	UserId           string `validate:"required"`
+	EntityId         string `json:"entity_id" validate:"required,ulid"`
+	Message          string `json:"message" validate:"required"`
+	EntityType       string `json:"entity_type" validate:"required,oneof=crowners commercial_listings business_listings"`
+	IsSafeGuardError bool
 }
 
 type CreateQuestionResponse struct {
@@ -20,9 +21,10 @@ type CreateQuestionResponse struct {
 }
 
 type CreateAnswerRequest struct {
-	UserId     string
-	QuestionId string `params:"entity_id" validate:"required,ulid"`
-	Message    string `json:"message" validate:"required"`
+	UserId           string
+	QuestionId       string `params:"entity_id" validate:"required,ulid"`
+	Message          string `json:"message" validate:"required"`
+	IsSafeGuardError bool
 }
 
 type CreateAnswerResponse struct {

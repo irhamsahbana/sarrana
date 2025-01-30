@@ -1,6 +1,7 @@
 package service
 
 import (
+	integSafeGuard "codebase-app/internal/integration/service-safe-guard"
 	"codebase-app/internal/module/question_answer/entity"
 	"codebase-app/internal/module/question_answer/ports"
 	"codebase-app/pkg/errmsg"
@@ -12,16 +13,35 @@ import (
 var _ ports.QAService = &qaService{}
 
 type qaService struct {
-	repo ports.QARepository
+	repo      ports.QARepository
+	safeGuard integSafeGuard.ServiceSafeGuard
 }
 
-func NewQAService(repo ports.QARepository) *qaService {
+func NewQAService(repo ports.QARepository, sf integSafeGuard.ServiceSafeGuard) *qaService {
 	return &qaService{
-		repo: repo,
+		repo:      repo,
+		safeGuard: sf,
 	}
 }
 
 func (s *qaService) CreateQuestion(ctx context.Context, req *entity.CreateQuestionRequest) (entity.CreateQuestionResponse, error) {
+	var (
+		errCustom = errmsg.NewHttpErrors(400)
+		res       = entity.CreateQuestionResponse{}
+	)
+
+	isMessageSave, errMessage := s.safeGuard.IsTextSafe(ctx, req.Message)
+	if errMessage != nil {
+		req.IsSafeGuardError = true
+	}
+	if !isMessageSave {
+		errCustom.Add("message", "message is not safe")
+	}
+	if errCustom.HasErrors() {
+		log.Warn().Err(errCustom).Any("payload", req).Msg("service::CreateQuestion - invalid payload")
+		return res, errCustom
+	}
+
 	return s.repo.CreateQuestion(ctx, req)
 }
 
@@ -30,6 +50,23 @@ func (s *qaService) GetQuestions(ctx context.Context, req *entity.GetQuestionsRe
 }
 
 func (s *qaService) CreateAnswer(ctx context.Context, req *entity.CreateAnswerRequest) (entity.CreateAnswerResponse, error) {
+	var (
+		errCustom = errmsg.NewHttpErrors(400)
+		res       = entity.CreateAnswerResponse{}
+	)
+
+	isMessageSave, errMessage := s.safeGuard.IsTextSafe(ctx, req.Message)
+	if errMessage != nil {
+		req.IsSafeGuardError = true
+	}
+	if !isMessageSave {
+		errCustom.Add("message", "message is not safe")
+	}
+	if errCustom.HasErrors() {
+		log.Warn().Err(errCustom).Any("payload", req).Msg("service::CreateAnswer - invalid payload")
+		return res, errCustom
+	}
+
 	isQuestionExist, err := s.repo.IsQuestionExist(ctx, req.QuestionId)
 	if err != nil {
 		return entity.CreateAnswerResponse{}, err

@@ -2,6 +2,7 @@ package handler
 
 import (
 	"codebase-app/internal/adapter"
+	integSafeGuard "codebase-app/internal/integration/service-safe-guard"
 	m "codebase-app/internal/middleware"
 	"codebase-app/internal/module/question_answer/entity"
 	"codebase-app/internal/module/question_answer/ports"
@@ -18,9 +19,9 @@ type qaHandler struct {
 	service ports.QAService
 }
 
-func NewQAHandler() *qaHandler {
+func NewQAHandler(safeGuard integSafeGuard.ServiceSafeGuard) *qaHandler {
 	repo := repository.NewQARepository()
-	service := service.NewQAService(repo)
+	service := service.NewQAService(repo, safeGuard)
 	handler := &qaHandler{
 		service: service,
 	}

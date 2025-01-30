@@ -272,6 +272,12 @@ func (h *businessHandler) getPublicRelatedListings(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
+	if err := req.Validate(); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getPublicRelatedListings - Invalid request payload")
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
 	result, err := h.ServicePublic.GetRelatedListings(ctx, req)
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
