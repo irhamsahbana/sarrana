@@ -42,7 +42,10 @@ func (r *businessRepo) GetListing(ctx context.Context, req *entity.GetListingReq
 			l.latitude,
 			l.longitude,
 			l.image_url,
-			l.acceptance_status,
+			CASE
+				WHEN end_date < NOW() THEN 'expired'
+				ELSE l.acceptance_status
+			END AS acceptance_status,
 			l.image_filename,
 			l.duration,
 			l.start_date,
