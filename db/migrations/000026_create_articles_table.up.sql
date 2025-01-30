@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS articles (
     body TEXT NOT NULL,
     image_filename VARCHAR(255),
     image_url VARCHAR(255),
+    embedding VECTOR(1536),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
     deleted_at TIMESTAMP WITH TIME ZONE,
@@ -13,3 +14,5 @@ CREATE TABLE IF NOT EXISTS articles (
     FOREIGN KEY (user_id) REFERENCES users(id),
     FOREIGN KEY (article_category_id) REFERENCES article_categories(id)
 );
+
+CREATE INDEX articles_embedding_idx ON articles USING ivfflat(embedding) WITH (lists=100);

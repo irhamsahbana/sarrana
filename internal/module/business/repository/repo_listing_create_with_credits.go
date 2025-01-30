@@ -106,7 +106,8 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 			image_url,
 			image_filename,
 			acceptance_status,
-			hashtags
+			hashtags,
+			color_hexadecimal
 		) VALUES (
 		 ?,
 		 (SELECT id FROM businesses WHERE user_id = ?),
@@ -115,7 +116,7 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 	`
 
 	query += `
-		 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+		 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
 	)`
 
 	acceptanceStatus := "published"
@@ -139,6 +140,7 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 		req.ImgFilename,
 		acceptanceStatus,
 		pq.Array(req.Hashtags),
+		req.ColorHex,
 	)
 	if err != nil {
 		req.RemoveImage()

@@ -157,7 +157,7 @@ func (r businessRepo) IsBusinessCompany(ctx context.Context, userId string) (boo
 	return isCompany, nil
 }
 
-func (r businessRepo) IsCreateableListing(ctx context.Context, userId string) error {
+func (r businessRepo) IsBusinessVerified(ctx context.Context, userId string) error {
 	type createable struct {
 		IsBusinessPhoneVerified bool `db:"is_business_phone_verified"`
 		IsBusinessServiceExist  bool `db:"is_business_service_exist"`
