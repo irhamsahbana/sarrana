@@ -31,17 +31,18 @@ func (r *CreateListingReq) RemoveImage() {
 
 func (r *CreateListingReq) Validate() error {
 	for _, booster := range r.Boosters {
-		if booster == "color" {
+		if booster == "color" || booster == "premium" {
 			r.IsHasColorBooster = true
+			break
 		}
 	}
 
 	if !r.IsHasColorBooster && r.ColorHex != nil {
-		return errmsg.NewHttpErrors(400).Add("color_hexadecimal", "color_hexadecimal is not allowed without color booster")
+		return errmsg.NewHttpErrors(400).Add("color_hexadecimal", "color_hexadecimal is not allowed without color booster or premium booster")
 	}
 
 	if r.IsHasColorBooster && r.ColorHex == nil {
-		return errmsg.NewHttpErrors(400).Add("color_hexadecimal", "color_hexadecimal is required when color booster is selected")
+		return errmsg.NewHttpErrors(400).Add("color_hexadecimal", "color_hexadecimal is required when color booster or premium booster is selected")
 	}
 
 	return nil

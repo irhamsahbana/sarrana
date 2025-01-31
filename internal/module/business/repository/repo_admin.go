@@ -46,7 +46,10 @@ func (r admin) GetListings(ctx context.Context, req *entity.GetAdminListingsReq)
 			l.image_url,
 			c.name AS city,
 			st.name AS province,
-			l.acceptance_status,
+			CASE
+				WHEN end_date < NOW() THEN 'expired'
+				ELSE l.acceptance_status
+			END AS acceptance_status,
 			l.created_at,
 			l.updated_at
 		FROM business_listings l

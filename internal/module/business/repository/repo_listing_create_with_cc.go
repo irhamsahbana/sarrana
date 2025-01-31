@@ -302,6 +302,7 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 	res.PaymentId = paymentId
 	res.ListingId = req.Id
 	res.UserEmail = l.Email
+	res.Duration = req.Duration
 
 	query = `
 		INSERT INTO payments (id, user_id, listing_id, amount)
