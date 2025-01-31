@@ -35,8 +35,5 @@ CREATE TABLE IF NOT EXISTS business_listings (
     FOREIGN KEY (city_id) REFERENCES cities (id)
 );
 
--- add column to business_listings table for color_hexadecimal
-ALTER TABLE business_listings ADD COLUMN color_hexadecimal VARCHAR(255);
-
 CREATE INDEX business_listings_coordinates_idx ON business_listings USING GIST (coordinates);
 CREATE INDEX business_listings_embedding_idx ON business_listings USING ivfflat(embedding) WITH (lists=100);
