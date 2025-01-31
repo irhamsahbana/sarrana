@@ -111,7 +111,6 @@ func somethingToTest(api fiber.Router, fcm integfcm.FCMContract) {
 			return c.JSON(response.Error("Error while getting superadmin user ids"))
 		}
 
-		log.Debug().Any("fcmTokens", fcmTokens).Msg("Superadmin fcm tokens")
 		fcm.SubcribeToTopic(c.Context(), topic, fcmTokens)
 		return c.JSON(response.Success(nil, "Superadmins added to channels"))
 	})

@@ -9,18 +9,11 @@ type MessagesRequest struct {
 	UserId    string `validate:"ulid"`
 	CrownerId string ` query:"room_id" validate:"ulid"`
 
-	Page     int `query:"page" validate:"required"`
-	Paginate int `query:"paginate" validate:"required"`
+	types.MetaQuery
 }
 
 func (r *MessagesRequest) SetDefault() {
-	if r.Paginate < 1 {
-		r.Paginate = 10
-	}
-
-	if r.Page < 1 {
-		r.Page = 1
-	}
+	r.MetaQuery.SetDefault()
 }
 
 type MessagesResponse struct {

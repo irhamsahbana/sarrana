@@ -27,8 +27,8 @@ func NewMessageHandler() *msgHandler {
 }
 
 func (h *msgHandler) Register(router fiber.Router) {
-	msg := router.Group("/messages")
-	msg.Get("/group-chats/:crowner_id", middleware.AuthBearer, h.GetMessages)
+	router.Post("direct-chats", middleware.AuthBearer, h.createDrirectChat)
+	router.Get("/group-chats/:crowner_id", middleware.AuthBearer, h.GetMessages)
 }
 
 func (h *msgHandler) GetMessages(c *fiber.Ctx) error {
@@ -61,4 +61,8 @@ func (h *msgHandler) GetMessages(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(resp, ""))
+}
+
+func (h *msgHandler) createDrirectChat(c *fiber.Ctx) error {
+	return nil
 }

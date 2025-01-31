@@ -45,7 +45,7 @@ func SetupRoutes(app *fiber.App) {
 	questionAnswerHandler.NewQAHandler(safeGuard).Register(api)
 	reportHandler.NewReportHandler(fcm).Register(api)
 	notifHandler.NewNotifHandler().Register(api)
-	msgHandler.NewMessageHandler().Register(api)
+	msgHandler.NewMessageHandler().Register(api.Group("/messages"))
 	articleHandler.NewArticleHandler().Register(api)
 	commercialHandler.NewCommercialHandler(stripe, safeGuard).Register(api.Group("/commercials"))
 	paymentHandler.NewPaymentHandler(stripe).Register(api.Group("/payments"))

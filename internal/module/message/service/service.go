@@ -21,3 +21,7 @@ func NewMessageService(repo ports.MessageRepository) *msgService {
 func (s *msgService) GetMessages(ctx context.Context, req *entity.MessagesRequest) (entity.MessagesResponse, error) {
 	return s.repo.GetMessages(ctx, req)
 }
+
+func (s *msgService) CreateDirectMessage(ctx context.Context, req *entity.CreateDirectMessageReq) (entity.CreateDirectMessageResp, error) {
+	return s.repo.CreateDirectMessage(ctx, req)
+}

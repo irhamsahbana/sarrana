@@ -45,7 +45,7 @@ func (r *businessRepo) UpdateListing(ctx context.Context, req *entity.UpdateList
 	query := `
 		SELECT EXISTS (
 			SELECT 1
-			FROM business_listings_boosters lb
+			FROM business_listing_boosters lb
 			JOIN business_boosters b ON lb.booster_id = b.id
 			WHERE lb.listing_id = ?
 			AND b.code = 'color'

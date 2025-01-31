@@ -24,8 +24,6 @@ func EmailVerificationHandler(msg jetstream.Msg) {
 		return
 	}
 
-	log.Debug().Any("payload", payload).Msg("consumer::EmailVerificationHandler Received message")
-
 	err = sendEmailVerification([]string{payload.Email}, payload)
 	if err != nil {
 		log.Error().Err(err).Any("payload", payload).Msg("consumer::EmailVerificationHandler Error while sending email")

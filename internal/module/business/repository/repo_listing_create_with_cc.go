@@ -275,8 +275,6 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 		return res, err
 	}
 
-	log.Debug().Any("listing", l).Msg("repo::RepublishListing - Listing found")
-
 	if l.UserId != req.UserId {
 		log.Warn().Any("payload", req).Msg("repo::RepublishListing - User not authorized")
 		return res, errmsg.NewHttpErrors(403).Message("User not authorized")
