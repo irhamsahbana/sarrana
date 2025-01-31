@@ -240,11 +240,13 @@ func updateListingByDirectPayment(tx *sqlx.Tx, ctx context.Context, listingId st
 		SET
 			updated_at = NOW(),
 			duration = ?,
+			start_date = NOW(),
+			end_date = NOW() + (INTERVAL '1 day' * ?),
 			acceptance_status = 'published'
 		WHERE id = ?
 	`
 
-	if _, err := tx.ExecContext(ctx, tx.Rebind(query), duration, listingId); err != nil {
+	if _, err := tx.ExecContext(ctx, tx.Rebind(query), duration, duration, listingId); err != nil {
 		log.Error().Err(err).Any("payload", listingId).Msg("repo::HandleListingPayment - Failed to update listing")
 		return err
 	}

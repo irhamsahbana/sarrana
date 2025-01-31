@@ -85,6 +85,8 @@ func (s *paymentService) StripeWebhook(ctx context.Context, body []byte) error {
 			Email:     session.CustomerEmail,
 		}
 
+		log.Debug().Any("data", data).Msg("service::StripeWebhook - data")
+
 		// handle payment
 		err = s.repo.HandlePayment(ctx, data)
 		if err != nil {
