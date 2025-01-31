@@ -73,17 +73,17 @@ func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.Log
 		return res, errmsg.NewHttpErrors(400, errmsg.WithMessage("Invalid credentials"))
 	}
 
-	if req.Role == "user" {
+	if req.Role == "business" {
 		query = `
 		SELECT
 			ci.name AS city,
 			st.name AS province,
-			ud.profile_picture_url,
-			ud.coordinates
+			b.image_url as profile_picture_url,
+			b.coordinates
 		FROM
-			user_details ud
+			businesses b
 		LEFT JOIN
-			cities ci ON ud.city_id = ci.id
+			cities ci ON b.city_id = ci.id
 		LEFT JOIN
 			states st ON ci.state_id = st.id
 		WHERE
