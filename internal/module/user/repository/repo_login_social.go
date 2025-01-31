@@ -97,14 +97,14 @@ func (r *userRepo) LoginWithSocial(ctx context.Context, req *dto.LoginSocialRequ
 				INSERT INTO
 					businesses (id, name, user_id, image_url, city_id)
 				VALUES
-					(:id, :name, :user_id, :image_url)
+					(:id, :name, :user_id, :image_url, :city_id)
 			`
 			// * TODO OTTAWA
 			arg = map[string]any{
 				"id":      userDetailUlid,
 				"name":    req.Fname + " " + req.Lname,
-				"city_id": "01HY8HRHSB7FAVMXTT2C4SFJMS",
 				"user_id": userUlid,
+				"city_id": "01HY8HRHSB7FAVMXTT2C4SFJMS",
 			}
 
 			if req.PicURL != nil {
