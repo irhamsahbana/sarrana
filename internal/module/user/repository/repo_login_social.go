@@ -86,22 +86,31 @@ func (r *userRepo) LoginWithSocial(ctx context.Context, req *dto.LoginSocialRequ
 				return res, err
 			}
 
+			// query = `
+			// 	INSERT INTO
+			// 		user_details (id, user_id, profile_picture_url)
+			// 	VALUES
+			// 		(:id, :user_id, :profile_picture_url)
+			// `
+
 			query = `
 				INSERT INTO
-					user_details (id, user_id, profile_picture_url)
+					businesses (id, name, user_id, image_url, city_id)
 				VALUES
-					(:id, :user_id, :profile_picture_url)
+					(:id, :name, :user_id, :image_url)
 			`
-
+			// * TODO OTTAWA
 			arg = map[string]any{
 				"id":      userDetailUlid,
+				"name":    req.Fname + " " + req.Lname,
+				"city_id": "01HY8HRHSB7FAVMXTT2C4SFJMS",
 				"user_id": userUlid,
 			}
 
 			if req.PicURL != nil {
-				arg["profile_picture_url"] = req.PicURL
+				arg["image_url"] = req.PicURL
 			} else {
-				arg["profile_picture_url"] = nil
+				arg["image_url"] = nil
 			}
 
 			nstmt2, err := tx.PrepareNamedContext(ctx, query)
