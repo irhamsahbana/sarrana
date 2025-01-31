@@ -276,13 +276,15 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 	}
 
 	if l.UserId != req.UserId {
+		err = errmsg.NewHttpErrors(403).Message("User not authorized")
 		log.Warn().Any("payload", req).Msg("repo::RepublishListing - User not authorized")
-		return res, errmsg.NewHttpErrors(403).Message("User not authorized")
+		return res, err
 	}
 
 	if l.ExpirationStatus != nil && *l.ExpirationStatus == "active" {
+		err = errmsg.NewHttpErrors(400).Message("Listing still active")
 		log.Warn().Any("payload", req).Msg("repo::RepublishListing - Listing still active")
-		return res, errmsg.NewHttpErrors(400).Message("Listing still active")
+		return res, err
 	}
 
 	// update listing color
