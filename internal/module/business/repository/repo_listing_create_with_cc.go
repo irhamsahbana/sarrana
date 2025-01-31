@@ -285,6 +285,14 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 		return res, errmsg.NewHttpErrors(400).Message("Listing still active")
 	}
 
+	// update listing color
+	query = `UPDATE business_listings SET color_hexadecimal = ? WHERE id = ?`
+	_, err = tx.ExecContext(ctx, tx.Rebind(query), req.ColorHex, req.Id)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::RepublishListing - Failed to update color")
+		return res, err
+	}
+
 	deleteBoostersQuery := `DELETE FROM business_listing_boosters WHERE listing_id = ?`
 	_, err = tx.ExecContext(ctx, tx.Rebind(deleteBoostersQuery), req.Id)
 	if err != nil {

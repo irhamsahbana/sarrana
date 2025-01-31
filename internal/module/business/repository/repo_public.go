@@ -117,7 +117,8 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 				business_listing_boosters lb
 			JOIN
 				business_boosters b ON lb.booster_id = b.id
-			GROUP BY lb.listing_id
+			GROUP BY
+				lb.listing_id
 		)
 		SELECT
 			COUNT(*) OVER() AS total_data,
