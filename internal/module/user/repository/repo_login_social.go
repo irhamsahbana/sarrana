@@ -163,9 +163,9 @@ func (r *userRepo) LoginWithSocial(ctx context.Context, req *dto.LoginSocialRequ
 
 	query = `
 		SELECT
-			profile_picture_url
+			image_url as profile_picture_url
 		FROM
-			user_details
+			businesses
 		WHERE
 			user_id = $1
 	`
