@@ -107,6 +107,18 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 	res.Items = make([]entity.PublicListingItem, 0)
 
 	query := `
+		WITH listing_boosts AS (
+			SELECT
+				lb.listing_id,
+				BOOL_OR(b.code = 'color') AS is_boost_color,
+				BOOL_OR(b.code = 'uplifter') AS is_boost_uplift,
+				BOOL_OR(b.code = 'premium') AS is_boost_premium
+			FROM
+				business_listing_boosters lb
+			JOIN
+				business_boosters b ON lb.booster_id = b.id
+			GROUP BY lb.listing_id
+		)
 		SELECT
 			COUNT(*) OVER() AS total_data,
 			l.id,
@@ -149,6 +161,8 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 			cities ci ON l.city_id = ci.id
 		JOIN
 			states st ON ci.state_id = st.id
+		LEFT JOIN
+			listing_boosts lb ON l.id = lb.listing_id
 		WHERE
 			l.deleted_at IS NULL
 			AND l.acceptance_status = 'published'
@@ -185,16 +199,19 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 		"desc": "DESC",
 	}
 
+	// Sorting logic with boosters
+	query += `
+		ORDER BY
+			COALESCE(lb.is_boost_premium, FALSE) DESC,
+			COALESCE(lb.is_boost_uplift, FALSE) DESC
+	`
+
 	if req.SortBy == "title" {
-		query += " ORDER BY l.title " + orderMap[req.SortType]
-	}
-
-	if req.SortBy == "latest" {
-		query += " ORDER BY l.updated_at DESC"
-	}
-
-	if req.SortBy == "oldest" {
-		query += " ORDER BY l.updated_at ASC"
+		query += ", l.title " + orderMap[req.SortType]
+	} else if req.SortBy == "latest" {
+		query += ", l.updated_at DESC"
+	} else if req.SortBy == "oldest" {
+		query += ", l.updated_at ASC"
 	}
 
 	query += " LIMIT ? OFFSET ?"
@@ -247,15 +264,20 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 			for _, b := range boosters {
 				if res.Items[i].Id == b.ListingId {
 					res.Items[i].Boosters = append(res.Items[i].Boosters, b.Code)
-				}
-				// if b.Code == "color" {
-				// 	res.Items[i].IsBoostColor = true
-				// }
-			}
 
-			// *TODO, change after booster implemented
-			res.Items[i].IsBoostColor = time.Now().UnixNano()%2 == 0
-			res.Items[i].IsBoostSize = time.Now().UnixNano()%2 == 0
+					if b.Code == "color" {
+						res.Items[i].IsBoostColor = true
+					}
+					if b.Code == "uplifter" {
+						res.Items[i].IsBoostUplift = true
+					}
+					if b.Code == "premium" {
+						res.Items[i].IsBoostColor = true
+						res.Items[i].IsBoostUplift = true
+						res.Items[i].IsBoostSize = true
+					}
+				}
+			}
 		}
 	}
 
@@ -313,7 +335,7 @@ func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicLis
 			business_listings l
 		JOIN
 			businesses b ON l.business_id = b.id
-		LEFT JOIN 
+		LEFT JOIN
 			business_services s ON b.service_id = s.id
 		JOIN
 			users u ON b.user_id = u.id

@@ -85,14 +85,15 @@ type PublicListingItem struct {
 	PaymentType string  `json:"payment_type" db:"payment_type"`
 	ColorHEx    *string `json:"color_hex" db:"color_hex"`
 
-	CmpName      string   `json:"cmp_name" db:"cmp_name"`
-	CmpImageURL  *string  `json:"cmp_image_url" db:"cmp_image_url"`
-	Rating       *float64 `json:"rating" db:"rating"`
-	TotalReviews int      `json:"total_reviews" db:"total_reviews"`
-	IsCompany    bool     `json:"is_company" db:"is_company"`
-	Boosters     []string `json:"boosters"`
-	IsBoostColor bool     `json:"is_boost_color"`
-	IsBoostSize  bool     `json:"is_boost_size"`
+	CmpName       string   `json:"cmp_name" db:"cmp_name"`
+	CmpImageURL   *string  `json:"cmp_image_url" db:"cmp_image_url"`
+	Rating        *float64 `json:"rating" db:"rating"`
+	TotalReviews  int      `json:"total_reviews" db:"total_reviews"`
+	IsCompany     bool     `json:"is_company" db:"is_company"`
+	Boosters      []string `json:"boosters"`
+	IsBoostColor  bool     `json:"is_boost_color"`
+	IsBoostUplift bool     `json:"is_boost_uplift"`
+	IsBoostSize   bool     `json:"is_boost_size"`
 }
 
 type GetPublicListingsResp struct {
