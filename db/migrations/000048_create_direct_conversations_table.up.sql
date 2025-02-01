@@ -1,12 +1,12 @@
 CREATE TABLE IF NOT EXISTS direct_conversations (
     id CHAR(26) PRIMARY KEY,
-    business_1_id CHAR(26),
-    business_2_id CHAR(26),
+    first_party_id CHAR(26),
+    second_party_id CHAR(26),
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    FOREIGN KEY (business_1_id) REFERENCES businesses (id) ON DELETE SET NULL,
-    FOREIGN KEY (business_2_id) REFERENCES businesses (id) ON DELETE SET NULL
+    FOREIGN KEY (first_party_id) REFERENCES businesses (id) ON DELETE SET NULL,
+    FOREIGN KEY (first_party_id) REFERENCES businesses (id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS direct_conversation_messages (

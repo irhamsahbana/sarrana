@@ -118,6 +118,8 @@ type Config struct {
 			IsEnable         bool   `env:"SERVICE_SAFEGUARD_ENABLED" env-default:"false"`
 		}
 	}
+	IsEnable struct {
+	}
 }
 
 // Option is Configure type return func.

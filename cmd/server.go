@@ -63,7 +63,8 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 	app.Use(middleware.RefuseUrl)
 	app.Use(middleware.AccessLog)
 
-	adapter.Adapters.Sync(
+	adapterOpts := make([]adapter.Option, 0)
+	adapterOpts = append(adapterOpts,
 		adapter.WithVenamonGolog(),
 		adapter.WithRestServer(app),
 		adapter.WithValidator(validator.NewValidator()),
@@ -76,6 +77,8 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 		adapter.WithStripeSDK(),
 		adapter.WithTwilioClient(),
 	)
+
+	adapter.Adapters.Sync(adapterOpts...)
 
 	infrastructure.InitializeLogger(envs.App.Environtment, "app.log", logLevel)
 	app.Get("/metrics", monitor.New(monitor.Config{Title: "Crowner Dev Metrics"}))
