@@ -107,7 +107,8 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 			image_filename,
 			acceptance_status,
 			hashtags,
-			color_hexadecimal
+			color_hexadecimal,
+			embedding
 		) VALUES (
 		 ?,
 		 (SELECT id FROM businesses WHERE user_id = ?),
@@ -116,7 +117,7 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 	`
 
 	query += `
-		 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+		 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
 	)`
 
 	acceptanceStatus := "published"
@@ -141,9 +142,11 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 		acceptanceStatus,
 		pq.Array(req.Hashtags),
 		req.ColorHex,
+		req.EmbeddedData,
 	)
 	if err != nil {
 		req.RemoveImage()
+		req.EmbeddedData = ""
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert")
 		return err
 	}

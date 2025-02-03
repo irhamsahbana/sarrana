@@ -117,6 +117,10 @@ type Config struct {
 			Token            string `env:"SERVICE_SAFEGUARD_TOKEN"`
 			IsEnable         bool   `env:"SERVICE_SAFEGUARD_ENABLED" env-default:"false"`
 		}
+		MixBread struct {
+			BaseURL string `env:"SERVICE_MIXBREAD_BASE_URL"`
+			Token   string `env:"SERVICE_MIXBREAD_TOKEN"`
+		}
 	}
 	IsEnable struct {
 	}
