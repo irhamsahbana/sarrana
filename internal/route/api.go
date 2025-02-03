@@ -4,6 +4,7 @@ import (
 	"codebase-app/internal/infrastructure/config"
 	integdospace "codebase-app/internal/integration/digitaloceanspace"
 	integfcm "codebase-app/internal/integration/fcm"
+	integMixBread "codebase-app/internal/integration/mixbread"
 	integoauthgoogle "codebase-app/internal/integration/oauth2google"
 	integSafeGuard "codebase-app/internal/integration/service-safe-guard"
 	integstripe "codebase-app/internal/integration/stripe"
@@ -34,6 +35,7 @@ func SetupRoutes(app *fiber.App) {
 		stripe      = integstripe.NewStripeIntegration()
 		twilio      = integtwilio.NewTwilioIntegration()
 		safeGuard   = integSafeGuard.NewServiceSafeGuard()
+		mixBread    = integMixBread.NewServiceMixBread()
 	)
 
 	// add /api prefix to all routes
@@ -49,7 +51,7 @@ func SetupRoutes(app *fiber.App) {
 	articleHandler.NewArticleHandler().Register(api)
 	commercialHandler.NewCommercialHandler(stripe, safeGuard).Register(api.Group("/commercials"))
 	paymentHandler.NewPaymentHandler(stripe).Register(api.Group("/payments"))
-	businessHandler.NewBusinessHandler(stripe, fcm, safeGuard).Register(api.Group("/businesses"))
+	businessHandler.NewBusinessHandler(stripe, fcm, safeGuard, mixBread).Register(api.Group("/businesses"))
 
 	if config.Envs.App.Environtment != "production" {
 		testingSection(api, fcm)

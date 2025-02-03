@@ -3,6 +3,7 @@ package handler
 import (
 	"codebase-app/internal/adapter"
 	integfcm "codebase-app/internal/integration/fcm"
+	integMixBread "codebase-app/internal/integration/mixbread"
 	integSafeGuard "codebase-app/internal/integration/service-safe-guard"
 	integStripe "codebase-app/internal/integration/stripe"
 	m "codebase-app/internal/middleware"
@@ -27,10 +28,11 @@ func NewBusinessHandler(
 	stripe integStripe.StripeIntegrationContract,
 	fcm integfcm.FCMContract,
 	safeGuard integSafeGuard.ServiceSafeGuard,
+	mixBread integMixBread.ServiceMixBread,
 ) *businessHandler {
 	var (
 		repo = repository.NewBusinessRepository()
-		svc  = service.NewBusinessService(repo, stripe, safeGuard)
+		svc  = service.NewBusinessService(repo, stripe, safeGuard, mixBread)
 
 		repoPublic    = repository.NewBusinessPublicRepository()
 		servicePublic = service.NewBusinessPublicService(repoPublic)

@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS business_listings (
             'SRID=4326;POINT(' || longitude || ' ' || latitude || ')'
         )
     ) STORED,
-    embedding VECTOR(1536),
+    embedding VECTOR(1024),
     image_url TEXT,
     image_filename TEXT,
     acceptance_status VARCHAR(255) DEFAULT 'created', -- created, awaiting_approval, published, rejected
