@@ -68,7 +68,7 @@ func (s *mixBread) CreateEmbeddedData(ctx context.Context, text string) (string,
 	bodyBytes, err := json.Marshal(bodyRequest)
 	if err != nil {
 		log.Error().Err(err).Msg("ServiceMixBread::CreateEmbeddedData - Failed to marshal body")
-		return "", err
+		return "[]", err
 	}
 
 	req, err := http.NewRequest(http.MethodPost, url, bytes.NewBuffer(bodyBytes))
@@ -85,7 +85,7 @@ func (s *mixBread) CreateEmbeddedData(ctx context.Context, text string) (string,
 	resp, err := client.Do(req)
 	if err != nil {
 		log.Error().Err(err).Msg("ServiceSafeGuard::CreateEmbeddedData - Failed to send request")
-		return "", err
+		return "[]", err
 	}
 
 	if resp.StatusCode != http.StatusOK {
@@ -94,11 +94,11 @@ func (s *mixBread) CreateEmbeddedData(ctx context.Context, text string) (string,
 		err = json.NewDecoder(resp.Body).Decode(&respBody)
 		if err != nil {
 			log.Error().Err(err).Msg("ServiceMixBread::CreateEmbeddedData - Failed to decode response body")
-			return "", err
+			return "[]", err
 		}
 		log.Error().Int("status_code", resp.StatusCode).Any("response", respBody).Msg("ServiceMixBread::Decode - Response body")
 
-		return "", nil
+		return "[]", nil
 	}
 
 	var respBody mixBreadResponse
@@ -107,12 +107,12 @@ func (s *mixBread) CreateEmbeddedData(ctx context.Context, text string) (string,
 
 	if err != nil {
 		log.Error().Err(err).Msg("ServiceSafeGuard::CreateEmbeddedData - Failed to decode response body")
-		return "", err
+		return "[]", err
 	}
 
 	if len(respBody.Data) == 0 {
 		log.Error().Err(err).Msg("ServiceSafeGuard::CreateEmbeddedData - no embedded data to save")
-		return "", nil
+		return "[]", nil
 	}
 
 	vectorData := respBody.Data[0].Embedding
