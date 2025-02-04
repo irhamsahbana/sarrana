@@ -150,7 +150,8 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 			ST_Distance(
 				ST_GeographyFromText('SRID=4326;POINT(' || ? || ' ' || ? || ')'),
 				l.coordinates
-			) / 1000 AS distance
+			) / 1000 AS distance,
+			l.color_hexadecimal
 
 		FROM
 			business_listings l
@@ -330,8 +331,7 @@ func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicLis
 				THEN TRUE
 				ELSE FALSE
 			END AS is_company,
-			s.name AS service_name,
-			u.id as user_id
+			s.name AS service_name
 		FROM
 			business_listings l
 		JOIN
