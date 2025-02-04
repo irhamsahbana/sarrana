@@ -1,17 +1,28 @@
-package websocket
+package entity
 
-import "time"
+import (
+	"encoding/json"
+	"time"
+
+	"github.com/rs/zerolog/log"
+)
 
 /*
 	Constants that can be used in the application
 */
 
 const (
-	PING                     = "ping"
+	PING = "ping"
+
+	// chat group events
 	CHAT_GROUP_USER_LEFT     = "chat-group-user-left"
 	CHAT_GROUP_USER_JOIN     = "chat-group-user-join"
 	CHAT_GROUP_USER_SEND_MSG = "chat-group-user-send-message"
 	CHAT_GROUP_USER_RECV_MSG = "chat-group-user-receive-message"
+
+	// direct message events
+	DIRECT_MESSAGE_SENT = "direct-message-sent"
+	DIRECT_MESSAGE_RECV = "direct-message-received"
 
 	VALIDATION_ERROR         = "validation-error"
 	VALIDATION_ERROR_MESSAGE = "Your event payload is invalid"
@@ -57,7 +68,7 @@ type SentMessage struct {
 
 // event represents a message event
 type Event struct {
-	Event string `json:"event" validate:"required,oneof=ping chat-group-user-left chat-group-user-join chat-group-user-send-message chat-group-user-receive-message"`
+	Event string `json:"event" validate:"required,oneof=ping chat-group-user-left chat-group-user-join chat-group-user-send-message chat-group-user-receive-message direct-message-sent direct-message-received"`
 }
 
 type EventInvalid struct {
@@ -80,6 +91,16 @@ type Message struct {
 	Pic       *string   `json:"profile_picture_url"`
 	Message   string    `json:"message"`
 	CreatedAt time.Time `json:"created_at"`
+}
+
+// toJSON converts struct to JSON byte array
+func (msg EventUserReceivedMessage) ToJSON() []byte {
+	msgBytes, err := json.Marshal(&msg)
+	if err != nil {
+		log.Error().Err(err).Msg("Error while marshalling message")
+		return []byte(ERROR_PARSE_MSG)
+	}
+	return msgBytes
 }
 
 /*

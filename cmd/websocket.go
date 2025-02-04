@@ -58,7 +58,7 @@ func RunWebsocket(cmd *flag.FlagSet, args []string) {
 	go func() {
 		log.Info().Msgf("Websocket server is running on port %s", WS_PORT)
 
-		http.Handle("/ws", websocket.Middleware(http.HandlerFunc(websocket.GroupChat), middleware.AuthWs))
+		http.Handle("/ws", websocket.Middleware(http.HandlerFunc(websocket.Websocket), middleware.AuthWs))
 		err := server.ListenAndServe()
 		if err != nil {
 			if err == http.ErrServerClosed {

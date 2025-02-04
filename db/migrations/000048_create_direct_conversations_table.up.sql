@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS direct_conversations (
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (first_party_id) REFERENCES businesses (id) ON DELETE SET NULL,
-    FOREIGN KEY (first_party_id) REFERENCES businesses (id) ON DELETE SET NULL
+    FOREIGN KEY (second_party_id) REFERENCES businesses (id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS direct_conversation_messages (
