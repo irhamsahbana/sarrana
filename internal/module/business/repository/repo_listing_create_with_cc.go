@@ -56,9 +56,10 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 			image_url,
 			image_filename,
 			hashtags,
-			color_hexadecimal
+			color_hexadecimal,
+			embedding
 		) VALUES (?, (SELECT id FROM businesses WHERE user_id = ?),
-		 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`
 
 	_, err = tx.ExecContext(ctx, tx.Rebind(query),
@@ -75,9 +76,11 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 		req.ImgFilename,
 		pq.Array(req.Hashtags),
 		req.ColorHex,
+		req.EmbeddedData,
 	)
 	if err != nil {
 		req.RemoveImage()
+		req.EmbeddedData = nil
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert")
 		return res, err
 	}

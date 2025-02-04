@@ -1,6 +1,7 @@
 package service
 
 import (
+	integMixBread "codebase-app/internal/integration/mixbread"
 	integSafeGuard "codebase-app/internal/integration/service-safe-guard"
 	integStripe "codebase-app/internal/integration/stripe"
 	stripeEnt "codebase-app/internal/integration/stripe/entity"
@@ -26,17 +27,20 @@ type businessService struct {
 	repo      ports.BusinessRepository
 	stripeInt integStripe.StripeIntegrationContract
 	safeGuard integSafeGuard.ServiceSafeGuard
+	mixBread  integMixBread.ServiceMixBread
 }
 
 func NewBusinessService(
 	repo ports.BusinessRepository,
 	s integStripe.StripeIntegrationContract,
 	sf integSafeGuard.ServiceSafeGuard,
+	mb integMixBread.ServiceMixBread,
 ) *businessService {
 	return &businessService{
 		repo:      repo,
 		stripeInt: s,
 		safeGuard: sf,
+		mixBread:  mb,
 	}
 }
 
@@ -199,7 +203,7 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 		wg        sync.WaitGroup
 		errCustom = errmsg.NewHttpErrors(400)
 	)
-	wg.Add(6)
+	wg.Add(7)
 
 	go func() {
 		defer wg.Done()
@@ -263,6 +267,14 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 				errCustom.Add("credits", "insufficient credits").SetCode(403).Message("Insufficient credits")
 			}
 		}
+	}()
+	go func() {
+		defer wg.Done()
+		embeddedData, errCreateEmbedd := s.mixBread.CreateEmbeddedData(ctx, req.Title+" "+req.Description)
+		if errCreateEmbedd != nil {
+			log.Warn().Err(errCustom).Any("payload", req).Msg("service::CreateListing - no embedded data was found")
+		}
+		req.EmbeddedData = embeddedData
 	}()
 	wg.Wait()
 
