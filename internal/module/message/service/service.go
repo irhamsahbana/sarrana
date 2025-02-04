@@ -29,3 +29,7 @@ func (s *msgService) CreateDirectMessage(ctx context.Context, req *entity.Create
 func (s *msgService) GetDirectMessages(ctx context.Context, req *entity.DirectMessagesReq) (entity.DirectMessagesResp, error) {
 	return s.repo.GetDirectMessages(ctx, req)
 }
+
+func (s *msgService) GetDirectConversations(ctx context.Context, req *entity.DirectConversationsReq) (entity.DirectConversationsResp, error) {
+	return s.repo.GetDirectConversations(ctx, req)
+}

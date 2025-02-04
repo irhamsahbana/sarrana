@@ -8,13 +8,15 @@ import (
 type MessageRepository interface {
 	GetMessages(ctx context.Context, req *entity.MessagesRequest) (entity.MessagesResponse, error)
 
-	GetDirectMessages(ctx context.Context, req *entity.DirectMessagesReq) (entity.DirectMessagesResp, error)
+	GetDirectConversations(ctx context.Context, req *entity.DirectConversationsReq) (entity.DirectConversationsResp, error)
 	CreateDirectMessage(ctx context.Context, req *entity.CreateDirectMessageReq) (entity.CreateDirectMessageResp, error)
+	GetDirectMessages(ctx context.Context, req *entity.DirectMessagesReq) (entity.DirectMessagesResp, error)
 }
 
 type MessageService interface {
 	GetMessages(ctx context.Context, req *entity.MessagesRequest) (entity.MessagesResponse, error)
 
-	GetDirectMessages(ctx context.Context, req *entity.DirectMessagesReq) (entity.DirectMessagesResp, error)
+	GetDirectConversations(ctx context.Context, req *entity.DirectConversationsReq) (entity.DirectConversationsResp, error)
 	CreateDirectMessage(ctx context.Context, req *entity.CreateDirectMessageReq) (entity.CreateDirectMessageResp, error)
+	GetDirectMessages(ctx context.Context, req *entity.DirectMessagesReq) (entity.DirectMessagesResp, error)
 }

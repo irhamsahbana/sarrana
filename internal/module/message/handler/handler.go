@@ -28,7 +28,9 @@ func NewMessageHandler() *msgHandler {
 
 func (h *msgHandler) Register(router fiber.Router) {
 	router.Post("direct-messages", middleware.AuthBearer, h.createDrirectChat)
-	router.Get("direct-messages/:conversation_id", middleware.AuthBearer, h.getDirectMessages)
+	router.Get("/direct-messages", middleware.AuthBearer, h.GetDirectMessages)
+	router.Get("direct-messages/:conversation_id", middleware.AuthBearer, h.getDirectConversations)
+
 	router.Get("/group-chats/:crowner_id", middleware.AuthBearer, h.GetMessages)
 }
 
@@ -92,15 +94,15 @@ func (h *msgHandler) createDrirectChat(c *fiber.Ctx) error {
 	return c.JSON(response.Success(resp, ""))
 }
 
-func (h *msgHandler) getDirectMessages(c *fiber.Ctx) error {
+func (h *msgHandler) getDirectConversations(c *fiber.Ctx) error {
 	var (
-		req = new(entity.DirectMessagesReq)
+		req = new(entity.DirectConversationsReq)
 		v   = adapter.Adapters.Validator
 		l   = middleware.GetLocals(c)
 	)
 
 	if err := c.QueryParser(req); err != nil {
-		log.Warn().Err(err).Msg("handler::getDirectMessages - invalid query params")
+		log.Warn().Err(err).Msg("handler::getDirectConversations - invalid query params")
 		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
 	}
 
@@ -109,7 +111,37 @@ func (h *msgHandler) getDirectMessages(c *fiber.Ctx) error {
 	req.SetDefault()
 
 	if err := v.Validate(req); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::getDirectMessages - invalid request")
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getDirectConversations - invalid request")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	resp, err := h.service.GetDirectConversations(c.Context(), req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(resp, ""))
+}
+
+func (h *msgHandler) GetDirectMessages(c *fiber.Ctx) error {
+	var (
+		req = new(entity.DirectMessagesReq)
+		v   = adapter.Adapters.Validator
+		l   = middleware.GetLocals(c)
+	)
+
+	if err := c.QueryParser(req); err != nil {
+		log.Warn().Err(err).Msg("handler::GetDirectMessages - invalid query params")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+	req.SetDefault()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::GetDirectMessages - invalid request")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
