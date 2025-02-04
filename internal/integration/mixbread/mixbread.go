@@ -15,7 +15,7 @@ import (
 var _ ServiceMixBread = &mixBread{}
 
 type ServiceMixBread interface {
-	CreateEmbeddedData(ctx context.Context, text string) (string, error)
+	CreateEmbeddedData(ctx context.Context, text string) (*string, error)
 }
 
 type mixBread struct {
@@ -54,7 +54,12 @@ type Embedding struct {
 	Object    string    `json:"object"`
 }
 
-func (s *mixBread) CreateEmbeddedData(ctx context.Context, text string) (string, error) {
+func (s *mixBread) CreateEmbeddedData(ctx context.Context, text string) (*string, error) {
+	if !config.Envs.Service.MixBread.IsEnable {
+		log.Warn().Msg("ServiceMixBread::CreateEmbeddedData - MixBread service is disabled")
+		return nil, nil
+	}
+
 	url := config.Envs.Service.MixBread.BaseURL
 
 	var bodyRequest = &mixBreadRequest{
@@ -68,7 +73,7 @@ func (s *mixBread) CreateEmbeddedData(ctx context.Context, text string) (string,
 	bodyBytes, err := json.Marshal(bodyRequest)
 	if err != nil {
 		log.Error().Err(err).Msg("ServiceMixBread::CreateEmbeddedData - Failed to marshal body")
-		return "[]", err
+		return nil, err
 	}
 
 	req, err := http.NewRequest(http.MethodPost, url, bytes.NewBuffer(bodyBytes))
@@ -85,7 +90,7 @@ func (s *mixBread) CreateEmbeddedData(ctx context.Context, text string) (string,
 	resp, err := client.Do(req)
 	if err != nil {
 		log.Error().Err(err).Msg("ServiceSafeGuard::CreateEmbeddedData - Failed to send request")
-		return "[]", err
+		return nil, err
 	}
 
 	if resp.StatusCode != http.StatusOK {
@@ -94,11 +99,11 @@ func (s *mixBread) CreateEmbeddedData(ctx context.Context, text string) (string,
 		err = json.NewDecoder(resp.Body).Decode(&respBody)
 		if err != nil {
 			log.Error().Err(err).Msg("ServiceMixBread::CreateEmbeddedData - Failed to decode response body")
-			return "[]", err
+			return nil, err
 		}
 		log.Error().Int("status_code", resp.StatusCode).Any("response", respBody).Msg("ServiceMixBread::Decode - Response body")
 
-		return "[]", nil
+		return nil, nil
 	}
 
 	var respBody mixBreadResponse
@@ -107,18 +112,18 @@ func (s *mixBread) CreateEmbeddedData(ctx context.Context, text string) (string,
 
 	if err != nil {
 		log.Error().Err(err).Msg("ServiceSafeGuard::CreateEmbeddedData - Failed to decode response body")
-		return "[]", err
+		return nil, err
 	}
 
 	if len(respBody.Data) == 0 {
 		log.Error().Err(err).Msg("ServiceSafeGuard::CreateEmbeddedData - no embedded data to save")
-		return "[]", nil
+		return nil, nil
 	}
 
 	vectorData := respBody.Data[0].Embedding
 	vectorString := floatSliceToPgVector(vectorData)
 
-	return vectorString, nil
+	return &vectorString, nil
 }
 
 func floatSliceToPgVector(slice []float64) string {

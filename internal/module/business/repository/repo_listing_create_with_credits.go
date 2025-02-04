@@ -146,7 +146,7 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 	)
 	if err != nil {
 		req.RemoveImage()
-		req.EmbeddedData = ""
+		req.EmbeddedData = nil
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert")
 		return err
 	}
