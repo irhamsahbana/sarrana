@@ -83,7 +83,7 @@ type PublicListingItem struct {
 	Description string  `json:"description" db:"description"`
 	Price       string  `json:"price" db:"price"`
 	PaymentType string  `json:"payment_type" db:"payment_type"`
-	ColorHEx    *string `json:"color_hex" db:"color_hex"`
+	ColorHex    *string `json:"color_hexadecimal" db:"color_hexadecimal"`
 
 	CmpName       string   `json:"cmp_name" db:"cmp_name"`
 	CmpImageURL   *string  `json:"cmp_image_url" db:"cmp_image_url"`
