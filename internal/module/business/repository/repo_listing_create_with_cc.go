@@ -80,7 +80,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 	)
 	if err != nil {
 		req.RemoveImage()
-		req.EmbeddedData = ""
+		req.EmbeddedData = nil
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert")
 		return res, err
 	}
