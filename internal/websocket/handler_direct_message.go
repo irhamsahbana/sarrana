@@ -145,7 +145,7 @@ func queryReadDirectMessages(ctx context.Context, roomId, userId string) error {
 	var db = adapter.Adapters.CrownersPostgres
 	query := `
 		UPDATE direct_conversation_unread_messages
-		SET unread_messages = 0
+		SET unread_count = 0
 		WHERE conversation_id = ?
 		AND business_id = (SELECT id FROM businesses WHERE user_id = ? LIMIT 1)
 	`
