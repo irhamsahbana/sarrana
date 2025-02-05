@@ -43,6 +43,56 @@ func directMessage(w http.ResponseWriter, r *http.Request) {
 	ServeDirectMessage(w, r, rooms, user)
 }
 
+func ServeDirectMessage(
+	w http.ResponseWriter,
+	r *http.Request,
+	rooms map[string]*Hub,
+	user entity.DCUser,
+) {
+	if user.RoomId == nil {
+		w.WriteHeader(http.StatusForbidden)
+		resp := `
+			{
+				"success": false,
+				"message": "You are not allowed to start a conversation",
+				"data": null
+			}
+		`
+		w.Write([]byte(resp))
+		return
+	}
+
+	conn, err := upgrader.Upgrade(w, r, nil)
+	if err != nil {
+		log.Error().Err(err).Msg("Error while upgrading connection")
+		return
+	}
+
+	room, exists := rooms[*user.RoomId]
+	if !exists {
+		room = NewHub(*user.RoomId)
+		rooms[*user.RoomId] = room
+		go room.Run(rooms)
+	}
+
+	client := &Client{
+		conn:       conn,
+		send:       make(chan []byte, 256),
+		room:       room,
+		id:         user.Id,
+		businessId: user.BusinessId,
+		role:       user.Role,
+		name:       user.Name,
+		pic:        user.ImageUrl,
+	}
+	room.register <- client
+
+	queryReadDirectMessages(r.Context(), *user.RoomId, user.Id)
+
+	go client.writePump()
+	go client.readPump()
+}
+
 func queryUser(ctx context.Context, roomId, userId string) (entity.DCUser, error) {
 	var db = adapter.Adapters.CrownersPostgres
 	queryUser := `
@@ -91,50 +141,20 @@ func queryUser(ctx context.Context, roomId, userId string) (entity.DCUser, error
 	return user, nil
 }
 
-func ServeDirectMessage(
-	w http.ResponseWriter,
-	r *http.Request,
-	rooms map[string]*Hub,
-	user entity.DCUser,
-) {
-	if user.RoomId == nil {
-		w.WriteHeader(http.StatusForbidden)
-		resp := `
-			{
-				"success": false,
-				"message": "You are not allowed to start a conversation",
-				"data": null
-			}
-		`
-		w.Write([]byte(resp))
-		return
-	}
+func queryReadDirectMessages(ctx context.Context, roomId, userId string) error {
+	var db = adapter.Adapters.CrownersPostgres
+	query := `
+		UPDATE direct_conversation_unread_messages
+		SET unread_messages = 0
+		WHERE conversation_id = ?
+		AND business_id = (SELECT id FROM businesses WHERE user_id = ? LIMIT 1)
+	`
 
-	conn, err := upgrader.Upgrade(w, r, nil)
+	_, err := db.ExecContext(ctx, db.Rebind(query), roomId, userId)
 	if err != nil {
-		log.Error().Err(err).Msg("Error while upgrading connection")
-		return
+		log.Error().Err(err).Msg("Error while updating unread messages")
+		return err
 	}
 
-	room, exists := rooms[*user.RoomId]
-	if !exists {
-		room = NewHub(*user.RoomId)
-		rooms[*user.RoomId] = room
-		go room.Run(rooms)
-	}
-
-	client := &Client{
-		conn:       conn,
-		send:       make(chan []byte, 256),
-		room:       room,
-		id:         user.Id,
-		businessId: user.BusinessId,
-		role:       user.Role,
-		name:       user.Name,
-		pic:        user.ImageUrl,
-	}
-	room.register <- client
-
-	go client.writePump()
-	go client.readPump()
+	return nil
 }
