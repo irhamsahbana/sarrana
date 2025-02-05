@@ -68,7 +68,6 @@ type UpdateListingReq struct {
 	Lon         float64  `json:"longitude" validate:"longitude"`
 	Image       string   `json:"image" validate:"omitempty,base64"`
 	Hashtags    []string `json:"hashtags" validate:"required,min=3,unique_in_slice"`
-	ColorHex    *string  `json:"color_hexadecimal" validate:"omitempty,hexcolor,oneof=#258ad8 #d87925 #E9E1D3"`
 
 	// internal use only
 	Img              string

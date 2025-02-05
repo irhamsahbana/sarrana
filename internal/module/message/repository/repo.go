@@ -207,9 +207,16 @@ func (r *msgRepository) GetDirectMessages(ctx context.Context, req *entity.Direc
 				WHEN dc.first_party_id = (SELECT id FROM user_business) THEN dc.second_party_id
 				ELSE dc.first_party_id
 			END AS business_id,
-			b.name
+			b.name,
+			ur.unread_count,
+			lm.message AS last_message,
+			lm.created_at AS last_message_created_at
 		FROM
 			direct_conversations dc
+		JOIN
+			direct_conversation_unread_messages ur ON (
+				ur.conversation_id = dc.id AND ur.business_id = (SELECT id FROM user_business)
+			)
 		JOIN
 			businesses b ON b.id = (
 				CASE
@@ -217,11 +224,24 @@ func (r *msgRepository) GetDirectMessages(ctx context.Context, req *entity.Direc
 					ELSE dc.first_party_id
 				END
 			)
+		LEFT JOIN LATERAL (
+			SELECT
+				m.message,
+				m.created_at
+			FROM direct_conversation_messages m
+			WHERE m.conversation_id = dc.id
+			ORDER BY m.created_at DESC
+			LIMIT 1
+		) lm ON TRUE
 		WHERE
-			(dc.first_party_id = (SELECT id FROM user_business) OR dc.second_party_id = (SELECT id FROM user_business))
+			(
+				dc.first_party_id = (SELECT id FROM user_business)
+				OR dc.second_party_id = (SELECT id FROM user_business)
+			)
+		LIMIT ? OFFSET ?
 	`)
 
-	args = append(args, req.UserId)
+	args = append(args, req.UserId, req.Paginate, (req.Page-1)*req.Paginate)
 
 	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query.String()), args...)
 	if err != nil {

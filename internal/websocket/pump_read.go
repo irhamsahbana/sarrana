@@ -166,6 +166,15 @@ func saveDirectMessageToDB(c *Client, msg entity.Message) error {
 				direct_conversations dc
 			WHERE
 				dc.id = ?
+		),
+		read_messages AS (
+			UPDATE
+				direct_conversation_unread_messages
+			SET
+				unread_count = 0
+			WHERE
+				conversation_id = ?
+				AND business_id = (SELECT id FROM businesses WHERE user_id = ?)
 		)
 		INSERT INTO direct_conversation_unread_messages (id, conversation_id, business_id, unread_count)
 		SELECT ?, ?, (SELECT business_id FROM partner_chat), 1
@@ -175,6 +184,7 @@ func saveDirectMessageToDB(c *Client, msg entity.Message) error {
 	_, err = tx.ExecContext(ctx, adapter.Adapters.CrownersPostgres.Rebind(query),
 		c.room.roomId, c.id,
 		c.id, c.room.roomId,
+		c.room.roomId, c.id,
 		ulid.Make().String(), c.room.roomId,
 	)
 	if err != nil {

@@ -57,16 +57,6 @@ func (r *businessRepo) UpdateListing(ctx context.Context, req *entity.UpdateList
 		return err
 	}
 
-	if !isHaveColorBooster && req.ColorHex != nil {
-		log.Warn().Any("payload", req).Msg("repo::UpdateListing - ColorHex is not allowed without color booster")
-		return errmsg.NewHttpErrors(400).Add("color_hexadecimal", "color hexadecimal is not allowed without color booster")
-	}
-
-	if isHaveColorBooster && req.ColorHex == nil {
-		log.Warn().Any("payload", req).Msg("repo::UpdateListing - ColorHex is required when color booster is selected")
-		return errmsg.NewHttpErrors(400).Add("color_hexadecimal", "color hexadecimal is required when color booster is selected")
-	}
-
 	// Validate acceptance status
 	if status.AccStatus == "awaiting_approval" || status.AccStatus == "rejected" {
 		log.Warn().Any("payload", req).Msg("Listing is not published yet or rejected")
@@ -154,14 +144,13 @@ func buildUpdateListingQuery(req *entity.UpdateListingReq, stat status) (string,
 
 	// Add final clause and arguments
 	query += `
-			color_hexadecimal = ?,
 			updated_at = NOW(),
 			embedding = ?
 		WHERE
 			id = ?
 			AND deleted_at IS NULL
 	`
-	args = append(args, req.ColorHex, req.EmbeddedData, req.Id)
+	args = append(args, req.EmbeddedData, req.Id)
 	return query, args
 }
 
