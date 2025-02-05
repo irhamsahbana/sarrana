@@ -19,7 +19,7 @@ func (c *Client) readPump() {
 	for {
 		_, message, err := c.conn.ReadMessage()
 		if err != nil {
-			logError("Error while reading message", err, c.id)
+			log.Error().Err(err).Any("payload", c).Msg("Error while reading message")
 			break
 		}
 
@@ -114,7 +114,7 @@ func saveGroupMessageToDB(c *Client, msg entity.Message) error {
 	_, err := adapter.Adapters.CrownersPostgres.ExecContext(ctx, adapter.Adapters.CrownersPostgres.Rebind(query),
 		msg.Id, c.room.roomId, c.id, msg.Message, msg.CreatedAt)
 	if err != nil {
-		logError("Error while saving message", err, c.id)
+		log.Error().Err(err).Any("payload", c).Msg("Error while saving message")
 	}
 	return err
 }
@@ -129,7 +129,7 @@ func saveDirectMessageToDB(c *Client, msg entity.Message) error {
 
 	tx, err := adapter.Adapters.CrownersPostgres.Begin()
 	if err != nil {
-		logError("Error while starting transaction", err, c.id)
+		log.Error().Err(err).Any("payload", c).Msg("Error while starting transaction")
 		return err
 	}
 	defer tx.Rollback()
@@ -140,12 +140,50 @@ func saveDirectMessageToDB(c *Client, msg entity.Message) error {
 	_, err = tx.ExecContext(ctx, adapter.Adapters.CrownersPostgres.Rebind(query),
 		msg.Id, c.room.roomId, c.id, msg.Message)
 	if err != nil {
-		logError("Error while saving message", err, c.id)
+		log.Error().Err(err).Any("payload", c).Msg("Error while saving message")
+		return err
+	}
+
+	// update direct_conversation_unread_messages
+	query = `
+		WITH upsert AS (
+			UPDATE
+				direct_conversation_unread_messages
+			SET
+				unread_count = unread_count + 1
+			WHERE
+				conversation_id = ?
+				AND business_id != (SELECT id FROM businesses WHERE user_id = ?)
+			RETURNING id
+		),
+		partner_chat AS (
+			SELECT
+				CASE
+					WHEN dc.first_party_id = (SELECT id FROM businesses WHERE user_id = ?) THEN dc.second_party_id
+					ELSE dc.first_party_id
+				END AS business_id
+			FROM
+				direct_conversations dc
+			WHERE
+				dc.id = ?
+		)
+		INSERT INTO direct_conversation_unread_messages (id, conversation_id, business_id, unread_count)
+		SELECT ?, ?, (SELECT business_id FROM partner_chat), 1
+		WHERE NOT EXISTS (SELECT * FROM upsert)
+	`
+
+	_, err = tx.ExecContext(ctx, adapter.Adapters.CrownersPostgres.Rebind(query),
+		c.room.roomId, c.id,
+		c.id, c.room.roomId,
+		ulid.Make().String(), c.room.roomId,
+	)
+	if err != nil {
+		log.Error().Err(err).Any("payload", c).Msg("Error while saving message")
 		return err
 	}
 
 	if err = tx.Commit(); err != nil {
-		logError("Error while committing transaction", err, c.id)
+		log.Error().Err(err).Any("payload", c).Msg("Error while committing transaction")
 	}
 	return err
 }
@@ -176,13 +214,13 @@ func validateEvent(event interface{}) error {
 
 // handleParseError logs and responds to JSON parsing errors
 func (c *Client) handleParseError(err error) {
-	logError("Error while unmarshalling message", err, c.id)
+	log.Error().Err(err).Any("payload", c).Msg("Error while unmarshalling message")
 	c.send <- []byte(entity.ERROR_PARSE_MSG)
 }
 
 // handleValidationError logs and responds to validation errors
 func (c *Client) handleValidationError(err error, event interface{}) {
-	logError("Error while validating message", err, c.id, event)
+	log.Error().Err(err).Any("payload", []any{c, event}).Msg("Error while validating message")
 
 	_, errs := errmsg.Errors[error](err)
 	invalidStructure := entity.EventInvalid{
@@ -193,17 +231,12 @@ func (c *Client) handleValidationError(err error, event interface{}) {
 
 	invalidStructureBytes, err := json.Marshal(&invalidStructure)
 	if err != nil {
-		logError("Error while marshalling invalid event", err, c.id)
+		log.Error().Err(err).Any("payload", c).Msg("Error while marshalling invalid event")
 		c.send <- []byte(entity.ERROR_PARSE_MSG)
 		return
 	}
 
 	c.send <- invalidStructureBytes
-}
-
-// logError logs errors with user ID
-func logError(msg string, err error, userID string, payload ...interface{}) {
-	log.Error().Err(err).Any("user_id", userID).Any("payload", payload).Msg(msg)
 }
 
 // ======= old code =======
