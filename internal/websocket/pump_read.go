@@ -157,12 +157,13 @@ func createChatMessage(eventType string, c *Client, message string) entity.Event
 			Event: eventType,
 		},
 		Data: entity.Message{
-			Id:        ulid.Make().String(),
-			UserId:    c.id,
-			Name:      c.name,
-			Pic:       c.pic,
-			Message:   message,
-			CreatedAt: time.Now().UTC(),
+			Id:         ulid.Make().String(),
+			UserId:     c.id,
+			BusinessId: c.businessId,
+			Name:       c.name,
+			Pic:        c.pic,
+			Message:    message,
+			CreatedAt:  time.Now().UTC(),
 		},
 	}
 }

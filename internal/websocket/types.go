@@ -10,13 +10,14 @@ import (
 
 // Client represents a connected client
 type Client struct {
-	id   string
-	name string
-	role string
-	pic  *string
-	conn *websocket.Conn
-	send chan []byte
-	room *Hub
+	id         string
+	businessId *string
+	name       string
+	role       string
+	pic        *string
+	conn       *websocket.Conn
+	send       chan []byte
+	room       *Hub
 }
 
 // Hub maintains active clients and broadcasts messages

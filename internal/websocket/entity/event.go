@@ -85,12 +85,13 @@ type EventUserReceivedMessage struct {
 }
 
 type Message struct {
-	Id        string    `json:"id"`
-	UserId    string    `json:"user_id"`
-	Name      string    `json:"name"`
-	Pic       *string   `json:"profile_picture_url"`
-	Message   string    `json:"message"`
-	CreatedAt time.Time `json:"created_at"`
+	Id         string    `json:"id"`
+	BusinessId *string   `json:"business_id"`
+	UserId     string    `json:"user_id"`
+	Name       string    `json:"name"`
+	Pic        *string   `json:"profile_picture_url"`
+	Message    string    `json:"message"`
+	CreatedAt  time.Time `json:"created_at"`
 }
 
 // toJSON converts struct to JSON byte array
