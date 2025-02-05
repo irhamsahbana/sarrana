@@ -189,11 +189,10 @@ func (r *msgRepository) GetDirectMessages(ctx context.Context, req *entity.Direc
 	}
 
 	var (
-		query          strings.Builder
-		args           = make([]any, 0, 3)
-		res            entity.DirectMessagesResp
-		data           = make([]dao, 0)
-		lastMessageIds = make([]string, 0, req.Paginate)
+		query strings.Builder
+		args  = make([]any, 0, 3)
+		res   entity.DirectMessagesResp
+		data  = make([]dao, 0)
 	)
 	res.Data = make([]*entity.DirectMessage, 0)
 
@@ -253,7 +252,6 @@ func (r *msgRepository) GetDirectMessages(ctx context.Context, req *entity.Direc
 	for _, d := range data {
 		res.Meta.TotalData = d.TotalData
 		res.Data = append(res.Data, &d.DirectMessage)
-		lastMessageIds = append(lastMessageIds, d.Id)
 	}
 
 	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
