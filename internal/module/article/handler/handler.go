@@ -2,6 +2,7 @@ package handler
 
 import (
 	"codebase-app/internal/adapter"
+	integMixBread "codebase-app/internal/integration/mixbread"
 	m "codebase-app/internal/middleware"
 	"codebase-app/internal/module/article/entity"
 	"codebase-app/internal/module/article/ports"
@@ -15,14 +16,15 @@ import (
 )
 
 type articleHandler struct {
-	service ports.ArticleService
+	service  ports.ArticleService
+	mixBread integMixBread.ServiceMixBread
 }
 
-func NewArticleHandler() *articleHandler {
+func NewArticleHandler(mixBread integMixBread.ServiceMixBread) *articleHandler {
 	var (
 		handler = new(articleHandler)
 		repo    = repository.NewArticleRepository()
-		service = service.NewArticleService(repo)
+		service = service.NewArticleService(repo, mixBread)
 	)
 
 	handler.service = service

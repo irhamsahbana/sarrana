@@ -1,6 +1,7 @@
 package service
 
 import (
+	integMixBread "codebase-app/internal/integration/mixbread"
 	"codebase-app/internal/module/article/entity"
 	"codebase-app/internal/module/article/ports"
 	"codebase-app/pkg/errmsg"
@@ -13,31 +14,41 @@ import (
 var _ ports.ArticleService = &articleService{}
 
 type articleService struct {
-	repo ports.ArticleRepository
+	repo     ports.ArticleRepository
+	mixBread integMixBread.ServiceMixBread
 }
 
-func NewArticleService(repo ports.ArticleRepository) *articleService {
+func NewArticleService(repo ports.ArticleRepository, mb integMixBread.ServiceMixBread) *articleService {
 	return &articleService{
-		repo: repo,
+		repo:     repo,
+		mixBread: mb,
 	}
 }
 
 func (s *articleService) CreateArticle(ctx context.Context, req *entity.CreateArticleRequest) (entity.UpsertArticleResponse, error) {
-	var res entity.UpsertArticleResponse
+	var (
+		res       entity.UpsertArticleResponse
+		errCustom = errmsg.NewHttpErrors(400)
+	)
 
 	filename, url, err := storagemanager.UploadBase64ToDOSpace(ctx, "articles", &req.Image, 100)
 	if err != nil {
 		req.RemoveImage()
 		if err == storagemanager.ErrMaxFileSizeExceeded {
 			log.Warn().Err(err).Any("payload", req).Msg("service::CreateArticle - image size exceeds the maximum allowed limit")
-			errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 100KB")
+			errCustom = errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 100KB")
 			return res, errCustom
 		}
 
 		log.Error().Err(err).Any("payload", req).Msg("service::CreateArticle - failed to upload image to DOSpace")
 		return res, err
 	}
+	embeddedData, errCreateEmbedd := s.mixBread.CreateEmbeddedData(ctx, req.Title+" "+req.Body)
+	if errCreateEmbedd != nil {
+		log.Warn().Err(errCustom).Any("payload", req).Msg("service::CreateArticle - no embedded data was found")
+	}
 
+	req.EmbeddedData = embeddedData
 	req.ImageName = filename
 	req.ImageUrl = url
 
@@ -45,9 +56,12 @@ func (s *articleService) CreateArticle(ctx context.Context, req *entity.CreateAr
 }
 
 func (s *articleService) UpdateArticle(ctx context.Context, req *entity.UpdateArticleRequest) (entity.UpsertArticleResponse, error) {
-	if req.Image != "" {
-		var res entity.UpsertArticleResponse
+	var (
+		res       entity.UpsertArticleResponse
+		errCustom = errmsg.NewHttpErrors(400)
+	)
 
+	if req.Image != "" {
 		// Get the current article data
 		current, err := s.repo.GetArticleResult(ctx, &entity.ArticleByIdRequest{Id: req.Id})
 		if err != nil {
@@ -80,6 +94,11 @@ func (s *articleService) UpdateArticle(ctx context.Context, req *entity.UpdateAr
 		req.ImageName = filename
 		req.ImageUrl = url
 	}
+	embeddedData, errCreateEmbedd := s.mixBread.CreateEmbeddedData(ctx, req.Title+" "+req.Body)
+	if errCreateEmbedd != nil {
+		log.Warn().Err(errCustom).Any("payload", req).Msg("service::CreateArticle - no embedded data was found")
+	}
+	req.EmbeddedData = embeddedData
 
 	return s.repo.UpdateArticle(ctx, req)
 }

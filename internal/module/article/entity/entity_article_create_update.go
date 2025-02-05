@@ -14,8 +14,9 @@ type CreateArticleRequest struct {
 	Tags              []string `json:"tags" validate:"required,dive,ulid,exist=tags.id"`
 
 	// Internal use
-	ImageName string
-	ImageUrl  string
+	ImageName    string
+	ImageUrl     string
+	EmbeddedData *string
 }
 
 func (r *CreateArticleRequest) RemoveImage() {
@@ -41,8 +42,9 @@ type UpdateArticleRequest struct {
 	Tags              []string `json:"tags" validate:"required,dive,ulid,exist=tags.id"`
 
 	// Internal use
-	ImageName string
-	ImageUrl  string
+	ImageName    string
+	ImageUrl     string
+	EmbeddedData *string
 }
 
 func (r *UpdateArticleRequest) Validate() error {

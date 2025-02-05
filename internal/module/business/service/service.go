@@ -444,7 +444,7 @@ func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateL
 		errCustom   = errmsg.NewHttpErrors(400)
 		currListing entity.GetListingResp
 	)
-	wg.Add(4)
+	wg.Add(5)
 
 	go func() {
 		defer wg.Done()
@@ -497,7 +497,14 @@ func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateL
 			errCustom.Add("image", "image is not safe")
 		}
 	}()
-
+	go func() {
+		defer wg.Done()
+		embeddedData, errCreateEmbedd := s.mixBread.CreateEmbeddedData(ctx, req.Title+" "+req.Desc)
+		if errCreateEmbedd != nil {
+			log.Warn().Err(errCustom).Any("payload", req).Msg("service::CreateListing - no embedded data was found")
+		}
+		req.EmbeddedData = embeddedData
+	}()
 	wg.Wait()
 
 	if errCustom.HasErrors() {

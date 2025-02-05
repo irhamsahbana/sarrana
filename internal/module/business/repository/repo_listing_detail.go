@@ -34,7 +34,7 @@ func (r *businessRepo) GetListing(ctx context.Context, req *entity.GetListingReq
 				WHEN l.price = 0 THEN 'Ask for price'
 				ELSE TO_CHAR(l.price, 'FM9999999999990.00')
 			END AS price,
-			l.payment_type,
+			REPLACE(l.payment_type, '_', ' ') as payment_type,
 			ci.id AS city_id,
 			ci.name AS city,
 			st.id AS province_id,
