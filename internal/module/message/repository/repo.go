@@ -173,9 +173,15 @@ func (r *msgRepository) GetDirectConversations(ctx context.Context, req *entity.
 		return res, err
 	}
 
-	for _, d := range data {
-		res.Meta.TotalData = d.TotalData
-		res.Data = append(res.Data, &d.Conversation)
+	// reverse the order of the messages
+	for i, j := 0, len(data)-1; i < j; i, j = i+1, j-1 {
+		data[i], data[j] = data[j], data[i]
+
+		res.Data = append(res.Data, &data[i].Conversation)
+	}
+
+	if len(data) > 0 {
+		res.Meta.TotalData = data[0].TotalData
 	}
 
 	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
