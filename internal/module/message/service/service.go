@@ -30,6 +30,10 @@ func (s *msgService) GetDirectMessages(ctx context.Context, req *entity.DirectMe
 	return s.repo.GetDirectMessages(ctx, req)
 }
 
+func (s *msgService) GetDirectMessage(ctx context.Context, req *entity.DirectMessageDetailReq) (entity.DirectMessageDetailResp, error) {
+	return s.repo.GetDirectMessage(ctx, req)
+}
+
 func (s *msgService) GetDirectConversations(ctx context.Context, req *entity.DirectConversationsReq) (entity.DirectConversationsResp, error) {
 	return s.repo.GetDirectConversations(ctx, req)
 }
