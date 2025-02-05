@@ -51,8 +51,8 @@ func (r *articleRepository) CreateArticle(ctx context.Context, req *entity.Creat
 	}()
 
 	query := `
-		INSERT INTO articles (id, article_category_id, user_id, title, body, image_filename, image_url)
-		VALUES (?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO articles (id, article_category_id, user_id, title, body, image_filename, image_url, embedding)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 		RETURNING id
 	`
 
@@ -64,6 +64,7 @@ func (r *articleRepository) CreateArticle(ctx context.Context, req *entity.Creat
 		adapter.Adapters.HTMLSanitizer.Sanitize(req.Body),
 		req.ImageName,
 		req.ImageUrl,
+		req.EmbeddedData,
 	).Scan(&res.Id)
 	if err != nil {
 		req.RemoveImage()
@@ -121,9 +122,10 @@ func (r *articleRepository) UpdateArticle(ctx context.Context, req *entity.Updat
 		SET
 			article_category_id = ?,
 			title = ?,
-			body = ?
+			body = ?,
+			embedding = ?
 	`)
-	args = append(args, req.ArticleCategoryId, req.Title, adapter.Adapters.HTMLSanitizer.Sanitize(req.Body))
+	args = append(args, req.ArticleCategoryId, req.Title, adapter.Adapters.HTMLSanitizer.Sanitize(req.Body), req.EmbeddedData)
 
 	// check if image is updated
 	if req.ImageUrl != "" {

@@ -73,6 +73,7 @@ type UpdateListingReq struct {
 	Img              string
 	ImgFilename      string
 	IsSafeGuardError bool
+	EmbeddedData     *string
 }
 
 func (r *UpdateListingReq) RemoveImage() {

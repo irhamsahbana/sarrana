@@ -144,12 +144,13 @@ func buildUpdateListingQuery(req *entity.UpdateListingReq, stat status) (string,
 
 	// Add final clause and arguments
 	query += `
-			updated_at = NOW()
+			updated_at = NOW(),
+			embedding = ?
 		WHERE
 			id = ?
 			AND deleted_at IS NULL
 	`
-	args = append(args, req.Id)
+	args = append(args, req.EmbeddedData, req.Id)
 	return query, args
 }
 
