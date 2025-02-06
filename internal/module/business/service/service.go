@@ -229,6 +229,28 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 	}()
 	go func() {
 		defer wg.Done()
+		mymetype, err := storagemanager.CheckBase64SType(&req.Img)
+		if err != nil {
+			req.RemoveImage()
+			log.Error().Err(err).Any("payload", req).Msg("service::CreateListing - failed to check image type")
+			errCustom.Add("image", "failed to check image type")
+		}
+
+		allowedTypes := []string{"image/jpeg", "image/png"}
+		IsAllowed := storagemanager.IsAllowedMimeType(allowedTypes, mymetype)
+		if !IsAllowed {
+			req.RemoveImage()
+			log.Warn().Any("payload", req).Msg("service::CreateListing - image type is not allowed. only jpeg and png are allowed")
+			errCustom.Add("image", "image type is not allowed. only jpeg and png are allowed")
+		}
+
+		err = storagemanager.CheckBase64Size(&req.Img, 250)
+		if err != nil {
+			req.RemoveImage()
+			log.Warn().Err(err).Any("payload", req).Msg("service::CreateListing - image size exceeds the maximum allowed limit")
+			errCustom.Add("image", "image size exceeds the maximum allowed limit: 250KB")
+		}
+
 		isImgSafe, errImg := s.safeGuard.IsImageSafe(ctx, &req.Img)
 		if errImg != nil {
 			req.IsSafeGuardError = true
@@ -487,6 +509,28 @@ func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateL
 		defer wg.Done()
 		if req.Image == "" {
 			return
+		}
+
+		mymeType, err := storagemanager.CheckBase64SType(&req.Image)
+		if err != nil {
+			req.RemoveImage()
+			log.Error().Err(err).Any("payload", req).Msg("service::UpdateListing - failed to check image type")
+			errCustom.Add("image", "failed to check image type")
+		}
+
+		allowedTypes := []string{"image/jpeg", "image/png"}
+		IsAllowed := storagemanager.IsAllowedMimeType(allowedTypes, mymeType)
+		if !IsAllowed {
+			req.RemoveImage()
+			log.Warn().Any("payload", req).Msg("service::UpdateListing - image type is not allowed. only jpeg and png are allowed")
+			errCustom.Add("image", "image type is not allowed. only jpeg and png are allowed")
+		}
+
+		err = storagemanager.CheckBase64Size(&req.Image, 250)
+		if err != nil {
+			req.RemoveImage()
+			log.Warn().Err(err).Any("payload", req).Msg("service::UpdateListing - image size exceeds the maximum allowed limit")
+			errCustom.Add("image", "image size exceeds the maximum allowed limit: 250KB")
 		}
 
 		isImgSafe, errImg := s.safeGuard.IsImageSafe(ctx, &req.Img)
