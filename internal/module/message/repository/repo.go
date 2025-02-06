@@ -217,6 +217,7 @@ func (r *msgRepository) GetDirectMessages(ctx context.Context, req *entity.Direc
 				ELSE dc.first_party_id
 			END AS business_id,
 			b.name,
+			b.image_url,
 			ur.unread_count,
 			lm.message AS last_message,
 			lm.created_at AS last_message_created_at
