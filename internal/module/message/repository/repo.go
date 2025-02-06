@@ -165,7 +165,8 @@ func (r *msgRepository) GetDirectConversations(ctx context.Context, req *entity.
 	`)
 	args = append(args,
 		req.ConversationId, req.UserId, req.UserId,
-		req.ConversationId, req.Paginate, (req.Page-1)*req.Paginate,
+		req.ConversationId,
+		req.Paginate, (req.Page-1)*req.Paginate,
 	)
 	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query.String()), args...)
 	if err != nil {
@@ -176,8 +177,10 @@ func (r *msgRepository) GetDirectConversations(ctx context.Context, req *entity.
 	// reverse the order of the messages
 	for i, j := 0, len(data)-1; i < j; i, j = i+1, j-1 {
 		data[i], data[j] = data[j], data[i]
+	}
 
-		res.Data = append(res.Data, &data[i].Conversation)
+	for _, d := range data {
+		res.Data = append(res.Data, &d.Conversation)
 	}
 
 	if len(data) > 0 {
