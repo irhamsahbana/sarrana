@@ -34,7 +34,7 @@ type mixBreadRequest struct {
 }
 
 type mixBreadResponse struct {
-	Response string `json: response`
+	Response string `json:"response"`
 
 	Usage struct {
 		PromptTokens int `json:"prompt_tokens"`
