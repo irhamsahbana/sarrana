@@ -159,10 +159,13 @@ func base64ToMultipart(b64 *string) (buf *bytes.Buffer, contentType string, err 
 		return nil, "", err
 	}
 
+	mymeType := http.DetectContentType(imgData)
+	ext := getExtensionByMimeType(mymeType)
+
 	buf = &bytes.Buffer{}
 	writer := multipart.NewWriter(buf)
 
-	formFile, err := writer.CreateFormFile("file", ulid.Make().String()+".jpg")
+	formFile, err := writer.CreateFormFile("file", ulid.Make().String()+ext)
 	if err != nil {
 		log.Error().Err(err).Msg("ServiceSafeGuard::base64ToMultipart - Failed to create form file")
 		return nil, "", err
@@ -180,4 +183,17 @@ func base64ToMultipart(b64 *string) (buf *bytes.Buffer, contentType string, err 
 	}
 
 	return buf, writer.FormDataContentType(), nil
+}
+
+func getExtensionByMimeType(mime string) string {
+	switch mime {
+	case "image/jpeg":
+		return ".jpg"
+	case "image/png":
+		return ".png"
+	case "image/gif":
+		return ".gif"
+	default:
+		return ""
+	}
 }
