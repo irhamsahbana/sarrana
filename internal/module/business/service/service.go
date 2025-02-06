@@ -227,7 +227,7 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 			errCustom.Add("description", "description is not safe")
 		}
 	}()
-	go func() {
+	go func(req *entity.CreateListingReq) {
 		defer wg.Done()
 		mymetype, err := storagemanager.CheckBase64SType(&req.Img)
 		if err != nil {
@@ -258,7 +258,7 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 		if !isImgSafe {
 			errCustom.Add("image", "image is not safe")
 		}
-	}()
+	}(req)
 	go func() {
 		defer wg.Done()
 		errDuration := s.repo.IsDurationExist(ctx, req.Duration)
