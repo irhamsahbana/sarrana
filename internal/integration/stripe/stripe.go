@@ -9,6 +9,7 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/stripe/stripe-go/v81"
 	"github.com/stripe/stripe-go/v81/checkout/session"
+	"github.com/stripe/stripe-go/v81/webhook"
 )
 
 var _ StripeIntegrationContract = &stripeIntegration{}
@@ -17,6 +18,7 @@ type StripeIntegrationContract interface {
 	CreateCheckoutSession(ctx context.Context, customerEmail string, items []entity.Item, metadata map[string]string) (*stripe.CheckoutSession, error)
 	CheckoutSessionsList(ctx context.Context, query entity.CheckoutSessionQuery) ([]*stripe.CheckoutSession, error)
 	CheckoutSessionDetail(ctx context.Context, sessionID string) (*stripe.CheckoutSession, error)
+	Webhook(ctx context.Context, body []byte, signHeader string) (*stripe.Event, error)
 }
 
 type stripeIntegration struct {
@@ -107,4 +109,15 @@ func (s *stripeIntegration) CheckoutSessionDetail(ctx context.Context, sessionID
 	}
 
 	return checkoutSession, nil
+}
+
+func (s *stripeIntegration) Webhook(ctx context.Context, body []byte, signHeader string) (*stripe.Event, error) {
+	webhookSecret := config.Envs.Stripe.WebhookSecret
+	event, err := webhook.ConstructEvent(body, signHeader, webhookSecret)
+	if err != nil {
+		log.Error().Err(err).Msg("stripe::Webhook - failed to construct event")
+		return nil, err
+	}
+
+	return &event, nil
 }

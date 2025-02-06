@@ -98,9 +98,10 @@ type Config struct {
 		APIKey string `env:"TYPESENSE_API_KEY" env-default:"xyz"`
 	}
 	Stripe struct {
-		SecretKey  string `env:"STRIPE_SECRET_KEY"`
-		SuccessURL string `env:"STRIPE_SUCCESS_URL"`
-		CancelURL  string `env:"STRIPE_CANCEL_URL"`
+		SecretKey     string `env:"STRIPE_SECRET_KEY"`
+		WebhookSecret string `env:"STRIPE_WEBHOOK_SECRET"`
+		SuccessURL    string `env:"STRIPE_SUCCESS_URL"`
+		CancelURL     string `env:"STRIPE_CANCEL_URL"`
 	}
 	Twilio struct {
 		ServiceId        string `env:"TWILIO_SERVICE_ID"`

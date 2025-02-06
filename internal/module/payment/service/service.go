@@ -48,10 +48,14 @@ func (s *paymentService) GetPaymentDetail(ctx context.Context, req *entity.GetPa
 	return resp, nil
 }
 
-func (s *paymentService) StripeWebhook(ctx context.Context, body []byte) error {
-	var event stripe.Event
+func (s *paymentService) StripeWebhook(ctx context.Context, body []byte, signHeader string) error {
+	event, err := s.stripeInt.Webhook(ctx, body, signHeader)
+	if err != nil {
+		log.Error().Err(err).Msg("service::StripeWebhook - failed to verify webhook")
+		return err
+	}
 
-	err := json.Unmarshal(body, &event)
+	err = json.Unmarshal(body, &event)
 	if err != nil {
 		log.Error().Err(err).Msg("service::StripeWebhook - failed to unmarshal body")
 		return err
