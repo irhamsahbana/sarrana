@@ -24,6 +24,7 @@ type GetListingResp struct {
 	Title            string  `json:"title" db:"title"`
 	Price            string  `json:"price" db:"price"`
 	PaymentType      string  `json:"payment_type" db:"payment_type"`
+	PaymentTypeFmt   string  `json:"payment_type_formatted" db:"payment_type_formatted"`
 	Desc             string  `json:"description" db:"description"`
 	ImgUrl           string  `json:"image_url" db:"image_url"`
 	AcceptanceStatus string  `json:"acceptance_status" db:"acceptance_status"`
