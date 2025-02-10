@@ -65,11 +65,7 @@ func (h *paymentHandler) getPaymentDetail(c *fiber.Ctx) error {
 }
 
 func (h *paymentHandler) stripeWebhook(c *fiber.Ctx) error {
-	var (
-		ctx = c.Context()
-	)
-
-	err := h.service.StripeWebhook(ctx, c.Body(), c.Get("Stripe-Signature"))
+	err := h.service.StripeWebhook(c.Context(), c.Body(), c.Get("Stripe-Signature"))
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))

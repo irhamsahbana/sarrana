@@ -51,7 +51,7 @@ func (s *paymentService) GetPaymentDetail(ctx context.Context, req *entity.GetPa
 func (s *paymentService) StripeWebhook(ctx context.Context, body []byte, signHeader string) error {
 	event, err := s.stripeInt.Webhook(ctx, body, signHeader)
 	if err != nil {
-		log.Error().Err(err).Msg("service::StripeWebhook - failed to verify webhook")
+		log.Error().Err(err).Any("payload", string(body)).Msg("service::StripeWebhook - failed to verify webhook")
 		return err
 	}
 
