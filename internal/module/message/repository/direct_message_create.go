@@ -2,6 +2,7 @@ package repository
 
 import (
 	"codebase-app/internal/module/message/entity"
+	"codebase-app/pkg/errmsg"
 	"context"
 	"database/sql"
 
@@ -11,9 +12,28 @@ import (
 
 func (r *msgRepository) CreateDirectMessage(ctx context.Context, req *entity.CreateDirectMessageReq) (entity.CreateDirectMessageResp, error) {
 	var (
-		res entity.CreateDirectMessageResp
+		res    entity.CreateDirectMessageResp
+		userId string
 	)
 
+	// check if the recipient is creator themselves
+	queryBusiness := `SELECT user_id FROM businesses WHERE id = ?`
+	err := r.db.GetContext(ctx, &userId, r.db.Rebind(queryBusiness), req.RecipientId)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Any("payload", req).Msg("repo::CreateDirectMessage - Business not found")
+			return res, errmsg.NewHttpErrors(404).Message("Recipient not found")
+		}
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateDirectMessage - Failed to query business")
+		return res, err
+	}
+
+	if userId == req.UserId {
+		log.Warn().Any("payload", req).Msg("repo::CreateDirectMessage - Cannot send message to yourself")
+		return res, errmsg.NewHttpErrors(400).Message("Cannot send message to yourself")
+	}
+
+	// check if the conversation already exists
 	query := `
 		WITH first_party AS (
 			SELECT id FROM businesses WHERE user_id = ? AND deleted_at IS NULL
@@ -37,7 +57,7 @@ func (r *msgRepository) CreateDirectMessage(ctx context.Context, req *entity.Cre
 			)
 	`
 
-	err := r.db.GetContext(ctx, &res.Id, r.db.Rebind(query),
+	err = r.db.GetContext(ctx, &res.Id, r.db.Rebind(query),
 		req.UserId, req.RecipientId,
 	)
 	if err != nil && err != sql.ErrNoRows {
