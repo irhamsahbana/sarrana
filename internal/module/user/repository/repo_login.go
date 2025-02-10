@@ -79,7 +79,8 @@ func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.Log
 			ci.name AS city,
 			st.name AS province,
 			b.image_url as profile_picture_url,
-			b.coordinates
+			b.coordinates,
+			b.id AS business_id
 		FROM
 			businesses b
 		LEFT JOIN

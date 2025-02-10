@@ -27,11 +27,12 @@ type User struct {
 }
 
 type UserDetail struct {
-	Id       string  `db:"id"`
-	UserId   string  `db:"user_id"`
-	CityId   *string `db:"city_id"`
-	City     *string `db:"city"`
-	Province *string `db:"province"`
+	Id         string  `db:"id"`
+	UserId     string  `db:"user_id"`
+	BusinessId *string `db:"business_id"`
+	CityId     *string `db:"city_id"`
+	City       *string `db:"city"`
+	Province   *string `db:"province"`
 
 	Phone           *string     `db:"phone_number"`
 	Dob             *string     `db:"dob"`

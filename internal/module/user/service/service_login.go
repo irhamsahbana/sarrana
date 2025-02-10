@@ -62,6 +62,9 @@ func (s *userService) Login(ctx context.Context, req *dto.LoginRequest) (dto.Log
 	response.ProfilePicURL = result.Detail.ProfilePicURL
 	response.Lat = result.Detail.Coordinates[1]
 	response.Lng = result.Detail.Coordinates[0]
+	if result.Detail.BusinessId != nil {
+		response.BusinessId = result.Detail.BusinessId
+	}
 	if result.Detail.City != nil {
 		response.City = *result.Detail.City
 	} else {
