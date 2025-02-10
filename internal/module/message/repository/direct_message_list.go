@@ -56,7 +56,7 @@ func (r *msgRepository) GetDirectMessages(ctx context.Context, req *entity.Direc
 			)
 		JOIN
 			users u ON u.id = b.user_id
-		LEFT JOIN LATERAL (
+		JOIN LATERAL (
 			SELECT
 				m.message,
 				m.created_at
