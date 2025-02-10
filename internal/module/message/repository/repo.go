@@ -216,7 +216,10 @@ func (r *msgRepository) GetDirectMessages(ctx context.Context, req *entity.Direc
 				WHEN dc.first_party_id = (SELECT id FROM user_business) THEN dc.second_party_id
 				ELSE dc.first_party_id
 			END AS business_id,
-			b.name,
+			CASE
+				WHEN u.username IS NOT NULL THEN u.username
+				ELSE b.name
+			END AS name,
 			b.image_url,
 			ur.unread_count,
 			lm.message AS last_message,
@@ -234,6 +237,8 @@ func (r *msgRepository) GetDirectMessages(ctx context.Context, req *entity.Direc
 					ELSE dc.first_party_id
 				END
 			)
+		JOIN
+			users u ON u.id = b.user_id
 		LEFT JOIN LATERAL (
 			SELECT
 				m.message,
@@ -284,8 +289,9 @@ func (r *msgRepository) GetDirectMessage(ctx context.Context, req *entity.Direct
 				END AS chat_partner_business_id,
 				(
 					CASE
-						WHEN dc.first_party_id = (SELECT id FROM user_business) THEN b2.name
-						ELSE b1.name
+						WHEN dc.first_party_id = (SELECT id FROM user_business)
+							THEN CASE WHEN u2.username IS NOT NULL THEN u2.username ELSE b2.name END
+						ELSE CASE WHEN u1.username IS NOT NULL THEN u1.username ELSE b1.name END
 					END
 				) AS chat_partner_business_name,
 				(
@@ -306,7 +312,10 @@ func (r *msgRepository) GetDirectMessage(ctx context.Context, req *entity.Direct
 				users u2 ON u2.id = b2.user_id
 			WHERE
 				dc.id = ?
-				AND (dc.first_party_id = (SELECT id FROM businesses WHERE user_id = ?) OR dc.second_party_id = (SELECT id FROM businesses WHERE user_id = ?))
+				AND (
+					dc.first_party_id = (SELECT id FROM businesses WHERE user_id = ?)
+					OR dc.second_party_id = (SELECT id FROM businesses WHERE user_id = ?)
+				)
 		`
 		resp entity.DirectMessageDetailResp
 		args = []interface{}{req.UserId, req.ConversationId, req.UserId, req.UserId}
