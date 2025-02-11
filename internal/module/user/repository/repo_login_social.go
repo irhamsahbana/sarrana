@@ -5,7 +5,9 @@ import (
 	"codebase-app/internal/module/user/dto"
 	"context"
 	"database/sql"
+	"strings"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
 )
@@ -59,9 +61,9 @@ func (r *userRepo) LoginWithSocial(ctx context.Context, req *dto.LoginSocialRequ
 
 			query = `
 				INSERT INTO
-					users (id, role_id, first_name, last_name, email, password, email_verified_at, created_at)
+					users (id, role_id, first_name, last_name, email, password, email_verified_at, created_at, username)
 				VALUES
-					(:id, (SELECT id FROM roles WHERE name = 'client'), :first_name, :last_name, :email, 'undefined', NOW(), NOW())
+					(:id, (SELECT id FROM roles WHERE name = 'business'), :first_name, :last_name, :email, 'undefined', NOW(), NOW(), :username)
 				RETURNING
 					id, role_id, first_name, last_name, email, email_verified_at, created_at
 			`
@@ -73,11 +75,16 @@ func (r *userRepo) LoginWithSocial(ctx context.Context, req *dto.LoginSocialRequ
 			}
 			defer nstmt.Close()
 
+			username := strings.Split(req.Email, "@")
+			randomSuffix := gofakeit.RandomString([]string{
+				gofakeit.Letter(), gofakeit.Letter(), gofakeit.Letter(), gofakeit.Digit(), gofakeit.Digit(),
+			})
 			arg := map[string]any{
 				"id":         userUlid,
 				"first_name": req.Fname,
 				"last_name":  req.Lname,
 				"email":      req.Email,
+				"username":   username[0] + randomSuffix,
 			}
 
 			err = nstmt.QueryRowxContext(ctx, arg).StructScan(&user)
