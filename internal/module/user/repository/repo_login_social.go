@@ -77,7 +77,7 @@ func (r *userRepo) LoginWithSocial(ctx context.Context, req *dto.LoginSocialRequ
 			defer nstmt.Close()
 
 			username := strings.Split(req.Email, "@")
-			randomSuffix := fmt.Sprintf("%s%s%s",
+			randomSuffix := fmt.Sprintf("%s%s%s%s%s",
 				gofakeit.Letter(), gofakeit.Letter(), gofakeit.Letter(), gofakeit.Digit(), gofakeit.Digit(),
 			)
 			arg := map[string]any{
