@@ -70,6 +70,7 @@ func (r *msgRepository) GetDirectMessages(ctx context.Context, req *entity.Direc
 				dc.first_party_id = (SELECT id FROM user_business)
 				OR dc.second_party_id = (SELECT id FROM user_business)
 			)
+		ORDER BY lm.created_at DESC
 		LIMIT ? OFFSET ?
 	`)
 
