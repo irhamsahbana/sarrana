@@ -1,5 +1,7 @@
 package entity
 
+import "github.com/shopspring/decimal"
+
 type Plan struct {
 	Id       string  `json:"id" db:"id"`
 	Name     string  `json:"name" db:"name"`
@@ -27,11 +29,18 @@ type BuyPlanResp struct {
 }
 
 type BuyPlanResult struct {
-	PaymentId string  `json:"payment_id"`
-	UserEmail string  `json:"user_email"`
-	PlanId    string  `db:"plan_id"`
-	Name      string  `db:"name"`
-	Price     float64 `db:"price"`
+	PaymentId string          `json:"payment_id"`
+	UserEmail string          `json:"user_email"`
+	PlanId    string          `db:"plan_id"`
+	Name      string          `db:"name"`
+	Price     decimal.Decimal `db:"price"`
+	Tax       *BuyPlanTax     `json:"tax"`
+}
+
+type BuyPlanTax struct {
+	Name  string          `json:"name"`
+	Qty   int64           `json:"qty"`
+	Total decimal.Decimal `json:"total"`
 }
 
 type StripeWebhookData struct {

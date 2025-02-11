@@ -7,19 +7,21 @@ import (
 
 	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
+	"github.com/shopspring/decimal"
 )
 
 func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (entity.BuyPlanResult, error) {
 	type plan struct {
-		Id    string  `db:"id"`
-		Name  string  `db:"name"`
-		Price float64 `db:"price"`
+		Id    string          `db:"id"`
+		Name  string          `db:"name"`
+		Price decimal.Decimal `db:"price"`
 	}
 
 	var (
 		res                entity.BuyPlanResult
 		p                  plan
 		commecialPaymentId = ulid.Make().String()
+		planQty            = decimal.NewFromInt(req.Qty)
 	)
 
 	tx, err := r.db.BeginTxx(ctx, nil)
@@ -29,15 +31,13 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 	}
 	defer func() {
 		if err != nil {
-			err = tx.Rollback()
-			if err != nil {
+			if errRB := tx.Rollback(); errRB != nil {
 				log.Error().Err(err).Any("payload", req).Msg("repo::BuyPlan - Failed to rollback transaction")
 			}
 			return
 		}
 
-		err = tx.Commit()
-		if err != nil {
+		if errCommit := tx.Commit(); errCommit != nil {
 			log.Error().Err(err).Any("payload", req).Msg("repo::BuyPlan - Failed to commit transaction")
 			return
 		}
@@ -59,6 +59,8 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 		return res, err
 	}
 
+	log.Debug().Any("plan", p).Any("payload", req).Msg("repo::BuyPlan - Plan detail")
+
 	if p.Name != "Custom Plan" && req.Qty > 1 {
 		log.Error().Any("payload", req).Msg("repo::BuyPlan - Invalid quantity")
 		return res, errmsg.NewHttpErrors(400).Add("qty", "only 1 quantity is allowed for this plan")
@@ -74,14 +76,18 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 	res.PaymentId = commecialPaymentId
 	res.PlanId = req.PlanId
 	res.Name = p.Name
-	res.Price = p.Price
+
+	var (
+		planAmount                  = p.Price.Mul(planQty)
+		totalAmount decimal.Decimal = planAmount.Mul(decimal.NewFromFloat(1.1)) // 10% tax
+	)
 
 	query = `
 		INSERT INTO payments (id, user_id, amount)
 		VALUES (?, ?, ?)
 	`
 
-	_, err = tx.ExecContext(ctx, tx.Rebind(query), commecialPaymentId, req.UserId, p.Price*float64(req.Qty))
+	_, err = tx.ExecContext(ctx, tx.Rebind(query), commecialPaymentId, req.UserId, totalAmount)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::BuyPlan - Failed to insert")
 		return res, err
@@ -95,14 +101,28 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 			qty,
 			per_item_amount,
 			total_amount
-		) VALUES (?, ?, ?, ?, ?, ?)
+		) VALUES
+			(?, ?, ?, ?, ?, ?),
+			(?, ?, ?, ?, ?, ?)
 	`
 
-	_, err = tx.ExecContext(ctx, tx.Rebind(query), ulid.Make().String(), commecialPaymentId, p.Name, req.Qty, p.Price, p.Price*float64(req.Qty))
+	bpt := entity.BuyPlanTax{
+		Name:  "Tax 10%",
+		Qty:   1,
+		Total: planAmount.Mul(decimal.NewFromFloat(0.1)),
+	}
+
+	_, err = tx.ExecContext(ctx, tx.Rebind(query),
+		ulid.Make().String(), commecialPaymentId, p.Name, req.Qty, p.Price, planAmount,
+		ulid.Make().String(), commecialPaymentId, bpt.Name, bpt.Qty, bpt.Total, bpt.Total,
+	)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::BuyPlan - Failed to insert")
 		return res, err
 	}
+
+	res.Price = planAmount
+	res.Tax = &bpt
 
 	return res, nil
 }

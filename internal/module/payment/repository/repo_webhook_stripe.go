@@ -52,7 +52,7 @@ func (r *paymentRepo) HandlePayment(ctx context.Context, req *entity.StripeWebho
 
 		invoiceNumber = generateInvoiceNumber(invoiceNumber)
 
-		// for non direct payment / using credits
+		// for buying credits
 		if req.ListingId == "" {
 			err = addBusinessCredits(tx, ctx, req.PaymentId)
 			if err != nil {
@@ -63,7 +63,7 @@ func (r *paymentRepo) HandlePayment(ctx context.Context, req *entity.StripeWebho
 			if err != nil {
 				return err
 			}
-		} else { // for direct payment
+		} else { // for direct payment for a listing
 			err = updateListingByDirectPayment(tx, ctx, req.ListingId, req.Duration)
 			if err != nil {
 				return err

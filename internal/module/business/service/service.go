@@ -11,6 +11,8 @@ import (
 	// "encoding/json"
 
 	"context"
+
+	"github.com/shopspring/decimal"
 	// "github.com/stripe/stripe-go/v81"
 )
 
@@ -92,12 +94,22 @@ func (s *businessService) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (
 		return resp, err
 	}
 
+	// add plan to stripe checkout session
 	items := []stripeEnt.Item{
 		{
 			Productname:        result.Name,
 			Qty:                req.Qty,
-			ProductPriceInCent: int64(100 * result.Price),
+			ProductPriceInCent: result.Price.Mul(decimal.NewFromInt(100)).IntPart(),
 		},
+	}
+
+	// add tax if exist
+	if result.Tax != nil {
+		items = append(items, stripeEnt.Item{
+			Productname:        result.Tax.Name,
+			Qty:                result.Tax.Qty,
+			ProductPriceInCent: result.Tax.Total.Mul(decimal.NewFromInt(100)).IntPart(),
+		})
 	}
 
 	metadata := map[string]string{
