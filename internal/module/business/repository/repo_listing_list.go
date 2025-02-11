@@ -75,6 +75,8 @@ func (r *businessRepo) GetListings(ctx context.Context, req *entity.GetListingsR
 	if req.AcceptanceStatus != "" {
 		if req.AcceptanceStatus == "expired" {
 			query += ` AND l.end_date < NOW()`
+		} else if req.AcceptanceStatus == "published" {
+			query += ` AND l.acceptance_status = 'published' AND l.end_date >= NOW()`
 		} else {
 			query += ` AND l.acceptance_status = ?`
 			args = append(args, req.AcceptanceStatus)
