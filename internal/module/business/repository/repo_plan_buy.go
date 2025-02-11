@@ -12,9 +12,10 @@ import (
 
 func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (entity.BuyPlanResult, error) {
 	type plan struct {
-		Id    string          `db:"id"`
-		Name  string          `db:"name"`
-		Price decimal.Decimal `db:"price"`
+		Id      string          `db:"id"`
+		Name    string          `db:"name"`
+		Price   decimal.Decimal `db:"price"`
+		Credits int64           `db:"credits"`
 	}
 
 	var (
@@ -46,7 +47,8 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 	query := `
 		SELECT
 			name,
-			price
+			price,
+			credits
 		FROM
 			business_plans
 		WHERE
@@ -58,8 +60,6 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 		log.Error().Err(err).Any("payload", req).Msg("repo::BuyPlan - Failed to query")
 		return res, err
 	}
-
-	log.Debug().Any("plan", p).Any("payload", req).Msg("repo::BuyPlan - Plan detail")
 
 	if p.Name != "Custom Plan" && req.Qty > 1 {
 		log.Error().Any("payload", req).Msg("repo::BuyPlan - Invalid quantity")
@@ -83,11 +83,11 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 	)
 
 	query = `
-		INSERT INTO payments (id, user_id, amount)
-		VALUES (?, ?, ?)
+		INSERT INTO payments (id, user_id, amount, credits)
+		VALUES (?, ?, ?, ?)
 	`
 
-	_, err = tx.ExecContext(ctx, tx.Rebind(query), commecialPaymentId, req.UserId, totalAmount)
+	_, err = tx.ExecContext(ctx, tx.Rebind(query), commecialPaymentId, req.UserId, totalAmount, req.Qty*p.Credits)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::BuyPlan - Failed to insert")
 		return res, err
@@ -112,6 +112,9 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 		Total: planAmount.Mul(decimal.NewFromFloat(0.1)),
 	}
 
+	log.Debug().Any("planAmount", planAmount).Msg("repo::BuyPlan - Plan amount calculation")
+	log.Debug().Any("tax", bpt).Msg("repo::BuyPlan - Tax calculation")
+
 	_, err = tx.ExecContext(ctx, tx.Rebind(query),
 		ulid.Make().String(), commecialPaymentId, p.Name, req.Qty, p.Price, planAmount,
 		ulid.Make().String(), commecialPaymentId, bpt.Name, bpt.Qty, bpt.Total, bpt.Total,
@@ -121,7 +124,7 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 		return res, err
 	}
 
-	res.Price = planAmount
+	res.Price = p.Price
 	res.Tax = &bpt
 
 	return res, nil

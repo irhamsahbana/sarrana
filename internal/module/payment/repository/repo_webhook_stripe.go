@@ -172,16 +172,8 @@ func updatePaymentStatus(tx *sqlx.Tx, ctx context.Context, status, invoiceNumber
 
 func addBusinessCredits(tx *sqlx.Tx, ctx context.Context, paymentId string) error {
 	queryCredits := `
-		WITH aggregate_credit AS (
-			SELECT
-				COALESCE(SUM(total_amount), 0) AS total_credits
-			FROM
-				payment_items
-			WHERE
-				payment_id = ?
-		)
 		UPDATE businesses
-		SET credits = credits + (SELECT total_credits FROM aggregate_credit)
+		SET credits = credits + (SELECT credits FROM payments WHERE id = ? AND deleted_at IS NULL)
 		WHERE
 			user_id = (
 				SELECT user_id

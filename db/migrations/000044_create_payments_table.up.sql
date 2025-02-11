@@ -2,6 +2,7 @@ CREATE TABLE IF NOT EXISTS payments (
     id CHAR(26) PRIMARY KEY,
     user_id CHAR(26) NOT NULL,
     listing_id CHAR(26),
+    credits INT,
     amount DECIMAL(19, 4) NOT NULL,
     status VARCHAR(50) NOT NULL DEFAULT 'unpaid', -- unpad, paid, expired
     payment_email VARCHAR(255),
