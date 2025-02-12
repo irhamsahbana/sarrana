@@ -76,6 +76,10 @@ func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.Log
 	if req.Role == "business" {
 		query = `
 		SELECT
+			CASE
+				WHEN u.username IS NOT NULL THEN u.username
+				ELSE b.name
+			END AS first_name,
 			ci.name AS city,
 			st.name AS province,
 			b.image_url as profile_picture_url,
@@ -83,6 +87,8 @@ func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.Log
 			b.id AS business_id
 		FROM
 			businesses b
+		JOIN
+			users u ON b.user_id = u.id
 		LEFT JOIN
 			cities ci ON b.city_id = ci.id
 		LEFT JOIN
