@@ -18,6 +18,7 @@ func (r *businessRepo) GetProfile(ctx context.Context, userId string) (entity.Pr
 			b.service_id,
 			ci.state_id AS province_id,
 			b.name,
+			u.username,
 			b.address,
 			ci.name AS city,
 			st.name AS province,

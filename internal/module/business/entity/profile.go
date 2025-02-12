@@ -9,9 +9,10 @@ type Profile struct {
 	City         string  `json:"city" db:"city"`
 	Province     string  `json:"province" db:"province"`
 
-	Name    string  `json:"name" db:"name"`
-	Address *string `json:"address" db:"address"`
-	About   *string `json:"about" db:"about"`
+	Name     string  `json:"name" db:"name"`
+	Username *string `json:"username" db:"username"`
+	Address  *string `json:"address" db:"address"`
+	About    *string `json:"about" db:"about"`
 
 	Phone                 *string  `json:"phone_number" db:"phone_number"`
 	PhoneNumberVerifiedAt *string  `json:"phone_number_verified_at" db:"phone_number_verified_at"`
