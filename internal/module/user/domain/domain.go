@@ -34,8 +34,6 @@ type UserDetail struct {
 	City       *string `db:"city"`
 	Province   *string `db:"province"`
 
-	FName *string `db:"first_name"`
-
 	Phone           *string     `db:"phone_number"`
 	Dob             *string     `db:"dob"`
 	About           *string     `db:"about"`
