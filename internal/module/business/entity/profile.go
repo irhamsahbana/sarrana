@@ -10,6 +10,8 @@ type Profile struct {
 	Province     string  `json:"province" db:"province"`
 
 	Name     string  `json:"name" db:"name"`
+	FName    string  `json:"first_name" db:"first_name"`
+	LName    string  `json:"last_name" db:"last_name"`
 	Username *string `json:"username" db:"username"`
 	Address  *string `json:"address" db:"address"`
 	About    *string `json:"about" db:"about"`
