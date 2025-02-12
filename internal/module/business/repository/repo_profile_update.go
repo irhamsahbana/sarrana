@@ -102,7 +102,9 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 			AND deleted_at IS NULL
 		`
 
-		_, err = tx.ExecContext(ctx, tx.Rebind(query), req.Username, req.UserId)
+		_, err = tx.ExecContext(ctx, tx.Rebind(query),
+			*req.FName, *req.LName, *req.Username, req.UserId,
+		)
 		if err != nil {
 			log.Error().Err(err).Any("payload", req).Msg("repo::UpdateProfile - Failed to update username")
 			return errmsg.NewHttpErrors(500).Message("Failed to update username")
