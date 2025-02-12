@@ -12,12 +12,13 @@ type UpdateProfileReq struct {
 	ServiceId    *string `json:"service_id" validate:"omitempty,ulid,exist=business_services.id"`
 	ServiceOther *string `json:"service_other" validate:"omitempty,min=3,max=255"`
 
-	Name    string  `json:"name" validate:"required,min=3"`
-	Address string  `json:"address" validate:"required,min=3"`
-	Phone   string  `json:"phone_number" validate:"required,min=10"`
-	Lat     float64 `json:"latitude" validate:"latitude"`
-	Lng     float64 `json:"longitude" validate:"longitude"`
-	About   string  `json:"about" validate:"required,min=3"`
+	Name     string  `json:"name" validate:"required,min=3"`
+	Username *string `json:"username" validate:"omitempty,min=3"`
+	Address  string  `json:"address" validate:"required,min=3"`
+	Phone    string  `json:"phone_number" validate:"required,min=10"`
+	Lat      float64 `json:"latitude" validate:"latitude"`
+	Lng      float64 `json:"longitude" validate:"longitude"`
+	About    string  `json:"about" validate:"required,min=3"`
 }
 
 func (r *UpdateProfileReq) Validate() error {

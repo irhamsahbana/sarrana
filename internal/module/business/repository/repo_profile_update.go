@@ -29,6 +29,8 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 		}
 	}()
 
+	// check if service other is provided
+	// if yes, insert new service
 	if req.ServiceOther != nil {
 		query := `INSERT INTO business_services (id, name) VALUES (?, ?)`
 		serviceId := ulid.Make().String()
@@ -40,7 +42,9 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 		}
 	}
 
+	// get business profile
 	type profile struct {
+		IsPersonal      bool    `db:"is_personal"`
 		Phone           *string `db:"phone_number"`
 		PhoneVerifiedAt *string `db:"phone_number_verified_at"`
 	}
@@ -49,6 +53,10 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 
 	queryProfile := `
 		SELECT
+			CASE
+				WHEN license_url IS NULL THEN TRUE
+				ELSE FALSE
+			END AS is_personal,
 			phone_number,
 			phone_number_verified_at
 		FROM businesses
@@ -61,10 +69,35 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 		return errmsg.NewHttpErrors(500).Message("Failed to get profile")
 	}
 
-	if p.Phone != nil && *p.Phone != req.Phone { // phone number changed
+	// update username for personal account
+	if p.IsPersonal {
+		if req.Username == nil {
+			log.Warn().Any("payload", req).Msg("repo::UpdateProfile - Username is required for personal account")
+			err = errmsg.NewHttpErrors(400).Add("username", "username is required for personal account")
+			return err
+		}
+
+		query := `
+			UPDATE users
+			SET
+				username = ?
+			WHERE id = ?
+			AND deleted_at IS NULL
+		`
+
+		_, err = tx.ExecContext(ctx, tx.Rebind(query), req.Username, req.UserId)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repo::UpdateProfile - Failed to update username")
+			return errmsg.NewHttpErrors(500).Message("Failed to update username")
+		}
+	}
+
+	// reset phone number verification if phone number changed
+	if p.Phone != nil && *p.Phone != req.Phone {
 		p.PhoneVerifiedAt = nil
 	}
 
+	// update business profile
 	args := make([]any, 0, 8)
 	query := `
 		UPDATE businesses
