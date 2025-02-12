@@ -13,6 +13,8 @@ type UpdateProfileReq struct {
 	ServiceOther *string `json:"service_other" validate:"omitempty,min=3,max=255"`
 
 	Name     string  `json:"name" validate:"required,min=3"`
+	FName    *string `json:"first_name" validate:"omitempty,min=3"`
+	LName    *string `json:"last_name" validate:"omitempty,min=3"`
 	Username *string `json:"username" validate:"omitempty,min=3"`
 	Address  string  `json:"address" validate:"required,min=3"`
 	Phone    string  `json:"phone_number" validate:"required,min=10"`

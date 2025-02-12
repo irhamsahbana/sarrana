@@ -69,17 +69,34 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 		return errmsg.NewHttpErrors(500).Message("Failed to get profile")
 	}
 
-	// update username for personal account
+	// update username in users table and
+	// business name in businesses table
+	// for personal account
 	if p.IsPersonal {
+		errPersonal := errmsg.NewHttpErrors(400)
 		if req.Username == nil {
-			log.Warn().Any("payload", req).Msg("repo::UpdateProfile - Username is required for personal account")
-			err = errmsg.NewHttpErrors(400).Add("username", "username is required for personal account")
+			errPersonal.Add("username", "username is required")
+		}
+
+		if req.FName == nil {
+			errPersonal.Add("first_name", "first name is required")
+		}
+
+		if req.LName == nil {
+			errPersonal.Add("last_name", "last name is required")
+		}
+
+		if errPersonal.HasErrors() {
+			log.Warn().Err(errPersonal).Any("payload", req).Msg("repo::UpdateProfile - Invalid request for personal account")
+			err = errPersonal
 			return err
 		}
 
 		query := `
 			UPDATE users
 			SET
+				first_name = ?,
+				last_name = ?,
 				username = ?
 			WHERE id = ?
 			AND deleted_at IS NULL
@@ -90,6 +107,8 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 			log.Error().Err(err).Any("payload", req).Msg("repo::UpdateProfile - Failed to update username")
 			return errmsg.NewHttpErrors(500).Message("Failed to update username")
 		}
+
+		req.Name = *req.FName + " " + *req.LName
 	}
 
 	// reset phone number verification if phone number changed
