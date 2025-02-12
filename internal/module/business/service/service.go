@@ -4,15 +4,12 @@ import (
 	integMixBread "codebase-app/internal/integration/mixbread"
 	integSafeGuard "codebase-app/internal/integration/service-safe-guard"
 	integStripe "codebase-app/internal/integration/stripe"
-	stripeEnt "codebase-app/internal/integration/stripe/entity"
 	"codebase-app/internal/module/business/entity"
 	"codebase-app/internal/module/business/ports"
 
 	// "encoding/json"
 
 	"context"
-
-	"github.com/shopspring/decimal"
 	// "github.com/stripe/stripe-go/v81"
 )
 
@@ -41,14 +38,6 @@ func NewBusinessService(
 
 func (s *businessService) GetServices(ctx context.Context, req *entity.GetServicesReq) ([]entity.Service, error) {
 	return s.repo.GetServices(ctx, req)
-}
-
-func (s *businessService) GetPlans(ctx context.Context) ([]entity.Plan, error) {
-	return s.repo.GetPlans(ctx)
-}
-
-func (s *businessService) GetPlansDuration(ctx context.Context) ([]entity.PlanDuration, error) {
-	return s.repo.GetPlansDuration(ctx)
 }
 
 func (s *businessService) GetProfile(ctx context.Context, userId string) (entity.Profile, error) {
@@ -85,45 +74,6 @@ func (s *businessService) GetInterestedListings(ctx context.Context, req *entity
 
 func (s *businessService) DeleteListing(ctx context.Context, req *entity.DeleteListingReq) error {
 	return s.repo.DeleteListing(ctx, req)
-}
-
-func (s *businessService) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (entity.BuyPlanResp, error) {
-	var resp entity.BuyPlanResp
-	result, err := s.repo.BuyPlan(ctx, req)
-	if err != nil {
-		return resp, err
-	}
-
-	// add plan to stripe checkout session
-	items := []stripeEnt.Item{
-		{
-			Productname:        result.Name,
-			Qty:                req.Qty,
-			ProductPriceInCent: result.Price.Mul(decimal.NewFromInt(100)).IntPart(),
-		},
-	}
-
-	// add tax if exist
-	if result.Tax != nil {
-		items = append(items, stripeEnt.Item{
-			Productname:        result.Tax.Name,
-			Qty:                result.Tax.Qty,
-			ProductPriceInCent: result.Tax.Total.Mul(decimal.NewFromInt(100)).IntPart(),
-		})
-	}
-
-	metadata := map[string]string{
-		"payment_id": result.PaymentId,
-	}
-
-	session, err := s.stripeInt.CreateCheckoutSession(ctx, result.UserEmail, items, metadata)
-	if err != nil {
-		return resp, err
-	}
-
-	resp.Url = session.URL
-
-	return resp, nil
 }
 
 func (s *businessService) RateBusiness(ctx context.Context, req *entity.RateBusinessReq) error {
