@@ -60,8 +60,10 @@ func (s *userService) Login(ctx context.Context, req *dto.LoginRequest) (dto.Log
 	response.Lname = result.User.Lname
 	response.Email = result.User.Email
 	response.ProfilePicURL = result.Detail.ProfilePicURL
-	response.Lat = result.Detail.Coordinates[1]
-	response.Lng = result.Detail.Coordinates[0]
+	if result.Detail.Coordinates != nil {
+		response.Lat = result.Detail.Coordinates[1]
+		response.Lng = result.Detail.Coordinates[0]
+	}
 	if result.Detail.BusinessId != nil {
 		response.BusinessId = result.Detail.BusinessId
 	}

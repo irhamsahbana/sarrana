@@ -79,7 +79,7 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 
 	var (
 		planAmount                  = p.Price.Mul(planQty)
-		totalAmount decimal.Decimal = planAmount.Mul(decimal.NewFromFloat(1.1)) // 10% tax
+		totalAmount decimal.Decimal = planAmount.Mul(decimal.NewFromFloat(1.12)) // 12% tax
 	)
 
 	query = `
@@ -107,9 +107,9 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 	`
 
 	bpt := entity.BuyPlanTax{
-		Name:  "Tax 10%",
+		Name:  "Tax 12%",
 		Qty:   1,
-		Total: planAmount.Mul(decimal.NewFromFloat(0.1)),
+		Total: planAmount.Mul(decimal.NewFromFloat(0.12)),
 	}
 
 	log.Debug().Any("planAmount", planAmount).Msg("repo::BuyPlan - Plan amount calculation")

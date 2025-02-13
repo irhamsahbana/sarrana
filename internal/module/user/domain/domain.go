@@ -34,14 +34,14 @@ type UserDetail struct {
 	City       *string `db:"city"`
 	Province   *string `db:"province"`
 
-	Phone           *string     `db:"phone_number"`
-	Dob             *string     `db:"dob"`
-	About           *string     `db:"about"`
-	ProfilePicURL   *string     `db:"profile_picture_url"`
-	ProfilePicName  *string     `db:"profile_picture_filename"`
-	Subscribe       bool        `db:"subscribe_newsletter"`
-	Coordinates     types.Point `db:"coordinates"`
-	PhoneVerifiedAt *time.Time  `db:"phone_number_verified_at"`
+	Phone           *string      `db:"phone_number"`
+	Dob             *string      `db:"dob"`
+	About           *string      `db:"about"`
+	ProfilePicURL   *string      `db:"profile_picture_url"`
+	ProfilePicName  *string      `db:"profile_picture_filename"`
+	Subscribe       bool         `db:"subscribe_newsletter"`
+	Coordinates     *types.Point `db:"coordinates"`
+	PhoneVerifiedAt *time.Time   `db:"phone_number_verified_at"`
 }
 
 type EmailVerificationToken struct {

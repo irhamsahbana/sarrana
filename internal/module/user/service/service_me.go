@@ -43,8 +43,10 @@ func (s *userService) Me(ctx context.Context, req *dto.MeRequest) (dto.MeRespons
 	response.Client.About = result.Detail.About
 	response.Client.ProfilePicURL = result.Detail.ProfilePicURL
 	response.Client.EmailVerifiedAt = result.User.EmailVerifiedAt
-	response.Client.Lat = result.Detail.Coordinates[1]
-	response.Client.Lng = result.Detail.Coordinates[0]
+	if result.Detail.Coordinates != nil {
+		response.Client.Lat = result.Detail.Coordinates[1]
+		response.Client.Lng = result.Detail.Coordinates[0]
+	}
 	response.Client.CreatedAt = result.User.CreatedAt
 
 	response.Admin.Id = result.User.Id

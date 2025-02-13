@@ -29,7 +29,7 @@ func TestCalculatePrice(t *testing.T) {
 		{
 			name:             "Fee not charged to customer",
 			actualPrice:      decimal.NewFromFloat(100.0),
-			feePercentage:    decimal.NewFromFloat(0.1),
+			feePercentage:    decimal.NewFromFloat(0.12),
 			fixedFee:         decimal.NewFromFloat(5.0),
 			chargeToCustomer: false,
 			expectedPrice:    decimal.NewFromFloat(100.0),
@@ -47,7 +47,7 @@ func TestCalculatePrice(t *testing.T) {
 		{
 			name:             "Zero fixed fee charged not to customer",
 			actualPrice:      decimal.NewFromFloat(100.0),
-			feePercentage:    decimal.NewFromFloat(0.1),
+			feePercentage:    decimal.NewFromFloat(0.12),
 			fixedFee:         decimal.NewFromFloat(0.0),
 			chargeToCustomer: false,
 			expectedPrice:    decimal.NewFromFloat(100.0),
