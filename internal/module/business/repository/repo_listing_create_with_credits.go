@@ -54,9 +54,9 @@ func (r *businessRepo) IsCreditsSufficient(ctx context.Context, req *entity.Crea
 		return err
 	}
 
-	creditsNeeded := durationCreditsNeeded + boosterCreditsNeeded
+	creditsNeeded := durationCreditsNeeded.Add(boosterCreditsNeeded)
 
-	if creditsLeft < creditsNeeded {
+	if creditsLeft.LessThan(creditsNeeded) {
 		req.RemoveImage()
 		log.Warn().Any("payload", req).Msg("repo::IsCreditsSufficient - Insufficient credits")
 		err = errmsg.NewHttpErrors(403).Message("Insufficient credits to continue publication")
@@ -185,9 +185,9 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 		return err
 	}
 
-	creditsNeeded := durationCreditsNeeded + boosterCreditsNeeded
+	creditsNeeded := durationCreditsNeeded.Add(boosterCreditsNeeded)
 
-	if creditsLeft < creditsNeeded {
+	if creditsLeft.LessThan(creditsNeeded) {
 		req.RemoveImage()
 		log.Warn().Any("payload", req).Msg("repo::CreateListing - Insufficient credits")
 		err = errmsg.NewHttpErrors(403).Message("Insufficient credits to continue publication")
