@@ -89,3 +89,26 @@ func (h *businessHandler) updateListingStatus(c *fiber.Ctx) error {
 
 	return c.JSON(response.Success(nil, ""))
 }
+
+func (h *businessHandler) deleteAdminListing(c *fiber.Ctx) error {
+	var (
+		req = new(entity.AdminDeleteListingReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	req.Id = c.Params("id")
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::deleteAdminListing - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.svcAdmin.DeleteListing(ctx, req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "The listing has been deleted"))
+}

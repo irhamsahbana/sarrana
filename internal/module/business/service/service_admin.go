@@ -67,3 +67,11 @@ func (s adminService) CreateDocsRequest(ctx context.Context, req *entity.CreateA
 
 	return nil
 }
+
+func (s adminService) DeleteListing(ctx context.Context, req *entity.AdminDeleteListingReq) error {
+	return s.repo.DeleteListing(ctx, req)
+}
+
+func (s adminService) DeleteRegistry(ctx context.Context, req *entity.AdminDeleteRegistryReq) error {
+	return s.repo.DeleteRegistry(ctx, req)
+}
