@@ -290,6 +290,13 @@ func (r admin) GetRegistry(ctx context.Context, req *entity.GetAdminRegistryReq)
 }
 
 func (r admin) UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRegistryAccStatusReq) error {
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateRegistryAccStatus - failed to begin transaction")
+		return err
+	}
+	defer tx.Rollback()
+
 	query := `
 		UPDATE businesses
 		SET acceptance_status = ?
@@ -297,8 +304,86 @@ func (r admin) UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRe
 			id = ?
 			AND deleted_at IS NULL
 	`
-	if _, err := r.db.ExecContext(ctx, r.db.Rebind(query), req.AccStatus, req.Id); err != nil {
+	if _, err := tx.ExecContext(ctx, tx.Rebind(query), req.AccStatus, req.Id); err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateRegistryAccStatus - failed to update registry acceptance status")
+		return err
+	}
+
+	var isCompany bool
+	query = `
+		SELECT
+			CASE
+				WHEN license_url IS NOT NULL THEN TRUE
+				ELSE FALSE
+			END AS is_company
+		FROM businesses
+		WHERE id = ?
+		AND deleted_at IS NULL
+		FOR UPDATE
+	`
+
+	if err := tx.GetContext(ctx, &isCompany, tx.Rebind(query), req.Id); err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateRegistryAccStatus - failed to get company status")
+		return err
+	}
+
+	if req.AccStatus == "approved" && isCompany {
+		// check if company already has registration_rewards in business_rewards
+		var exist bool
+		query = `
+			SELECT EXISTS(
+				SELECT 1
+				FROM business_rewards
+				WHERE business_id = ?
+				AND code = 'registration_rewards'
+			)
+		`
+
+		if err := tx.GetContext(ctx, &exist, tx.Rebind(query), req.Id); err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repo::UpdateRegistryAccStatus - failed to check if registration_rewards exist")
+			return err
+		}
+
+		// if not exist, insert registration_rewards
+		if !exist {
+			query = `
+				INSERT INTO business_rewards (id, business_id, code, credits)
+				VALUES (?, ?, 'registration_rewards', 30)
+			`
+			if _, err := tx.ExecContext(ctx, tx.Rebind(query), ulid.Make().String(), req.Id); err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repo::UpdateRegistryAccStatus - failed to insert registration_rewards")
+				return err
+			}
+
+			// add credits into businesses
+			query = `
+				UPDATE businesses
+				SET credits = COALESCE(credits, 0) + 30
+				WHERE id = ?
+				AND deleted_at IS NULL
+			`
+
+			if _, err := tx.ExecContext(ctx, tx.Rebind(query), req.Id); err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repo::UpdateRegistryAccStatus - failed to add credits")
+				return err
+			}
+
+			// add business_credits_logs
+			query = `
+				INSERT INTO business_credits_logs (business_id, credits, notes)
+				VALUES (?, 30, 'registration_rewards')
+			`
+
+			if _, err := tx.ExecContext(ctx, tx.Rebind(query), req.Id); err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repo::UpdateRegistryAccStatus - failed to add business_credits_logs")
+				return err
+			}
+		}
+	}
+
+	err = tx.Commit()
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateRegistryAccStatus - failed to commit transaction")
 		return err
 	}
 

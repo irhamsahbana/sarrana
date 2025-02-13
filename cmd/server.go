@@ -71,7 +71,7 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 		adapter.WithEmailNatsPublisher(),
 		adapter.WithCrownersPostgres(),
 		adapter.WithHTMLSanitizer(),
-		adapter.WithCrownersStorage(),
+		// adapter.WithCrownersStorage(),
 		adapter.WithCrownersFirebaseSDK(),
 		adapter.WithCrownersFirebaseMessaging(),
 		adapter.WithStripeSDK(),
