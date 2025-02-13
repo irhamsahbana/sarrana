@@ -10,6 +10,8 @@ import (
 	// "encoding/json"
 
 	"context"
+
+	"github.com/shopspring/decimal"
 	// "github.com/stripe/stripe-go/v81"
 )
 
@@ -44,7 +46,7 @@ func (s *businessService) GetProfile(ctx context.Context, userId string) (entity
 	return s.repo.GetProfile(ctx, userId)
 }
 
-func (s *businessService) GetCredits(ctx context.Context, userId string) (*int64, error) {
+func (s *businessService) GetCredits(ctx context.Context, userId string) (*decimal.Decimal, error) {
 	return s.repo.GetCredits(ctx, userId)
 }
 

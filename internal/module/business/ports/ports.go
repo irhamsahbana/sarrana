@@ -3,6 +3,8 @@ package ports
 import (
 	"codebase-app/internal/module/business/entity"
 	"context"
+
+	"github.com/shopspring/decimal"
 )
 
 type BusinessRepository interface {
@@ -14,7 +16,7 @@ type BusinessRepository interface {
 	GetPlans(ctx context.Context) ([]entity.Plan, error)
 	GetPlansDuration(ctx context.Context) ([]entity.PlanDuration, error)
 	GetProfile(ctx context.Context, userId string) (entity.Profile, error)
-	GetCredits(ctx context.Context, userId string) (*int64, error)
+	GetCredits(ctx context.Context, userId string) (*decimal.Decimal, error)
 	UpdateProfile(ctx context.Context, req *entity.UpdateProfileReq) error
 
 	CreateListingWithCredits(ctx context.Context, req *entity.CreateListingReq) error
@@ -52,7 +54,7 @@ type BusinessService interface {
 	GetPlans(ctx context.Context) ([]entity.Plan, error)
 	GetPlansDuration(ctx context.Context) ([]entity.PlanDuration, error)
 	GetProfile(ctx context.Context, userId string) (entity.Profile, error)
-	GetCredits(ctx context.Context, userId string) (*int64, error)
+	GetCredits(ctx context.Context, userId string) (*decimal.Decimal, error)
 	UpdateProfile(ctx context.Context, req *entity.UpdateProfileReq) error
 
 	CreateListing(ctx context.Context, req *entity.CreateListingReq) (any, error)
