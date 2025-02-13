@@ -11,6 +11,7 @@ import (
 	"github.com/jmoiron/sqlx"
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/rs/zerolog/log"
+	"github.com/shopspring/decimal"
 )
 
 var _ ports.BusinessRepository = &businessRepo{}
@@ -27,8 +28,8 @@ func NewBusinessRepository() *businessRepo {
 	}
 }
 
-func (r *businessRepo) GetCredits(ctx context.Context, UserId string) (*int64, error) {
-	var credits int64
+func (r *businessRepo) GetCredits(ctx context.Context, UserId string) (*decimal.Decimal, error) {
+	var credits decimal.Decimal
 	query := `SELECT credits FROM businesses WHERE user_id = ?`
 	err := r.db.GetContext(ctx, &credits, r.db.Rebind(query), UserId)
 	if err != nil {
