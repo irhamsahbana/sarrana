@@ -134,7 +134,7 @@ func (r *businessRepo) getBoosterCreditsNeeded(ctx context.Context, tx *sqlx.Tx,
 }
 
 func (r *businessRepo) RepublishListingWithCredits(ctx context.Context, req *entity.RepublishListingReq) error {
-	tx, err := r.db.Beginx()
+	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
 		log.Error().Err(err).Msg("repo::RepublishListing - Failed to start transaction")
 		return errmsg.NewHttpErrors(500).Message("Failed to start transaction")
@@ -191,6 +191,12 @@ func (r *businessRepo) RepublishListingWithCredits(ctx context.Context, req *ent
 		return errmsg.NewHttpErrors(500).Message("Failed to update credits")
 	}
 
+	err = r.updateListingDuration(ctx, tx, req.Id, req.Duration)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::RepublishListing - Failed to update listing duration")
+		return errmsg.NewHttpErrors(500).Message("Failed to update listing duration")
+	}
+
 	err = r.logListingHistory(ctx, tx, req.Id)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::RepublishListing - Failed to log listing history")
@@ -204,4 +210,19 @@ func (r *businessRepo) RepublishListingWithCredits(ctx context.Context, req *ent
 	}
 
 	return nil
+}
+
+func (r *businessRepo) updateListingDuration(ctx context.Context, tx *sqlx.Tx, listingId string, duration int64) error {
+	query := `
+		UPDATE
+			business_listings
+		SET
+			duration = ?,
+			start_date = NOW(),
+			end_date = NOW() + (INTERVAL '1 day' * ?)
+		WHERE
+			id = ?
+		`
+	_, err := tx.ExecContext(ctx, r.db.Rebind(query), duration, duration, listingId)
+	return err
 }
