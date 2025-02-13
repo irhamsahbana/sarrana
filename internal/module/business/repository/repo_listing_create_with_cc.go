@@ -171,14 +171,14 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 	// add tax to payment items
 	query += `, (?, ?, ?, 1, ?, ?)`
 
-	finalAmount, _ := fee.CalculatePrice(paymentAmount, decimal.NewFromFloat(0.1), decimal.Zero, true)
+	finalAmount, _ := fee.CalculatePrice(paymentAmount, decimal.NewFromFloat(0.12), decimal.Zero, true)
 	taxAmount := finalAmount.Sub(paymentAmount)
 	res.TaxAmount = &entity.TaxAmount{
-		Name:  "Tax 10%",
+		Name:  "Tax 12%",
 		Price: taxAmount.Mul(decimal.NewFromFloat(100)).IntPart(),
 	}
 
-	paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, "Tax 10%", taxAmount.StringFixed(4), taxAmount.StringFixed(4))
+	paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, "Tax 12%", taxAmount.StringFixed(4), taxAmount.StringFixed(4))
 
 	_, err = tx.ExecContext(ctx, r.db.Rebind(query), paymentItemsArgs...)
 	if err != nil {
@@ -371,14 +371,14 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 	// add tax to payment items
 	query += `, (?, ?, ?, 1, ?, ?)`
 
-	finalAmount, _ := fee.CalculatePrice(paymentAmount, decimal.NewFromFloat(0.1), decimal.Zero, true)
+	finalAmount, _ := fee.CalculatePrice(paymentAmount, decimal.NewFromFloat(0.12), decimal.Zero, true)
 	taxAmount := finalAmount.Sub(paymentAmount)
 	res.TaxAmount = &entity.TaxAmount{
-		Name:  "Tax 10%",
+		Name:  "Tax 12%",
 		Price: taxAmount.Mul(decimal.NewFromFloat(100)).IntPart(),
 	}
 
-	paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, "Tax 10%", taxAmount.StringFixed(4), taxAmount.StringFixed(4))
+	paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, "Tax 12%", taxAmount.StringFixed(4), taxAmount.StringFixed(4))
 
 	_, err = tx.ExecContext(ctx, r.db.Rebind(query), paymentItemsArgs...)
 	if err != nil {

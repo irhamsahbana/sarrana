@@ -9,7 +9,7 @@ import (
 // should be charged to the customer or not.
 
 // actualPrice: the actual price of the product (currency)
-// feePercentage: the fee percentage to be applied to the actual price (e.g. 0.1 for 10%)
+// feePercentage: the fee percentage to be applied to the actual price (e.g. 0.12 for 12%)
 // fixedFee: the fixed fee to be applied to the actual price (currency)
 // chargeToCustomer: whether the fee should be charged to the customer or not
 // priceForCustomer: the price to be charged to the customer
