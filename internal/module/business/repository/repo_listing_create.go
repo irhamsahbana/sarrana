@@ -10,6 +10,7 @@ import (
 	"github.com/jmoiron/sqlx"
 	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
+	"github.com/shopspring/decimal"
 )
 
 func (r *businessRepo) lockBusiness(ctx context.Context, tx *sqlx.Tx, userId string) error {
@@ -18,9 +19,9 @@ func (r *businessRepo) lockBusiness(ctx context.Context, tx *sqlx.Tx, userId str
 	return err
 }
 
-func (r *businessRepo) getCreditsLeft(ctx context.Context, tx *sqlx.Tx, userId string) (int64, error) {
+func (r *businessRepo) getCreditsLeft(ctx context.Context, tx *sqlx.Tx, userId string) (decimal.Decimal, error) {
 	query := `SELECT credits FROM businesses WHERE user_id = ?`
-	var creditsLeft int64
+	var creditsLeft decimal.Decimal
 	err := tx.GetContext(ctx, &creditsLeft, r.db.Rebind(query), userId)
 	if err != nil {
 		log.Error().Err(err).Str("user_id", userId).Msg("repo::PublishListing - Failed to retrieve credits left")
@@ -28,14 +29,14 @@ func (r *businessRepo) getCreditsLeft(ctx context.Context, tx *sqlx.Tx, userId s
 	return creditsLeft, err
 }
 
-func (r *businessRepo) getCreditsNeeded(ctx context.Context, tx *sqlx.Tx, duration int64) (int64, error) {
+func (r *businessRepo) getCreditsNeeded(ctx context.Context, tx *sqlx.Tx, duration int64) (decimal.Decimal, error) {
 	query := `SELECT credits FROM business_plans WHERE duration = ?`
-	var creditsNeeded int64
+	var creditsNeeded decimal.Decimal
 	err := tx.GetContext(ctx, &creditsNeeded, r.db.Rebind(query), duration)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			log.Warn().Int64("duration", duration).Msg("repo::PublishListing - Duration not found")
-			return 0, errmsg.NewHttpErrors(404).Message("Duration not found")
+			return decimal.Zero, errmsg.NewHttpErrors(404).Message("Duration not found")
 		}
 		log.Error().Err(err).Any("duration", duration).Msg("repo::PublishListing - Failed to retrieve credits needed")
 	}
@@ -83,7 +84,7 @@ func (r *businessRepo) logCreditUsage(ctx context.Context, tx *sqlx.Tx, listingI
 	return err
 }
 
-func (r *businessRepo) updateCredits(ctx context.Context, tx *sqlx.Tx, userId string, creditsNeeded int64) error {
+func (r *businessRepo) updateCredits(ctx context.Context, tx *sqlx.Tx, userId string, creditsNeeded decimal.Decimal) error {
 	query := `
 		UPDATE businesses
 		SET credits = credits - ?
@@ -93,14 +94,14 @@ func (r *businessRepo) updateCredits(ctx context.Context, tx *sqlx.Tx, userId st
 	return err
 }
 
-func (r *businessRepo) getBoosterCreditsNeeded(ctx context.Context, tx *sqlx.Tx, req *entity.CreateListingReq) (int64, error) {
+func (r *businessRepo) getBoosterCreditsNeeded(ctx context.Context, tx *sqlx.Tx, req *entity.CreateListingReq) (decimal.Decimal, error) {
 	if len(req.Boosters) == 0 {
-		return 0, nil
+		return decimal.Zero, nil
 	}
 
 	type booster struct {
-		Credits          int64 `db:"credits"`
-		NumberOfBoosters int64 `db:"number_of_boosters"`
+		Credits          decimal.Decimal `db:"credits"`
+		NumberOfBoosters int64           `db:"number_of_boosters"`
 	}
 
 	var b booster
@@ -115,18 +116,18 @@ func (r *businessRepo) getBoosterCreditsNeeded(ctx context.Context, tx *sqlx.Tx,
 	query, args, err := sqlx.In(query, req.Boosters)
 	if err != nil {
 		log.Error().Err(err).Msg("Failed to create IN query for boosters")
-		return 0, err
+		return decimal.Zero, err
 	}
 
 	err = tx.GetContext(ctx, &b, tx.Rebind(query), args...)
 	if err != nil {
 		log.Error().Err(err).Msg("Failed to query boosters")
-		return 0, err
+		return decimal.Zero, err
 	}
 
 	if b.NumberOfBoosters != int64(len(req.Boosters)) {
 		log.Warn().Any("booster", req.Boosters).Msg("Some boosters not found")
-		return 0, errmsg.NewHttpErrors(404).Add("boosters", "some boosters not found")
+		return decimal.Zero, errmsg.NewHttpErrors(404).Add("boosters", "some boosters not found")
 	}
 
 	return b.Credits, err
@@ -177,9 +178,9 @@ func (r *businessRepo) RepublishListingWithCredits(ctx context.Context, req *ent
 		return err
 	}
 
-	totalCreditsNeeded := creditsNeeded + boosterCreditsNeeded
+	totalCreditsNeeded := creditsNeeded.Add(boosterCreditsNeeded)
 
-	if creditsLeft < totalCreditsNeeded {
+	if creditsLeft.LessThan(totalCreditsNeeded) {
 		log.Warn().Any("payload", req).Msg("repo::RepublishListing - Insufficient credits")
 		return errmsg.NewHttpErrors(400).Message("Insufficient credits")
 	}

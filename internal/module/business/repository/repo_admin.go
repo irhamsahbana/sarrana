@@ -503,3 +503,37 @@ func (r admin) CreateDocsRequest(ctx context.Context, req *entity.CreateAdminReg
 
 	return nil
 }
+
+func (r admin) DeleteListing(ctx context.Context, req *entity.AdminDeleteListingReq) error {
+	query := `
+		UPDATE business_listings
+		SET deleted_at = NOW()
+		WHERE
+			id = ?
+	`
+
+	_, err := r.db.ExecContext(ctx, r.db.Rebind(query), req.Id)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::DeletListing - Failed to delete")
+		return err
+	}
+
+	return nil
+}
+
+func (r admin) DeleteRegistry(ctx context.Context, req *entity.AdminDeleteRegistryReq) error {
+	query := `
+		UPDATE businesses
+		SET deleted_at = NOW()
+		WHERE
+			id = ?
+	`
+
+	_, err := r.db.ExecContext(ctx, r.db.Rebind(query), req.Id)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::DeletRegistry - Failed to delete")
+		return err
+	}
+
+	return nil
+}

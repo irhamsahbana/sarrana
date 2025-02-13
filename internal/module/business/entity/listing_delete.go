@@ -5,3 +5,7 @@ type DeleteListingReq struct {
 
 	Id string `json:"id" validate:"required,ulid"`
 }
+
+type AdminDeleteListingReq struct {
+	Id string `json:"id" validate:"required,ulid"`
+}

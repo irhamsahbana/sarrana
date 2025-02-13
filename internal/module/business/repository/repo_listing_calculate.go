@@ -13,10 +13,10 @@ import (
 )
 
 type clplan struct {
-	Name     string  `db:"name"`
-	Duration int64   `db:"duration"`
-	Credits  int64   `db:"credits"`
-	Price    float64 `db:"price"`
+	Name     string          `db:"name"`
+	Duration int64           `db:"duration"`
+	Credits  decimal.Decimal `db:"credits"`
+	Price    float64         `db:"price"`
 }
 type clbooster struct {
 	Name    string          `db:"name"`
@@ -43,7 +43,7 @@ func (r businessRepo) CalculateListing(ctx context.Context, req *entity.Calculat
 	res.Items = append(res.Items, entity.ItemCalculation{
 		Name:    plan.Name,
 		Price:   decimal.NewFromFloat(plan.Price),
-		Credits: decimal.NewFromInt(plan.Credits),
+		Credits: plan.Credits,
 	})
 
 	for _, b := range boosters {
@@ -144,7 +144,7 @@ func (r businessRepo) processCreditsMethod(
 		return err
 	}
 
-	creditsNeeded := decimal.NewFromInt(p.Credits)
+	creditsNeeded := p.Credits
 	for _, b := range boosters {
 		creditsNeeded = creditsNeeded.Add(b.Credits)
 	}

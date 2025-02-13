@@ -3,19 +3,19 @@ package entity
 import "github.com/shopspring/decimal"
 
 type Plan struct {
-	Id       string  `json:"id" db:"id"`
-	Name     string  `json:"name" db:"name"`
-	Price    float64 `json:"price" db:"price"`
-	Credits  int64   `json:"credits" db:"credits"`
-	IsStatic bool    `json:"is_static" db:"is_static"`
+	Id       string           `json:"id" db:"id"`
+	Name     string           `json:"name" db:"name"`
+	Price    float64          `json:"price" db:"price"`
+	Credits  *decimal.Decimal `json:"credits" db:"credits"`
+	IsStatic bool             `json:"is_static" db:"is_static"`
 }
 
 type PlanDuration struct {
-	Id       string  `json:"id" db:"id"`
-	Name     string  `json:"name" db:"name"`
-	Price    float64 `json:"price" db:"price"`
-	Credits  int64   `json:"credits" db:"credits"`
-	Duration int64   `json:"duration" db:"duration"`
+	Id       string           `json:"id" db:"id"`
+	Name     string           `json:"name" db:"name"`
+	Price    float64          `json:"price" db:"price"`
+	Credits  *decimal.Decimal `json:"credits" db:"credits"`
+	Duration *decimal.Decimal `json:"duration" db:"duration"`
 }
 
 type BuyPlanReq struct {

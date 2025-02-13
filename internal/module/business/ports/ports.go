@@ -96,6 +96,8 @@ type AdminRepository interface {
 	GetRegistries(ctx context.Context, req *entity.GetAdminRegistriesReq) (entity.GetAdminRegistriesResp, error)
 	GetRegistry(ctx context.Context, req *entity.GetAdminRegistryReq) (entity.GetAdminRegistryResp, error)
 	UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRegistryAccStatusReq) error
+	DeleteListing(ctx context.Context, req *entity.AdminDeleteListingReq) error
+	DeleteRegistry(ctx context.Context, req *entity.AdminDeleteRegistryReq) error
 
 	CreateDocsRequest(ctx context.Context, req *entity.CreateAdminRegistryDocsRequest) error
 }
@@ -109,6 +111,8 @@ type AdminService interface {
 	GetRegistries(ctx context.Context, req *entity.GetAdminRegistriesReq) (entity.GetAdminRegistriesResp, error)
 	GetRegistry(ctx context.Context, req *entity.GetAdminRegistryReq) (entity.GetAdminRegistryResp, error)
 	UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRegistryAccStatusReq) error
+	DeleteListing(ctx context.Context, req *entity.AdminDeleteListingReq) error
+	DeleteRegistry(ctx context.Context, req *entity.AdminDeleteRegistryReq) error
 
 	CreateDocsRequest(ctx context.Context, req *entity.CreateAdminRegistryDocsRequest) error
 }
