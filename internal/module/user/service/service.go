@@ -5,6 +5,7 @@ import (
 	"codebase-app/internal/module/user/dto"
 	"codebase-app/internal/module/user/entity"
 	"codebase-app/internal/module/user/ports"
+	"codebase-app/pkg/types/event"
 	"context"
 
 	"github.com/rs/zerolog/log"
@@ -78,7 +79,7 @@ func (s *userService) UpdateEmail(ctx context.Context, req *dto.UpdateEmailReque
 		return err
 	}
 
-	emailVerifEvent := &dto.EmailVerificationEventPayload{
+	emailVerifEvent := &event.EmailVerificationEventPayload{
 		Email: result.Email,
 		Token: result.Token,
 	}

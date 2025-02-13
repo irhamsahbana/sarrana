@@ -2,7 +2,7 @@ package cmd
 
 import (
 	"codebase-app/internal/infrastructure/config"
-	"codebase-app/internal/module/user/dto"
+	"codebase-app/pkg/types/event"
 	"encoding/json"
 
 	"github.com/nats-io/nats.go/jetstream"
@@ -11,7 +11,7 @@ import (
 )
 
 func ForgotPasswordHandler(msg jetstream.Msg) {
-	payload := &dto.ForgotPasswordEventPayload{}
+	payload := &event.ForgotPasswordEventPayload{}
 
 	err := json.Unmarshal(msg.Data(), payload)
 	if err != nil {
@@ -36,7 +36,7 @@ func ForgotPasswordHandler(msg jetstream.Msg) {
 	}
 }
 
-func sendForgotPassword(to []string, payload *dto.ForgotPasswordEventPayload) error {
+func sendForgotPassword(to []string, payload *event.ForgotPasswordEventPayload) error {
 	var (
 		mail             = config.Envs.Mail
 		feUrl            = config.Envs.FrontendURL

@@ -4,7 +4,7 @@ import (
 	"codebase-app/internal/adapter"
 	"codebase-app/internal/infrastructure"
 	"codebase-app/internal/infrastructure/config"
-	"codebase-app/internal/module/user/dto"
+	"codebase-app/pkg/types/event"
 	"flag"
 	"os"
 	"os/signal"
@@ -38,9 +38,9 @@ func RunConsumer(cmd *flag.FlagSet, args []string) {
 	// email consumer
 	cctxEmail, err := EmailConsumer.Consume(func(msg jetstream.Msg) {
 		switch msg.Subject() {
-		case dto.SubjectEmailVerification:
+		case event.SubjectEmailVerification:
 			EmailVerificationHandler(msg)
-		case dto.SubjectForgotPassword:
+		case event.SubjectForgotPassword:
 			ForgotPasswordHandler(msg)
 		default:
 		}

@@ -5,11 +5,6 @@ import (
 	"time"
 )
 
-const (
-	SubjectEmailVerification = "crowners.email.verification"
-	SubjectForgotPassword    = "crowners.email.forgot_password"
-)
-
 type RegisterRequest struct {
 	CityId      *string `json:"city_id" validate:"required,ulid"`
 	Fname       string  `json:"first_name" validate:"required"`

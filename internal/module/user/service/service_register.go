@@ -3,6 +3,7 @@ package service
 import (
 	"codebase-app/internal/module/user/dto"
 	"codebase-app/pkg"
+	"codebase-app/pkg/types/event"
 	"context"
 
 	"github.com/rs/zerolog/log"
@@ -11,7 +12,7 @@ import (
 func (s *userService) Register(ctx context.Context, req *dto.RegisterRequest) (dto.RegisterResponse, error) {
 	var (
 		response     = dto.RegisterResponse{}
-		eventPayload = dto.EmailVerificationEventPayload{}
+		eventPayload = event.EmailVerificationEventPayload{}
 	)
 
 	// hash password

@@ -1,7 +1,7 @@
 package repository
 
 import (
-	"codebase-app/internal/module/user/dto"
+	"codebase-app/pkg/types/event"
 	"context"
 	"encoding/json"
 	"time"
@@ -9,7 +9,7 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func (r *userRepo) PublishEmailVerification(ctx context.Context, payload *dto.EmailVerificationEventPayload) error {
+func (r *userRepo) PublishEmailVerification(ctx context.Context, payload *event.EmailVerificationEventPayload) error {
 	var (
 		pub = r.emailPublisher
 	)
@@ -23,7 +23,7 @@ func (r *userRepo) PublishEmailVerification(ctx context.Context, payload *dto.Em
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 
-	_, err = pub.Publish(ctx, dto.SubjectEmailVerification, payloadBytes)
+	_, err = pub.Publish(ctx, event.SubjectEmailVerification, payloadBytes)
 	if err != nil {
 		log.Error().Err(err).Any("payload", payload).Msg("repository::userRepo-PublishEmailVerification Error while publishing message")
 		return err
@@ -32,7 +32,7 @@ func (r *userRepo) PublishEmailVerification(ctx context.Context, payload *dto.Em
 	return nil
 }
 
-func (r *userRepo) PublishForgotPassword(ctx context.Context, payload *dto.ForgotPasswordEventPayload) error {
+func (r *userRepo) PublishForgotPassword(ctx context.Context, payload *event.ForgotPasswordEventPayload) error {
 	var (
 		pub = r.emailPublisher
 	)
@@ -46,7 +46,7 @@ func (r *userRepo) PublishForgotPassword(ctx context.Context, payload *dto.Forgo
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 
-	_, err = pub.Publish(ctx, dto.SubjectForgotPassword, payloadBytes)
+	_, err = pub.Publish(ctx, event.SubjectForgotPassword, payloadBytes)
 	if err != nil {
 		log.Error().Err(err).Any("payload", payload).Msg("repository::userRepo-PublishForgotPassword Error while publishing message")
 		return err

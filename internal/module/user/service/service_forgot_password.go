@@ -2,6 +2,7 @@ package service
 
 import (
 	"codebase-app/internal/module/user/dto"
+	"codebase-app/pkg/types/event"
 	"context"
 
 	"codebase-app/pkg"
@@ -11,7 +12,7 @@ import (
 
 func (s *userService) ForgotPassword(ctx context.Context, req *dto.ForgotPasswordRequest) error {
 	var (
-		eventPayload = dto.ForgotPasswordEventPayload{}
+		eventPayload = event.ForgotPasswordEventPayload{}
 	)
 
 	result, err := s.repo.ForgotPassword(ctx, req)

@@ -4,6 +4,7 @@ import (
 	"codebase-app/internal/module/user/domain"
 	"codebase-app/internal/module/user/dto"
 	"codebase-app/internal/module/user/entity"
+	"codebase-app/pkg/types/event"
 	"context"
 )
 
@@ -33,8 +34,8 @@ type UserRepository interface {
 	GetProfileCommunityTutors(ctx context.Context, req *entity.GetProfileCommunityTutorsRequest) (entity.GetProfileCommunityTutorsResponse, error)
 	GetProfileInterests(ctx context.Context, req *entity.GetProfileInterestsRequest) (entity.GetProfileInterestsResponse, error)
 
-	PublishEmailVerification(ctx context.Context, payload *dto.EmailVerificationEventPayload) error
-	PublishForgotPassword(ctx context.Context, payload *dto.ForgotPasswordEventPayload) error
+	PublishEmailVerification(ctx context.Context, payload *event.EmailVerificationEventPayload) error
+	PublishForgotPassword(ctx context.Context, payload *event.ForgotPasswordEventPayload) error
 	DeleteFile(ctx context.Context, req *dto.DeleteFileRequest) error
 	UploadFile(ctx context.Context, req *dto.UploadFileRequest) (domain.UploadFileResult, error)
 }

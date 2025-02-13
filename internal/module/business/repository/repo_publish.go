@@ -1,7 +1,7 @@
 package repository
 
 import (
-	"codebase-app/internal/module/user/dto"
+	"codebase-app/pkg/types/event"
 	"context"
 	"encoding/json"
 	"time"
@@ -33,7 +33,7 @@ func (r *businessRepo) PublishEmailVerification(ctx context.Context, email, toke
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 
-	_, err = pub.Publish(ctx, dto.SubjectEmailVerification, payloadBytes)
+	_, err = pub.Publish(ctx, event.SubjectEmailVerification, payloadBytes)
 	if err != nil {
 		log.Error().Err(err).Any("payload", payload).Msg("repo::PublishEmailVerification - Error while publishing message")
 		return err

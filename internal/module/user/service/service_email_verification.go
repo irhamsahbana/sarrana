@@ -2,6 +2,7 @@ package service
 
 import (
 	"codebase-app/internal/module/user/dto"
+	"codebase-app/pkg/types/event"
 	"context"
 
 	"github.com/rs/zerolog/log"
@@ -23,7 +24,7 @@ func (s *userService) VerifyEmail(ctx context.Context, req *dto.EmailVerificatio
 
 func (s *userService) ResendEmailVerification(ctx context.Context, req *dto.ResendEmailVerificationRequest) error {
 	var (
-		eventPayload = dto.EmailVerificationEventPayload{}
+		eventPayload = event.EmailVerificationEventPayload{}
 	)
 
 	result, err := s.repo.ResendEmailVerification(ctx, req)
