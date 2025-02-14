@@ -2,11 +2,14 @@ package ports
 
 import (
 	"codebase-app/internal/module/payment/entity"
+	"codebase-app/pkg/types/event"
 	"context"
 )
 
 type PaymentRepository interface {
-	HandlePayment(ctx context.Context, req *entity.StripeWebhookData) error
+	HandlePayment(ctx context.Context, req *entity.StripeWebhookData) (entity.PaymentResult, error)
+
+	PublishPaymentEmail(ctx context.Context, req *event.EmailPaymentEventPayload) error
 }
 
 type PaymentService interface {

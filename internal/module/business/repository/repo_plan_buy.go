@@ -4,6 +4,7 @@ import (
 	"codebase-app/internal/module/business/entity"
 	"codebase-app/pkg/errmsg"
 	"context"
+	"database/sql"
 
 	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
@@ -15,7 +16,7 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 		Id      string          `db:"id"`
 		Name    string          `db:"name"`
 		Price   decimal.Decimal `db:"price"`
-		Credits int64           `db:"credits"`
+		Credits decimal.Decimal `db:"credits"`
 	}
 
 	var (
@@ -57,6 +58,11 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 
 	err = tx.GetContext(ctx, &p, tx.Rebind(query), req.PlanId)
 	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Any("payload", req).Msg("repo::BuyPlan - Plan not found")
+			err = errmsg.NewHttpErrors(404, errmsg.WithMessage("Plan not found"))
+			return res, err
+		}
 		log.Error().Err(err).Any("payload", req).Msg("repo::BuyPlan - Failed to query")
 		return res, err
 	}
@@ -87,7 +93,7 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 		VALUES (?, ?, ?, ?)
 	`
 
-	_, err = tx.ExecContext(ctx, tx.Rebind(query), commecialPaymentId, req.UserId, totalAmount, req.Qty*p.Credits)
+	_, err = tx.ExecContext(ctx, tx.Rebind(query), commecialPaymentId, req.UserId, totalAmount, p.Credits.Mul(decimal.NewFromInt(req.Qty)))
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::BuyPlan - Failed to insert")
 		return res, err
@@ -111,9 +117,6 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 		Qty:   1,
 		Total: planAmount.Mul(decimal.NewFromFloat(0.12)),
 	}
-
-	log.Debug().Any("planAmount", planAmount).Msg("repo::BuyPlan - Plan amount calculation")
-	log.Debug().Any("tax", bpt).Msg("repo::BuyPlan - Tax calculation")
 
 	_, err = tx.ExecContext(ctx, tx.Rebind(query),
 		ulid.Make().String(), commecialPaymentId, p.Name, req.Qty, p.Price, planAmount,

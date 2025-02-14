@@ -42,6 +42,8 @@ func RunConsumer(cmd *flag.FlagSet, args []string) {
 			EmailVerificationHandler(msg)
 		case event.SubjectForgotPassword:
 			ForgotPasswordHandler(msg)
+		case event.SubjectEmailPayment:
+			EmailPaymentHandler(msg)
 		default:
 		}
 	})

@@ -49,25 +49,25 @@ func (s *paymentService) GetPaymentDetail(ctx context.Context, req *entity.GetPa
 }
 
 func (s *paymentService) StripeWebhook(ctx context.Context, body []byte, signHeader string) error {
-	event, err := s.stripeInt.Webhook(ctx, body, signHeader)
+	eventStripe, err := s.stripeInt.Webhook(ctx, body, signHeader)
 	if err != nil {
 		log.Error().Err(err).Any("payload", string(body)).Msg("service::StripeWebhook - failed to verify webhook")
 		return err
 	}
 
-	err = json.Unmarshal(body, &event)
+	err = json.Unmarshal(body, &eventStripe)
 	if err != nil {
 		log.Error().Err(err).Msg("service::StripeWebhook - failed to unmarshal body")
 		return err
 	}
 
-	switch event.Type {
+	switch eventStripe.Type {
 	case "checkout.session.completed":
 		var (
 			session  stripe.CheckoutSession
 			duration int
 		)
-		err := json.Unmarshal(event.Data.Raw, &session)
+		err := json.Unmarshal(eventStripe.Data.Raw, &session)
 		if err != nil {
 			log.Error().Err(err).Msg("service::StripeWebhook - failed to unmarshal session")
 			return err
@@ -90,13 +90,20 @@ func (s *paymentService) StripeWebhook(ctx context.Context, body []byte, signHea
 		}
 
 		// handle payment
-		err = s.repo.HandlePayment(ctx, data)
+		res, err := s.repo.HandlePayment(ctx, data)
 		if err != nil {
 			return err
 		}
+
+		// publish email
+		err = s.repo.PublishPaymentEmail(ctx, &res.Ev)
+		if err != nil {
+			return err
+		}
+
 	case "checkout.session.expired":
 		var session stripe.CheckoutSession
-		err := json.Unmarshal(event.Data.Raw, &session)
+		err := json.Unmarshal(eventStripe.Data.Raw, &session)
 		if err != nil {
 			log.Error().Err(err).Msg("service::StripeWebhook - failed to unmarshal session")
 			return err
@@ -109,7 +116,7 @@ func (s *paymentService) StripeWebhook(ctx context.Context, body []byte, signHea
 		}
 
 		// handle payment
-		err = s.repo.HandlePayment(ctx, data)
+		_, err = s.repo.HandlePayment(ctx, data)
 		if err != nil {
 			return err
 		}

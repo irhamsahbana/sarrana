@@ -14,14 +14,15 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func (r *paymentRepo) HandlePayment(ctx context.Context, req *entity.StripeWebhookData) error {
+func (r *paymentRepo) HandlePayment(ctx context.Context, req *entity.StripeWebhookData) (entity.PaymentResult, error) {
 	var invoiceNumber string
 	var status string = req.Status
+	var res entity.PaymentResult
 
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req.PaymentId).Msg("repo::HandleListingPayment - Failed to begin transaction")
-		return err
+		return res, err
 	}
 	defer func() {
 		if err != nil {
@@ -42,12 +43,12 @@ func (r *paymentRepo) HandlePayment(ctx context.Context, req *entity.StripeWebho
 
 		err = lockTableAndData(tx, ctx, req.PaymentId)
 		if err != nil {
-			return err
+			return res, err
 		}
 
 		invoiceNumber, err = getLastInvoiceNumber(tx, ctx, req.PaymentId)
 		if err != nil {
-			return err
+			return res, err
 		}
 
 		invoiceNumber = generateInvoiceNumber(invoiceNumber)
@@ -56,29 +57,40 @@ func (r *paymentRepo) HandlePayment(ctx context.Context, req *entity.StripeWebho
 		if req.ListingId == "" {
 			err = addBusinessCredits(tx, ctx, req.PaymentId)
 			if err != nil {
-				return err
+				return res, err
 			}
 
 			err = createCreditsLog(tx, ctx, req.PaymentId)
 			if err != nil {
-				return err
+				return res, err
 			}
 		} else { // for direct payment for a listing
 			err = updateListingByDirectPayment(tx, ctx, req.ListingId, req.Duration)
 			if err != nil {
-				return err
+				return res, err
 			}
 
 			err = updateListingHistory(ctx, tx, req.ListingId)
 		}
+
+		detail, err := getPaymentDetail(ctx, tx, req)
+		if err != nil {
+			return res, err
+		}
+
+		log.Debug().Any("detail", detail).Msg("repo::HandleListingPayment - Payment detail")
+
+		res.Ev.Invoice = invoiceNumber
+		res.Ev.Email = req.Email
+		res.Ev.Name = detail.Name
 	}
 
 	err = updatePaymentStatus(tx, ctx, status, invoiceNumber, req.Email, req.PaymentId)
 	if err != nil {
-		return err
+		return res, err
 	}
 
-	return nil
+	return res, nil
 }
 
 func lockTableAndData(tx *sqlx.Tx, ctx context.Context, paymentId string) error {
@@ -258,4 +270,29 @@ func updateListingHistory(ctx context.Context, tx *sqlx.Tx, listingId string) er
 	}
 
 	return nil
+}
+
+type paymentDetail struct {
+	Name string `db:"name"`
+}
+
+func getPaymentDetail(ctx context.Context, tx *sqlx.Tx, req *entity.StripeWebhookData) (*paymentDetail, error) {
+	var detail paymentDetail
+	query := `
+		SELECT
+			name
+		FROM businesses
+		WHERE user_id = (
+			SELECT user_id
+			FROM payments
+			WHERE id = ?
+		)
+	`
+
+	if err := tx.GetContext(ctx, &detail, tx.Rebind(query), req.PaymentId); err != nil {
+		log.Error().Err(err).Any("payload", req.PaymentId).Msg("repo::HandleListingPayment - Failed to get payment detail")
+		return nil, err
+	}
+
+	return &detail, nil
 }
