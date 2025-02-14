@@ -42,7 +42,7 @@ func (s *stripeIntegration) CreateCheckoutSession(ctx context.Context, customerE
 		lineItems = append(lineItems, &stripe.CheckoutSessionLineItemParams{
 			Quantity: stripe.Int64(item.Qty),
 			PriceData: &stripe.CheckoutSessionLineItemPriceDataParams{
-				Currency:   stripe.String(string(stripe.CurrencyUSD)),
+				Currency:   stripe.String(string(stripe.CurrencyCAD)),
 				UnitAmount: stripe.Int64(item.ProductPriceInCent),
 				ProductData: &stripe.CheckoutSessionLineItemPriceDataProductDataParams{
 					Name: stripe.String(item.Productname),
