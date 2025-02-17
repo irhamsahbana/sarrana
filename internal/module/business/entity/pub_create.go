@@ -14,7 +14,7 @@ type CreateListingReq struct {
 	Img         string   `json:"image" validate:"base64"`
 	IsDirect    bool     `json:"is_direct"`
 	Duration    int64    `json:"duration" validate:"required"`
-	Hashtags    []string `json:"hashtags" validate:"required,min=3,unique_in_slice"`
+	Hashtags    []string `json:"hashtags" validate:"required,min=3,max=5,unique_in_slice"`
 	Boosters    []string `json:"boosters" validate:"omitempty,unique_in_slice,dive,oneof=color uplifter premium"`
 	ColorHex    *string  `json:"color_hexadecimal" validate:"omitempty,hexcolor,oneof=#258ad8 #d87925 #e9e1d3"`
 
@@ -67,7 +67,7 @@ type UpdateListingReq struct {
 	Lat         float64  `json:"latitude" validate:"latitude"`
 	Lon         float64  `json:"longitude" validate:"longitude"`
 	Image       string   `json:"image" validate:"omitempty,base64"`
-	Hashtags    []string `json:"hashtags" validate:"required,min=3,unique_in_slice"`
+	Hashtags    []string `json:"hashtags" validate:"required,min=3,max=5,unique_in_slice"`
 
 	// internal use only
 	Img              string
