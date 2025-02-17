@@ -65,7 +65,7 @@ func sendEmailPayment(to []string, payload *event.EmailPaymentEventPayload) erro
 	`
 
 	m := gomail.NewMessage()
-	m.SetHeader("From", "Crowners <"+mailSmtpUsername+">")
+	m.SetHeader("From", "Crowner Services Platform <"+mailSmtpUsername+">")
 	m.SetHeader("To", to...)
 	m.SetHeader("Subject", "Payment")
 	m.SetBody("text/html", body)

@@ -69,7 +69,7 @@ func sendForgotPassword(to []string, payload *event.ForgotPasswordEventPayload) 
 	`
 
 	mailer := gomail.NewMessage()
-	mailer.SetHeader("From", "Crowners <"+mailSmtpUsername+">")
+	mailer.SetHeader("From", "Crowner Services Platform <"+mailSmtpUsername+">")
 	mailer.SetHeader("To", to...)
 	mailer.SetHeader("Subject", "Password Reset")
 	mailer.SetBody("text/html", body)
