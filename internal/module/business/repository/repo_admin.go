@@ -348,7 +348,7 @@ func (r admin) UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRe
 		if !exist {
 			query = `
 				INSERT INTO business_rewards (id, business_id, code, credits)
-				VALUES (?, ?, 'registration_rewards', 30)
+				VALUES (?, ?, 'registration_rewards', 100)
 			`
 			if _, err := tx.ExecContext(ctx, tx.Rebind(query), ulid.Make().String(), req.Id); err != nil {
 				log.Error().Err(err).Any("payload", req).Msg("repo::UpdateRegistryAccStatus - failed to insert registration_rewards")
@@ -358,7 +358,7 @@ func (r admin) UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRe
 			// add credits into businesses
 			query = `
 				UPDATE businesses
-				SET credits = COALESCE(credits, 0) + 30
+				SET credits = COALESCE(credits, 0) + 100
 				WHERE id = ?
 				AND deleted_at IS NULL
 			`
@@ -371,7 +371,7 @@ func (r admin) UpdateRegistryAccStatus(ctx context.Context, req *entity.UpdateRe
 			// add business_credits_logs
 			query = `
 				INSERT INTO business_credits_logs (business_id, credits, notes)
-				VALUES (?, 30, 'registration_rewards')
+				VALUES (?, 100, 'registration_rewards')
 			`
 
 			if _, err := tx.ExecContext(ctx, tx.Rebind(query), req.Id); err != nil {

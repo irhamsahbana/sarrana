@@ -77,7 +77,7 @@ func (r *userRepo) UpdatePhoneVerication(ctx context.Context, req *entity.Verify
 		if !alreadyGetReward {
 			query = `
 				INSERT INTO business_rewards (id, business_id, code, credits)
-				VALUES (?, ?, 'registration_rewards', 30)
+				VALUES (?, ?, 'registration_rewards', 100)
 			`
 
 			_, err = tx.ExecContext(ctx, tx.Rebind(query), ulid.Make().String(), b.Id)
@@ -89,7 +89,7 @@ func (r *userRepo) UpdatePhoneVerication(ctx context.Context, req *entity.Verify
 			// update business credits
 			query = `
 				UPDATE businesses
-				SET credits = COALESCE(credits, 0) + 30
+				SET credits = COALESCE(credits, 0) + 100
 				WHERE id = ?
 				AND deleted_at IS NULL
 			`
@@ -103,7 +103,7 @@ func (r *userRepo) UpdatePhoneVerication(ctx context.Context, req *entity.Verify
 			// insert business credits log
 			query = `
 				INSERT INTO business_credits_logs (business_id, credits, notes)
-				VALUES (?, 30, 'registration_rewards')
+				VALUES (?, 100, 'registration_rewards')
 			`
 
 			_, err = tx.ExecContext(ctx, tx.Rebind(query), b.Id)
