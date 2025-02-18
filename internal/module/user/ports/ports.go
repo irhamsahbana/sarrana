@@ -25,6 +25,7 @@ type UserRepository interface {
 	UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequest) error
 	UpdateEmail(ctx context.Context, req *dto.UpdateEmailRequest) error
 	UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhoneRequest) error
+	UpdateBusinessPhoneNumber(ctx context.Context, req *dto.UpdatePhoneRequest) error
 	UpdateProfilePicture(ctx context.Context, req *dto.UpdateProfilePicRequest) error
 
 	Me(ctx context.Context, req *dto.MeRequest) (domain.MeResult, error)
@@ -57,6 +58,7 @@ type UserService interface {
 	UpdateProfile(ctx context.Context, req *dto.UpdateProfileRequest) error
 	UpdateEmail(ctx context.Context, req *dto.UpdateEmailRequest) error
 	UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhoneRequest) error
+	UpdateBusinessPhoneNumber(ctx context.Context, req *dto.UpdatePhoneRequest) error
 	UpdateProfilePicture(ctx context.Context, req *dto.UpdateProfilePicRequest) (dto.UpdateProfilePicResponse, error)
 
 	Me(ctx context.Context, req *dto.MeRequest) (dto.MeResponse, error)

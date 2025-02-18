@@ -125,6 +125,35 @@ func (h *User) updatePhone(c *fiber.Ctx) error {
 	return c.JSON(response.Success(nil, "Your phone number has been updated, please verify your phone number"))
 }
 
+func (h *User) updateBusinessPhone(c *fiber.Ctx) error {
+	var (
+		req = new(dto.UpdatePhoneRequest)
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::User-updateBusinessPhone failed to parse request")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::User-updateBusinessPhone failed to validate request")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.service.UpdateBusinessPhoneNumber(c.Context(), req); err != nil {
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Your phone number has been updated, please verify your phone number"))
+}
+
 func (h *User) updateProfilePicture(c *fiber.Ctx) error {
 	var (
 		req = &dto.UpdateProfilePicRequest{}

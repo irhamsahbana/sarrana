@@ -286,6 +286,11 @@ func (u *userRepo) UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhoneRe
 
 	return nil
 }
+
+func (r *userRepo) UpdateBusinessPhoneNumber(ctx context.Context, req *dto.UpdatePhoneRequest) error {
+	return nil
+}
+
 func (r *userRepo) UpdateProfilePicture(ctx context.Context, req *dto.UpdateProfilePicRequest) error {
 	var (
 		user = domain.UserDetail{
