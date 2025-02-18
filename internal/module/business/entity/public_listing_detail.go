@@ -9,6 +9,8 @@ type GetPublicListingReq struct {
 
 type GetPublicListingResp struct {
 	Id          string  `json:"id" db:"id"`
+	City        string  `json:"city" db:"city"`
+	Province    string  `json:"province" db:"province"`
 	Title       string  `json:"title" db:"title"`
 	Slug        string  `json:"slug"`
 	Price       string  `json:"price" db:"price"`
@@ -25,7 +27,6 @@ type GetPublicListingResp struct {
 	CmpAbout     *string  `json:"cmp_about" db:"cmp_about"`
 	Phone        *string  `json:"phone,omitempty" db:"phone"`
 	Email        *string  `json:"email,omitempty" db:"email"`
-	Address      string   `json:"address" db:"address"`
 	ServiceName  string   `json:"service_name" db:"service_name"`
 	Rating       *float64 `json:"rating" db:"rating"`
 	TotalReviews int      `json:"total_reviews" db:"total_reviews"`

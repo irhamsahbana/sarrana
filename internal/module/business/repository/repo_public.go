@@ -307,9 +307,10 @@ func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicLis
 			b.id AS cmp_id,
 			b.image_url AS cmp_image_url,
 			b.about as cmp_about,
-			b.address,
 			b.rating,
 			b.total_reviews,
+			ci.name AS city,
+			st.name AS province,
 			l.latitude,
 			l.longitude,
 			ST_Distance(
@@ -334,6 +335,10 @@ func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicLis
 			s.name AS service_name
 		FROM
 			business_listings l
+		JOIN
+			cities ci ON l.city_id = ci.id
+		JOIN
+			states st ON ci.state_id = st.id
 		JOIN
 			businesses b ON l.business_id = b.id
 		LEFT JOIN
