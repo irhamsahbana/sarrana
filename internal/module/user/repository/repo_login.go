@@ -93,7 +93,6 @@ func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.Log
 		WHERE
 			user_id = $1
 	`
-		fmt.Printf("get business b aman bawah")
 
 		err = r.db.GetContext(ctx, &detail, query, user.Id)
 		if err != nil {
