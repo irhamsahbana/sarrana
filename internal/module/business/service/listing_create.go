@@ -128,7 +128,7 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 	}
 
 	// upload to digitalocean
-	filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "businesses/listings", &req.Img, 250)
+	filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "businesses/listings", &req.Img, 1000)
 	if err != nil {
 		if err == storagemanager.ErrMaxFileSizeExceeded {
 			req.RemoveImage()

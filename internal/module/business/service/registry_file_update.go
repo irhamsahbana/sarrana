@@ -52,7 +52,7 @@ func (s *businessService) UpdateRegistryFile(ctx context.Context, req *entity.Up
 		}
 	case "image":
 		dir = "businesses"
-		sizeLimit = 250
+		sizeLimit = 1000
 		if fType != "image/jpeg" && fType != "image/png" {
 			req.RemoveFile()
 			log.Warn().Any("payload", req).Msg("service::UpdateRegistryFile - file type is not allowed. only jpeg and png are allowed")

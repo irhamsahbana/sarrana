@@ -77,7 +77,7 @@ func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateL
 			errCustom.Add("image", "image type is not allowed. only jpeg and png are allowed")
 		}
 
-		err = storagemanager.CheckBase64Size(&req.Image, 250)
+		err = storagemanager.CheckBase64Size(&req.Image, 1000)
 		if err != nil {
 			req.RemoveImage()
 			log.Warn().Err(err).Any("payload", req).Msg("service::UpdateListing - image size exceeds the maximum allowed limit")
@@ -118,7 +118,7 @@ func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateL
 		}
 
 		// upload to digitalocena
-		filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "businesses/listings", &req.Image, 250)
+		filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "businesses/listings", &req.Image, 1000)
 		if err != nil {
 			req.RemoveImage()
 			if err == storagemanager.ErrMaxFileSizeExceeded {
