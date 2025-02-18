@@ -107,12 +107,12 @@ func (r *userRepo) LoginWithSocial(ctx context.Context, req *dto.LoginSocialRequ
 				VALUES
 					(:id, :name, :user_id, :image_url, :city_id)
 			`
-			// * TODO OTTAWA
+
 			arg = map[string]any{
 				"id":      userDetailUlid,
 				"name":    req.Fname + " " + req.Lname,
 				"user_id": userUlid,
-				"city_id": "01HY8HRHSB7FAVMXTT2C4SFJMS",
+				"city_id": "01HY8HXQNCV0JR4J2AKJBVYBV4",
 			}
 
 			if req.PicURL != nil {
