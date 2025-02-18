@@ -40,7 +40,7 @@ func (h *qaHandler) Register(router fiber.Router) {
 		m.AuthRole([]string{"client", "commercial", "business"}),
 		h.createAnswer,
 	)
-	discussions.Delete("/:qa_id", m.AuthBearer, m.AuthRole([]string{"client", "commercial"}), h.deleteQuestionAnswer)
+	discussions.Delete("/:qa_id", m.AuthBearer, m.AuthRole([]string{"client", "commercial", "business"}), h.deleteQuestionAnswer)
 
 	adminDiscussions := router.Group("/admin-management/discussions",
 		m.AuthBearer,
