@@ -130,8 +130,8 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 	// upload to digitalocean
 	filename, fileurl, err := storagemanager.UploadBase64ToDOSpace(ctx, "businesses/listings", &req.Img, 1000)
 	if err != nil {
+		req.RemoveImage()
 		if err == storagemanager.ErrMaxFileSizeExceeded {
-			req.RemoveImage()
 			log.Warn().Err(err).Any("payload", req).Msg("service::CreateListing - image size exceeds the maximum allowed limit")
 			errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB")
 			return nil, errCustom

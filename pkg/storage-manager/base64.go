@@ -104,7 +104,7 @@ func IsAllowedMimeType(allowedMimeTypes []string, mimeType string) bool {
 // CheckBase64Size checks if the base64 string size exceeds the specified limit in KB.
 func CheckBase64Size(b64 *string, maxSizeKB int) error {
 	// Remove padding characters if present
-	*b64 = strings.TrimRight(*b64, "=")
+	// *b64 = strings.TrimRight(*b64, "=")
 
 	// Calculate the size in bytes
 	sizeInBytes := (len(*b64) * 3) / 4
@@ -113,7 +113,7 @@ func CheckBase64Size(b64 *string, maxSizeKB int) error {
 	sizeInKB := sizeInBytes / 1024
 
 	// reassign the base64 string with padding
-	*b64 = *b64 + strings.Repeat("=", 4-len(*b64)%4)
+	// *b64 = *b64 + strings.Repeat("=", padding)
 
 	// Check if the size exceeds the maximum allowed size
 	if sizeInKB > maxSizeKB {
