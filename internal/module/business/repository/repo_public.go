@@ -54,7 +54,6 @@ func (r businessPublic) GetRegistry(ctx context.Context, req *entity.GetPublicRe
 			END AS is_company,
 			b.rating,
 			b.total_reviews,
-			b.address,
 			b.image_url,
 			b.latitude,
 			b.longitude,
