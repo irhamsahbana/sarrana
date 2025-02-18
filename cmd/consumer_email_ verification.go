@@ -61,7 +61,7 @@ func sendEmailVerification(to []string, payload *event.EmailVerificationEventPay
 	`
 
 	mailer := gomail.NewMessage()
-	mailer.SetHeader("From", "Crowner Services Platform <"+mailSmtpUsername+">")
+	mailer.SetAddressHeader("From", mailSmtpUsername, "Crowner Services Platform")
 	mailer.SetHeader("To", to...)
 	mailer.SetHeader("Subject", "Email Verification")
 	mailer.SetBody("text/html", body)
