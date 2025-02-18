@@ -60,7 +60,7 @@ func errorValidationHandler[T any](err error, payload *T) (int, map[string][]str
 		case "email_blacklist":
 			message = fmt.Sprintf("email %v is not allowed", value)
 		case "strong_password":
-			message = fmt.Sprintf("%s must be at least 12 characters and contain at least one uppercase letter, one lowercase letter, and one number", fieldInMsg)
+			message = fmt.Sprintf("%s must be at least 8 characters and contain at least one uppercase letter, one lowercase letter, and one number", fieldInMsg)
 		case "exist":
 			message = "resource is not exist"
 		case "datetime":
