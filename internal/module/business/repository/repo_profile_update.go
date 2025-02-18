@@ -113,11 +113,6 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 		req.Name = *req.FName + " " + *req.LName
 	}
 
-	// reset phone number verification if phone number changed
-	if p.Phone != nil && *p.Phone != req.Phone {
-		p.PhoneVerifiedAt = nil
-	}
-
 	// update business profile
 	args := make([]any, 0, 8)
 	query := `
@@ -126,8 +121,6 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 			city_id = ?,
 			service_id = ?,
 			name = ?,
-			phone_number = ?,
-			phone_number_verified_at = ?,
 			latitude = ?,
 			longitude = ?,
 			about = ?,
@@ -135,7 +128,6 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 	`
 	args = append(args,
 		req.CityId, req.ServiceId, req.Name,
-		req.Phone, p.PhoneVerifiedAt,
 		req.Lat, req.Lng,
 		req.About, req.Address,
 	)
