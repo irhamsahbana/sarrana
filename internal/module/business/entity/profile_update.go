@@ -9,7 +9,7 @@ type UpdateProfileReq struct {
 	FName    *string `json:"first_name" validate:"omitempty,min=3"`
 	LName    *string `json:"last_name" validate:"omitempty,min=3"`
 	Username *string `json:"username" validate:"omitempty,min=3"`
-	Address  string  `json:"address" validate:"required,min=3"`
+	Address  *string `json:"address" validate:"omitempty,min=3"`
 	Lat      float64 `json:"latitude" validate:"latitude"`
 	Lng      float64 `json:"longitude" validate:"longitude"`
 	About    string  `json:"about" validate:"required,min=3"`
