@@ -56,14 +56,15 @@ func (h *businessHandler) Register(router fiber.Router) {
 	router.Get("/services", h.getServices)
 	router.Get("/plans", h.getBusinessPlans)
 	router.Get("/durations", h.GetBusinessPlansDuration)
-	router.Get("/profiles", m.AuthBearer, h.getProfile)
-	router.Patch("/profiles", m.AuthBearer, h.updateProfile)
 	router.Get("/registries/:id", h.getPublicRegistry)
 
 	router.Get("/listings", h.getPublicListings)
 	router.Get("/listings/:id", h.getPublicListing)
 	router.Get("/related-listings", h.getPublicRelatedListings)
 	// public end
+
+	router.Get("/profiles", m.AuthBearer, h.getProfile)
+	router.Patch("/profiles", m.AuthBearer, h.updateProfile)
 
 	router.Post("/rate/:id",
 		m.AuthBearer,

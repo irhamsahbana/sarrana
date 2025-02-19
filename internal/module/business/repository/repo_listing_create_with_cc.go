@@ -42,6 +42,19 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 		}
 	}()
 
+	if req.ServiceOther != nil {
+		serviceId := ulid.Make().String()
+		req.ServiceId = &serviceId
+
+		query := `INSERT INTO business_services (id, name) VALUES (?, ?)`
+		_, err = tx.ExecContext(ctx, tx.Rebind(query), serviceId, *req.ServiceOther)
+		if err != nil {
+			req.RemoveImage()
+			log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert service")
+			return res, err
+		}
+	}
+
 	query := `
 		INSERT INTO business_listings (
 			id,

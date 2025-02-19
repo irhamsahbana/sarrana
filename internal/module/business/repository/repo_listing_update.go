@@ -7,6 +7,7 @@ import (
 
 	"github.com/jmoiron/sqlx"
 	"github.com/lib/pq"
+	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
 )
 
@@ -33,6 +34,19 @@ func (r *businessRepo) UpdateListing(ctx context.Context, req *entity.UpdateList
 			}
 		}
 	}()
+
+	if req.ServiceOther != nil {
+		serviceId := ulid.Make().String()
+		req.ServiceId = &serviceId
+
+		query := `INSERT INTO business_services (id, name) VALUES (?, ?)`
+		_, err = tx.ExecContext(ctx, tx.Rebind(query), serviceId, *req.ServiceOther)
+		if err != nil {
+			req.RemoveImage()
+			log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert service")
+			return err
+		}
+	}
 
 	// Lock the listing row for update
 	status, err := lockListingRow(tx, ctx, req.Id)
