@@ -115,6 +115,20 @@ func (h *businessHandler) updateRegistryFile(c *fiber.Ctx) error {
 	return c.JSON(response.Success(nil, ""))
 }
 
+func (h *businessHandler) getVerificationStatus(c *fiber.Ctx) error {
+	var (
+		l = m.GetLocals(c)
+	)
+
+	result, err := h.service.GetVerificationStatus(c.Context(), l.GetUserId())
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result.IsVerified, result.Msg))
+}
+
 func (h *businessHandler) rateBusiness(c *fiber.Ctx) error {
 	var (
 		req = new(entity.RateBusinessReq)

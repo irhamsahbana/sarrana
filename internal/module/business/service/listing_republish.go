@@ -3,14 +3,19 @@ package service
 import (
 	stripeEnt "codebase-app/internal/integration/stripe/entity"
 	"codebase-app/internal/module/business/entity"
+	"codebase-app/pkg/errmsg"
 	"context"
 	"strconv"
 )
 
 func (s *businessService) RepublishListing(ctx context.Context, req *entity.RepublishListingReq) (any, error) {
-	err := s.repo.IsBusinessVerified(ctx, req.UserId)
+	result, err := s.repo.IsBusinessVerified(ctx, req.UserId)
 	if err != nil {
 		return nil, err
+	}
+
+	if !result.IsVerified {
+		return nil, errmsg.NewHttpErrors(403).Message(result.Msg)
 	}
 
 	if !req.IsDirect {

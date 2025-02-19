@@ -15,9 +15,13 @@ import (
 
 func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateListingReq) (any, error) {
 	// check if the user has enough credits
-	err := s.repo.IsBusinessVerified(ctx, req.UserId)
+	result, err := s.repo.IsBusinessVerified(ctx, req.UserId)
 	if err != nil {
 		return nil, err
+	}
+
+	if !result.IsVerified {
+		return nil, errmsg.NewHttpErrors(403).Message(result.Msg)
 	}
 
 	var (

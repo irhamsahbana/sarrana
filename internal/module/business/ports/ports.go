@@ -42,7 +42,7 @@ type BusinessRepository interface {
 
 	IsDurationExist(ctx context.Context, duration int64) error
 	IsBusinessCompany(ctx context.Context, userId string) (bool, error)
-	IsBusinessVerified(ctx context.Context, userId string) error
+	IsBusinessVerified(ctx context.Context, userId string) (entity.VerificationStatus, error)
 }
 
 type BusinessService interface {
@@ -55,6 +55,7 @@ type BusinessService interface {
 	GetPlansDuration(ctx context.Context) ([]entity.PlanDuration, error)
 	GetProfile(ctx context.Context, userId string) (entity.Profile, error)
 	GetCredits(ctx context.Context, userId string) (*decimal.Decimal, error)
+	GetVerificationStatus(ctx context.Context, userId string) (entity.VerificationStatus, error)
 	UpdateProfile(ctx context.Context, req *entity.UpdateProfileReq) error
 
 	CreateListing(ctx context.Context, req *entity.CreateListingReq) (any, error)

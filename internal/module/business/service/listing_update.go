@@ -12,6 +12,15 @@ import (
 )
 
 func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateListingReq) error {
+	result, err := s.repo.IsBusinessVerified(ctx, req.UserId)
+	if err != nil {
+		return err
+	}
+
+	if !result.IsVerified {
+		return errmsg.NewHttpErrors(403).Message(result.Msg)
+	}
+
 	var (
 		wg          sync.WaitGroup
 		errCustom   = errmsg.NewHttpErrors(400)
@@ -134,7 +143,7 @@ func (s *businessService) UpdateListing(ctx context.Context, req *entity.UpdateL
 		req.ImgFilename = filename
 	}
 
-	err := s.repo.UpdateListing(ctx, req)
+	err = s.repo.UpdateListing(ctx, req)
 	if err != nil {
 		req.RemoveImage()
 		err = storagemanager.DeleteFileFromDOSpace(ctx, req.ImgFilename)

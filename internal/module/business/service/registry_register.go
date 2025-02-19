@@ -50,3 +50,7 @@ func (s *businessService) RegisterCompany(ctx context.Context, req *entity.Regis
 
 	return nil
 }
+
+func (s *businessService) GetVerificationStatus(ctx context.Context, userId string) (entity.VerificationStatus, error) {
+	return s.repo.IsBusinessVerified(ctx, userId)
+}

@@ -158,12 +158,15 @@ func (r businessRepo) IsBusinessCompany(ctx context.Context, userId string) (boo
 	return isCompany, nil
 }
 
-func (r businessRepo) IsBusinessVerified(ctx context.Context, userId string) error {
+func (r businessRepo) IsBusinessVerified(ctx context.Context, userId string) (entity.VerificationStatus, error) {
 	type createable struct {
 		IsPersonal              bool `db:"is_personal"`
 		IsBusinessPhoneVerified bool `db:"is_business_phone_verified"`
 		IsBusinessAccepted      bool `db:"is_business_accepted"`
 	}
+
+	var result entity.VerificationStatus
+	result.IsVerified = true
 
 	query := `
 		SELECT
@@ -192,21 +195,25 @@ func (r businessRepo) IsBusinessVerified(ctx context.Context, userId string) err
 	if err != nil {
 		if err == sql.ErrNoRows {
 			log.Warn().Any("payload", userId).Msg("repo::IsCreateableListing - user not found")
-			return errmsg.NewHttpErrors(404).Message("User not found or you are not a business")
+			return result, errmsg.NewHttpErrors(404).Message("User not found or you are not a business")
 		}
 		log.Error().Err(err).Any("payload", userId).Msg("repo::IsCreateableListing - failed to query")
-		return err
+		return result, err
 	}
 
 	if c.IsPersonal && !c.IsBusinessPhoneVerified {
 		log.Warn().Any("payload", userId).Msg("repo::IsCreateableListing - phone not verified")
-		return errmsg.NewHttpErrors(403).Message("Phone number not verified, please verify your phone number first")
+		result.Msg = "Please verify your Canadian phone number"
+		result.IsVerified = false
+		return result, nil
 	}
 
 	if !c.IsBusinessAccepted {
 		log.Warn().Any("payload", userId).Msg("repo::IsCreateableListing - business not accepted")
-		return errmsg.NewHttpErrors(403).Message("Your business is not accepted yet, please wait for admin acceptance")
+		result.Msg = "Your company need to be approved before creating a listing"
+		result.IsVerified = false
+		return result, nil
 	}
 
-	return nil
+	return result, nil
 }
