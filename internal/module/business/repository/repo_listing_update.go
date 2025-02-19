@@ -97,7 +97,7 @@ func buildUpdateListingQuery(req *entity.UpdateListingReq, stat status) (string,
 	var query string
 	args := []any{
 		req.Title, req.Price, req.PaymentType, pq.Array(req.Hashtags),
-		req.Desc, req.CityId, req.Lat, req.Lon,
+		req.Desc, req.ServiceId, req.CityId, req.Lat, req.Lon,
 	}
 
 	// Set acceptance status based on the current status and expiration status
@@ -110,6 +110,7 @@ func buildUpdateListingQuery(req *entity.UpdateListingReq, stat status) (string,
 				payment_type = ?,
 				hashtags = ?,
 				description = ?,
+				service_id = ?,
 				city_id = ?,
 				latitude = ?,
 				longitude = ?,
@@ -125,6 +126,7 @@ func buildUpdateListingQuery(req *entity.UpdateListingReq, stat status) (string,
 				payment_type = ?,
 				hashtags = ?,
 				description = ?,
+				service_id = ?,
 				city_id = ?,
 				latitude = ?,
 				longitude = ?,

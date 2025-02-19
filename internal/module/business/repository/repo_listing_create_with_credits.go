@@ -96,6 +96,7 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 			start_date,
 			end_date,
 			duration,
+			service_id,
 			city_id,
 			title,
 			price,
@@ -117,7 +118,7 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 	`
 
 	query += `
-		 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+		 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
 	)`
 
 	acceptanceStatus := "published"
@@ -130,6 +131,7 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 		req.UserId,
 		req.Duration,
 		req.Duration,
+		req.ServiceId,
 		req.CityId,
 		req.Title,
 		req.Price,

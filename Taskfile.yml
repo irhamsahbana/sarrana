@@ -60,6 +60,9 @@ tasks:
   lint-ci:
     cmds:
       - golangci-lint run
+  lint-ci-fix:
+    cmds:
+      - golangci-lint run --fix
   nats:
     cmds:
       - nats-server --js

@@ -46,6 +46,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 		INSERT INTO business_listings (
 			id,
 			business_id,
+			service_id,
 			city_id,
 			title,
 			price,
@@ -59,12 +60,14 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 			color_hexadecimal,
 			embedding
 		) VALUES (?, (SELECT id FROM businesses WHERE user_id = ?),
-		 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+		)
 	`
 
 	_, err = tx.ExecContext(ctx, tx.Rebind(query),
 		listingId,
 		req.UserId,
+		req.ServiceId,
 		req.CityId,
 		req.Title,
 		req.Price,
