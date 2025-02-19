@@ -52,6 +52,7 @@ func (r *businessRepo) GetListing(ctx context.Context, req *entity.GetListingReq
 			l.start_date,
 			l.end_date,
 			l.hashtags,
+			b.address,
 			CASE
 				WHEN b.license_url IS NOT NULL
 				THEN b.name
