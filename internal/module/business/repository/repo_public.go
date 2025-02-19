@@ -297,6 +297,7 @@ func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicLis
 			END AS price,
 			REPLACE(l.payment_type, '_', ' ') as payment_type,
 			l.image_url,
+			l.hashtags,
 			l.description,
 			CASE
 				WHEN b.license_url IS NOT NULL

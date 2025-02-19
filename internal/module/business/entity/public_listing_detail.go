@@ -1,5 +1,7 @@
 package entity
 
+import "github.com/lib/pq"
+
 type GetPublicListingReq struct {
 	Id string `params:"id" validate:"required,ulid"`
 
@@ -8,18 +10,19 @@ type GetPublicListingReq struct {
 }
 
 type GetPublicListingResp struct {
-	Id          string  `json:"id" db:"id"`
-	City        string  `json:"city" db:"city"`
-	Province    string  `json:"province" db:"province"`
-	Title       string  `json:"title" db:"title"`
-	Slug        string  `json:"slug"`
-	Price       string  `json:"price" db:"price"`
-	PaymentType string  `json:"payment_type" db:"payment_type"`
-	Distance    float64 `json:"distance" db:"distance"`
-	Lat         float64 `json:"latitude" db:"latitude"`
-	Long        float64 `json:"longitude" db:"longitude"`
-	ImageURL    *string `json:"image_url" db:"image_url"`
-	Description string  `json:"description" db:"description"`
+	Id          string         `json:"id" db:"id"`
+	City        string         `json:"city" db:"city"`
+	Province    string         `json:"province" db:"province"`
+	Title       string         `json:"title" db:"title"`
+	Slug        string         `json:"slug"`
+	Hashtags    pq.StringArray `json:"hashtags" db:"hashtags"`
+	Price       string         `json:"price" db:"price"`
+	PaymentType string         `json:"payment_type" db:"payment_type"`
+	Distance    float64        `json:"distance" db:"distance"`
+	Lat         float64        `json:"latitude" db:"latitude"`
+	Long        float64        `json:"longitude" db:"longitude"`
+	ImageURL    *string        `json:"image_url" db:"image_url"`
+	Description string         `json:"description" db:"description"`
 
 	CmpId        string   `json:"cmp_id" db:"cmp_id"`
 	CmpName      string   `json:"cmp_name" db:"cmp_name"`
