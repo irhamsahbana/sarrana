@@ -5,7 +5,6 @@ import (
 	"codebase-app/pkg/errmsg"
 	"context"
 
-	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
 )
 
@@ -28,19 +27,6 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 			log.Error().Err(errCommit).Any("payload", req).Msg("repo::UpdateProfile - Failed to commit transaction")
 		}
 	}()
-
-	// check if service other is provided
-	// if yes, insert new service
-	if req.ServiceOther != nil {
-		query := `INSERT INTO business_services (id, name) VALUES (?, ?)`
-		serviceId := ulid.Make().String()
-		req.ServiceId = &serviceId
-		_, err = tx.ExecContext(ctx, tx.Rebind(query), req.ServiceId, req.ServiceOther)
-		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repo::UpdateProfile - Failed to insert new service")
-			return errmsg.NewHttpErrors(500).Message("Failed to create new service")
-		}
-	}
 
 	// get business profile
 	type profile struct {
@@ -119,7 +105,6 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 		UPDATE businesses
 		SET
 			city_id = ?,
-			service_id = ?,
 			name = ?,
 			latitude = ?,
 			longitude = ?,
@@ -127,7 +112,7 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 			address = ?
 	`
 	args = append(args,
-		req.CityId, req.ServiceId, req.Name,
+		req.CityId, req.Name,
 		req.Lat, req.Lng,
 		req.About, req.Address,
 	)
