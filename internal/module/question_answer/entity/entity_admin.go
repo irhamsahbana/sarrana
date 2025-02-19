@@ -102,7 +102,7 @@ type GetQuestionAnswersAdminItem struct {
 
 type DeleteQuestionAnswerRequest struct {
 	UserId string `validate:"ulid"`
-	Role   string `validate:"required,oneof=superadmin admin client"`
+	Role   string `validate:"required,oneof=superadmin admin client business"`
 
 	Id string `params:"qa_id" validate:"required,ulid"`
 }
