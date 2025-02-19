@@ -126,7 +126,7 @@ func (s *userService) UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhon
 }
 
 func (s *userService) UpdateBusinessPhoneNumber(ctx context.Context, req *dto.UpdatePhoneRequest) error {
-	return s.UpdateBusinessPhoneNumber(ctx, req)
+	return s.repo.UpdateBusinessPhoneNumber(ctx, req)
 }
 
 func (s *userService) UpdateProfilePicture(ctx context.Context, req *dto.UpdateProfilePicRequest) (dto.UpdateProfilePicResponse, error) {

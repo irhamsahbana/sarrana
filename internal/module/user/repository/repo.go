@@ -288,6 +288,67 @@ func (u *userRepo) UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhoneRe
 }
 
 func (r *userRepo) UpdateBusinessPhoneNumber(ctx context.Context, req *dto.UpdatePhoneRequest) error {
+	type oldPhone struct {
+		Phone                 string
+		PhoneNumberVerifiedAt *string
+	}
+
+	var (
+		op oldPhone
+	)
+
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateBusinessPhoneNumber - Error while starting transaction")
+		return err
+	}
+	defer tx.Rollback()
+
+	query := `
+		SELECT
+			phone_number,
+			phone_number_verified_at
+		FROM
+			businesses
+		WHERE
+			user_id = ?
+			AND deleted_at IS NULL
+	`
+
+	if err := tx.GetContext(ctx, &op, r.db.Rebind(query), req.UserId); err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Any("payload", req).Msg("repo::UpdateBusinessPhoneNumber - Business not found")
+			return errmsg.NewHttpErrors(404, errmsg.WithMessage("Business not found"))
+		}
+
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateBusinessPhoneNumber - Error while fetching business phone number")
+		return err
+	}
+
+	if op.Phone == req.Phone {
+		return nil
+	}
+
+	query = `
+		UPDATE
+			businesses
+		SET
+			phone_number = ?,
+			phone_number_verified_at = NULL
+		WHERE
+			user_id = ?
+	`
+
+	if _, err := tx.ExecContext(ctx, r.db.Rebind(query), req.Phone, req.UserId); err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateBusinessPhoneNumber - Error while updating business phone number")
+		return err
+	}
+
+	if err := tx.Commit(); err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateBusinessPhoneNumber - Error while committing transaction")
+		return err
+	}
+
 	return nil
 }
 
