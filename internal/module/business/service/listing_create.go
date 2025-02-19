@@ -65,11 +65,11 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 			errCustom.Add("image", "image type is not allowed. only jpeg and png are allowed")
 		}
 
-		err = storagemanager.CheckBase64Size(&req.Img, 250)
+		err = storagemanager.CheckBase64Size(&req.Img, 1000)
 		if err != nil {
 			req.RemoveImage()
 			log.Warn().Err(err).Any("payload", req).Msg("service::CreateListing - image size exceeds the maximum allowed limit")
-			errCustom.Add("image", "image size exceeds the maximum allowed limit: 250KB")
+			errCustom.Add("image", "image size exceeds the maximum allowed limit: 1000KB")
 		}
 
 		isImgSafe, errImg := s.safeGuard.IsImageSafe(ctx, &req.Img)
@@ -133,7 +133,7 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 		req.RemoveImage()
 		if err == storagemanager.ErrMaxFileSizeExceeded {
 			log.Warn().Err(err).Any("payload", req).Msg("service::CreateListing - image size exceeds the maximum allowed limit")
-			errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 250KB")
+			errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 1000KB")
 			return nil, errCustom
 		}
 		log.Error().Err(err).Any("payload", req).Msg("service::CreateListing - failed to upload image to DOSpace")
