@@ -7,7 +7,6 @@ import (
 	"codebase-app/pkg/errmsg"
 	"context"
 	"database/sql"
-	"fmt"
 
 	"github.com/rs/zerolog/log"
 )
@@ -101,8 +100,6 @@ func (r *userRepo) Login(ctx context.Context, req *dto.LoginRequest) (domain.Log
 				return res, err
 			}
 		}
-
-		fmt.Printf("bb b aman bawah")
 	}
 
 	query = `

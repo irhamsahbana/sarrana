@@ -160,24 +160,25 @@ func (r businessRepo) IsBusinessCompany(ctx context.Context, userId string) (boo
 
 func (r businessRepo) IsBusinessVerified(ctx context.Context, userId string) error {
 	type createable struct {
+		IsPersonal              bool `db:"is_personal"`
 		IsBusinessPhoneVerified bool `db:"is_business_phone_verified"`
-		IsBusinessServiceExist  bool `db:"is_business_service_exist"`
+		IsBusinessAccepted      bool `db:"is_business_accepted"`
 	}
 
 	query := `
 		SELECT
 			CASE
-				WHEN b.license_url IS NOT NULL THEN TRUE
-				ELSE
-					CASE
-						WHEN b.phone_number_verified_at IS NOT NULL THEN TRUE
-						ELSE FALSE
-					END
+				WHEN b.license_url IS NOT NULL THEN FALSE
+				ELSE TRUE
+			END AS is_personal,
+			CASE
+				WHEN b.phone_number_verified_at IS NOT NULL THEN TRUE
+				ELSE FALSE
 			END AS is_business_phone_verified,
 			CASE
-				WHEN b.service_id IS NOT NULL THEN TRUE
+				WHEN b.acceptance_status = 'approved' THEN TRUE
 				ELSE FALSE
-			END AS is_business_service_exist
+			END AS is_business_accepted
 		FROM
 			businesses b
 		WHERE
@@ -197,14 +198,14 @@ func (r businessRepo) IsBusinessVerified(ctx context.Context, userId string) err
 		return err
 	}
 
-	if !c.IsBusinessPhoneVerified {
-		log.Warn().Any("payload", userId).Msg("repo::IsCreateableListing - phone number not verified")
-		return errmsg.NewHttpErrors(403).Message("Please verify your phone number first")
+	if c.IsPersonal && !c.IsBusinessPhoneVerified {
+		log.Warn().Any("payload", userId).Msg("repo::IsCreateableListing - phone not verified")
+		return errmsg.NewHttpErrors(403).Message("Phone number not verified, please verify your phone number first")
 	}
 
-	if !c.IsBusinessServiceExist {
-		log.Warn().Any("payload", userId).Msg("repo::IsCreateableListing - service not exist")
-		return errmsg.NewHttpErrors(403).Message("Please set your service category first")
+	if !c.IsBusinessAccepted {
+		log.Warn().Any("payload", userId).Msg("repo::IsCreateableListing - business not accepted")
+		return errmsg.NewHttpErrors(403).Message("Your business is not accepted yet, please wait for admin acceptance")
 	}
 
 	return nil
