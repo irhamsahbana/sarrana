@@ -186,8 +186,6 @@ func (r admin) GetRegistries(ctx context.Context, req *entity.GetAdminRegistries
 			b.acceptance_status,
 			c.name AS city,
 			st.name AS province,
-			s.name AS service_name,
-			s.is_accepted AS is_service_accepted,
 			CASE
 				WHEN b.license_url IS NOT NULL THEN TRUE
 				ELSE FALSE
@@ -196,7 +194,6 @@ func (r admin) GetRegistries(ctx context.Context, req *entity.GetAdminRegistries
 		FROM businesses b
 		JOIN cities c ON b.city_id = c.id
 		JOIN states st ON c.state_id = st.id
-		LEFT JOIN business_services s ON b.service_id = s.id
 		WHERE
 			b.deleted_at IS NULL
 	`
@@ -204,15 +201,6 @@ func (r admin) GetRegistries(ctx context.Context, req *entity.GetAdminRegistries
 	if req.Name != "" {
 		query += " AND b.name ILIKE '%' || ? || '%'"
 		args = append(args, req.Name)
-	}
-
-	if req.ServiceId != "" {
-		if req.ServiceId == "null" {
-			query += " AND b.service_id IS NULL"
-		} else {
-			query += " AND b.service_id = ?"
-			args = append(args, req.ServiceId)
-		}
 	}
 
 	if req.IsCompany != "" {
@@ -267,15 +255,10 @@ func (r admin) GetRegistry(ctx context.Context, req *entity.GetAdminRegistryReq)
 			b.document_url,
 			b.latitude,
 			b.longitude,
-			s.id AS service_id,
-			s.name AS service_name,
-			s.is_accepted AS is_service_accepted,
 			b.about
 		FROM businesses b
 		JOIN cities c ON b.city_id = c.id
 		JOIN states st ON c.state_id = st.id
-		LEFT JOIN business_services s ON b.service_id = s.id
-
 		WHERE
 			b.id = ?
 			AND b.deleted_at IS NULL

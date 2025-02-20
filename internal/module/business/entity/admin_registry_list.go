@@ -5,7 +5,6 @@ import "codebase-app/pkg/types"
 type GetAdminRegistriesReq struct {
 	types.MetaQuery
 	Name      string `query:"name" validate:"omitempty,min=3"`
-	ServiceId string `query:"service_id"`
 	SortBy    string `query:"sort_by" validate:"omitempty,oneof=created_at name"`
 	SortType  string `query:"sort_type" validate:"omitempty,oneof=asc desc"`
 	IsCompany string `query:"is_company" validate:"omitempty,oneof=true false"`
@@ -29,13 +28,11 @@ type GetAdminRegistriesResp struct {
 }
 
 type AdminRegistryItem struct {
-	Id                string  `json:"id" db:"id"`
-	Name              string  `json:"name" db:"name"`
-	City              string  `json:"city" db:"city"`
-	Province          string  `json:"province" db:"province"`
-	ServiceName       *string `json:"service_name" db:"service_name"`
-	IsServiceAccepted *bool   `json:"is_service_accepted" db:"is_service_accepted"`
-	IsCompany         bool    `json:"is_company" db:"is_company"`
-	AccStatus         string  `json:"acceptance_status" db:"acceptance_status"`
-	CreatedAt         string  `json:"created_at" db:"created_at"`
+	Id        string `json:"id" db:"id"`
+	Name      string `json:"name" db:"name"`
+	City      string `json:"city" db:"city"`
+	Province  string `json:"province" db:"province"`
+	IsCompany bool   `json:"is_company" db:"is_company"`
+	AccStatus string `json:"acceptance_status" db:"acceptance_status"`
+	CreatedAt string `json:"created_at" db:"created_at"`
 }
