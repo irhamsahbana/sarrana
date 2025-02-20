@@ -128,7 +128,7 @@ type UpdateEmailRequest struct {
 
 type UpdatePhoneRequest struct {
 	UserId string `json:"user_id" validate:"required,ulid"`
-	Role   string `json:"role" validate:"required,oneof=superadmin admin client"`
+	Role   string `json:"role" validate:"required,oneof=superadmin admin client business"`
 
 	Phone string `json:"phone_number" validate:"required"`
 }
