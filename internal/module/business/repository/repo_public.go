@@ -7,6 +7,7 @@ import (
 	"codebase-app/pkg/errmsg"
 	"context"
 	"database/sql"
+	"fmt"
 	"time"
 
 	"github.com/gosimple/slug"
@@ -90,6 +91,7 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 	type dao struct {
 		TotalData int `db:"total_data"`
 		entity.PublicListingItem
+		Distance float64 `db:"distance"`
 	}
 
 	type lbooster struct {
@@ -227,7 +229,9 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 	for _, d := range data {
 		listingIds = append(listingIds, d.Id)
 		d.Slug = slug.Make(d.Title)
+		d.PublicListingItem.Distance = formatDistance(d.Distance)
 		res.Items = append(res.Items, d.PublicListingItem)
+
 		res.Items[len(res.Items)-1].Boosters = make([]string, 0)
 	}
 
@@ -283,6 +287,13 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 	}
 
 	return res, nil
+}
+
+func formatDistance(distance float64) string {
+	if distance < 2.0 {
+		return "less than 2KM"
+	}
+	return fmt.Sprintf("%.2f", distance)
 }
 
 func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingResp, error) {

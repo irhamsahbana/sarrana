@@ -79,7 +79,7 @@ type PublicListingItem struct {
 	ImageURL    *string `json:"image_url" db:"image_url"`
 	City        string  `json:"city" db:"city"`
 	Province    string  `json:"province" db:"province"`
-	Distance    float64 `json:"distance" db:"distance"`
+	Distance    string  `json:"distance" db:"distance"`
 	Description string  `json:"description" db:"description"`
 	Price       string  `json:"price" db:"price"`
 	PaymentType string  `json:"payment_type" db:"payment_type"`
