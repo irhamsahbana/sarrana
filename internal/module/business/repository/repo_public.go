@@ -293,7 +293,7 @@ func formatDistance(distance float64) string {
 	if distance < 2.0 {
 		return "less than 2KM"
 	}
-	return fmt.Sprintf("%.2f", distance)
+	return fmt.Sprintf("%.2fKM", distance)
 }
 
 func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingResp, error) {
