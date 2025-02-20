@@ -179,6 +179,11 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 		args = append(args, "%"+req.Title+"%")
 	}
 
+	if req.ServiceId != "" {
+		query += " AND l.service_id = ?"
+		args = append(args, req.ServiceId)
+	}
+
 	if req.CityId != "" {
 		query += " AND l.city_id = ?"
 		args = append(args, req.CityId)

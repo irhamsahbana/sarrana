@@ -16,14 +16,15 @@ type GetPublicRelatedListingsReq struct {
 type GetPublicListingsReq struct {
 	types.MetaQuery
 
-	SortType string `query:"sort_type" validate:"oneof=asc desc"`
-	SortBy   string `query:"sort_by" validate:"oneof=title oldest latest"`
-	Title    string `query:"title"`
-	Provider string `query:"provider" validate:"omitempty,oneof=company personal"`
-	CityId   string `query:"city_id" validate:"omitempty,ulid"`
-	LatStr   string `query:"lat" validate:"latitude"`
-	LngStr   string `query:"lng" validate:"longitude"`
-	RadStr   string `query:"rad" validate:"numeric"`
+	ServiceId string `query:"service_id" validate:"omitempty,ulid"`
+	SortType  string `query:"sort_type" validate:"oneof=asc desc"`
+	SortBy    string `query:"sort_by" validate:"oneof=title oldest latest"`
+	Title     string `query:"title"`
+	Provider  string `query:"provider" validate:"omitempty,oneof=company personal"`
+	CityId    string `query:"city_id" validate:"omitempty,ulid"`
+	LatStr    string `query:"lat" validate:"latitude"`
+	LngStr    string `query:"lng" validate:"longitude"`
+	RadStr    string `query:"rad" validate:"numeric"`
 
 	Rad float64
 }
