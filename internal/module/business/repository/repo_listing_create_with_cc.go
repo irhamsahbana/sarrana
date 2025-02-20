@@ -42,6 +42,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 		}
 	}()
 
+	// create service if not exist
 	if req.ServiceOther != nil {
 		serviceId := ulid.Make().String()
 		req.ServiceId = &serviceId
@@ -132,6 +133,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 	res.Price = p.Price
 	paymentAmount = decimal.NewFromFloat(p.Price)
 
+	// create proforma invoice
 	query = `
 		INSERT INTO payments (id, user_id, listing_id, amount)
 		VALUES (?, ?, ?, 0) RETURNING (SELECT email FROM users WHERE id = ?)

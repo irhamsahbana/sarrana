@@ -14,7 +14,6 @@ import (
 )
 
 func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateListingReq) (any, error) {
-	// check if the user has enough credits
 	result, err := s.repo.IsBusinessVerified(ctx, req.UserId)
 	if err != nil {
 		return nil, err
@@ -108,7 +107,7 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 	}()
 	go func() {
 		defer wg.Done()
-		if !req.IsDirect {
+		if req.IsDirect == nil || !*req.IsDirect {
 			err := s.repo.IsCreditsSufficient(ctx, req)
 			if err != nil {
 				errCustom.Add("credits", "insufficient credits").SetCode(403).Message("Insufficient credits")
@@ -146,7 +145,13 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 
 	req.ImgURL = fileurl
 	req.ImgFilename = filename
-	if !req.IsDirect {
+	if req.IsDirect == nil {
+		_, err := s.repo.CreateListingAsDraft(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return nil, nil
+	} else if !*req.IsDirect {
 		err := s.repo.CreateListingWithCredits(ctx, req)
 		if err != nil {
 			return nil, err

@@ -1,6 +1,9 @@
 package entity
 
-import "codebase-app/pkg/errmsg"
+import (
+	"codebase-app/pkg/errmsg"
+	"encoding/json"
+)
 
 type CreateListingReq struct {
 	UserId       string   `validate:"ulid"`
@@ -14,7 +17,7 @@ type CreateListingReq struct {
 	Latitude     *float64 `json:"latitude" validate:"latitude"`
 	Longitude    *float64 `json:"longitude" validate:"longitude"`
 	Img          string   `json:"image" validate:"base64"`
-	IsDirect     bool     `json:"is_direct"`
+	IsDirect     *bool    `json:"is_direct"`
 	Duration     int64    `json:"duration" validate:"required"`
 	Hashtags     []string `json:"hashtags" validate:"required,min=3,max=5,unique_in_slice"`
 	Boosters     []string `json:"boosters" validate:"omitempty,unique_in_slice,dive,oneof=color uplifter premium"`
@@ -30,6 +33,13 @@ type CreateListingReq struct {
 
 func (r *CreateListingReq) RemoveImage() {
 	r.Img = ""
+}
+
+func (r *CreateListingReq) Log() any {
+	r.Img = ""
+	r.EmbeddedData = nil
+	b, _ := json.Marshal(r)
+	return string(b)
 }
 
 func (r *CreateListingReq) Validate() error {

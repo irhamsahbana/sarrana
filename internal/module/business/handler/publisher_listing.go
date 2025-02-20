@@ -28,13 +28,13 @@ func (h *businessHandler) createListing(c *fiber.Ctx) error {
 
 	if err := v.Validate(req); err != nil {
 		req.RemoveImage()
-		log.Warn().Err(err).Any("payload", req).Msg("handler::createCommListing - Invalid request payload")
+		log.Warn().Err(err).Any("payload", req.Log()).Msg("handler::createCommListing - Invalid request payload")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
 	if err := req.Validate(); err != nil {
-		log.Warn().Err(err).Any("payload", req).Msg("handler::createCommListing - Invalid request payload")
+		log.Warn().Err(err).Any("payload", req.Log()).Msg("handler::createCommListing - Invalid request payload")
 		code, errs := errmsg.Errors(err, req)
 		return c.Status(code).JSON(response.Error(errs))
 	}
@@ -46,7 +46,8 @@ func (h *businessHandler) createListing(c *fiber.Ctx) error {
 	}
 
 	var msg string
-	if !req.IsDirect {
+
+	if req.IsDirect != nil && !*req.IsDirect {
 		msg = "Your listing has been published"
 	} else {
 		msg = "Your listing has been created, please make a payment to publish it"

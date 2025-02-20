@@ -24,6 +24,7 @@ type BusinessRepository interface {
 	IsCreditsSufficient(ctx context.Context, req *entity.CreateListingReq) error
 	CreateListingDirectly(ctx context.Context, req *entity.CreateListingReq) (entity.DirectPublishResult, error)
 	RepublishListingDirectly(ctx context.Context, req *entity.RepublishListingReq) (entity.DirectPublishResult, error)
+	CreateListingAsDraft(ctx context.Context, req *entity.CreateListingReq) (entity.DirectPublishResult, error)
 	UpdateListing(ctx context.Context, req *entity.UpdateListingReq) error
 
 	DeleteListing(ctx context.Context, req *entity.DeleteListingReq) error
