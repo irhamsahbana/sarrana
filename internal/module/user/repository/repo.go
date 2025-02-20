@@ -289,8 +289,8 @@ func (u *userRepo) UpdatePhoneNumber(ctx context.Context, req *dto.UpdatePhoneRe
 
 func (r *userRepo) UpdateBusinessPhoneNumber(ctx context.Context, req *dto.UpdatePhoneRequest) error {
 	type oldPhone struct {
-		Phone                 string
-		PhoneNumberVerifiedAt *string
+		Phone                 string  `db:"phone_number"`
+		PhoneNumberVerifiedAt *string `db:"phone_number_verified_at"`
 	}
 
 	var (
