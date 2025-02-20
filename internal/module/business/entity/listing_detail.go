@@ -16,6 +16,8 @@ type GetListingReq struct {
 type GetListingResp struct {
 	Id               string  `json:"id" db:"id"`
 	BusinessId       *string `json:"business_id,omitempty" db:"business_id"`
+	ServiceId        *string `json:"service_id" db:"service_id"`
+	ServiceName      *string `json:"service_name" db:"service_name"`
 	CityId           string  `json:"city_id" db:"city_id"`
 	ProvinceId       string  `json:"province_id" db:"province_id"`
 	City             string  `json:"city" db:"city"`

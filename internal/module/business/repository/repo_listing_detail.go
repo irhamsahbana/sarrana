@@ -28,6 +28,8 @@ func (r *businessRepo) GetListing(ctx context.Context, req *entity.GetListingReq
 		)
 		SELECT
 			l.id,
+			l.service_id,
+			s.name AS service_name,
 			l.title,
 			l.description,
 			CASE
@@ -64,6 +66,8 @@ func (r *businessRepo) GetListing(ctx context.Context, req *entity.GetListingReq
 			END AS business_id
 		FROM
 			business_listings l
+		LEFT JOIN
+			business_services s ON l.service_id = s.id
 		JOIN
 			businesses b ON l.business_id = b.id
 		JOIN

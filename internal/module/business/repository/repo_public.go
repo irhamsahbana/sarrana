@@ -302,6 +302,7 @@ func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicLis
 		SELECT
 			l.id,
 			l.title,
+			l.service_id,
 			CASE
 				WHEN l.price = 0 THEN 'Ask for price'
 				ELSE TO_CHAR(l.price, 'FM9999999999990.00')
@@ -353,7 +354,7 @@ func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicLis
 		JOIN
 			businesses b ON l.business_id = b.id
 		LEFT JOIN
-			business_services s ON b.service_id = s.id
+			business_services s ON l.service_id = s.id
 		JOIN
 			users u ON b.user_id = u.id
 		WHERE
