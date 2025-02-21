@@ -21,6 +21,7 @@ type Profile struct {
 	Email                 string   `json:"email" db:"email"`
 	EmailVerifiedAt       *string  `json:"email_verified_at" db:"email_verified_at"`
 	IsCompany             bool     `json:"is_company" db:"is_company"`
+	BusinessNumber        *string  `json:"business_number" db:"business_number"`
 	ImgURL                *string  `json:"image_url" db:"image_url"`
 	LicenseURL            *string  `json:"license_url" db:"license_url"`
 	DocURL                *string  `json:"document_url" db:"document_url"`
