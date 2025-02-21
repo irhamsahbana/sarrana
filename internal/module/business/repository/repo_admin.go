@@ -102,7 +102,7 @@ func (r admin) GetListing(ctx context.Context, req *entity.GetAdminListingReq) (
 	query := `
 		SELECT
 			l.id,
-			b.service_id,
+			l.service_id,
 			b.id AS business_id,
 			c.name AS city,
 			st.name AS province,
@@ -136,7 +136,7 @@ func (r admin) GetListing(ctx context.Context, req *entity.GetAdminListingReq) (
 		JOIN users u ON b.user_id = u.id
 		JOIN cities c ON l.city_id = c.id
 		JOIN states st ON c.state_id = st.id
-		LEFT JOIN business_services s ON b.service_id = s.id
+		LEFT JOIN business_services s ON l.service_id = s.id
 		WHERE
 			l.id = ?
 			AND l.deleted_at IS NULL
