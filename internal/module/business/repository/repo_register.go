@@ -74,7 +74,7 @@ func (r *businessRepo) RegisterPersonal(ctx context.Context, req *entity.Registe
 		INSERT INTO businesses (
 			id, user_id, city_id, name, address, latitude, longitude
 		) VALUES (
-			?, ?, ?, ?, ?, (SELECT latitude FROM city), (SELECT longitude FROM city
+			?, ?, ?, ?, ?, (SELECT latitude FROM city), (SELECT longitude FROM city)
 		)
 	`
 
