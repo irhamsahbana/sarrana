@@ -2,6 +2,7 @@ package entity
 
 import (
 	"codebase-app/internal/module/user/domain"
+	"encoding/json"
 )
 
 type RegisterPersonalReq struct {
@@ -23,6 +24,7 @@ type RegisterCompanyReq struct {
 	Pass            string  `json:"password" validate:"required,strong_password"`
 	PassConfirm     string  `json:"password_confirmation" validate:"required,eqfield=Pass"`
 	BusinessLicense string  `json:"business_license" validate:"base64"`
+	BusinessNumber  string  `json:"business_number" validate:"required"`
 
 	CityId string `json:"city_id" validate:"ulid,exist=cities.id"`
 
@@ -33,6 +35,12 @@ type RegisterCompanyReq struct {
 
 func (r *RegisterCompanyReq) RemoveBusinessLicense() {
 	r.BusinessLicense = ""
+}
+
+func (r *RegisterCompanyReq) Log() any {
+	r.BusinessLicense = ""
+	jsonb, _ := json.Marshal(r)
+	return string(jsonb)
 }
 
 type RegisterResult struct {

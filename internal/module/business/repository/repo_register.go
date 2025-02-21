@@ -169,7 +169,7 @@ func (r *businessRepo) RegisterCompany(ctx context.Context, req *entity.Register
 	//hash password
 	hashedPass, err := pkg.HashPassword(req.Pass)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::RegisterCompany - Failed to hash password")
+		log.Error().Err(err).Any("payload", req.Log()).Msg("repo::RegisterCompany - Failed to hash password")
 		return res, err
 	}
 
@@ -181,10 +181,10 @@ func (r *businessRepo) RegisterCompany(ctx context.Context, req *entity.Register
 			if errPq.Code == "23505" {
 				switch errPq.Constraint {
 				case "users_email_role_id_key":
-					log.Warn().Err(err).Any("payload", req).Msg("repo::RegisterCompany - Email already registered")
+					log.Warn().Err(err).Any("payload", req.Log()).Msg("repo::RegisterCompany - Email already registered")
 					return res, errmsg.NewHttpErrors(409).Message("You are already a registered member. Please sign in").Add("email", "email already registered")
 				default:
-					log.Warn().Err(err).Any("payload", req).Msg("repo::RegisterCompany - Unknown constraint violation")
+					log.Warn().Err(err).Any("payload", req.Log()).Msg("repo::RegisterCompany - Unknown constraint violation")
 					return res, errmsg.NewHttpErrors(500)
 				}
 			}
@@ -196,24 +196,24 @@ func (r *businessRepo) RegisterCompany(ctx context.Context, req *entity.Register
 	businessId := ulid.Make().String()
 	query = `
 		INSERT INTO businesses (
-			id, user_id, city_id, name, address, license_filename, license_url, acceptance_status
+			id, user_id, city_id, name, address, license_filename, license_url, acceptance_status, business_number
 		) VALUES (
-			?, ?, ?, ?, ?, ?, ?, 'in_review'
+			?, ?, ?, ?, ?, ?, ?, 'in_review', ?
 		)
 	`
 
 	_, err = tx.ExecContext(ctx, r.db.Rebind(query),
-		businessId, userId, req.CityId, req.CompanyName, req.Address, req.BLFilename, req.BLURL,
+		businessId, userId, req.CityId, req.CompanyName, req.Address, req.BLFilename, req.BLURL, req.BusinessNumber,
 	)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::RegisterCompany - Failed to insert business")
+		log.Error().Err(err).Any("payload", req.Log()).Msg("repo::RegisterCompany - Failed to insert business")
 		return res, err
 	}
 
 	// generate email verification token
 	confirmationKeyBytes, err := bcrypt.GenerateFromPassword([]byte(req.Email), bcrypt.DefaultCost)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::RegisterPersonal - Error while generating confirmation key")
+		log.Error().Err(err).Any("payload", req.Log()).Msg("repo::RegisterPersonal - Error while generating confirmation key")
 	}
 
 	var (
@@ -241,7 +241,7 @@ func (r *businessRepo) RegisterCompany(ctx context.Context, req *entity.Register
 		token.Id, token.UserId, token.Token, token.ExpirationDate,
 	)
 	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::RegisterCompany - Failed to insert email verification token")
+		log.Error().Err(err).Any("payload", req.Log()).Msg("repo::RegisterCompany - Failed to insert email verification token")
 		return res, err
 	}
 
