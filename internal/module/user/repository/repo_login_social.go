@@ -102,10 +102,16 @@ func (r *userRepo) LoginWithSocial(ctx context.Context, req *dto.LoginSocialRequ
 			// `
 
 			query = `
+				WITH city AS (
+					SELECT latitude, longitude
+					FROM cities
+					WHERE id = '01HY8HXQNCV0JR4J2AKJBVYBV4'
+				)
 				INSERT INTO
-					businesses (id, name, user_id, image_url, city_id)
-				VALUES
-					(:id, :name, :user_id, :image_url, :city_id)
+					businesses (id, name, user_id, image_url, city_id, latitude, longitude)
+				VALUES(
+					:id, :name, :user_id, :image_url, :city_id, (SELECT latitude FROM city), (SELECT longitude FROM city)
+				)
 			`
 
 			arg = map[string]any{
