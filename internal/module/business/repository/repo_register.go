@@ -25,19 +25,7 @@ func (r *businessRepo) RegisterPersonal(ctx context.Context, req *entity.Registe
 		log.Error().Err(err).Any("payload", req).Msg("repo::RegisterPersonal - Failed to begin transaction")
 		return res, err
 	}
-	defer func() {
-		if err != nil {
-			err = tx.Rollback()
-			if err != nil {
-				log.Error().Err(err).Any("payload", req).Msg("repo::RegisterPersonal - Failed to rollback transaction")
-			}
-		} else {
-			err = tx.Commit()
-			if err != nil {
-				log.Error().Err(err).Any("payload", req).Msg("repo::RegisterPersonal - Failed to commit transaction")
-			}
-		}
-	}()
+	defer tx.Rollback()
 
 	userId := ulid.Make().String()
 	query := `
@@ -80,10 +68,13 @@ func (r *businessRepo) RegisterPersonal(ctx context.Context, req *entity.Registe
 
 	businessId := ulid.Make().String()
 	query = `
+		WITH city AS (
+			SELECT latitude, longitude FROM cities WHERE id = ?
+		)
 		INSERT INTO businesses (
-			id, user_id, city_id, name, address
+			id, user_id, city_id, name, address, latitude, longitude
 		) VALUES (
-			?, ?, ?, ?, ?
+			?, ?, ?, ?, ?, (SELECT latitude FROM city), (SELECT longitude FROM city
 		)
 	`
 
@@ -130,6 +121,11 @@ func (r *businessRepo) RegisterPersonal(ctx context.Context, req *entity.Registe
 		return res, err
 	}
 
+	if err := tx.Commit(); err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::RegisterPersonal - Failed to commit transaction")
+		return res, err
+	}
+
 	return res, nil
 
 }
@@ -143,19 +139,7 @@ func (r *businessRepo) RegisterCompany(ctx context.Context, req *entity.Register
 		log.Error().Err(err).Any("payload", req).Msg("repo::RegisterCompany - Failed to begin transaction")
 		return res, err
 	}
-	defer func() {
-		if err != nil {
-			err = tx.Rollback()
-			if err != nil {
-				log.Error().Err(err).Any("payload", req).Msg("repo::RegisterCompany - Failed to rollback transaction")
-			}
-		} else {
-			err = tx.Commit()
-			if err != nil {
-				log.Error().Err(err).Any("payload", req).Msg("repo::RegisterCompany - Failed to commit transaction")
-			}
-		}
-	}()
+	defer tx.Rollback()
 
 	userId := ulid.Make().String()
 	query := `
@@ -195,14 +179,20 @@ func (r *businessRepo) RegisterCompany(ctx context.Context, req *entity.Register
 
 	businessId := ulid.Make().String()
 	query = `
+		WITH city AS (
+			SELECT latitude, longitude FROM cities WHERE id = ?
+		)
 		INSERT INTO businesses (
-			id, user_id, city_id, name, address, license_filename, license_url, acceptance_status, business_number
+			id, user_id, city_id, name, address, license_filename, license_url, acceptance_status, business_number,
+			latitude, longitude
 		) VALUES (
-			?, ?, ?, ?, ?, ?, ?, 'in_review', ?
+			?, ?, ?, ?, ?, ?, ?, 'in_review', ?,
+			(SELECT latitude FROM city), (SELECT longitude FROM city)
 		)
 	`
 
 	_, err = tx.ExecContext(ctx, r.db.Rebind(query),
+		req.CityId,
 		businessId, userId, req.CityId, req.CompanyName, req.Address, req.BLFilename, req.BLURL, req.BusinessNumber,
 	)
 	if err != nil {
@@ -242,6 +232,11 @@ func (r *businessRepo) RegisterCompany(ctx context.Context, req *entity.Register
 	)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req.Log()).Msg("repo::RegisterCompany - Failed to insert email verification token")
+		return res, err
+	}
+
+	if err := tx.Commit(); err != nil {
+		log.Error().Err(err).Any("payload", req.Log()).Msg("repo::RegisterCompany - Failed to commit transaction")
 		return res, err
 	}
 
