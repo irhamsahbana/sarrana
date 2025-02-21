@@ -117,6 +117,11 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 		req.About, req.Address,
 	)
 
+	if !p.IsPersonal {
+		query += ", business_number = ?"
+		args = append(args, req.BusinessNumber)
+	}
+
 	query += " WHERE user_id = ? AND deleted_at IS NULL"
 	args = append(args, req.UserId)
 
