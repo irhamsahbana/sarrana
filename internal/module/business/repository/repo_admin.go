@@ -243,7 +243,6 @@ func (r admin) GetRegistry(ctx context.Context, req *entity.GetAdminRegistryReq)
 	query := `
 		SELECT
 			b.id,
-			b.service_id,
 			b.business_number,
 			c.name AS city,
 			st.name AS province,
