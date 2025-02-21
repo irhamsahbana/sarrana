@@ -79,6 +79,7 @@ func (r *businessRepo) RegisterPersonal(ctx context.Context, req *entity.Registe
 	`
 
 	_, err = tx.ExecContext(ctx, r.db.Rebind(query),
+		req.CityId,
 		businessId, userId, req.CityId, req.Fname+" "+req.Lname, req.Address,
 	)
 	if err != nil {
