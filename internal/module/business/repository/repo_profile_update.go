@@ -117,9 +117,13 @@ func (r *businessRepo) UpdateProfile(ctx context.Context, req *entity.UpdateProf
 		req.About, req.Address,
 	)
 
-	if !p.IsPersonal {
+	if !p.IsPersonal && req.BusinessNumber != nil {
 		query += ", business_number = ?"
 		args = append(args, req.BusinessNumber)
+	} else if !p.IsPersonal && req.BusinessNumber == nil {
+		err = errmsg.NewHttpErrors(400).Message("business_number is required")
+		log.Warn().Err(err).Any("payload", req).Msg("repo::UpdateProfile - Invalid request for business account")
+		return err
 	}
 
 	query += " WHERE user_id = ? AND deleted_at IS NULL"
