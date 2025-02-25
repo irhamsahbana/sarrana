@@ -192,10 +192,12 @@ func (r admin) GetRegistries(ctx context.Context, req *entity.GetAdminRegistries
 			END AS is_company,
 			b.created_at
 		FROM businesses b
+		JOIN users u ON b.user_id = u.id
 		JOIN cities c ON b.city_id = c.id
 		JOIN states st ON c.state_id = st.id
 		WHERE
 			b.deleted_at IS NULL
+			AND u.email_verified_at IS NOT NULL
 	`
 
 	if req.Name != "" {
