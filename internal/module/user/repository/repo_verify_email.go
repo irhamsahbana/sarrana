@@ -149,7 +149,7 @@ func (r *userRepo) ResendEmailVerification(ctx context.Context, req *dto.ResendE
 
 	query := `
 		SELECT
-			email
+			email, email_verified_at
 		FROM users
 		WHERE
 			id = $1
@@ -177,6 +177,12 @@ func (r *userRepo) ResendEmailVerification(ctx context.Context, req *dto.ResendE
 			return result, errmsg.NewHttpErrors(404, errmsg.WithMessage("User not found"))
 		}
 		log.Error().Err(err).Any("payload", req).Msg("repo::ResendEmailVerification - Error while fetching user")
+		return result, err
+	}
+
+	if user.EmailVerifiedAt != nil {
+		log.Warn().Any("payload", req).Msg("repo::ResendEmailVerification - User already verified")
+		err = errmsg.NewHttpErrors(403).Message("You already verified")
 		return result, err
 	}
 
