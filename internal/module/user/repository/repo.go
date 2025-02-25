@@ -334,11 +334,12 @@ func (r *userRepo) UpdateBusinessPhoneNumber(ctx context.Context, req *dto.Updat
 			SELECT 1
 			FROM businesses
 			WHERE phone_number = ?
+			AND user_id != ?
 		)
 	`
 
 	var exists bool
-	if err := tx.GetContext(ctx, &exists, r.db.Rebind(queryCheck), req.Phone); err != nil {
+	if err := tx.GetContext(ctx, &exists, r.db.Rebind(queryCheck), req.Phone, req.UserId); err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateBusinessPhoneNumber - Error while checking phone number")
 		return err
 	}
