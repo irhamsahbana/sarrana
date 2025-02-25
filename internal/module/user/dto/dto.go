@@ -130,7 +130,7 @@ type UpdatePhoneRequest struct {
 	UserId string `json:"user_id" validate:"required,ulid"`
 	Role   string `json:"role" validate:"required,oneof=superadmin admin client business"`
 
-	Phone string `json:"phone_number" validate:"required"`
+	Phone string `json:"phone_number" validate:"required,canadian_phone_number"`
 }
 
 type UpdateProfilePicRequest struct {

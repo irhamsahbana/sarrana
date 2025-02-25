@@ -329,6 +329,25 @@ func (r *userRepo) UpdateBusinessPhoneNumber(ctx context.Context, req *dto.Updat
 		return nil
 	}
 
+	queryCheck := `
+		SELECT EXISTS (
+			SELECT 1
+			FROM businesses
+			WHERE phone_number = ?
+		)
+	`
+
+	var exists bool
+	if err := tx.GetContext(ctx, &exists, r.db.Rebind(queryCheck), req.Phone); err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateBusinessPhoneNumber - Error while checking phone number")
+		return err
+	}
+
+	if exists {
+		log.Warn().Any("payload", req).Msg("repo::UpdateBusinessPhoneNumber - Phone number already exists")
+		return errmsg.NewHttpErrors(400, errmsg.WithMessage("Phone number already used"))
+	}
+
 	query = `
 		UPDATE
 			businesses
