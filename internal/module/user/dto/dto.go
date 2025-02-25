@@ -133,6 +133,11 @@ type UpdatePhoneRequest struct {
 	Phone string `json:"phone_number" validate:"required,canadian_phone_number"`
 }
 
+type DeletePhoneRequest struct {
+	UserId string `json:"user_id" validate:"required,ulid"`
+	Role   string `json:"role" validate:"required,oneof=superadmin admin client business"`
+}
+
 type UpdateProfilePicRequest struct {
 	UserId string `json:"user_id" validate:"required,ulid"`
 	Role   string `json:"role" validate:"required,oneof=superadmin admin client"`

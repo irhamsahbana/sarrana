@@ -372,6 +372,23 @@ func (r *userRepo) UpdateBusinessPhoneNumber(ctx context.Context, req *dto.Updat
 	return nil
 }
 
+func (r *userRepo) DeleteBusinessPhoneNumber(ctx context.Context, req *dto.DeletePhoneRequest) error {
+	query := `
+		UPDATE businesses
+		SET
+			phone_number = NULL,
+			phone_number_verified_at = NULL
+		WHERE user_id = ?
+	`
+
+	if _, err := r.db.ExecContext(ctx, r.db.Rebind(query), req.UserId); err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::DeleteBusinessPhoneNumber - Error while deleting business phone number")
+		return err
+	}
+
+	return nil
+}
+
 func (r *userRepo) UpdateProfilePicture(ctx context.Context, req *dto.UpdateProfilePicRequest) error {
 	var (
 		user = domain.UserDetail{

@@ -129,6 +129,10 @@ func (s *userService) UpdateBusinessPhoneNumber(ctx context.Context, req *dto.Up
 	return s.repo.UpdateBusinessPhoneNumber(ctx, req)
 }
 
+func (s *userService) DeleteBusinessPhoneNumber(ctx context.Context, req *dto.DeletePhoneRequest) error {
+	return s.repo.DeleteBusinessPhoneNumber(ctx, req)
+}
+
 func (s *userService) UpdateProfilePicture(ctx context.Context, req *dto.UpdateProfilePicRequest) (dto.UpdateProfilePicResponse, error) {
 	var (
 		res dto.UpdateProfilePicResponse

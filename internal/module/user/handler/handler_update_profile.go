@@ -154,6 +154,23 @@ func (h *User) updateBusinessPhone(c *fiber.Ctx) error {
 	return c.JSON(response.Success(nil, "Your phone number has been updated, please verify your phone number"))
 }
 
+func (h *User) deleteBusinessPhone(c *fiber.Ctx) error {
+	var (
+		req = new(dto.DeletePhoneRequest)
+		l   = m.GetLocals(c)
+	)
+
+	req.UserId = l.GetUserId()
+	req.Role = l.GetRole()
+
+	if err := h.service.DeleteBusinessPhoneNumber(c.Context(), req); err != nil {
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, ""))
+}
+
 func (h *User) updateProfilePicture(c *fiber.Ctx) error {
 	var (
 		req = &dto.UpdateProfilePicRequest{}
