@@ -100,6 +100,7 @@ func (h *businessHandler) Register(router fiber.Router) {
 	management.Post("/services", h.createService)
 	management.Get("/services", h.getServices)
 	management.Put("/services/:id", h.updateService)
+	management.Delete("/services/:id", h.deleteService)
 	management.Get("/listings", h.getAdminListings)
 	management.Get("/listings/:id", h.getAdminListing)
 	management.Patch("/listings/:id/acceptance-status", h.updateListingStatus)

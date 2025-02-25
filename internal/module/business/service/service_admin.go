@@ -28,6 +28,10 @@ func (s adminService) UpdateService(ctx context.Context, req *entity.UpdateServi
 	return s.repo.UpdateService(ctx, req)
 }
 
+func (s adminService) DeleteService(ctx context.Context, req *entity.DeleteServiceReq) error {
+	return s.repo.DeleteService(ctx, req)
+}
+
 func (s adminService) GetListings(ctx context.Context, req *entity.GetAdminListingsReq) (entity.GetAdminListingsResp, error) {
 	return s.repo.GetListings(ctx, req)
 }

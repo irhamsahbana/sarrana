@@ -443,6 +443,23 @@ func (r admin) UpdateService(ctx context.Context, req *entity.UpdateServiceReq) 
 	return nil
 }
 
+func (r admin) DeleteService(ctx context.Context, req *entity.DeleteServiceReq) error {
+	query := `
+		UPDATE business_services
+		SET
+			deleted_at = NOW()
+		WHERE id = ?
+	`
+
+	_, err := r.db.ExecContext(ctx, r.db.Rebind(query), req.Id)
+	if err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("repo::DeleteService - Failed to delete service")
+		return err
+	}
+
+	return nil
+}
+
 func (r admin) CreateDocsRequest(ctx context.Context, req *entity.CreateAdminRegistryDocsRequest) error {
 	isExist := false
 	query := `

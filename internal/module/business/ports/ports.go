@@ -92,6 +92,7 @@ type BusinessPublicService interface {
 type AdminRepository interface {
 	CreateService(ctx context.Context, req *entity.CreateServiceReq) error
 	UpdateService(ctx context.Context, req *entity.UpdateServiceReq) error
+	DeleteService(ctx context.Context, req *entity.DeleteServiceReq) error
 	GetListings(ctx context.Context, req *entity.GetAdminListingsReq) (entity.GetAdminListingsResp, error)
 	GetListing(ctx context.Context, req *entity.GetAdminListingReq) (entity.GetAdminListingResp, error)
 	UpdateListingStatus(ctx context.Context, req *entity.UpdateListingStatusReq) error
@@ -107,6 +108,7 @@ type AdminRepository interface {
 type AdminService interface {
 	CreateService(ctx context.Context, req *entity.CreateServiceReq) error
 	UpdateService(ctx context.Context, req *entity.UpdateServiceReq) error
+	DeleteService(ctx context.Context, req *entity.DeleteServiceReq) error
 	GetListings(ctx context.Context, req *entity.GetAdminListingsReq) (entity.GetAdminListingsResp, error)
 	GetListing(ctx context.Context, req *entity.GetAdminListingReq) (entity.GetAdminListingResp, error)
 	UpdateListingStatus(ctx context.Context, req *entity.UpdateListingStatusReq) error

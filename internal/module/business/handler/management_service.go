@@ -77,3 +77,26 @@ func (h *businessHandler) updateService(c *fiber.Ctx) error {
 
 	return c.JSON(response.Success(nil, "Service has been updated"))
 }
+
+func (h *businessHandler) deleteService(c *fiber.Ctx) error {
+	var (
+		req = new(entity.DeleteServiceReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	req.Id = c.Params("id")
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::deleteService - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.svcAdmin.DeleteService(ctx, req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Service has been deleted"))
+}
