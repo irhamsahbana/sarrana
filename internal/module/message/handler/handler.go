@@ -92,7 +92,7 @@ func (h *msgHandler) createDrirectChat(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	return c.JSON(response.Success(resp, ""))
+	return c.JSON(response.Success(resp, "Type a message and start a conversation"))
 }
 
 func (h *msgHandler) getDirectConversations(c *fiber.Ctx) error {
