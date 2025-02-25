@@ -173,6 +173,8 @@ func errorValidationHandler[T any](err error, payload *T) (int, map[string][]str
 			message = fmt.Sprintf("%s elements must be unique", fieldInMsg)
 		case "alphanum":
 			message = fmt.Sprintf("%s must contain only letters and numbers", fieldInMsg)
+		case "canadian_phone_number":
+			message = fmt.Sprintf("%s must be a valid Canadian phone number", fieldInMsg)
 		}
 
 		errorMessages[field] = append(errorMessages[field], message)
