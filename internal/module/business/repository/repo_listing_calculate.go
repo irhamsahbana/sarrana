@@ -175,7 +175,8 @@ func (r businessRepo) processDirectMethod(
 
 	tax := decimal.NewFromFloat(0.12) // 12%
 	totalPayment, _ := fee.CalculatePrice(totalPrice, tax, decimal.Zero, true)
-	taxAmount := totalPayment.Sub(totalPrice)
+	totalPayment = totalPayment.RoundCash(5)
+	taxAmount := totalPayment.Sub(totalPrice).RoundCash(5)
 	taxPerCentage := tax.Mul(decimal.NewFromInt(100))
 
 	res.TaxPerCentage = &taxPerCentage
