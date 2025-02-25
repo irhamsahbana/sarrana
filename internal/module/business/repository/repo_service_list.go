@@ -12,7 +12,7 @@ func (r *businessRepo) GetServices(ctx context.Context, req *entity.GetServicesR
 
 	query := `
 		SELECT
-			*
+			id, name, is_accepted
 		FROM
 			business_services
 		WHERE
