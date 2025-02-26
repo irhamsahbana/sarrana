@@ -189,10 +189,17 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 	// add tax to payment items
 	query += `, (?, ?, ?, 1, ?, ?)`
 
-	finalAmount, _ := fee.CalculatePrice(paymentAmount, decimal.NewFromFloat(0.12), decimal.Zero, true)
+	tax, err := r.getTaxPercentage(ctx, req.UserId)
+	if err != nil {
+		req.RemoveImage()
+		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to get tax percentage")
+		return res, err
+	}
+
+	finalAmount, _ := fee.CalculatePrice(paymentAmount, tax, decimal.Zero, true)
 	taxAmount := finalAmount.Sub(paymentAmount)
 	res.TaxAmount = &entity.TaxAmount{
-		Name:  "Tax 12%",
+		Name:  "Tax " + tax.Mul(decimal.NewFromFloat(100)).String() + "%",
 		Price: taxAmount.Mul(decimal.NewFromFloat(100)).IntPart(),
 	}
 
@@ -389,14 +396,27 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 	// add tax to payment items
 	query += `, (?, ?, ?, 1, ?, ?)`
 
-	finalAmount, _ := fee.CalculatePrice(paymentAmount, decimal.NewFromFloat(0.12), decimal.Zero, true)
+	tax, err := r.getTaxPercentage(ctx, req.UserId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::RepublishListing - Failed to get tax percentage")
+		return res, err
+	}
+
+	finalAmount, _ := fee.CalculatePrice(paymentAmount, tax, decimal.Zero, true)
 	taxAmount := finalAmount.Sub(paymentAmount)
 	res.TaxAmount = &entity.TaxAmount{
-		Name:  "Tax 12%",
+		Name:  "Tax " + tax.Mul(decimal.NewFromFloat(100)).String() + "%",
 		Price: taxAmount.Mul(decimal.NewFromFloat(100)).IntPart(),
 	}
 
-	paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, "Tax 12%", taxAmount.StringFixed(4), taxAmount.StringFixed(4))
+	paymentItemsArgs = append(
+		paymentItemsArgs,
+		ulid.Make().String(),
+		paymentId,
+		"Tax "+tax.Mul(decimal.NewFromFloat(100)).String()+"%",
+		taxAmount.StringFixed(4),
+		taxAmount.StringFixed(4),
+	)
 
 	_, err = tx.ExecContext(ctx, r.db.Rebind(query), paymentItemsArgs...)
 	if err != nil {

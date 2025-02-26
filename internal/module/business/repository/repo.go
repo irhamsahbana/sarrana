@@ -217,3 +217,41 @@ func (r businessRepo) IsBusinessVerified(ctx context.Context, userId string) (en
 
 	return result, nil
 }
+
+func (r businessRepo) getTaxPercentage(
+	ctx context.Context,
+	userId string,
+) (decimal.Decimal, error) {
+	query := `
+		SELECT
+			s.name
+		FROM
+			businesses b
+		JOIN
+			cities c ON c.id = b.city_id
+		JOIN
+			states s ON s.id = c.state_id
+		WHERE
+			b.user_id = ?
+			AND b.deleted_at IS NULL
+	`
+	var percentage decimal.Decimal
+	var stateName string
+	if err := r.db.GetContext(ctx, &stateName, r.db.Rebind(query), userId); err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Err(err).Msg("City not found")
+			return percentage, errmsg.NewHttpErrors(404).Message("City not found")
+		}
+		log.Error().Err(err).Msg("Failed to query city")
+		return percentage, err
+	}
+
+	percentage = decimal.NewFromFloat(0.05) // 5%
+	if stateName == "New Brunswick" {
+		percentage = decimal.NewFromFloat(0.15) // 15%
+	} else if stateName == "Ontario" {
+		percentage = decimal.NewFromFloat(0.13) // 13%
+	}
+
+	return percentage, nil
+}

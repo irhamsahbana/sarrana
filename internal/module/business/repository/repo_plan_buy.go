@@ -99,6 +99,13 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 		return res, err
 	}
 
+	// get tax percentage
+	taxPercent, err := r.getTaxPercentage(ctx, req.UserId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::BuyPlan - Failed to get tax percentage")
+		return res, err
+	}
+
 	query = `
 		INSERT INTO payment_items (
 			id,
@@ -113,9 +120,9 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 	`
 
 	bpt := entity.BuyPlanTax{
-		Name:  "Tax 12%",
+		Name:  "Tax " + taxPercent.Mul(decimal.NewFromFloat(100)).String() + "%",
 		Qty:   1,
-		Total: planAmount.Mul(decimal.NewFromFloat(0.12)),
+		Total: planAmount.Mul(taxPercent),
 	}
 
 	_, err = tx.ExecContext(ctx, tx.Rebind(query),
