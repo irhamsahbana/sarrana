@@ -217,6 +217,7 @@ func (r *businessRepo) updateListingDuration(ctx context.Context, tx *sqlx.Tx, l
 		UPDATE
 			business_listings
 		SET
+			acceptance_status = 'published',
 			duration = ?,
 			start_date = NOW(),
 			end_date = NOW() + (INTERVAL '1 day' * ?)
