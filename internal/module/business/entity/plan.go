@@ -5,7 +5,7 @@ import "github.com/shopspring/decimal"
 type Plan struct {
 	Id       string           `json:"id" db:"id"`
 	Name     string           `json:"name" db:"name"`
-	Price    float64          `json:"price" db:"price"`
+	Price    decimal.Decimal  `json:"price" db:"price"`
 	Credits  *decimal.Decimal `json:"credits" db:"credits"`
 	IsStatic bool             `json:"is_static" db:"is_static"`
 }

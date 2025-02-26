@@ -6,6 +6,8 @@ import (
 	"codebase-app/pkg/errmsg"
 	"context"
 	"strconv"
+
+	"github.com/shopspring/decimal"
 )
 
 func (s *businessService) RepublishListing(ctx context.Context, req *entity.RepublishListingReq) (any, error) {
@@ -37,7 +39,7 @@ func (s *businessService) RepublishListing(ctx context.Context, req *entity.Repu
 			{
 				Productname:        result.Name,
 				Qty:                1,
-				ProductPriceInCent: int64(100 * result.Price),
+				ProductPriceInCent: result.Price.RoundCeil(2).Mul(decimal.NewFromInt(100)).IntPart(),
 			},
 		}
 
@@ -45,7 +47,7 @@ func (s *businessService) RepublishListing(ctx context.Context, req *entity.Repu
 			items = append(items, stripeEnt.Item{
 				Productname:        booster.Name,
 				Qty:                1,
-				ProductPriceInCent: int64(100 * booster.Price),
+				ProductPriceInCent: booster.Price.RoundCeil(2).Mul(decimal.NewFromInt(100)).IntPart(),
 			})
 		}
 

@@ -112,8 +112,8 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 	}
 
 	type plan struct {
-		Name  string  `db:"name"`
-		Price float64 `db:"price"`
+		Name  string          `db:"name"`
+		Price decimal.Decimal `db:"price"`
 	}
 	var (
 		p             plan
@@ -131,7 +131,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 	}
 	res.Name = p.Name + " for " + req.Title
 	res.Price = p.Price
-	paymentAmount = decimal.NewFromFloat(p.Price)
+	paymentAmount = p.Price
 
 	// create proforma invoice
 	query = `
@@ -182,7 +182,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 			query += `, (?, ?, ?, 1, ?, ?)`
 			paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, booster.Name, booster.Price, booster.Price)
 
-			paymentAmount = paymentAmount.Add(decimal.NewFromFloat(booster.Price))
+			paymentAmount = paymentAmount.Add(booster.Price)
 		}
 	}
 
@@ -200,8 +200,10 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 	taxAmount := finalAmount.Sub(paymentAmount)
 	res.TaxAmount = &entity.TaxAmount{
 		Name:  "Tax " + tax.Mul(decimal.NewFromFloat(100)).String() + "%",
-		Price: taxAmount.Mul(decimal.NewFromFloat(100)).IntPart(),
+		Price: taxAmount.RoundCeil(2).Mul(decimal.NewFromFloat(100)).IntPart(),
 	}
+
+	log.Debug().Any("tax", res.TaxAmount).Msg("tax amount")
 
 	paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, "Tax 12%", taxAmount.StringFixed(4), taxAmount.StringFixed(4))
 
@@ -332,7 +334,7 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 
 	var (
 		paymentId     = ulid.Make().String()
-		paymentAmount = decimal.NewFromFloat(p.Price)
+		paymentAmount = p.Price
 	)
 
 	res.Name = p.Name + " for " + l.Title + " [republish]"
@@ -367,6 +369,8 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 			log.Error().Err(err).Any("payload", req).Msg("repo::RepublishListing - Failed to query boosters")
 			return res, err
 		}
+
+		log.Debug().Any("res.Boosters", res.Boosters).Msg("res.Boosters")
 	}
 
 	// add plan to payment items
@@ -389,9 +393,11 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 			query += `, (?, ?, ?, 1, ?, ?)`
 			paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, booster.Name, booster.Price, booster.Price)
 
-			paymentAmount = paymentAmount.Add(decimal.NewFromFloat(booster.Price))
+			paymentAmount = paymentAmount.Add(booster.Price)
 		}
 	}
+
+	log.Debug().Any("res.Bosters", res.Boosters).Msg("res.Boosters")
 
 	// add tax to payment items
 	query += `, (?, ?, ?, 1, ?, ?)`
@@ -402,11 +408,12 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 		return res, err
 	}
 
+	// finalAmount is the total amount including tax
 	finalAmount, _ := fee.CalculatePrice(paymentAmount, tax, decimal.Zero, true)
 	taxAmount := finalAmount.Sub(paymentAmount)
 	res.TaxAmount = &entity.TaxAmount{
 		Name:  "Tax " + tax.Mul(decimal.NewFromFloat(100)).String() + "%",
-		Price: taxAmount.Mul(decimal.NewFromFloat(100)).IntPart(),
+		Price: taxAmount.RoundCeil(2).Mul(decimal.NewFromFloat(100)).IntPart(),
 	}
 
 	paymentItemsArgs = append(

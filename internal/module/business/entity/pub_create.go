@@ -3,6 +3,8 @@ package entity
 import (
 	"codebase-app/pkg/errmsg"
 	"encoding/json"
+
+	"github.com/shopspring/decimal"
 )
 
 type CreateListingReq struct {
@@ -136,7 +138,7 @@ type DirectPublishResult struct {
 	Duration  int64                  `json:"duration"`
 	UserEmail string                 `json:"user_email"`
 	Name      string                 `json:"name"`
-	Price     float64                `json:"price"`
+	Price     decimal.Decimal        `json:"price"`
 	Boosters  []DirectPublishBooster `json:"boosters"`
 	TaxAmount *TaxAmount             `json:"tax_amount"`
 }
@@ -147,6 +149,6 @@ type TaxAmount struct {
 }
 
 type DirectPublishBooster struct {
-	Name  string  `json:"name" db:"name"`
-	Price float64 `json:"price" db:"price"`
+	Name  string          `json:"name" db:"name"`
+	Price decimal.Decimal `json:"price" db:"price"`
 }

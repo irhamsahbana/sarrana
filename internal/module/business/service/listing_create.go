@@ -11,6 +11,7 @@ import (
 	"sync"
 
 	"github.com/rs/zerolog/log"
+	"github.com/shopspring/decimal"
 )
 
 func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateListingReq) (any, error) {
@@ -168,7 +169,7 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 			{
 				Productname:        result.Name,
 				Qty:                1,
-				ProductPriceInCent: int64(100 * result.Price),
+				ProductPriceInCent: result.Price.RoundCeil(2).Mul(decimal.NewFromInt(100)).IntPart(),
 			},
 		}
 
@@ -176,7 +177,7 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 			items = append(items, stripeEnt.Item{
 				Productname:        booster.Name,
 				Qty:                1,
-				ProductPriceInCent: int64(100 * booster.Price),
+				ProductPriceInCent: booster.Price.RoundCeil(2).Mul(decimal.NewFromInt(100)).IntPart(),
 			})
 		}
 
