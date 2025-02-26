@@ -16,7 +16,7 @@ func (r *businessRepo) GetServices(ctx context.Context, req *entity.GetServicesR
 		FROM
 			business_services
 		WHERE
-			deleted_at IS NOT NULL
+			deleted_at IS NULL
 	`
 
 	if req.IsAccepted {
