@@ -54,6 +54,12 @@ func (r businessRepo) CalculateListing(ctx context.Context, req *entity.Calculat
 		})
 	}
 
+	// Query Tax percentage base on city
+	err = r.getTaxPercentage(ctx, req, &res)
+	if err != nil {
+		return res, err
+	}
+
 	err = r.processCreditsMethod(ctx, req, &res, plan, boosters)
 	if err != nil {
 		return res, err
@@ -122,6 +128,46 @@ func (r businessRepo) getBoostersByCodes(ctx context.Context, codes []string) ([
 	return boosters, nil
 }
 
+func (r businessRepo) getTaxPercentage(
+	ctx context.Context,
+	req *entity.CalculateListingReq,
+	res *entity.CalculateListingResp) error {
+	query := `
+		SELECT
+			s.name AS stateName
+		FROM
+			businesses b
+		JOIN
+			cities c ON c.id = b.city_id
+		JOIN
+			state s ON s.id = c.state_id
+		WHERE
+			b.user_id = ?
+			AND b.deleted_at IS NULL
+	`
+
+	var stateName string
+	if err := r.db.GetContext(ctx, &stateName, r.db.Rebind(query), req.UserId); err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Err(err).Msg("City not found")
+			return errmsg.NewHttpErrors(404).Message("City not found")
+		}
+		log.Error().Err(err).Msg("Failed to query city")
+		return err
+	}
+
+	tax := decimal.NewFromFloat(0.05) // 5%
+	if stateName == "New Brunswick" {
+		tax = decimal.NewFromFloat(0.15) // 15%
+		res.TaxPerCentage = &tax
+	} else if stateName == "Ontario" {
+		tax = decimal.NewFromFloat(0.13) // 13%
+		res.TaxPerCentage = &tax
+	}
+
+	return nil
+}
+
 func (r businessRepo) processCreditsMethod(
 	ctx context.Context,
 	req *entity.CalculateListingReq,
@@ -173,13 +219,14 @@ func (r businessRepo) processDirectMethod(
 		totalPrice = totalPrice.Add(b.Price)
 	}
 
-	tax := decimal.NewFromFloat(0.12) // 12%
-	totalPayment, _ := fee.CalculatePrice(totalPrice, tax, decimal.Zero, true)
+	totalPayment, _ := fee.CalculatePrice(totalPrice, *res.TaxPerCentage, decimal.Zero, true)
 	totalPayment = totalPayment.RoundCeil(2)
 	taxAmount := totalPayment.Sub(totalPrice).RoundCeil(2)
-	taxPerCentage := tax.Mul(decimal.NewFromInt(100))
 
-	res.TaxPerCentage = &taxPerCentage
+	taxPercentage := *res.TaxPerCentage
+	taxPercentage = taxPercentage.Mul(decimal.NewFromFloat(100))
+
+	res.TaxPerCentage = &taxPercentage
 	res.TotalPrice = &totalPrice
 	res.TaxAmount = &taxAmount
 	res.TotalPayment = &totalPayment
