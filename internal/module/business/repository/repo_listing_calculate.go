@@ -55,10 +55,11 @@ func (r businessRepo) CalculateListing(ctx context.Context, req *entity.Calculat
 	}
 
 	// Query Tax percentage base on city
-	err = r.getTaxPercentage(ctx, req, &res)
+	percentage, err := r.getTaxPercentage(ctx, req.UserId)
 	if err != nil {
 		return res, err
 	}
+	res.TaxPerCentage = &percentage
 
 	err = r.processCreditsMethod(ctx, req, &res, plan, boosters)
 	if err != nil {
@@ -130,42 +131,40 @@ func (r businessRepo) getBoostersByCodes(ctx context.Context, codes []string) ([
 
 func (r businessRepo) getTaxPercentage(
 	ctx context.Context,
-	req *entity.CalculateListingReq,
-	res *entity.CalculateListingResp) error {
+	userId string,
+) (decimal.Decimal, error) {
 	query := `
 		SELECT
-			s.name AS stateName
+			s.name
 		FROM
 			businesses b
 		JOIN
 			cities c ON c.id = b.city_id
 		JOIN
-			state s ON s.id = c.state_id
+			states s ON s.id = c.state_id
 		WHERE
 			b.user_id = ?
 			AND b.deleted_at IS NULL
 	`
-
+	var percentage decimal.Decimal
 	var stateName string
-	if err := r.db.GetContext(ctx, &stateName, r.db.Rebind(query), req.UserId); err != nil {
+	if err := r.db.GetContext(ctx, &stateName, r.db.Rebind(query), userId); err != nil {
 		if err == sql.ErrNoRows {
 			log.Warn().Err(err).Msg("City not found")
-			return errmsg.NewHttpErrors(404).Message("City not found")
+			return percentage, errmsg.NewHttpErrors(404).Message("City not found")
 		}
 		log.Error().Err(err).Msg("Failed to query city")
-		return err
+		return percentage, err
 	}
 
-	tax := decimal.NewFromFloat(0.05) // 5%
+	percentage = decimal.NewFromFloat(0.05) // 5%
 	if stateName == "New Brunswick" {
-		tax = decimal.NewFromFloat(0.15) // 15%
-		res.TaxPerCentage = &tax
+		percentage = decimal.NewFromFloat(0.15) // 15%
 	} else if stateName == "Ontario" {
-		tax = decimal.NewFromFloat(0.13) // 13%
-		res.TaxPerCentage = &tax
+		percentage = decimal.NewFromFloat(0.13) // 13%
 	}
 
-	return nil
+	return percentage, nil
 }
 
 func (r businessRepo) processCreditsMethod(
@@ -219,8 +218,11 @@ func (r businessRepo) processDirectMethod(
 		totalPrice = totalPrice.Add(b.Price)
 	}
 
+	// totalPayment = totalPrice + tax with round up to 2 decimal
 	totalPayment, _ := fee.CalculatePrice(totalPrice, *res.TaxPerCentage, decimal.Zero, true)
 	totalPayment = totalPayment.RoundCeil(2)
+
+	// taxAmount = totalPayment - totalPrice with round up to 2 decimal
 	taxAmount := totalPayment.Sub(totalPrice).RoundCeil(2)
 
 	taxPercentage := *res.TaxPerCentage
