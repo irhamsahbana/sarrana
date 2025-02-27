@@ -135,7 +135,7 @@ func getLastInvoiceNumber(tx *sqlx.Tx, ctx context.Context, paymentId string) (s
 
 func generateInvoiceNumber(lastInvoiceNumber string) string {
 	currentYear := time.Now().UTC().Year()
-	invoicePrefix := fmt.Sprintf("CROWNER-INV-%d", currentYear)
+	invoicePrefix := fmt.Sprintf("INV-%d", currentYear)
 
 	if lastInvoiceNumber == "" || !strings.HasPrefix(lastInvoiceNumber, invoicePrefix) {
 		return fmt.Sprintf("%s000001", invoicePrefix)
