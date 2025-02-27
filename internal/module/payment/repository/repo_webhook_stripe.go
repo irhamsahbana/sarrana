@@ -73,19 +73,16 @@ func (r *paymentRepo) HandlePayment(ctx context.Context, req *entity.StripeWebho
 			err = updateListingHistory(ctx, tx, req.ListingId)
 		}
 
-		detail, err := getPaymentDetail(ctx, tx, req)
+		err = getPaymentDetail(ctx, tx, req, &res)
 		if err != nil {
 			return res, err
 		}
 
-		log.Debug().Any("detail", detail).Msg("repo::HandleListingPayment - Payment detail")
-
 		res.Ev.Invoice = invoiceNumber
 		res.Ev.Email = req.Email
-		res.Ev.Name = detail.Name
 	}
 
-	err = updatePaymentStatus(tx, ctx, status, invoiceNumber, req.Email, req.PaymentId)
+	err = updatePaymentStatus(tx, ctx, &res, status, invoiceNumber, req.Email, req.PaymentId)
 	if err != nil {
 		return res, err
 	}
@@ -153,7 +150,12 @@ func generateInvoiceNumber(lastInvoiceNumber string) string {
 	return fmt.Sprintf("%s%06d", invoicePrefix, invoiceNum)
 }
 
-func updatePaymentStatus(tx *sqlx.Tx, ctx context.Context, status, invoiceNumber, email, paymentId string) error {
+func updatePaymentStatus(
+	tx *sqlx.Tx,
+	ctx context.Context,
+	res *entity.PaymentResult,
+	status, invoiceNumber, email, paymentId string,
+) error {
 	query := `
 		UPDATE payments
 		SET status = ?,
@@ -164,6 +166,9 @@ func updatePaymentStatus(tx *sqlx.Tx, ctx context.Context, status, invoiceNumber
 			invoice_number = ?,
 			payment_email = ?,
 		`
+
+		// format 2025-01-13T03:30:49.918915Z
+		res.Ev.PaidAt = time.Now().UTC().Format("2006-01-02T15:04:05.000000Z")
 	}
 	query += `
 		updated_at = NOW()
@@ -272,15 +277,18 @@ func updateListingHistory(ctx context.Context, tx *sqlx.Tx, listingId string) er
 	return nil
 }
 
-type paymentDetail struct {
-	Name string `db:"name"`
-}
-
-func getPaymentDetail(ctx context.Context, tx *sqlx.Tx, req *entity.StripeWebhookData) (*paymentDetail, error) {
-	var detail paymentDetail
+func getPaymentDetail(
+	ctx context.Context,
+	tx *sqlx.Tx,
+	req *entity.StripeWebhookData,
+	res *entity.PaymentResult,
+) error {
+	// get client business name and business number
 	query := `
 		SELECT
-			name
+			name,
+			business_number,
+			phone_number
 		FROM businesses
 		WHERE user_id = (
 			SELECT user_id
@@ -289,10 +297,39 @@ func getPaymentDetail(ctx context.Context, tx *sqlx.Tx, req *entity.StripeWebhoo
 		)
 	`
 
-	if err := tx.GetContext(ctx, &detail, tx.Rebind(query), req.PaymentId); err != nil {
+	if err := tx.GetContext(ctx, &res.Ev, tx.Rebind(query), req.PaymentId); err != nil {
 		log.Error().Err(err).Any("payload", req.PaymentId).Msg("repo::HandleListingPayment - Failed to get payment detail")
-		return nil, err
+		return err
 	}
 
-	return &detail, nil
+	// get total amount of all items
+	queryTotalAmount := `
+		SELECT
+			amount
+		FROM payments
+		WHERE id = ?
+	`
+
+	if err := tx.GetContext(ctx, &res.Ev, tx.Rebind(queryTotalAmount), req.PaymentId); err != nil {
+		log.Error().Err(err).Any("payload", req.PaymentId).Msg("repo::HandleListingPayment - Failed to get total amount")
+		return err
+	}
+
+	// get payment items
+	queryItems := `
+		SELECT
+			name,
+			per_item_amount,
+			qty,
+			total_amount
+		FROM payment_items
+		WHERE payment_id = ?
+	`
+
+	if err := tx.SelectContext(ctx, &res.Ev.Descs, tx.Rebind(queryItems), req.PaymentId); err != nil {
+		log.Error().Err(err).Any("payload", req.PaymentId).Msg("repo::HandleListingPayment - Failed to get payment items")
+		return err
+	}
+
+	return nil
 }

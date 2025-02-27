@@ -203,9 +203,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 		Price: taxAmount.RoundCeil(2).Mul(decimal.NewFromFloat(100)).IntPart(),
 	}
 
-	log.Debug().Any("tax", res.TaxAmount).Msg("tax amount")
-
-	paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, "Tax 12%", taxAmount.StringFixed(4), taxAmount.StringFixed(4))
+	paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, "Tax 12%", taxAmount.RoundCeil(2), taxAmount.RoundCeil(2))
 
 	_, err = tx.ExecContext(ctx, r.db.Rebind(query), paymentItemsArgs...)
 	if err != nil {
@@ -216,7 +214,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 
 	// update payment amount
 	query = `UPDATE payments SET amount = ? WHERE id = ?`
-	_, err = tx.ExecContext(ctx, r.db.Rebind(query), finalAmount.StringFixed(4), paymentId)
+	_, err = tx.ExecContext(ctx, r.db.Rebind(query), finalAmount.RoundCeil(2), paymentId)
 	if err != nil {
 		req.RemoveImage()
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to update payment amount")
@@ -370,7 +368,6 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 			return res, err
 		}
 
-		log.Debug().Any("res.Boosters", res.Boosters).Msg("res.Boosters")
 	}
 
 	// add plan to payment items
@@ -397,8 +394,6 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 		}
 	}
 
-	log.Debug().Any("res.Bosters", res.Boosters).Msg("res.Boosters")
-
 	// add tax to payment items
 	query += `, (?, ?, ?, 1, ?, ?)`
 
@@ -421,8 +416,8 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 		ulid.Make().String(),
 		paymentId,
 		"Tax "+tax.Mul(decimal.NewFromFloat(100)).String()+"%",
-		taxAmount.StringFixed(4),
-		taxAmount.StringFixed(4),
+		taxAmount.RoundCeil(2),
+		taxAmount.RoundCeil(2),
 	)
 
 	_, err = tx.ExecContext(ctx, r.db.Rebind(query), paymentItemsArgs...)
@@ -432,7 +427,7 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 	}
 
 	query = `UPDATE payments SET amount = ? WHERE id = ?`
-	_, err = tx.ExecContext(ctx, r.db.Rebind(query), finalAmount.StringFixed(4), paymentId)
+	_, err = tx.ExecContext(ctx, r.db.Rebind(query), finalAmount.RoundCeil(2), paymentId)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to update payment amount")
 		return res, err

@@ -6,6 +6,7 @@ import (
 	"codebase-app/pkg/types/event"
 	"context"
 	"encoding/json"
+	"strings"
 	"time"
 
 	"github.com/jmoiron/sqlx"
@@ -29,6 +30,27 @@ func NewPaymentRepository() *paymentRepo {
 
 func (r *paymentRepo) PublishPaymentEmail(ctx context.Context, req *event.EmailPaymentEventPayload) error {
 	var pub = r.emailPublisher
+
+	var indexOfTax *int
+
+	// check Descs in event.EmailPaymentEventPayload, and find "Tax x%" and its value
+	for i, desc := range req.Descs {
+		if strings.Contains(desc.Name, "Tax ") {
+			tax := strings.Split(desc.Name, "Tax ")
+			req.Tax.Percentage = tax[1]
+			req.Tax.Amount = desc.TotalAmount
+			indexOfTax = &i
+		} else {
+			req.AmountBeforeTax = req.AmountBeforeTax.Add(desc.TotalAmount)
+		}
+	}
+
+	req.AmountBeforeTax = req.AmountBeforeTax.RoundCeil(2)
+
+	// remove tax from Descs
+	if indexOfTax != nil {
+		req.Descs = append(req.Descs[:*indexOfTax], req.Descs[*indexOfTax+1:]...)
+	}
 
 	payloadBytes, err := json.Marshal(req)
 	if err != nil {
