@@ -56,6 +56,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 		}
 	}
 
+	// create the listing
 	query := `
 		INSERT INTO business_listings (
 			id,
@@ -102,6 +103,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 		return res, err
 	}
 
+	// create boosters
 	if len(req.Boosters) > 0 {
 		err := r.createBoosters(ctx, tx, listingId, req.Boosters)
 		if err != nil {
@@ -180,7 +182,12 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 	if len(res.Boosters) > 0 {
 		for _, booster := range res.Boosters {
 			query += `, (?, ?, ?, 1, ?, ?)`
-			paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, booster.Name, booster.Price, booster.Price)
+			paymentItemsArgs = append(paymentItemsArgs,
+				ulid.Make().String(),
+				paymentId,
+				booster.Name, booster.Price,
+				booster.Price,
+			)
 
 			paymentAmount = paymentAmount.Add(booster.Price)
 		}
@@ -203,7 +210,13 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 		Price: taxAmount.RoundCeil(2).Mul(decimal.NewFromFloat(100)).IntPart(),
 	}
 
-	paymentItemsArgs = append(paymentItemsArgs, ulid.Make().String(), paymentId, "Tax 12%", taxAmount.RoundCeil(2), taxAmount.RoundCeil(2))
+	paymentItemsArgs = append(paymentItemsArgs,
+		ulid.Make().String(),
+		paymentId,
+		"Tax "+tax.Mul(decimal.NewFromFloat(100)).String()+"%",
+		taxAmount.RoundCeil(2),
+		taxAmount.RoundCeil(2),
+	)
 
 	_, err = tx.ExecContext(ctx, r.db.Rebind(query), paymentItemsArgs...)
 	if err != nil {

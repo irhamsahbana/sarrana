@@ -83,9 +83,17 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 	res.PlanId = req.PlanId
 	res.Name = p.Name
 
+	// get tax percentage
+	taxPercent, err := r.getTaxPercentage(ctx, req.UserId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::BuyPlan - Failed to get tax percentage")
+		return res, err
+	}
+
 	var (
-		planAmount                  = p.Price.Mul(planQty)
-		totalAmount decimal.Decimal = planAmount.Mul(decimal.NewFromFloat(1.12)) // 12% tax
+		planAmount    = p.Price.Mul(planQty)
+		planTaxAmount = planAmount.Mul(taxPercent)
+		totalAmount   = planAmount.Add(planTaxAmount).RoundCeil(2)
 	)
 
 	query = `
@@ -93,16 +101,14 @@ func (r *businessRepo) BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (ent
 		VALUES (?, ?, ?, ?)
 	`
 
-	_, err = tx.ExecContext(ctx, tx.Rebind(query), commecialPaymentId, req.UserId, totalAmount, p.Credits.Mul(decimal.NewFromInt(req.Qty)))
+	_, err = tx.ExecContext(ctx, tx.Rebind(query),
+		commecialPaymentId,
+		req.UserId,
+		totalAmount,
+		p.Credits.Mul(decimal.NewFromInt(req.Qty)),
+	)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::BuyPlan - Failed to insert")
-		return res, err
-	}
-
-	// get tax percentage
-	taxPercent, err := r.getTaxPercentage(ctx, req.UserId)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::BuyPlan - Failed to get tax percentage")
 		return res, err
 	}
 
