@@ -1,9 +1,5 @@
 package entity
 
-import (
-	"codebase-app/pkg/errmsg"
-)
-
 type CreateArticleRequest struct {
 	UserId string
 
@@ -11,7 +7,7 @@ type CreateArticleRequest struct {
 	Title             string   `json:"title" validate:"required,max=255"`
 	Body              string   `json:"body" validate:"required"`
 	Image             string   `json:"image" validate:"base64"`
-	Tags              []string `json:"tags" validate:"required,dive,ulid,exist=tags.id"`
+	Hashtags          []string `json:"hashtags" validate:"required,min=3,max=5,unique_in_slice"`
 
 	// Internal use
 	ImageName    string
@@ -24,10 +20,6 @@ func (r *CreateArticleRequest) RemoveImage() {
 }
 
 func (r *CreateArticleRequest) Validate() error {
-	if len(r.Tags) < 1 {
-		return errmsg.NewHttpErrors(400).Add("tags", "tags must be at least 1 item")
-	}
-
 	return nil
 }
 
@@ -39,7 +31,7 @@ type UpdateArticleRequest struct {
 	Title             string   `json:"title" validate:"required,max=255"`
 	Body              string   `json:"body" validate:"required"`
 	Image             string   `json:"image" validate:"omitempty,base64"`
-	Tags              []string `json:"tags" validate:"required,dive,ulid,exist=tags.id"`
+	Hashtags          []string `json:"hashtags" validate:"required,min=3,max=5,unique_in_slice"`
 
 	// Internal use
 	ImageName    string
@@ -48,10 +40,6 @@ type UpdateArticleRequest struct {
 }
 
 func (r *UpdateArticleRequest) Validate() error {
-	if len(r.Tags) < 1 {
-		return errmsg.NewHttpErrors(400).Add("tags", "tags must be at least 1 item")
-	}
-
 	return nil
 }
 

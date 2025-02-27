@@ -30,7 +30,7 @@ func (r *articleRepository) GetArticles(ctx context.Context, req *entity.GetArti
 			ac.id AS category_id,
 			ac.name AS category,
 			a.title,
-			CONCAT(u.first_name, ' ', u.last_name) AS creator,
+			'Admin' AS creator,
 			a.image_url,
 			a.created_at,
 			a.updated_at
@@ -53,19 +53,6 @@ func (r *articleRepository) GetArticles(ctx context.Context, req *entity.GetArti
 	if req.Title != "" {
 		query.WriteString(` AND a.title ILIKE ?`)
 		args = append(args, "%"+req.Title+"%")
-	}
-
-	if req.Tags != nil && len(req.Tags) > 0 {
-		query.WriteString(` AND a.id IN (SELECT article_id FROM article_tags WHERE tag_id IN (`)
-		for i, tag := range req.Tags {
-			if i > 0 && i < len(req.Tags) {
-				query.WriteString(`, `)
-			}
-			query.WriteString(`?`)
-			args = append(args, tag)
-
-		}
-		query.WriteString(`))`)
 	}
 
 	orderMap := map[string]string{
