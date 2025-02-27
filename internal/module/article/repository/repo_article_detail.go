@@ -11,7 +11,6 @@ import (
 
 func (r *articleRepository) GetArticle(ctx context.Context, req *entity.ArticleByIdRequest) (entity.GetArticleResponse, error) {
 	var res entity.GetArticleResponse
-	res.Tags = make([]entity.ArticleTag, 0)
 
 	query := `
 		SELECT
@@ -21,8 +20,10 @@ func (r *articleRepository) GetArticle(ctx context.Context, req *entity.ArticleB
 			a.title,
 			a.image_url,
 			a.body,
-			CONCAT(u.first_name, ' ', u.last_name) AS creator,
-			a.created_at
+			a.hashtags,
+			'Admin' AS creator,
+			a.created_at,
+			a.updated_at
 		FROM articles a
 		LEFT JOIN
 			article_categories ac
@@ -56,12 +57,5 @@ func (r *articleRepository) GetArticle(ctx context.Context, req *entity.ArticleB
 		WHERE
 			at.article_id = ?
 	`
-
-	err = r.db.SelectContext(ctx, &res.Tags, r.db.Rebind(query), req.Id)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::GetArticle - Error while fetching article tags")
-		return res, err
-	}
-
 	return res, nil
 }

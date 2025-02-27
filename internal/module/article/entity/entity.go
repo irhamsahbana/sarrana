@@ -1,5 +1,7 @@
 package entity
 
+import "github.com/lib/pq"
+
 type ArticleByIdRequest struct { // get article by id and delete article by id
 	Id string `params:"id" validate:"ulid"`
 }
@@ -11,8 +13,8 @@ type DeleteArticleRequest struct {
 
 type GetArticleResponse struct {
 	Article
-	Tags []ArticleTag `json:"tags"`
-	Body string       `json:"body" db:"body"`
+	Body     string         `json:"body" db:"body"`
+	Hashtags pq.StringArray `json:"hashtags" db:"hashtags"`
 }
 
 type ArticleResult struct {

@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/jmoiron/sqlx"
+	"github.com/lib/pq"
 	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
 )
@@ -51,8 +52,8 @@ func (r *articleRepository) CreateArticle(ctx context.Context, req *entity.Creat
 	}()
 
 	query := `
-		INSERT INTO articles (id, article_category_id, user_id, title, body, image_filename, image_url, embedding)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+		INSERT INTO articles (id, article_category_id, user_id, title, body, image_filename, image_url, embedding, hashtags)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 		RETURNING id
 	`
 
@@ -65,6 +66,7 @@ func (r *articleRepository) CreateArticle(ctx context.Context, req *entity.Creat
 		req.ImageName,
 		req.ImageUrl,
 		req.EmbeddedData,
+		pq.Array(req.Hashtags),
 	).Scan(&res.Id)
 	if err != nil {
 		req.RemoveImage()
@@ -72,19 +74,19 @@ func (r *articleRepository) CreateArticle(ctx context.Context, req *entity.Creat
 		return res, err
 	}
 
-	query = `
-		INSERT INTO article_tags (article_id, tag_id)
-		VALUES (?, ?)
-	`
+	// query = `
+	// 	INSERT INTO article_tags (article_id, tag_id)
+	// 	VALUES (?, ?)
+	// `
 
-	for _, tagId := range req.Tags {
-		_, err = tx.ExecContext(ctx, r.db.Rebind(query), res.Id, tagId)
-		if err != nil {
-			req.RemoveImage()
-			log.Error().Err(err).Any("payload", req).Msg("repo::CreateArticle - Error while inserting article tags")
-			return res, err
-		}
-	}
+	// for _, tagId := range req.Tags {
+	// 	_, err = tx.ExecContext(ctx, r.db.Rebind(query), res.Id, tagId)
+	// 	if err != nil {
+	// 		req.RemoveImage()
+	// 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateArticle - Error while inserting article tags")
+	// 		return res, err
+	// 	}
+	// }
 
 	return res, nil
 }
@@ -123,9 +125,11 @@ func (r *articleRepository) UpdateArticle(ctx context.Context, req *entity.Updat
 			article_category_id = ?,
 			title = ?,
 			body = ?,
-			embedding = ?
+			embedding = ?,
+			hashtags = ?,
+			updated_at = NOW()
 	`)
-	args = append(args, req.ArticleCategoryId, req.Title, adapter.Adapters.HTMLSanitizer.Sanitize(req.Body), req.EmbeddedData)
+	args = append(args, req.ArticleCategoryId, req.Title, adapter.Adapters.HTMLSanitizer.Sanitize(req.Body), req.EmbeddedData, pq.Array(req.Hashtags))
 
 	// check if image is updated
 	if req.ImageUrl != "" {
@@ -139,38 +143,39 @@ func (r *articleRepository) UpdateArticle(ctx context.Context, req *entity.Updat
 	err = tx.QueryRowContext(ctx, r.db.Rebind(query.String()), args...).Scan(&res.Id)
 	if err != nil {
 		req.RemoveImage()
+		req.EmbeddedData = nil
 		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateArticle - Error while updating article")
 		return res, err
 	}
 
 	query.Reset()
 
-	query.WriteString(`
-		DELETE FROM article_tags
-		WHERE article_id = ?
-	`)
-	_, err = tx.ExecContext(ctx, r.db.Rebind(query.String()), req.Id)
-	if err != nil {
-		req.RemoveImage()
-		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateArticle - Error while deleting article tags")
-		return res, err
-	}
+	// query.WriteString(`
+	// 	DELETE FROM article_tags
+	// 	WHERE article_id = ?
+	// `)
+	// _, err = tx.ExecContext(ctx, r.db.Rebind(query.String()), req.Id)
+	// if err != nil {
+	// 	req.RemoveImage()
+	// 	log.Error().Err(err).Any("payload", req).Msg("repo::UpdateArticle - Error while deleting article tags")
+	// 	return res, err
+	// }
 
-	query.Reset()
+	// query.Reset()
 
-	query.WriteString(`
-		INSERT INTO article_tags (article_id, tag_id)
-		VALUES (?, ?)
-	`)
+	// query.WriteString(`
+	// 	INSERT INTO article_tags (article_id, tag_id)
+	// 	VALUES (?, ?)
+	// `)
 
-	for _, tagId := range req.Tags {
-		_, err = tx.ExecContext(ctx, r.db.Rebind(query.String()), res.Id, tagId)
-		if err != nil {
-			req.RemoveImage()
-			log.Error().Err(err).Any("payload", req).Msg("repo::UpdateArticle - Error while inserting article tags")
-			return res, err
-		}
-	}
+	// for _, tagId := range req.Tags {
+	// 	_, err = tx.ExecContext(ctx, r.db.Rebind(query.String()), res.Id, tagId)
+	// 	if err != nil {
+	// 		req.RemoveImage()
+	// 		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateArticle - Error while inserting article tags")
+	// 		return res, err
+	// 	}
+	// }
 
 	return res, nil
 }

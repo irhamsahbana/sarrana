@@ -31,12 +31,12 @@ func (s *articleService) CreateArticle(ctx context.Context, req *entity.CreateAr
 		errCustom = errmsg.NewHttpErrors(400)
 	)
 
-	filename, url, err := storagemanager.UploadBase64ToDOSpace(ctx, "articles", &req.Image, 100)
+	filename, url, err := storagemanager.UploadBase64ToDOSpace(ctx, "articles", &req.Image, 1000)
 	if err != nil {
 		req.RemoveImage()
 		if err == storagemanager.ErrMaxFileSizeExceeded {
 			log.Warn().Err(err).Any("payload", req).Msg("service::CreateArticle - image size exceeds the maximum allowed limit")
-			errCustom = errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 100KB")
+			errCustom = errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 1000KB")
 			return res, errCustom
 		}
 
@@ -69,12 +69,12 @@ func (s *articleService) UpdateArticle(ctx context.Context, req *entity.UpdateAr
 		}
 
 		// Upload the new image
-		filename, url, err := storagemanager.UploadBase64ToDOSpace(ctx, "articles", &req.Image, 100)
+		filename, url, err := storagemanager.UploadBase64ToDOSpace(ctx, "articles", &req.Image, 1000)
 		if err != nil {
 			req.RemoveImage()
 			if err == storagemanager.ErrMaxFileSizeExceeded {
 				log.Warn().Err(err).Any("payload", req).Msg("service::UpdateArticle - image size exceeds the maximum allowed limit")
-				errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 100KB")
+				errCustom := errmsg.NewHttpErrors(400).Add("image", "image size exceeds the maximum allowed limit: 1000KB")
 				return res, errCustom
 			}
 
