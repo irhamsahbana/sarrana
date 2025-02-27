@@ -465,6 +465,10 @@ func (r *businessPublic) GetRelatedListings(ctx context.Context, req *entity.Get
 	}
 
 	if req.BusinessId != "" {
+		req.LatStr = ""
+		req.LngStr = ""
+		req.RadStr = ""
+
 		query += " AND b.id = ?"
 		args = append(args, req.BusinessId)
 	}
