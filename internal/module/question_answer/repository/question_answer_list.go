@@ -29,16 +29,22 @@ func (r *qaRepo) GetQuestionAnswers(ctx context.Context, req *entity.GetQuestion
 			qa.id,
 			qa.user_id,
 			qa.entity_type,
-			u.first_name,
-			u.last_name,
-			ud.profile_picture_url,
+			-- u.first_name,
+			-- u.last_name,
+			CASE
+				WHEN b.license_url IS NOT NULL THEN b.name
+				ELSE u.username
+			END AS first_name,
+			-- ud.profile_picture_url,
+			b.image_url AS profile_picture_url,
 			qa.message,
 			qa.created_at,
 			qa.updated_at
 		FROM
 			question_answers qa
 		LEFT JOIN users u ON u.id = qa.user_id
-		LEFT JOIN user_details ud ON ud.user_id = u.id
+		-- LEFT JOIN user_details ud ON ud.user_id = u.id
+		LEFT JOIN businesses b ON b.user_id = u.id
 		WHERE
 			qa.deleted_at IS NULL
 			AND qa.parent_id = ?
