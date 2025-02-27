@@ -42,18 +42,22 @@ func (r *NotifRepository) GetNotifications(ctx context.Context, req *entity.GetN
 			n.is_read,
 			n.created_at,
 			nru.id AS notifier_user_id,
-			nru.first_name AS notifier_first_name,
-			nru.last_name AS notifier_last_name,
-			nrd.profile_picture_url AS notifier_profile_picture_url,
-			c.image_url AS entity_picture_url
+			CASE
+				WHEN b.license_url IS NOT NULL THEN b.name
+				WHEN b.license_url IS NULL AND nru.username IS NOT NULL THEN nru.username
+				ELSE 'Admin'
+			END AS notifier_first_name,
+			'' AS notifier_last_name,
+			b.image_url AS notifier_profile_picture_url,
+			bl.image_url AS entity_picture_url
 		FROM
 			notifications n
 		LEFT JOIN
-			crowners c ON n.entity_id = c.id AND n.entity_type = 'crowners'
-		LEFT JOIN
 			users nru ON n.notifier_user_id = nru.id
 		LEFT JOIN
-			user_details nrd ON nru.id = nrd.user_id
+			businesses b ON n.notifier_user_id = b.user_id
+		LEFT JOIN
+			business_listings bl on b.id = bl.business_id
 		WHERE
 			notified_user_id = ?
 		ORDER BY
@@ -83,8 +87,8 @@ func (r *NotifRepository) GetNotifications(ctx context.Context, req *entity.GetN
 			} else if strings.Contains(*d.Link, "{{commercial_base_url}}") {
 				link = strings.Replace(*d.Link, "{{commercial_base_url}}", config.Envs.FrontendURL.CommercialBaseURL, -1)
 				res.Items[len(res.Items)-1].Link = &link
-			} else if strings.Contains(*d.Link, "{{business_base_url}}") {
-				link = strings.Replace(*d.Link, "{{business_base_url}}", config.Envs.FrontendURL.BusinessBaseURL, -1)
+			} else if strings.Contains(*d.Link, "{{businesses_base_url}}") {
+				link = strings.Replace(*d.Link, "{{businesses_base_url}}", config.Envs.FrontendURL.BusinessBaseURL, -1)
 				res.Items[len(res.Items)-1].Link = &link
 			} else {
 				res.Items[len(res.Items)-1].Link = d.Link

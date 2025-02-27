@@ -482,11 +482,11 @@ func (r admin) CreateDocsRequest(ctx context.Context, req *entity.CreateAdminReg
 
 	query = `
 		INSERT INTO notifications (
-			id, notifier_user_id, notified_user_id, entity_id, entity_type, title, message
+			id, notifier_user_id, notified_user_id, entity_id, entity_type, title, message, link
 		) VALUES (
 			?, ?,
 			(SELECT user_id FROM businesses WHERE id = ? AND deleted_at IS NULL),
-			?, ?, ?, ?)
+			?, ?, ?, ?, ?)
 	`
 
 	_, err = r.db.ExecContext(ctx, r.db.Rebind(query),
@@ -497,6 +497,7 @@ func (r admin) CreateDocsRequest(ctx context.Context, req *entity.CreateAdminReg
 		"businesses",
 		"New Document Request",
 		req.Msg,
+		"{{businesses_base_url}}/user",
 	)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateDocsRequest - failed to create document request")

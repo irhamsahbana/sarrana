@@ -52,7 +52,7 @@ type Config struct {
 		AdminDiscussionDetail       string `env:"FRONTEND_ADMIN_DISCUSSION_DETAIL_URL" env-default:"/discussions/"`
 
 		CommercialListingDetail string `env:"FRONTEND_COMMERCIAL_LISTING_DETAIL_URL" env-default:"/listing/"`
-		BusinessListingDetail   string `env:"FRONTEND_BUSINESS_LISTING_DETAIL_URL" env-default:"/listing/"`
+		BusinessListingDetail   string `env:"FRONTEND_BUSINESS_LISTING_DETAIL_URL" env-default:"/user/listing/"`
 	}
 	CrownersPostgres struct {
 		Host     string `env:"CROWNERS_POSTGRES_HOST" env-default:"localhost"`
