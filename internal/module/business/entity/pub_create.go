@@ -23,7 +23,7 @@ type CreateListingReq struct {
 	Duration     int64    `json:"duration" validate:"required"`
 	Hashtags     []string `json:"hashtags" validate:"required,min=3,max=5,unique_in_slice"`
 	Boosters     []string `json:"boosters" validate:"omitempty,unique_in_slice,dive,oneof=color uplifter premium"`
-	ColorHex     *string  `json:"color_hexadecimal" validate:"omitempty,hexcolor,oneof=#258ad8 #d87925 #e9e1d3"`
+	ColorHex     *string  `json:"color_hexadecimal" validate:"omitempty,hexcolor,oneof=#789DBC #FFE3E3 #C9E9D2 #BEAEE2 #FFCACC"`
 
 	// internal use only
 	IsHasColorBooster bool

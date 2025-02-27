@@ -147,7 +147,7 @@ func (r *qaRepo) CreateQuestion(ctx context.Context, req *entity.CreateQuestionR
 		ulid.Make().String(),
 		req.UserId,
 		authorId,
-		res.Id,
+		req.EntityId,
 		req.EntityType,
 		"New Question",
 		"commented on your listing",
