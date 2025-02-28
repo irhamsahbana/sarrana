@@ -63,16 +63,17 @@ func sendEmailPayment(to []string, payload *event.EmailPaymentEventPayload) erro
 		mailSmtpPassword = mail.Password
 	)
 
+	m := gomail.NewMessage()
+	m.SetAddressHeader("From", mailSmtpUsername, "Crowner Services Platform")
+	m.SetHeader("To", to...)
+	m.SetHeader("Subject", "Payment")
+
 	body, err := constructPaymentEmailBody(payload)
 	if err != nil {
 		log.Error().Err(err).Any("payload", payload.Log()).Msg("consumer::sendEmailPayment Error while constructing email body")
 		return err
 	}
 
-	m := gomail.NewMessage()
-	m.SetAddressHeader("From", mailSmtpUsername, "Crowner Services Platform")
-	m.SetHeader("To", to...)
-	m.SetHeader("Subject", "Payment")
 	m.SetBody("text/html", *body)
 
 	d := gomail.NewDialer(mailSmtpHost, mailSmtpPort, mailSmtpUsername, mailSmtpPassword)
