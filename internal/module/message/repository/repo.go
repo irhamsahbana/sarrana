@@ -114,3 +114,30 @@ func (r *msgRepository) IsUserMember(ctx context.Context, crownerId, userId stri
 
 	return isMember, nil
 }
+
+func (r *msgRepository) UnreadDirectMessageCounters(ctx context.Context, req *entity.UnreadDirectMessageCountersReq) (entity.UnreadDirectMessageCountersResp, error) {
+	var (
+		query = `
+			WITH business AS (
+				SELECT id FROM businesses WHERE user_id = ?
+			)
+			SELECT
+				COUNT(*) AS unread_count
+			FROM
+				direct_conversation_unread_messages
+			WHERE
+				business_id = (SELECT id FROM business)
+				AND unread_count > 0
+		`
+		resp entity.UnreadDirectMessageCountersResp
+		args = []interface{}{req.UserId}
+	)
+
+	err := r.db.GetContext(ctx, &resp.UnreadCount, r.db.Rebind(query), args...)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::UnreadDirectMessageCounters - Failed to query")
+		return resp, err
+	}
+
+	return resp, nil
+}
