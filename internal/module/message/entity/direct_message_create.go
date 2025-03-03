@@ -22,6 +22,6 @@ type DirectMessageDetailResp struct {
 	LoggedInBusinessId    string `json:"logged_in_business_id" db:"logged_in_business_id"`
 	ChatPartnerBusinessId string `json:"chat_partner_business_id" db:"chat_partner_business_id"`
 
-	ChatPartnerBusinessName string `json:"chat_partner_business_name" db:"chat_partner_business_name"`
-	ChatPartnerBusinessImg  string `json:"chat_partner_business_image_url" db:"chat_partner_business_image_url"`
+	ChatPartnerBusinessName string  `json:"chat_partner_business_name" db:"chat_partner_business_name"`
+	ChatPartnerBusinessImg  *string `json:"chat_partner_business_image_url" db:"chat_partner_business_image_url"`
 }

@@ -75,8 +75,8 @@ func (h *User) Register(router fiber.Router) {
 
 	auth.Post("/register", h.registerUser)
 	auth.Post("/login", h.login)
-	auth.Post("/email-verification", userLimiter(1, 5*time.Minute), h.verifyEmail)
-	auth.Post("/resend-verification", m.AuthBearer, userLimiter(1, 5*time.Minute), h.resendEmailVerification)
+	auth.Post("/email-verification", userLimiter(5, 5*time.Minute), h.verifyEmail)
+	auth.Post("/resend-verification", m.AuthBearer, userLimiter(5, 5*time.Minute), h.resendEmailVerification)
 	auth.Post("/send-phone-verification", userLimiter(1, 2*time.Minute), h.sendPhoneVerificationCode)
 	auth.Post("/phone-verification", userLimiter(1, 2*time.Minute), m.AuthBearer, h.verifyPhone)
 	auth.Post("/forgot-password", userLimiter(1, 5*time.Minute), h.forgotPassword)
