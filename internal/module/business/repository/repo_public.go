@@ -171,6 +171,18 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 			AND l.acceptance_status = 'published'
 			AND l.is_edited = FALSE
 			AND l.end_date >= NOW()
+			AND (
+				CASE
+					WHEN b.license_url IS NOT NULL
+					THEN TRUE
+					ELSE
+						CASE
+							WHEN b.phone_number_verified_at IS NOT NULL
+							THEN TRUE
+							ELSE FALSE
+						END
+				END
+			)
 	`
 	args = append(args, req.LngStr, req.LatStr)
 
