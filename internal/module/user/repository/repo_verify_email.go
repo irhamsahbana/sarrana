@@ -6,6 +6,7 @@ import (
 	"codebase-app/pkg/errmsg"
 	"context"
 	"database/sql"
+	"encoding/base64"
 	"strings"
 	"time"
 
@@ -193,7 +194,7 @@ func (r *userRepo) ResendEmailVerification(ctx context.Context, req *dto.ResendE
 	}
 
 	var (
-		confirmationKey      = string(confirmationKeyBytes)
+		confirmationKey      = base64.StdEncoding.EncodeToString([]byte(confirmationKeyBytes))
 		tokenConfirmationExp = time.Now().UTC().Add(time.Hour * 24 * 5)
 		tokenBody            = "key=" + userId + "&confirmation_key=" + confirmationKey
 

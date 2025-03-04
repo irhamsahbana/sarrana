@@ -6,6 +6,7 @@ import (
 	"codebase-app/pkg"
 	"codebase-app/pkg/errmsg"
 	"context"
+	"encoding/base64"
 	"net/url"
 	"time"
 
@@ -94,7 +95,7 @@ func (r *businessRepo) RegisterPersonal(ctx context.Context, req *entity.Registe
 	}
 
 	var (
-		confirmationKey      = string(confirmationKeyBytes)
+		confirmationKey      = base64.StdEncoding.EncodeToString([]byte(confirmationKeyBytes))
 		confirmationkeyURL   = url.QueryEscape(confirmationKey)
 		tokenConfirmationExp = time.Now().UTC().Add(time.Hour * 24)
 		tokenBody            = "key=" + userId + "&confirmation_key=" + confirmationkeyURL
@@ -208,7 +209,7 @@ func (r *businessRepo) RegisterCompany(ctx context.Context, req *entity.Register
 	}
 
 	var (
-		confirmationKey      = string(confirmationKeyBytes)
+		confirmationKey      = base64.StdEncoding.EncodeToString([]byte(confirmationKeyBytes))
 		confirmationkeyURL   = url.QueryEscape(confirmationKey)
 		tokenConfirmationExp = time.Now().UTC().Add(time.Hour * 24)
 		tokenBody            = "key=" + userId + "&confirmation_key=" + confirmationkeyURL

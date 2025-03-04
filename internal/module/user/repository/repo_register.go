@@ -5,6 +5,7 @@ import (
 	"codebase-app/internal/module/user/dto"
 	"codebase-app/pkg/errmsg"
 	"context"
+	"encoding/base64"
 	"time"
 
 	"github.com/lib/pq"
@@ -43,7 +44,7 @@ func (r *userRepo) Register(ctx context.Context, req *dto.RegisterRequest) (doma
 	}
 
 	var (
-		confirmationKey      = string(confirmationKeyBytes)
+		confirmationKey      = base64.StdEncoding.EncodeToString([]byte(confirmationKeyBytes))
 		tokenConfirmationExp = time.Now().UTC().Add(time.Hour * 24)
 		tokenBody            = "key=" + userId + "&confirmation_key=" + confirmationKey
 
