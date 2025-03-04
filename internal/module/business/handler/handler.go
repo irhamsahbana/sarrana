@@ -76,15 +76,14 @@ func (h *businessHandler) Register(router fiber.Router) {
 		m.AuthRole([]string{"superadmin", "admin", "business"}),
 		h.getListingHistories,
 	)
-	router.Get("/listings/:id/interests",
-		m.AuthBearer,
-		m.AuthRole([]string{"business"}),
-		h.getListingInterests,
-	)
+
+	router.Get("/listings/:id/interests", m.AuthBearer, m.AuthRole([]string{"business"}), h.getListingInterests)
+	router.Post("/listings/:id/interests", m.AuthBearer, m.AuthRole([]string{"business"}), h.CreateInterestToListing)
+	router.Delete("/listings/:id/interests", m.AuthBearer, m.AuthRole([]string{"business"}), h.DeleteInterestToListing)
 
 	router.Get("/interested-listings",
 		m.AuthBearer,
-		m.AuthRole([]string{"client"}),
+		m.AuthRole([]string{"business"}),
 		h.getInterestedListings,
 	)
 
@@ -352,6 +351,58 @@ func (h *businessHandler) getListingInterests(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) CreateInterestToListing(c *fiber.Ctx) error {
+	var (
+		req = new(entity.ToggleListingInterestReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	req.ListingId = c.Params("id")
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::interestToListing - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	err := h.service.CreateInterestToListing(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, ""))
+}
+
+func (h *businessHandler) DeleteInterestToListing(c *fiber.Ctx) error {
+	var (
+		req = new(entity.ToggleListingInterestReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	req.ListingId = c.Params("id")
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::interestToListing - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	err := h.service.DeleteInterestToListing(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, ""))
 }
 
 func (h *businessHandler) getInterestedListings(c *fiber.Ctx) error {

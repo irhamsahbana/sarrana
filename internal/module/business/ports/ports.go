@@ -32,8 +32,11 @@ type BusinessRepository interface {
 	GetListing(ctx context.Context, req *entity.GetListingReq) (entity.GetListingResp, error)
 	GetListingHistories(ctx context.Context, req *entity.GetListingHistoriesReq) (entity.GetListingHistoriesResp, error)
 	GetListingInterests(ctx context.Context, req *entity.GetListingInterestReq) (entity.GetListingInterestResp, error)
-	GetInterestedListings(ctx context.Context, req *entity.GetInterestedListingsReq) (entity.GetInterestedListingsResp, error)
 	CalculateListing(ctx context.Context, req *entity.CalculateListingReq) (entity.CalculateListingResp, error)
+
+	GetInterestedListings(ctx context.Context, req *entity.GetInterestedListingsReq) (entity.GetInterestedListingsResp, error)
+	CreateInterestToListing(ctx context.Context, req *entity.ToggleListingInterestReq) error
+	DeleteInterestToListing(ctx context.Context, req *entity.ToggleListingInterestReq) error
 
 	RateBusiness(ctx context.Context, req *entity.RateBusinessReq) error
 
@@ -67,8 +70,11 @@ type BusinessService interface {
 	GetListing(ctx context.Context, req *entity.GetListingReq) (entity.GetListingResp, error)
 	GetListingHistories(ctx context.Context, req *entity.GetListingHistoriesReq) (entity.GetListingHistoriesResp, error)
 	GetListingInterests(ctx context.Context, req *entity.GetListingInterestReq) (entity.GetListingInterestResp, error)
-	GetInterestedListings(ctx context.Context, req *entity.GetInterestedListingsReq) (entity.GetInterestedListingsResp, error)
 	CalculateListing(ctx context.Context, req *entity.CalculateListingReq) (entity.CalculateListingResp, error)
+
+	GetInterestedListings(ctx context.Context, req *entity.GetInterestedListingsReq) (entity.GetInterestedListingsResp, error)
+	CreateInterestToListing(ctx context.Context, req *entity.ToggleListingInterestReq) error
+	DeleteInterestToListing(ctx context.Context, req *entity.ToggleListingInterestReq) error
 
 	RateBusiness(ctx context.Context, req *entity.RateBusinessReq) error
 

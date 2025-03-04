@@ -21,31 +21,36 @@ func (r *businessRepo) GetInterestedListings(ctx context.Context, req *entity.Ge
 	res.Items = make([]entity.InterestedListingItem, 0)
 
 	query := `
+		WITH business AS (
+			SELECT id FROM businesses WHERE user_id = ?
+		)
 		SELECT
 			COUNT(*) OVER() AS total_data,
-			li.id,
-			li.title,
-			li.image_url,
-			li.city_id,
+			l.id,
+			l.title,
+			l.hashtags,
+			l.image_url,
 			ci.name AS city,
-			ci.state_id AS province_id,
 			st.name AS province
 		FROM
-			business_user_interests cui
+			business_listing_user_interests il
 		JOIN
-			business_listings li ON li.id = cui.listing_id
+			business_listings l ON l.id = il.listing_id
 		JOIN
-			cities ci ON ci.id = li.city_id
+			cities ci ON ci.id = l.city_id
 		JOIN
 			states st ON st.id = ci.state_id
 		WHERE
-			cui.user_id = ?
-			AND li.deleted_at IS NULL
-			AND li.is_edited = FALSE
-			AND li.end_date > NOW()
+			il.business_id = (SELECT id FROM business)
+			AND l.deleted_at IS NULL
+			AND l.is_edited = FALSE
+			AND l.end_date > NOW()
 		LIMIT ? OFFSET ?
 	`
-	args = append(args, req.UserId, req.Paginate, (req.Page-1)*req.Paginate)
+	args = append(args,
+		req.UserId,
+		req.Paginate, (req.Page-1)*req.Paginate,
+	)
 
 	err := r.db.SelectContext(ctx, &data, r.db.Rebind(query), args...)
 	if err != nil {
@@ -59,8 +64,6 @@ func (r *businessRepo) GetInterestedListings(ctx context.Context, req *entity.Ge
 
 	for _, d := range data {
 		d.Slug = slug.Make(d.Title)
-		d.ListingType = "business_listings"
-		d.ListingTypeFormatted = "business listings"
 		res.Items = append(res.Items, d.InterestedListingItem)
 	}
 

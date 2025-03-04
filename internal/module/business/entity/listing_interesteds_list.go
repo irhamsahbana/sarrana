@@ -1,6 +1,10 @@
 package entity
 
-import "codebase-app/pkg/types"
+import (
+	"codebase-app/pkg/types"
+
+	"github.com/lib/pq"
+)
 
 type GetInterestedListingsReq struct {
 	UserId   string `validate:"ulid"`
@@ -24,14 +28,11 @@ type GetInterestedListingsResp struct {
 }
 
 type InterestedListingItem struct {
-	Id                   string  `json:"id" db:"id"`
-	CityId               string  `json:"city_id" db:"city_id"`
-	ProvinceId           string  `json:"province_id" db:"province_id"`
-	City                 string  `json:"city" db:"city"`
-	Province             string  `json:"province" db:"province"`
-	Title                string  `json:"title" db:"title"`
-	Slug                 string  `json:"slug"`
-	ListingType          string  `json:"listing_type"`
-	ListingTypeFormatted string  `json:"listing_type_formatted"`
-	ImgURL               *string `json:"image_url" db:"image_url"`
+	Id       string         `json:"id" db:"id"`
+	City     string         `json:"city" db:"city"`
+	Province string         `json:"province" db:"province"`
+	Title    string         `json:"title" db:"title"`
+	Slug     string         `json:"slug"`
+	ImgURL   *string        `json:"image_url" db:"image_url"`
+	Hashtags pq.StringArray `json:"hashtags" db:"hashtags"`
 }

@@ -85,3 +85,11 @@ func (s *businessService) RateBusiness(ctx context.Context, req *entity.RateBusi
 func (s *businessService) CalculateListing(ctx context.Context, req *entity.CalculateListingReq) (entity.CalculateListingResp, error) {
 	return s.repo.CalculateListing(ctx, req)
 }
+
+func (s *businessService) CreateInterestToListing(ctx context.Context, req *entity.ToggleListingInterestReq) error {
+	return s.repo.CreateInterestToListing(ctx, req)
+}
+
+func (s *businessService) DeleteInterestToListing(ctx context.Context, req *entity.ToggleListingInterestReq) error {
+	return s.repo.DeleteInterestToListing(ctx, req)
+}
