@@ -98,7 +98,7 @@ func (h *User) Register(router fiber.Router) {
 	user.Patch("/profile", m.AuthBearer, h.updateProfile)
 	user.Patch("/profile-picture", m.AuthBearer, h.updateProfilePicture)
 	user.Patch("/email", userLimiter(1, 5*time.Minute), m.AuthBearer, h.updateEmail)
-	user.Put("/phone-number", m.AuthBearer, userLimiter(1, 5*time.Minute), h.updateBusinessPhone)
+	user.Put("/phone-number", m.AuthBearer, userLimiter(5, 5*time.Minute), h.updateBusinessPhone)
 	user.Delete("/phone-number", m.AuthBearer, h.deleteBusinessPhone)
 	user.Patch("/phone-number", m.AuthBearer, userLimiter(1, 5*time.Minute), h.updatePhone)
 }
