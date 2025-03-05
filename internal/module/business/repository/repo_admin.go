@@ -250,6 +250,7 @@ func (r admin) GetRegistry(ctx context.Context, req *entity.GetAdminRegistryReq)
 			st.name AS province,
 			b.name,
 			b.address,
+			u.email,
 			b.phone_number,
 			b.license_url,
 			b.image_url,
@@ -259,6 +260,7 @@ func (r admin) GetRegistry(ctx context.Context, req *entity.GetAdminRegistryReq)
 			b.longitude,
 			b.about
 		FROM businesses b
+		JOIN users u ON b.user_id = u.id
 		JOIN cities c ON b.city_id = c.id
 		JOIN states st ON c.state_id = st.id
 		WHERE
