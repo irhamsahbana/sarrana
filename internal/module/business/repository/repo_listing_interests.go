@@ -131,11 +131,9 @@ func (r *businessRepo) CreateInterestToListing(ctx context.Context, req *entity.
 		return err
 	}
 
-	log.Debug().Bool("interestExist", interestExist).Any("payload", req).Any("listing", l).Msg("repo::CreateInterestToListing - check existing interest")
-
 	if interestExist {
 		log.Warn().Any("payload", req).Msg("repo::CreateInterestToListing - user already interested")
-		return errmsg.NewHttpErrors(400).Message("You are already interested in this listing")
+		return nil
 	}
 
 	// insert the interest

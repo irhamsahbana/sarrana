@@ -376,7 +376,7 @@ func (h *businessHandler) CreateInterestToListing(c *fiber.Ctx) error {
 		return c.Status(code).JSON(response.Error(errs))
 	}
 
-	return c.JSON(response.Success(nil, ""))
+	return c.JSON(response.Success(nil, "Listing has been saved to your interest"))
 }
 
 func (h *businessHandler) DeleteInterestToListing(c *fiber.Ctx) error {
