@@ -95,6 +95,7 @@ type UpdateListingReq struct {
 	Desc         string   `json:"description" validate:"required"`
 	ServiceId    *string  `json:"service_id" validate:"omitempty,ulid,exist=business_services.id"`
 	ServiceOther *string  `json:"service_other" validate:"omitempty,min=3,max=255"`
+	ColorHex     *string  `json:"color_hexadecimal" validate:"omitempty,hexcolor,oneof=#789DBC #FFE3E3 #C9E9D2 #BEAEE2 #FFCACC"`
 	CityId       string   `json:"city_id" validate:"ulid,exist=cities.id"`
 	Lat          float64  `json:"latitude" validate:"latitude"`
 	Lon          float64  `json:"longitude" validate:"longitude"`

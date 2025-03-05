@@ -55,17 +55,20 @@ func (r *businessRepo) UpdateListing(ctx context.Context, req *entity.UpdateList
 		return err
 	}
 
-	isHaveColorBooster := false
+	isHaveColorOrPremiumBooster := false
 	query := `
 		SELECT EXISTS (
 			SELECT 1
 			FROM business_listing_boosters lb
 			JOIN business_boosters b ON lb.booster_id = b.id
 			WHERE lb.listing_id = ?
-			AND b.code = 'color'
-		) AS is_have_color_booster
+			AND (
+				b.code = 'color' OR
+				b.code = 'premium'
+			)
+		) AS is_have_color_or_premium_booster
 	`
-	err = tx.GetContext(ctx, &isHaveColorBooster, tx.Rebind(query), req.Id)
+	err = tx.GetContext(ctx, &isHaveColorOrPremiumBooster, tx.Rebind(query), req.Id)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateListing - Failed to check color booster")
 		return err
@@ -78,7 +81,7 @@ func (r *businessRepo) UpdateListing(ctx context.Context, req *entity.UpdateList
 	}
 
 	// Construct update query based on IsSafeGuardError
-	query, args := buildUpdateListingQuery(req, status)
+	query, args := buildUpdateListingQuery(req, status, isHaveColorOrPremiumBooster)
 
 	// Execute the update query
 	_, err = tx.ExecContext(ctx, tx.Rebind(query), args...)
@@ -107,7 +110,7 @@ func lockListingRow(tx *sqlx.Tx, ctx context.Context, id string) (status, error)
 }
 
 // buildUpdateListingQuery constructs the SQL update query and arguments
-func buildUpdateListingQuery(req *entity.UpdateListingReq, stat status) (string, []any) {
+func buildUpdateListingQuery(req *entity.UpdateListingReq, stat status, isHaveColorOrPremiumBooster bool) (string, []any) {
 	var query string
 	args := []any{
 		req.Title, req.Price, req.PaymentType, pq.Array(req.Hashtags),
@@ -156,6 +159,14 @@ func buildUpdateListingQuery(req *entity.UpdateListingReq, stat status) (string,
 			image_filename = ?,
 		`
 		args = append(args, req.Img, req.ImgFilename)
+	}
+
+	// change color of the listing if the user has color booster or premium booster
+	if isHaveColorOrPremiumBooster && req.ColorHex != nil {
+		query += `
+			color_hexadecimal = ?,
+		`
+		args = append(args, req.ColorHex)
 	}
 
 	// Add final clause and arguments
