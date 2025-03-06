@@ -14,6 +14,7 @@ func (r *businessRepo) GetListing(ctx context.Context, req *entity.GetListingReq
 		res  entity.GetListingResp
 		args = make([]any, 0)
 	)
+	res.Boosters = make([]string, 0)
 
 	query := `
 		WITH user_role AS (
@@ -54,6 +55,7 @@ func (r *businessRepo) GetListing(ctx context.Context, req *entity.GetListingReq
 			l.start_date,
 			l.end_date,
 			l.hashtags,
+			l.color_hexadecimal,
 			b.address,
 			CASE
 				WHEN b.license_url IS NOT NULL
@@ -96,6 +98,24 @@ func (r *businessRepo) GetListing(ctx context.Context, req *entity.GetListingReq
 			return res, errmsg.NewHttpErrors(404).Message("Listing not found")
 		}
 		log.Error().Err(err).Any("payload", req).Msg("repo::GetListing - Failed to query")
+		return res, err
+	}
+
+	// get boosters
+	query = `
+		SELECT
+			bb.code
+		FROM
+			business_listing_boosters lb
+		JOIN
+			business_boosters bb ON lb.booster_id = bb.id
+		WHERE
+			lb.listing_id = ?
+	`
+
+	err = r.db.SelectContext(ctx, &res.Boosters, r.db.Rebind(query), req.Id)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetListing - Failed to query boosters")
 		return res, err
 	}
 
