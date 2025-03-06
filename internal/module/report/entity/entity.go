@@ -11,7 +11,7 @@ type CreateReportRequest struct {
 	UserId string `prop:"user_id" validate:"required"`
 
 	EntityId      string  `json:"entity_id" validate:"required,ulid"`
-	EntityType    string  `json:"entity_type" validate:"oneof=crowners question_answers commercial_listings"`
+	EntityType    string  `json:"entity_type" validate:"oneof=crowners question_answers commercial_listings business_listings"`
 	EntitySubType *string `json:"entity_sub_type"`
 	Message       string  `json:"message" validate:"required"`
 }

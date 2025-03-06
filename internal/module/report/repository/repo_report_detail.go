@@ -23,6 +23,7 @@ func (r *reportRepository) GetReport(ctx context.Context, req *entity.GetReportR
 			CASE
 				WHEN r.entity_type = 'crowners' THEN c.title
 				WHEN r.entity_type = 'question_answers' THEN qa.message
+				WHEN r.entity_type = 'business_listings' THEN bl.title
 				ELSE 'unknown'
 			END AS entity_title,
 			r.entity_type,
@@ -40,6 +41,7 @@ func (r *reportRepository) GetReport(ctx context.Context, req *entity.GetReportR
 		LEFT JOIN user_details ud ON r.user_id = ud.user_id
 		LEFT JOIN crowners c ON r.entity_id = c.id
 		LEFT JOIN question_answers qa ON r.entity_id = qa.id
+		LEFT JOIN business_listings bl ON r.entity_id = bl.id
 		WHERE
 			r.id = $1
 			AND r.deleted_at IS NULL
