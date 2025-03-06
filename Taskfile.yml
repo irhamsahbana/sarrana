@@ -54,6 +54,9 @@ tasks:
   consumer:
     cmds:
       - go run ./cmd/bin/main.go consumer
+  cron:
+    cmds:
+      - go run ./cmd/bin/main.go cron
   lint-fix:
     cmds:
       - gofmt -w .

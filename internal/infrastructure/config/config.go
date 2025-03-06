@@ -124,6 +124,9 @@ type Config struct {
 			IsEnable bool   `env:"SERVICE_MIXBREAD_ENABLED" env-default:"false"`
 		}
 	}
+	CronSchedule struct {
+		ForListingReminder string `env:"CRON_SCHEDULE_FOR_LISTING_REMINDER" env-default:"0 * * * *"`
+	}
 	IsEnable struct {
 	}
 }
