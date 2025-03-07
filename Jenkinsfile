@@ -20,10 +20,12 @@ pipeline {
                     sh 'ssh ${REMOTE_USER}@${REMOTE_SERVER} "systemctl stop ${SERVICE_CONSUMER_NAME}.service"'
                     sh 'ssh ${REMOTE_USER}@${REMOTE_SERVER} "systemctl stop ${SERVICE_WS_NAME}.service"'
                     sh 'ssh ${REMOTE_USER}@${REMOTE_SERVER} "systemctl stop ${SERVICE_NAME}.service"'
+                    sh 'ssh ${REMOTE_USER}@${REMOTE_SERVER} "systemctl stop ${SERVICE_CRONJOB_NAME}.service"'
                     sh 'scp main ${REMOTE_USER}@${REMOTE_SERVER}:${FULLPATH_BINARY}'
                     sh 'ssh ${REMOTE_USER}@${REMOTE_SERVER} "systemctl start ${SERVICE_NAME}.service"'
                     sh 'ssh ${REMOTE_USER}@${REMOTE_SERVER} "systemctl start ${SERVICE_WS_NAME}.service"'
                     sh 'ssh ${REMOTE_USER}@${REMOTE_SERVER} "systemctl start ${SERVICE_CONSUMER_NAME}.service"'
+                    sh 'ssh ${REMOTE_USER}@${REMOTE_SERVER} "systemctl start ${SERVICE_CRONJOB_NAME}.service"'
                 }
             }
         }
