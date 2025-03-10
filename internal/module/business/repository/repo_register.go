@@ -7,8 +7,11 @@ import (
 	"codebase-app/pkg/errmsg"
 	"context"
 	"encoding/base64"
+	"math/rand/v2"
 	"net/url"
 	"time"
+
+	"github.com/pgvector/pgvector-go"
 
 	"github.com/lib/pq"
 	"github.com/oklog/ulid/v2"
@@ -120,6 +123,23 @@ func (r *businessRepo) RegisterPersonal(ctx context.Context, req *entity.Registe
 	)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::RegisterPersonal - Failed to insert email verification token")
+		return res, err
+	}
+
+	// generate initial business preferences
+	query = `
+		INSERT INTO business_preferences (
+			business_id, embedding
+		) VALUES (
+			?, ?
+		)
+	`
+
+	_, err = tx.ExecContext(ctx, r.db.Rebind(query),
+		businessId, pgvector.NewVector(initializeUserVector(1024)),
+	)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::RegisterPersonal - Failed to insert business preferences")
 		return res, err
 	}
 
@@ -237,10 +257,35 @@ func (r *businessRepo) RegisterCompany(ctx context.Context, req *entity.Register
 		return res, err
 	}
 
+	// generate initial business preferences
+	query = `
+		INSERT INTO business_preferences (
+			business_id, embedding
+		) VALUES (
+			?, ?
+		)
+	`
+
+	_, err = tx.ExecContext(ctx, r.db.Rebind(query),
+		businessId, pgvector.NewVector(initializeUserVector(1024)),
+	)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req.Log()).Msg("repo::RegisterCompany - Failed to insert business preferences")
+		return res, err
+	}
+
 	if err := tx.Commit(); err != nil {
 		log.Error().Err(err).Any("payload", req.Log()).Msg("repo::RegisterCompany - Failed to commit transaction")
 		return res, err
 	}
 
 	return res, nil
+}
+
+func initializeUserVector(size int) []float32 {
+	vector := make([]float32, size)
+	for i := range vector {
+		vector[i] = rand.Float32() * 0.1 // Small random values
+	}
+	return vector
 }
