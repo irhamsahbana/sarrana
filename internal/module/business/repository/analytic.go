@@ -9,6 +9,34 @@ import (
 )
 
 func (r *businessRepo) ClickAnalytics(ctx context.Context, req *entity.ClickAnalyticsReq) error {
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::ClickAnalytics - failed to begin transaction")
+		return err
+	}
+	defer tx.Rollback()
+
+	if req.UserId != nil {
+		// check if the listing already exists
+		var exists bool
+		queryCheck := `
+			SELECT EXISTS (
+				SELECT 1 FROM business_history_logs
+				WHERE listing_id = ? AND business_id = (SELECT id FROM businesses WHERE user_id = ?)
+				FOR UPDATE
+			)
+		`
+		err := r.db.GetContext(ctx, &exists, r.db.Rebind(queryCheck), req.ListingId, *req.UserId)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repo::ClickAnalytics - failed to query")
+			return err
+		}
+
+		if exists {
+			return nil
+		}
+	}
+
 	var args = make([]any, 0)
 	query := `
 		INSERT INTO business_history_logs (
@@ -34,9 +62,34 @@ func (r *businessRepo) ClickAnalytics(ctx context.Context, req *entity.ClickAnal
 
 	query += ")"
 
-	_, err := r.db.ExecContext(ctx, r.db.Rebind(query), args...)
+	_, err = tx.ExecContext(ctx, tx.Rebind(query), args...)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::ClickAnalytics - failed to query")
+		return err
+	}
+
+	// add click count to listing
+	query = `
+		SELECT 1 FROM business_listings WHERE id = ? FOR UPDATE
+	`
+	_, err = tx.ExecContext(ctx, tx.Rebind(query), req.ListingId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::ClickAnalytics - failed to query")
+		return err
+	}
+
+	query = `
+		UPDATE business_listings SET click_counter = click_counter + 1 WHERE id = ? AND deleted_at IS NULL
+	`
+
+	_, err = tx.ExecContext(ctx, tx.Rebind(query), req.ListingId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::ClickAnalytics - failed to query")
+		return err
+	}
+
+	if err := tx.Commit(); err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::ClickAnalytics - failed to commit transaction")
 		return err
 	}
 
