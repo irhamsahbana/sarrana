@@ -14,21 +14,19 @@ func (r *businessRepo) ClickAnalytics(ctx context.Context, req *entity.ClickAnal
 		INSERT INTO business_history_logs (
 			id,
 			listing_id,
-			ip_address,
 			action,
 			weight,
 			business_id
 		) VALUES (
 			?,
 			?,
-			?,
 			'click',
 			0.5
 	`
-	args = append(args, ulid.Make().String(), req.ListingId, req.IP)
+	args = append(args, ulid.Make().String(), req.ListingId)
 
 	if req.UserId != nil {
-		query += ", ?"
+		query += ", (SELECT id FROM businesses WHERE user_id = ?)"
 		args = append(args, *req.UserId)
 	} else {
 		query += ", NULL"
