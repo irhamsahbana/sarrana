@@ -61,6 +61,7 @@ func (h *businessHandler) Register(router fiber.Router) {
 	router.Get("/listings", h.getPublicListings)
 	router.Get("/listings/:id", h.getPublicListing)
 	router.Post("/listings/:id/clicks", m.UserId, h.clickAnalytics)
+	router.Get("/listing-recommendations", m.UserId, h.getListingRecommendations)
 	router.Get("/related-listings", h.getPublicRelatedListings)
 	// public end
 
@@ -291,6 +292,32 @@ func (h *businessHandler) clickAnalytics(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(nil, ""))
+}
+
+func (h *businessHandler) getListingRecommendations(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetListingRecommendationsReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+		l   = m.GetLocals(c)
+	)
+
+	req.UserId = l.GetUserId()
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getListingRecommendations - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.service.GetListingRecommendations(ctx, req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result, ""))
+
 }
 
 func (h *businessHandler) getPublicRelatedListings(c *fiber.Ctx) error {

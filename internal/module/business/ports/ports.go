@@ -48,6 +48,8 @@ type BusinessRepository interface {
 	IsBusinessCompany(ctx context.Context, userId string) (bool, error)
 	IsBusinessVerified(ctx context.Context, userId string) (entity.VerificationStatus, error)
 
+	GetListingRecommendations(ctx context.Context, req *entity.GetListingRecommendationsReq) (entity.GetListingRecommendationsResp, error)
+
 	AnalyticRepository
 }
 
@@ -81,6 +83,8 @@ type BusinessService interface {
 	RateBusiness(ctx context.Context, req *entity.RateBusinessReq) error
 
 	BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (entity.BuyPlanResp, error)
+
+	GetListingRecommendations(ctx context.Context, req *entity.GetListingRecommendationsReq) (entity.GetListingRecommendationsResp, error)
 
 	AnalyticService
 }

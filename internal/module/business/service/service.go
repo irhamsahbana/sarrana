@@ -93,3 +93,7 @@ func (s *businessService) CreateInterestToListing(ctx context.Context, req *enti
 func (s *businessService) DeleteInterestToListing(ctx context.Context, req *entity.ToggleListingInterestReq) error {
 	return s.repo.DeleteInterestToListing(ctx, req)
 }
+
+func (s *businessService) GetListingRecommendations(ctx context.Context, req *entity.GetListingRecommendationsReq) (entity.GetListingRecommendationsResp, error) {
+	return s.repo.GetListingRecommendations(ctx, req)
+}
