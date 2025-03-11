@@ -52,7 +52,7 @@ func (r *businessRepo) GetListingRecommendationsForLoggedInUser(ctx context.Cont
 		JOIN businesses b ON l.business_id = b.id
 		LEFT JOIN users u ON b.user_id = u.id
 		ORDER BY
-			similarity DESC
+			similarity
 		LIMIT 10
 	`
 
@@ -64,6 +64,7 @@ func (r *businessRepo) GetListingRecommendationsForLoggedInUser(ctx context.Cont
 
 	for i := range res.Items {
 		res.Items[i].Slug = slug.Make(res.Items[i].Title)
+		res.Items[i].Price = res.Items[i].Price.RoundCeil(2)
 	}
 
 	return res, nil
@@ -110,6 +111,7 @@ func (r *businessRepo) GetListingRecommendationsForGuest(ctx context.Context) (e
 
 	for i := range res.Items {
 		res.Items[i].Slug = slug.Make(res.Items[i].Title)
+		res.Items[i].Price = res.Items[i].Price.RoundCeil(2)
 	}
 
 	return res, nil

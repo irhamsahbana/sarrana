@@ -1,5 +1,7 @@
 package entity
 
+import "github.com/shopspring/decimal"
+
 type GetListingRecommendationsReq struct {
 	UserId string `json:"user_id" validate:"omitempty,ulid"`
 }
@@ -20,10 +22,10 @@ type ListingRecommendationItem struct {
 	TotalReviews  int64    `json:"total_reviews" db:"total_reviews"`
 
 	// listing
-	Title         string  `json:"title" db:"title"`
-	Price         float64 `json:"price" db:"price"`
-	Slug          string  `json:"slug" db:"slug"`
-	ListingImgURL *string `json:"listing_image_url" db:"listing_image_url"`
+	Title         string          `json:"title" db:"title"`
+	Price         decimal.Decimal `json:"price" db:"price"`
+	Slug          string          `json:"slug" db:"slug"`
+	ListingImgURL *string         `json:"listing_image_url" db:"listing_image_url"`
 
 	// similarity
 	Similarity *float64 `json:"-" db:"similarity"`
