@@ -16,6 +16,12 @@ func (r *businessRepo) ClickAnalytics(ctx context.Context, req *entity.ClickAnal
 	}
 	defer tx.Rollback()
 
+	// if both user_id and tracking_id are provided, remove tracking_id
+	// because user_id has higher priority
+	if req.UserId != nil && req.TrackingId != nil {
+		req.TrackingId = nil
+	}
+
 	if req.UserId != nil {
 		// check if the listing already exists
 		var exists bool
@@ -32,6 +38,29 @@ func (r *businessRepo) ClickAnalytics(ctx context.Context, req *entity.ClickAnal
 			return err
 		}
 
+		// if exists, skip the process
+		if exists {
+			return nil
+		}
+	}
+
+	if req.TrackingId != nil {
+		// check if the listing already exists
+		var exists bool
+		queryCheck := `
+			SELECT EXISTS (
+				SELECT 1 FROM business_history_logs
+				WHERE listing_id = ? AND tracking_id = ?
+				FOR UPDATE
+			)
+		`
+		err := r.db.GetContext(ctx, &exists, r.db.Rebind(queryCheck), req.ListingId, *req.TrackingId)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repo::ClickAnalytics - failed to query")
+			return err
+		}
+
+		// if exists, skip the process
 		if exists {
 			return nil
 		}
@@ -44,7 +73,8 @@ func (r *businessRepo) ClickAnalytics(ctx context.Context, req *entity.ClickAnal
 			listing_id,
 			action,
 			weight,
-			business_id
+			business_id,
+			tracking_id
 		) VALUES (
 			?,
 			?,
@@ -56,6 +86,13 @@ func (r *businessRepo) ClickAnalytics(ctx context.Context, req *entity.ClickAnal
 	if req.UserId != nil {
 		query += ", (SELECT id FROM businesses WHERE user_id = ?)"
 		args = append(args, *req.UserId)
+	} else {
+		query += ", NULL"
+	}
+
+	if req.TrackingId != nil {
+		query += ", ?"
+		args = append(args, *req.TrackingId)
 	} else {
 		query += ", NULL"
 	}

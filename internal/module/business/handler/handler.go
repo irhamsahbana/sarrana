@@ -279,6 +279,11 @@ func (h *businessHandler) clickAnalytics(c *fiber.Ctx) error {
 		req.UserId = &userId
 	}
 
+	if l.GetTrackingId() != "" {
+		trackingId := l.GetTrackingId()
+		req.TrackingId = &trackingId
+	}
+
 	if err := v.Validate(req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::clickAnalytics - Invalid request payload")
 		code, errs := errmsg.Errors(err, req)

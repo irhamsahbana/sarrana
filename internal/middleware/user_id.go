@@ -2,8 +2,10 @@ package middleware
 
 import (
 	"codebase-app/pkg/jwthandler"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/oklog/ulid/v2"
 )
 
 func UserId(c *fiber.Ctx) error {
@@ -19,6 +21,23 @@ func UserId(c *fiber.Ctx) error {
 		c.Locals("user_id", claims.UserId)
 	} else {
 		c.Locals("user_id", "")
+	}
+
+	// set cookie with key tracking_id if not exists
+	if c.Cookies("tracking_id") == "" {
+		val := ulid.Make().String()
+		c.Cookie(&fiber.Cookie{
+			Name:     "tracking_id",
+			Value:    val,
+			Expires:  time.Now().Add(365 * 24 * time.Hour),
+			HTTPOnly: true,
+			SameSite: "Lax",
+			Path:     "/",
+		})
+
+		c.Locals("tracking_id", val)
+	} else {
+		c.Locals("tracking_id", c.Cookies("tracking_id"))
 	}
 
 	return c.Next()

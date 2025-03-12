@@ -7,6 +7,7 @@ import (
 
 type Locals struct {
 	UserId     string
+	TrackingId string
 	Role       string
 	IsVerified bool
 }
@@ -18,6 +19,13 @@ func GetLocals(c *fiber.Ctx) Locals {
 		l.UserId = userId
 	} else {
 		log.Warn().Msg("middleware::Locals-GetLocals failed to get user_id from locals")
+	}
+
+	trackingId, ok := c.Locals("tracking_id").(string)
+	if ok {
+		l.TrackingId = trackingId
+	} else {
+		log.Warn().Msg("middleware::Locals-GetLocals failed to get tracking_id from locals")
 	}
 
 	role, ok := c.Locals("role").(string)
@@ -39,6 +47,10 @@ func GetLocals(c *fiber.Ctx) Locals {
 
 func (l *Locals) GetUserId() string {
 	return l.UserId
+}
+
+func (l *Locals) GetTrackingId() string {
+	return l.TrackingId
 }
 
 func (l *Locals) GetRole() string {
