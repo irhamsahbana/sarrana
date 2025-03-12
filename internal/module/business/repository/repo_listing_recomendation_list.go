@@ -53,7 +53,7 @@ func (r *businessRepo) GetListingRecommendationsForLoggedInUser(ctx context.Cont
 		LEFT JOIN users u ON b.user_id = u.id
 		WHERE
 			l.deleted_at IS NULL
-			AND l.acceptance_status = 'accepted'
+			AND l.acceptance_status = 'published'
 			AND l.end_date >= NOW()
 		ORDER BY
 			similarity
@@ -104,7 +104,7 @@ func (r *businessRepo) GetListingRecommendationsForGuest(ctx context.Context) (e
 		LEFT JOIN users u ON b.user_id = u.id
 		WHERE
 			l.deleted_at IS NULL
-			AND l.acceptance_status = 'accepted'
+			AND l.acceptance_status = 'published'
 			AND l.end_date >= NOW()
 		ORDER BY
 			l.click_counter DESC
