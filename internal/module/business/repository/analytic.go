@@ -28,8 +28,12 @@ func (r *businessRepo) ClickAnalytics(ctx context.Context, req *entity.ClickAnal
 		var exists bool
 		queryCheck := `
 			SELECT EXISTS (
-				SELECT 1 FROM business_history_logs
-				WHERE listing_id = ? AND business_id = (SELECT id FROM businesses WHERE user_id = ?)
+				SELECT 1
+				FROM business_history_logs
+				WHERE
+				listing_id = ?
+				AND business_id = (SELECT id FROM businesses WHERE user_id = ?)
+				AND action = 'click'
 				FOR UPDATE
 			)
 		`
@@ -51,7 +55,9 @@ func (r *businessRepo) ClickAnalytics(ctx context.Context, req *entity.ClickAnal
 		queryCheck := `
 			SELECT EXISTS (
 				SELECT 1 FROM business_history_logs
-				WHERE listing_id = ? AND tracking_id = ?
+				WHERE listing_id = ?
+				AND tracking_id = ?
+				AND action = 'click'
 				FOR UPDATE
 			)
 		`
@@ -117,7 +123,11 @@ func (r *businessRepo) ClickAnalytics(ctx context.Context, req *entity.ClickAnal
 	}
 
 	query = `
-		UPDATE business_listings SET click_counter = click_counter + 1 WHERE id = ? AND deleted_at IS NULL
+		UPDATE business_listings
+		SET
+			click_counter = click_counter + 1
+		WHERE
+			id = ? AND deleted_at IS NULL
 	`
 
 	_, err = tx.ExecContext(ctx, tx.Rebind(query), req.ListingId)
@@ -149,13 +159,13 @@ func (r *businessRepo) ClickAnalytics(ctx context.Context, req *entity.ClickAnal
 			return err
 		}
 
-		newUserVector := calculateNewUserPreferences(businessEmbedding.Slice(), listingEmbedding.Slice(), 0.5)
+		newBusinessVector := calculateNewVector(businessEmbedding.Slice(), listingEmbedding.Slice(), 0.5)
 
 		query = `
 			UPDATE business_preferences SET embedding = ? WHERE business_id = (SELECT id FROM businesses WHERE user_id = ?)
 		`
 		_, err = tx.ExecContext(ctx, tx.Rebind(query),
-			pgvector.NewVector(newUserVector),
+			pgvector.NewVector(newBusinessVector),
 			*req.UserId,
 		)
 		if err != nil {
@@ -172,15 +182,15 @@ func (r *businessRepo) ClickAnalytics(ctx context.Context, req *entity.ClickAnal
 	return nil
 }
 
-func calculateNewUserPreferences(oldUserVector []float32, listingVector []float32, weight float32) []float32 {
+func calculateNewVector(oldVector []float32, additionalVector []float32, weight float32) []float32 {
 	alpha := float32(0.7) // Retaining factor for old preferences
 	size := 1024          // Size of the vector
 
-	newUserVector := make([]float32, size)
+	newVector := make([]float32, size)
 
 	for i := 0; i < size; i++ {
-		newUserVector[i] = alpha*oldUserVector[i] + float32((1-alpha))*(listingVector[i]*weight)
+		newVector[i] = alpha*oldVector[i] + float32((1-alpha))*(additionalVector[i]*weight)
 	}
 
-	return newUserVector
+	return newVector
 }
