@@ -2,6 +2,7 @@ package repository
 
 import (
 	"codebase-app/internal/module/business/entity"
+	"codebase-app/pkg"
 	"context"
 
 	"github.com/oklog/ulid/v2"
@@ -159,7 +160,7 @@ func (r *businessRepo) ClickAnalytics(ctx context.Context, req *entity.ClickAnal
 			return err
 		}
 
-		newBusinessVector := calculateNewVector(businessEmbedding.Slice(), listingEmbedding.Slice(), 0.5)
+		newBusinessVector := pkg.CalculateNewVector(businessEmbedding.Slice(), listingEmbedding.Slice(), 0.5)
 
 		query = `
 			UPDATE business_preferences SET embedding = ? WHERE business_id = (SELECT id FROM businesses WHERE user_id = ?)
@@ -180,17 +181,4 @@ func (r *businessRepo) ClickAnalytics(ctx context.Context, req *entity.ClickAnal
 	}
 
 	return nil
-}
-
-func calculateNewVector(oldVector []float32, additionalVector []float32, weight float32) []float32 {
-	alpha := float32(0.7) // Retaining factor for old preferences
-	size := 1024          // Size of the vector
-
-	newVector := make([]float32, size)
-
-	for i := 0; i < size; i++ {
-		newVector[i] = alpha*oldVector[i] + float32((1-alpha))*(additionalVector[i]*weight)
-	}
-
-	return newVector
 }
