@@ -68,9 +68,10 @@ func (h *msgHandler) GetMessages(c *fiber.Ctx) error {
 
 func (h *msgHandler) createDrirectChat(c *fiber.Ctx) error {
 	var (
-		req = new(entity.CreateDirectMessageReq)
-		v   = adapter.Adapters.Validator
-		l   = middleware.GetLocals(c)
+		req                = new(entity.CreateDirectMessageReq)
+		reqMessageAnalytic = new(entity.MessageAnalyticsReq)
+		v                  = adapter.Adapters.Validator
+		l                  = middleware.GetLocals(c)
 	)
 
 	if err := c.BodyParser(req); err != nil {
@@ -79,6 +80,8 @@ func (h *msgHandler) createDrirectChat(c *fiber.Ctx) error {
 	}
 
 	req.UserId = l.GetUserId()
+	reqMessageAnalytic.UserId = req.UserId
+	reqMessageAnalytic.ListingId = req.ListingId
 
 	if err := v.Validate(req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::createDrirectChat - invalid request")
@@ -90,6 +93,11 @@ func (h *msgHandler) createDrirectChat(c *fiber.Ctx) error {
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	errMessageAnalytics := h.service.MessageAnalytics(c.Context(), reqMessageAnalytic)
+	if errMessageAnalytics != nil {
+		log.Warn().Err(err).Msg("handler::createDrirectChat - unable to save message analitic")
 	}
 
 	return c.JSON(response.Success(resp, "Type a message and start a conversation"))

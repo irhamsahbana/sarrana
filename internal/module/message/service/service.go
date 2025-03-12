@@ -41,3 +41,7 @@ func (s *msgService) GetDirectConversations(ctx context.Context, req *entity.Dir
 func (s *msgService) UnreadDirectMessageCounters(ctx context.Context, req *entity.UnreadDirectMessageCountersReq) (entity.UnreadDirectMessageCountersResp, error) {
 	return s.repo.UnreadDirectMessageCounters(ctx, req)
 }
+
+func (s *msgService) MessageAnalytics(ctx context.Context, req *entity.MessageAnalyticsReq) error {
+	return s.repo.MessageAnalytics(ctx, req)
+}

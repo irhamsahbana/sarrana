@@ -135,3 +135,8 @@ func (r *Meta) CountTotalPage(page, paginate, totalData int) {
 		r.TotalPage = 1
 	}
 }
+
+type QnaAnalyticsReq struct {
+	UserId    string `json:"user_id" validate:"omitempty,ulid"`
+	ListingId string `json:"listing_id" validate:"required,ulid"`
+}

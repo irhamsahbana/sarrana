@@ -13,6 +13,8 @@ type MessageRepository interface {
 	GetDirectMessages(ctx context.Context, req *entity.DirectMessagesReq) (entity.DirectMessagesResp, error)
 	GetDirectMessage(ctx context.Context, req *entity.DirectMessageDetailReq) (entity.DirectMessageDetailResp, error)
 	UnreadDirectMessageCounters(ctx context.Context, req *entity.UnreadDirectMessageCountersReq) (entity.UnreadDirectMessageCountersResp, error)
+
+	MessageAnalytics(ctx context.Context, req *entity.MessageAnalyticsReq) error
 }
 
 type MessageService interface {
@@ -23,4 +25,6 @@ type MessageService interface {
 	GetDirectMessages(ctx context.Context, req *entity.DirectMessagesReq) (entity.DirectMessagesResp, error)
 	GetDirectMessage(ctx context.Context, req *entity.DirectMessageDetailReq) (entity.DirectMessageDetailResp, error)
 	UnreadDirectMessageCounters(ctx context.Context, req *entity.UnreadDirectMessageCountersReq) (entity.UnreadDirectMessageCountersResp, error)
+
+	MessageAnalytics(ctx context.Context, req *entity.MessageAnalyticsReq) error
 }

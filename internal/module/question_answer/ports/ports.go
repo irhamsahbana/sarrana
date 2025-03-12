@@ -17,6 +17,8 @@ type QARepository interface {
 	GetQuestionAdmin(ctx context.Context, req *entity.GetQuestionAdminRequest) (entity.GetQuestionAdminResponse, error)
 	GetQuestionAnswersAdmin(ctx context.Context, req *entity.GetQuestionAnswersAdminRequest) (entity.GetQuestionAnswersAdminResponse, error)
 	DeleteQuestionAnswer(ctx context.Context, req *entity.DeleteQuestionAnswerRequest) error
+
+	QnaAnalytics(ctx context.Context, req *entity.QnaAnalyticsReq) error
 }
 
 type QAService interface {
@@ -30,4 +32,6 @@ type QAService interface {
 	GetQuestionAdmin(ctx context.Context, req *entity.GetQuestionAdminRequest) (entity.GetQuestionAdminResponse, error)
 	GetQuestionAnswersAdmin(ctx context.Context, req *entity.GetQuestionAnswersAdminRequest) (entity.GetQuestionAnswersAdminResponse, error)
 	DeleteQuestionAnswer(ctx context.Context, req *entity.DeleteQuestionAnswerRequest) error
+
+	QnaAnalytics(ctx context.Context, req *entity.QnaAnalyticsReq) error
 }

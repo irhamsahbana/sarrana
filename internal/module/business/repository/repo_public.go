@@ -361,7 +361,8 @@ func (r businessPublic) GetListing(ctx context.Context, req *entity.GetPublicLis
 				THEN TRUE
 				ELSE FALSE
 			END AS is_company,
-			s.name AS service_name
+			s.name AS service_name,
+			l.click_counter as total_visit
 		FROM
 			business_listings l
 		JOIN

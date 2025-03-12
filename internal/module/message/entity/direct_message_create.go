@@ -4,6 +4,7 @@ type CreateDirectMessageReq struct {
 	UserId string `json:"user_id" validate:"required,ulid"`
 
 	RecipientId string `json:"recipient_id" validate:"required,ulid"`
+	ListingId   string `json:"listing_id" validate:"required,ulid"`
 }
 
 type CreateDirectMessageResp struct {
@@ -24,4 +25,9 @@ type DirectMessageDetailResp struct {
 
 	ChatPartnerBusinessName string  `json:"chat_partner_business_name" db:"chat_partner_business_name"`
 	ChatPartnerBusinessImg  *string `json:"chat_partner_business_image_url" db:"chat_partner_business_image_url"`
+}
+
+type MessageAnalyticsReq struct {
+	UserId    string `json:"user_id" validate:"omitempty,ulid"`
+	ListingId string `json:"listing_id" validate:"required,ulid"`
 }

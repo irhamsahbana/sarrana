@@ -114,10 +114,11 @@ func (h *qaHandler) getQuestionAnswers(c *fiber.Ctx) error {
 
 func (h *qaHandler) createQuestion(c *fiber.Ctx) error {
 	var (
-		req = new(entity.CreateQuestionRequest)
-		ctx = c.Context()
-		v   = adapter.Adapters.Validator
-		l   = m.GetLocals(c)
+		req            = new(entity.CreateQuestionRequest)
+		reqQnaAnalytic = new(entity.QnaAnalyticsReq)
+		ctx            = c.Context()
+		v              = adapter.Adapters.Validator
+		l              = m.GetLocals(c)
 	)
 
 	if err := c.BodyParser(req); err != nil {
@@ -126,6 +127,8 @@ func (h *qaHandler) createQuestion(c *fiber.Ctx) error {
 	}
 
 	req.UserId = l.GetUserId()
+	reqQnaAnalytic.UserId = req.UserId
+	reqQnaAnalytic.ListingId = req.EntityId
 
 	if err := v.Validate(req); err != nil {
 		log.Warn().Err(err).Any("payload", req).Msg("handler::createQuestion Failed to validate request")
@@ -137,6 +140,11 @@ func (h *qaHandler) createQuestion(c *fiber.Ctx) error {
 	if err != nil {
 		code, errs := errmsg.Errors[error](err)
 		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	errQnaAnalytics := h.service.QnaAnalytics(c.Context(), reqQnaAnalytic)
+	if errQnaAnalytics != nil {
+		log.Warn().Err(err).Msg("handler::createQuestion - unable to save qna analitic")
 	}
 
 	return c.JSON(response.Success(result, ""))

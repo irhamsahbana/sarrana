@@ -119,3 +119,7 @@ func (r *qaService) GetQuestionAnswersAdmin(ctx context.Context, req *entity.Get
 func (r *qaService) DeleteQuestionAnswer(ctx context.Context, req *entity.DeleteQuestionAnswerRequest) error {
 	return r.repo.DeleteQuestionAnswer(ctx, req)
 }
+
+func (s *qaService) QnaAnalytics(ctx context.Context, req *entity.QnaAnalyticsReq) error {
+	return s.repo.QnaAnalytics(ctx, req)
+}

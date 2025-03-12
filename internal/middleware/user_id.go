@@ -29,10 +29,12 @@ func UserId(c *fiber.Ctx) error {
 		c.Cookie(&fiber.Cookie{
 			Name:     "tracking_id",
 			Value:    val,
-			Expires:  time.Now().Add(365 * 24 * time.Hour),
-			HTTPOnly: true,
-			SameSite: "Lax",
 			Path:     "/",
+			Domain:   "", // REMOVE this to work on localhost
+			Expires:  time.Now().Add(24 * time.Hour),
+			HTTPOnly: true,  // Prevents access via JavaScript
+			Secure:   false, // MUST BE FALSE FOR LOCALHOST
+			SameSite: "Lax", // Change to "None" when testing cross-site
 		})
 
 		c.Locals("tracking_id", val)

@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/jmoiron/sqlx"
+	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
 )
 
@@ -140,4 +141,78 @@ func (r *msgRepository) UnreadDirectMessageCounters(ctx context.Context, req *en
 	}
 
 	return resp, nil
+}
+
+func (r *msgRepository) MessageAnalytics(ctx context.Context, req *entity.MessageAnalyticsReq) error {
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to begin transaction")
+		return err
+	}
+	defer tx.Rollback()
+
+	var exists bool
+	queryCheck := `
+		SELECT EXISTS (
+			SELECT 1 FROM business_history_logs
+			WHERE listing_id = ? AND business_id = (SELECT id FROM businesses WHERE user_id = ?) AND action = 'message'
+			FOR UPDATE
+		)
+	`
+	err = r.db.GetContext(ctx, &exists, r.db.Rebind(queryCheck), req.ListingId, req.UserId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to query")
+		return err
+	}
+
+	var args = make([]any, 0)
+	query := `
+		INSERT INTO business_history_logs (
+			id,
+			listing_id,
+			action,
+			weight,
+			business_id
+		) VALUES (
+			?,
+			?,
+			'message',
+			1.0,
+			(SELECT id FROM businesses WHERE user_id = ?)
+		)
+	`
+	args = append(args, ulid.Make().String(), req.ListingId, req.UserId)
+
+	_, err = tx.ExecContext(ctx, tx.Rebind(query), args...)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to query")
+		return err
+	}
+
+	// add message count to listing
+	query = `
+		SELECT 1 FROM business_listings WHERE id = ? FOR UPDATE
+	`
+	_, err = tx.ExecContext(ctx, tx.Rebind(query), req.ListingId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to query")
+		return err
+	}
+
+	query = `
+		UPDATE business_listings SET message_counter = message_counter + 1 WHERE id = ? AND deleted_at IS NULL
+	`
+
+	_, err = tx.ExecContext(ctx, tx.Rebind(query), req.ListingId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to query")
+		return err
+	}
+
+	if err := tx.Commit(); err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to commit transaction")
+		return err
+	}
+
+	return nil
 }

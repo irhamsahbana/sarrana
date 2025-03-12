@@ -107,3 +107,77 @@ func (r *qaRepo) CreateAnswer(ctx context.Context, req *entity.CreateAnswerReque
 
 	return res, nil
 }
+
+func (r *qaRepo) QnaAnalytics(ctx context.Context, req *entity.QnaAnalyticsReq) error {
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::QnaAnalytics - failed to begin transaction")
+		return err
+	}
+	defer tx.Rollback()
+
+	var exists bool
+	queryCheck := `
+		SELECT EXISTS (
+			SELECT 1 FROM business_history_logs
+			WHERE listing_id = ? AND business_id = (SELECT id FROM businesses WHERE user_id = ?) AND action = 'qna'
+			FOR UPDATE
+		)
+	`
+	err = r.db.GetContext(ctx, &exists, r.db.Rebind(queryCheck), req.ListingId, req.UserId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::QnaAnalytics - failed to query")
+		return err
+	}
+
+	var args = make([]any, 0)
+	query := `
+		INSERT INTO business_history_logs (
+			id,
+			listing_id,
+			action,
+			weight,
+			business_id
+		) VALUES (
+			?,
+			?,
+			'qna',
+			0.8,
+			(SELECT id FROM businesses WHERE user_id = ?)
+		)
+	`
+	args = append(args, ulid.Make().String(), req.ListingId, req.UserId)
+
+	_, err = tx.ExecContext(ctx, tx.Rebind(query), args...)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::QnaAnalytics - failed to query")
+		return err
+	}
+
+	// add message count to listing
+	query = `
+		SELECT 1 FROM business_listings WHERE id = ? FOR UPDATE
+	`
+	_, err = tx.ExecContext(ctx, tx.Rebind(query), req.ListingId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::QnaAnalytics - failed to query")
+		return err
+	}
+
+	query = `
+		UPDATE business_listings SET comment_counter = comment_counter + 1 WHERE id = ? AND deleted_at IS NULL
+	`
+
+	_, err = tx.ExecContext(ctx, tx.Rebind(query), req.ListingId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::QnaAnalytics - failed to query")
+		return err
+	}
+
+	if err := tx.Commit(); err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::QnaAnalytics - failed to commit transaction")
+		return err
+	}
+
+	return nil
+}
