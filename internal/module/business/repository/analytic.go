@@ -5,6 +5,7 @@ import (
 	"context"
 
 	"github.com/oklog/ulid/v2"
+	"github.com/pgvector/pgvector-go"
 	"github.com/rs/zerolog/log"
 )
 
@@ -125,10 +126,61 @@ func (r *businessRepo) ClickAnalytics(ctx context.Context, req *entity.ClickAnal
 		return err
 	}
 
+	// recalculate business preference if user_id is provided
+	if req.UserId != nil {
+		// lock the business preference row
+		var businessEmbedding pgvector.Vector
+		query = `
+			SELECT embedding FROM business_preferences WHERE business_id = (SELECT id FROM businesses WHERE user_id = ?) FOR UPDATE
+		`
+		err := tx.GetContext(ctx, &businessEmbedding, tx.Rebind(query), *req.UserId)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repo::ClickAnalytics - failed to query")
+			return err
+		}
+
+		var listingEmbedding pgvector.Vector
+		query = `
+			SELECT embedding FROM business_listings WHERE id = ?
+		`
+		err = tx.GetContext(ctx, &listingEmbedding, tx.Rebind(query), req.ListingId)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repo::ClickAnalytics - failed to query")
+			return err
+		}
+
+		newUserVector := calculateNewUserPreferences(businessEmbedding.Slice(), listingEmbedding.Slice(), 0.5)
+
+		query = `
+			UPDATE business_preferences SET embedding = ? WHERE business_id = (SELECT id FROM businesses WHERE user_id = ?)
+		`
+		_, err = tx.ExecContext(ctx, tx.Rebind(query),
+			pgvector.NewVector(newUserVector),
+			*req.UserId,
+		)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repo::ClickAnalytics - failed to query")
+			return err
+		}
+	}
+
 	if err := tx.Commit(); err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::ClickAnalytics - failed to commit transaction")
 		return err
 	}
 
 	return nil
+}
+
+func calculateNewUserPreferences(oldUserVector []float32, listingVector []float32, weight float32) []float32 {
+	alpha := float32(0.7) // Retaining factor for old preferences
+	size := 1024          // Size of the vector
+
+	newUserVector := make([]float32, size)
+
+	for i := 0; i < size; i++ {
+		newUserVector[i] = alpha*oldUserVector[i] + float32((1-alpha))*(listingVector[i]*weight)
+	}
+
+	return newUserVector
 }
