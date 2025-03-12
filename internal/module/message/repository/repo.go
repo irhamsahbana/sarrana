@@ -4,12 +4,14 @@ import (
 	"codebase-app/internal/adapter"
 	"codebase-app/internal/module/message/entity"
 	"codebase-app/internal/module/message/ports"
+	"codebase-app/pkg"
 	"codebase-app/pkg/errmsg"
 	"context"
 	"strings"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/oklog/ulid/v2"
+	"github.com/pgvector/pgvector-go"
 	"github.com/rs/zerolog/log"
 )
 
@@ -155,7 +157,10 @@ func (r *msgRepository) MessageAnalytics(ctx context.Context, req *entity.Messag
 	queryCheck := `
 		SELECT EXISTS (
 			SELECT 1 FROM business_history_logs
-			WHERE listing_id = ? AND business_id = (SELECT id FROM businesses WHERE user_id = ?) AND action = 'message'
+			WHERE
+				listing_id = ?
+				AND business_id = (SELECT id FROM businesses WHERE user_id = ?)
+				AND action = 'message'
 			FOR UPDATE
 		)
 	`
@@ -163,6 +168,11 @@ func (r *msgRepository) MessageAnalytics(ctx context.Context, req *entity.Messag
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to query")
 		return err
+	}
+
+	// if message already exists, return
+	if exists {
+		return nil
 	}
 
 	var args = make([]any, 0)
@@ -200,10 +210,67 @@ func (r *msgRepository) MessageAnalytics(ctx context.Context, req *entity.Messag
 	}
 
 	query = `
-		UPDATE business_listings SET message_counter = message_counter + 1 WHERE id = ? AND deleted_at IS NULL
+		UPDATE business_listings
+		SET
+			message_counter = message_counter + 1
+		WHERE
+			id = ?
+			AND deleted_at IS NULL
 	`
 
 	_, err = tx.ExecContext(ctx, tx.Rebind(query), req.ListingId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to query")
+		return err
+	}
+
+	// recalculate business preference
+
+	// lock the row
+	var businessEmbedding pgvector.Vector
+	query = `
+		SELECT
+			embedding
+		FROM
+			business_preferences
+		WHERE
+			business_id = (SELECT id FROM businesses WHERE user_id = ?)
+		FOR UPDATE
+	`
+	err = tx.GetContext(ctx, &businessEmbedding, tx.Rebind(query), req.UserId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to query")
+		return err
+	}
+
+	var listingEmbedding pgvector.Vector
+	query = `
+		SELECT
+			embedding
+		FROM
+			business_listings
+		WHERE id = ?
+	`
+	err = tx.GetContext(ctx, &listingEmbedding, tx.Rebind(query), req.ListingId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to query")
+		return err
+	}
+
+	newBusinessVector := pkg.CalculateNewVector(businessEmbedding.Slice(), listingEmbedding.Slice(), 1.0)
+
+	query = `
+		UPDATE business_preferences
+		SET
+			embedding = ?
+		WHERE
+			business_id = (SELECT id FROM businesses WHERE user_id = ?)
+	`
+
+	_, err = tx.ExecContext(ctx, tx.Rebind(query),
+		pgvector.NewVector(newBusinessVector),
+		req.UserId,
+	)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to query")
 		return err
