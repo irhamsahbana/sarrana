@@ -2,12 +2,14 @@ package repository
 
 import (
 	"codebase-app/internal/module/question_answer/entity"
+	"codebase-app/pkg"
 	"codebase-app/pkg/errmsg"
 	"context"
 	"database/sql"
 	"strings"
 
 	"github.com/oklog/ulid/v2"
+	"github.com/pgvector/pgvector-go"
 	"github.com/rs/zerolog/log"
 )
 
@@ -120,7 +122,10 @@ func (r *qaRepo) QnaAnalytics(ctx context.Context, req *entity.QnaAnalyticsReq) 
 	queryCheck := `
 		SELECT EXISTS (
 			SELECT 1 FROM business_history_logs
-			WHERE listing_id = ? AND business_id = (SELECT id FROM businesses WHERE user_id = ?) AND action = 'qna'
+			WHERE
+				listing_id = ?
+				AND business_id = (SELECT id FROM businesses WHERE user_id = ?)
+				AND action = 'qna'
 			FOR UPDATE
 		)
 	`
@@ -128,6 +133,11 @@ func (r *qaRepo) QnaAnalytics(ctx context.Context, req *entity.QnaAnalyticsReq) 
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::QnaAnalytics - failed to query")
 		return err
+	}
+
+	// if message already exists, skip the process
+	if exists {
+		return nil
 	}
 
 	var args = make([]any, 0)
@@ -165,10 +175,61 @@ func (r *qaRepo) QnaAnalytics(ctx context.Context, req *entity.QnaAnalyticsReq) 
 	}
 
 	query = `
-		UPDATE business_listings SET comment_counter = comment_counter + 1 WHERE id = ? AND deleted_at IS NULL
+		UPDATE business_listings
+		SET
+			comment_counter = comment_counter + 1
+		WHERE id = ?
+		AND deleted_at IS NULL
 	`
 
 	_, err = tx.ExecContext(ctx, tx.Rebind(query), req.ListingId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::QnaAnalytics - failed to query")
+		return err
+	}
+
+	// lock business preferences
+	var businessEmbedding pgvector.Vector
+	query = `
+		SELECT
+			embedding
+		FROM
+			business_preferences
+		WHERE
+			business_id = (SELECT id FROM businesses WHERE user_id = ?)
+		FOR UPDATE
+	`
+	err = tx.GetContext(ctx, &businessEmbedding, query, req.UserId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::QnaAnalytics - failed to query")
+		return err
+	}
+
+	var listingEmbedding pgvector.Vector
+	query = `
+		SELECT
+			embedding
+		FROM
+			business_listings
+		WHERE
+			id = ?
+	`
+
+	// recalculate business preference and update
+	newBusinessVector := pkg.CalculateNewVector(businessEmbedding.Slice(), listingEmbedding.Slice(), 0.8)
+
+	query = `
+		UPDATE business_preferences
+		SET
+			embedding = ?
+		WHERE
+			business_id = (SELECT id FROM businesses WHERE user_id = ?)
+	`
+
+	_, err = tx.ExecContext(ctx, tx.Rebind(query),
+		pgvector.NewVector(newBusinessVector),
+		req.UserId,
+	)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::QnaAnalytics - failed to query")
 		return err
