@@ -199,7 +199,7 @@ func (r *qaRepo) QnaAnalytics(ctx context.Context, req *entity.QnaAnalyticsReq) 
 			business_id = (SELECT id FROM businesses WHERE user_id = ?)
 		FOR UPDATE
 	`
-	err = tx.GetContext(ctx, &businessEmbedding, query, req.UserId)
+	err = tx.GetContext(ctx, &businessEmbedding, tx.Rebind(query), req.UserId)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::QnaAnalytics - failed to query")
 		return err
