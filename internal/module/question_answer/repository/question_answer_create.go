@@ -214,9 +214,18 @@ func (r *qaRepo) QnaAnalytics(ctx context.Context, req *entity.QnaAnalyticsReq) 
 		WHERE
 			id = ?
 	`
+	err = tx.GetContext(ctx, &listingEmbedding, tx.Rebind(query), req.ListingId)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::QnaAnalytics - failed to query")
+		return err
+	}
 
 	// recalculate business preference and update
-	newBusinessVector := pkg.CalculateNewVector(businessEmbedding.Slice(), listingEmbedding.Slice(), 0.8)
+	newBusinessVector, err := pkg.CalculateNewVector(businessEmbedding.Slice(), listingEmbedding.Slice(), 0.8)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::QnaAnalytics - failed to calculate new vector")
+		return err
+	}
 
 	query = `
 		UPDATE business_preferences

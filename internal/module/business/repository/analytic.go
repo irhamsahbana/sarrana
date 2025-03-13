@@ -160,7 +160,11 @@ func (r *businessRepo) ClickAnalytics(ctx context.Context, req *entity.ClickAnal
 			return err
 		}
 
-		newBusinessVector := pkg.CalculateNewVector(businessEmbedding.Slice(), listingEmbedding.Slice(), 0.5)
+		newBusinessVector, err := pkg.CalculateNewVector(businessEmbedding.Slice(), listingEmbedding.Slice(), 0.5)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("repo::ClickAnalytics - failed to calculate new vector")
+			return err
+		}
 
 		query = `
 			UPDATE business_preferences SET embedding = ? WHERE business_id = (SELECT id FROM businesses WHERE user_id = ?)

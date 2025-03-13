@@ -257,7 +257,11 @@ func (r *msgRepository) MessageAnalytics(ctx context.Context, req *entity.Messag
 		return err
 	}
 
-	newBusinessVector := pkg.CalculateNewVector(businessEmbedding.Slice(), listingEmbedding.Slice(), 1.0)
+	newBusinessVector, err := pkg.CalculateNewVector(businessEmbedding.Slice(), listingEmbedding.Slice(), 1.0)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to calculate new vector")
+		return err
+	}
 
 	query = `
 		UPDATE business_preferences
