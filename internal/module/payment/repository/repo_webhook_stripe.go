@@ -251,7 +251,8 @@ func updateListingByDirectPayment(tx *sqlx.Tx, ctx context.Context, listingId st
 			duration = ?,
 			start_date = NOW(),
 			end_date = NOW() + (INTERVAL '1 day' * ?),
-			acceptance_status = 'published'
+			acceptance_status = 'published',
+			expiring_monitoring_at = NULL
 		WHERE id = ?
 	`
 

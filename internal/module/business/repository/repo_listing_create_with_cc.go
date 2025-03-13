@@ -328,8 +328,14 @@ func (r *businessRepo) RepublishListingDirectly(ctx context.Context, req *entity
 		return res, err
 	}
 
-	// update listing color
-	query = `UPDATE business_listings SET color_hexadecimal = ? WHERE id = ?`
+	// update listing color and expiring_monitoring_at
+	query = `
+		UPDATE business_listings
+		SET
+			color_hexadecimal = ?,
+			expiring_monitoring_at = NULL
+		WHERE
+			id = ?`
 	_, err = tx.ExecContext(ctx, tx.Rebind(query), req.ColorHex, req.Id)
 	if err != nil {
 		log.Error().Err(err).Any("payload", req).Msg("repo::RepublishListing - Failed to update color")
