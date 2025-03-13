@@ -25,6 +25,7 @@ type GetPublicListingsReq struct {
 	LatStr    string `query:"lat" validate:"latitude"`
 	LngStr    string `query:"lng" validate:"longitude"`
 	RadStr    string `query:"rad" validate:"numeric"`
+	Location  string `query:"location" validate:"oneof=all local"`
 
 	Rad float64
 }
@@ -38,6 +39,10 @@ func (r *GetPublicListingsReq) SetDefault() {
 
 	if r.SortBy == "" {
 		r.SortBy = "latest"
+	}
+
+	if r.Location == "" {
+		r.Location = "local"
 	}
 }
 
