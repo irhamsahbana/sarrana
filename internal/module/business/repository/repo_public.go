@@ -223,7 +223,8 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 	query += `
 		ORDER BY
 			COALESCE(lb.is_boost_premium, FALSE) DESC,
-			COALESCE(lb.is_boost_uplift, FALSE) DESC
+			COALESCE(lb.is_boost_uplift, FALSE) DESC,
+			distance ASC
 	`
 
 	if req.SortBy == "title" {
