@@ -220,7 +220,8 @@ func (r *businessRepo) updateListingDuration(ctx context.Context, tx *sqlx.Tx, l
 			acceptance_status = 'published',
 			duration = ?,
 			start_date = NOW(),
-			end_date = NOW() + (INTERVAL '1 day' * ?)
+			end_date = NOW() + (INTERVAL '1 day' * ?),
+			expiring_monitoring_at = NULL
 		WHERE
 			id = ?
 		`
