@@ -6,7 +6,7 @@ import (
 	integfcm "codebase-app/internal/integration/fcm"
 	integMixBread "codebase-app/internal/integration/mixbread"
 	integoauthgoogle "codebase-app/internal/integration/oauth2google"
-	integSafeGuard "codebase-app/internal/integration/service-safe-guard"
+	integSafeGuard "codebase-app/internal/integration/openai-moderation"
 	integstripe "codebase-app/internal/integration/stripe"
 	integtwilio "codebase-app/internal/integration/twilio"
 	"codebase-app/internal/middleware"
@@ -34,7 +34,7 @@ func SetupRoutes(app *fiber.App) {
 		oauthgoogle = integoauthgoogle.NewOauth2googleIntegration()
 		stripe      = integstripe.NewStripeIntegration()
 		twilio      = integtwilio.NewTwilioIntegration()
-		safeGuard   = integSafeGuard.NewServiceSafeGuard()
+		safeGuard   = integSafeGuard.NewOpenAIModeration()
 		mixBread    = integMixBread.NewServiceMixBread()
 	)
 

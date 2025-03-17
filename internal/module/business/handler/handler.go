@@ -4,7 +4,7 @@ import (
 	"codebase-app/internal/adapter"
 	integfcm "codebase-app/internal/integration/fcm"
 	integMixBread "codebase-app/internal/integration/mixbread"
-	integSafeGuard "codebase-app/internal/integration/service-safe-guard"
+	integSafeGuard "codebase-app/internal/integration/openai-moderation"
 	integStripe "codebase-app/internal/integration/stripe"
 	m "codebase-app/internal/middleware"
 	"codebase-app/internal/module/business/entity"
@@ -27,7 +27,7 @@ type businessHandler struct {
 func NewBusinessHandler(
 	stripe integStripe.StripeIntegrationContract,
 	fcm integfcm.FCMContract,
-	safeGuard integSafeGuard.ServiceSafeGuard,
+	safeGuard integSafeGuard.OpenAIModeration,
 	mixBread integMixBread.ServiceMixBread,
 ) *businessHandler {
 	var (

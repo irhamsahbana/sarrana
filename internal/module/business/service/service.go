@@ -2,17 +2,14 @@ package service
 
 import (
 	integMixBread "codebase-app/internal/integration/mixbread"
-	integSafeGuard "codebase-app/internal/integration/service-safe-guard"
+	integOAmoderation "codebase-app/internal/integration/openai-moderation"
 	integStripe "codebase-app/internal/integration/stripe"
 	"codebase-app/internal/module/business/entity"
 	"codebase-app/internal/module/business/ports"
 
-	// "encoding/json"
-
 	"context"
 
 	"github.com/shopspring/decimal"
-	// "github.com/stripe/stripe-go/v81"
 )
 
 var _ ports.BusinessService = &businessService{}
@@ -20,14 +17,14 @@ var _ ports.BusinessService = &businessService{}
 type businessService struct {
 	repo      ports.BusinessRepository
 	stripeInt integStripe.StripeIntegrationContract
-	safeGuard integSafeGuard.ServiceSafeGuard
+	safeGuard integOAmoderation.OpenAIModeration
 	mixBread  integMixBread.ServiceMixBread
 }
 
 func NewBusinessService(
 	repo ports.BusinessRepository,
 	s integStripe.StripeIntegrationContract,
-	sf integSafeGuard.ServiceSafeGuard,
+	sf integOAmoderation.OpenAIModeration,
 	mb integMixBread.ServiceMixBread,
 ) *businessService {
 	return &businessService{
