@@ -4,6 +4,7 @@ import (
 	"codebase-app/internal/adapter"
 	"codebase-app/internal/module/business/entity"
 	"codebase-app/internal/module/business/ports"
+	"codebase-app/pkg"
 	"codebase-app/pkg/errmsg"
 	"context"
 	"database/sql"
@@ -185,6 +186,15 @@ func (r businessPublic) GetListings(ctx context.Context, req *entity.GetPublicLi
 			)
 	`
 	args = append(args, req.LngStr, req.LatStr)
+
+	if req.Keyword != "" {
+		query += ` AND (
+			keyword_tsvector @@ plainto_tsquery(?) OR
+			keyword_tsvector @@ to_tsquery('english', ?)
+		)
+		`
+		args = append(args, req.Keyword, pkg.FormatKeywords(req.Keyword))
+	}
 
 	if req.Title != "" {
 		query += " AND l.title ILIKE ?"

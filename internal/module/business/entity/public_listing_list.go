@@ -19,6 +19,7 @@ type GetPublicListingsReq struct {
 	ServiceId string `query:"service_id" validate:"omitempty,ulid"`
 	SortType  string `query:"sort_type" validate:"oneof=asc desc"`
 	SortBy    string `query:"sort_by" validate:"oneof=title oldest latest"`
+	Keyword   string `query:"keyword" validate:"omitempty,min=3"`
 	Title     string `query:"title"`
 	Provider  string `query:"provider" validate:"omitempty,oneof=company personal"`
 	CityId    string `query:"city_id" validate:"omitempty,ulid"`
