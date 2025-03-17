@@ -123,6 +123,10 @@ type Config struct {
 			Token    string `env:"SERVICE_MIXBREAD_TOKEN"`
 			IsEnable bool   `env:"SERVICE_MIXBREAD_ENABLED" env-default:"false"`
 		}
+		OpenAIModeration struct {
+			BaseURL string `env:"SERVICE_OPENAI_MODERATION_BASE_URL" env-default:"https://api.openai.com/v1/moderations"`
+			APIKey  string `env:"SERVICE_OPENAI_MODERATION_API_KEY"`
+		}
 	}
 	CronSchedule struct {
 		ForListingReminder string `env:"CRON_SCHEDULE_FOR_LISTING_REMINDER" env-default:"0 * * * *"`
