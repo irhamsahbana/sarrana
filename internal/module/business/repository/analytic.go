@@ -160,22 +160,58 @@ func (r *businessRepo) ClickAnalytics(ctx context.Context, req *entity.ClickAnal
 			return err
 		}
 
-		newBusinessVector, err := pkg.CalculateNewVector(businessEmbedding.Slice(), listingEmbedding.Slice(), 0.5)
-		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repo::ClickAnalytics - failed to calculate new vector")
-			return err
+		// if listing embedding is empty, create one
+		if len(listingEmbedding.Slice()) == 0 {
+			type listing struct {
+				Title string `db:"title"`
+				Desc  string `db:"description"`
+			}
+			var l listing
+			query := `SELECT title, description FROM business_listings WHERE id = ?`
+			if err := tx.GetContext(ctx, &l, tx.Rebind(query), req.ListingId); err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("failed to fetch listing title and description")
+				return err
+			}
+
+			embedding, err := r.mixBread.CreateEmbeddedData(ctx, l.Title+" "+l.Desc)
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("failed to create embedded data")
+				return err
+			}
+
+			queryUpdate := `UPDATE business_listings SET embedding = ? WHERE id = ?`
+			_, err = tx.ExecContext(ctx, tx.Rebind(queryUpdate), embedding, req.ListingId)
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("failed to update listing embedding")
+				return err
+			}
+
+			queryListing := `SELECT embedding FROM business_listings WHERE id = ?`
+			if err := tx.GetContext(ctx, &listingEmbedding, tx.Rebind(queryListing), req.ListingId); err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("failed to fetch listing embedding")
+				return err
+			}
 		}
 
-		query = `
+		// if listing embedding is not empty, calculate new vector
+		if len(listingEmbedding.Slice()) != 0 {
+			newBusinessVector, err := pkg.CalculateNewVector(businessEmbedding.Slice(), listingEmbedding.Slice(), 0.5)
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repo::ClickAnalytics - failed to calculate new vector")
+				return err
+			}
+
+			query = `
 			UPDATE business_preferences SET embedding = ? WHERE business_id = (SELECT id FROM businesses WHERE user_id = ?)
 		`
-		_, err = tx.ExecContext(ctx, tx.Rebind(query),
-			pgvector.NewVector(newBusinessVector),
-			*req.UserId,
-		)
-		if err != nil {
-			log.Error().Err(err).Any("payload", req).Msg("repo::ClickAnalytics - failed to query")
-			return err
+			_, err = tx.ExecContext(ctx, tx.Rebind(query),
+				pgvector.NewVector(newBusinessVector),
+				*req.UserId,
+			)
+			if err != nil {
+				log.Error().Err(err).Any("payload", req).Msg("repo::ClickAnalytics - failed to query")
+				return err
+			}
 		}
 	}
 

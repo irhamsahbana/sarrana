@@ -1,6 +1,8 @@
 package repository
 
 import (
+	integMixBread "codebase-app/internal/integration/mixbread"
+
 	"codebase-app/internal/adapter"
 	"codebase-app/internal/module/business/entity"
 	"codebase-app/internal/module/business/ports"
@@ -19,12 +21,16 @@ var _ ports.BusinessRepository = &businessRepo{}
 type businessRepo struct {
 	db             *sqlx.DB
 	emailPublisher jetstream.Publisher
+	mixBread       integMixBread.ServiceMixBread
 }
 
-func NewBusinessRepository() *businessRepo {
+func NewBusinessRepository(
+	mixBread integMixBread.ServiceMixBread,
+) *businessRepo {
 	return &businessRepo{
 		db:             adapter.Adapters.CrownersPostgres,
 		emailPublisher: adapter.Adapters.EmailPublisher,
+		mixBread:       mixBread,
 	}
 }
 

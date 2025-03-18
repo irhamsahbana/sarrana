@@ -31,7 +31,7 @@ func NewBusinessHandler(
 	mixBread integMixBread.ServiceMixBread,
 ) *businessHandler {
 	var (
-		repo = repository.NewBusinessRepository()
+		repo = repository.NewBusinessRepository(mixBread)
 		svc  = service.NewBusinessService(repo, stripe, safeGuard, mixBread)
 
 		repoPublic    = repository.NewBusinessPublicRepository()
