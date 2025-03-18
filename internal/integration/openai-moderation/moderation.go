@@ -52,6 +52,11 @@ func NewOpenAIModeration() *openAIModeration {
 }
 
 func (o *openAIModeration) IsImageSafe(ctx context.Context, image *string) (bool, error) {
+	if !config.Envs.Service.OpenAIModeration.IsEnable {
+		log.Warn().Msg("openAIModeration::IsImageSafe - SafeGuard service is disabled")
+		return true, nil
+	}
+
 	img := EnsureBase64WithMime(image)
 	if img == nil {
 		return false, fmt.Errorf("invalid image")
@@ -123,6 +128,11 @@ func (o *openAIModeration) IsImageSafe(ctx context.Context, image *string) (bool
 }
 
 func (o *openAIModeration) IsTextSafe(ctx context.Context, text string) (bool, error) {
+	if !config.Envs.Service.OpenAIModeration.IsEnable {
+		log.Warn().Msg("openAIModeration::IsTextSafe - SafeGuard service is disabled")
+		return true, nil
+	}
+
 	items := []ModerationItem{
 		{
 			Type: "text",

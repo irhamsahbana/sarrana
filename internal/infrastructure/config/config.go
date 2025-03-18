@@ -124,8 +124,9 @@ type Config struct {
 			IsEnable bool   `env:"SERVICE_MIXBREAD_ENABLED" env-default:"false"`
 		}
 		OpenAIModeration struct {
-			BaseURL string `env:"SERVICE_OPENAI_MODERATION_BASE_URL" env-default:"https://api.openai.com/v1/moderations"`
-			APIKey  string `env:"SERVICE_OPENAI_MODERATION_API_KEY"`
+			BaseURL  string `env:"SERVICE_OPENAI_MODERATION_BASE_URL" env-default:"https://api.openai.com/v1/moderations"`
+			APIKey   string `env:"SERVICE_OPENAI_MODERATION_API_KEY"`
+			IsEnable bool   `env:"SERVICE_OPENAI_MODERATION_ENABLED" env-default:"false"`
 		}
 	}
 	CronSchedule struct {
