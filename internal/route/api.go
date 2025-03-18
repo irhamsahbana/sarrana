@@ -44,7 +44,7 @@ func SetupRoutes(app *fiber.App) {
 	userHandler.NewUserHandler(oauthgoogle, fcm, twilio).Register(api)
 	tagHandler.NewTagHandler().Register(api)
 	crownerHandler.NewCrownerHandler(dospace, fcm).Register(api)
-	questionAnswerHandler.NewQAHandler(safeGuard).Register(api)
+	questionAnswerHandler.NewQAHandler(safeGuard, mixBread).Register(api)
 	reportHandler.NewReportHandler(fcm).Register(api)
 	notifHandler.NewNotifHandler().Register(api)
 	msgHandler.NewMessageHandler().Register(api.Group("/messages"))

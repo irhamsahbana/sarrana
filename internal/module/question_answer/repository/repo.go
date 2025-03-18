@@ -9,6 +9,8 @@ import (
 	"database/sql"
 	"strings"
 
+	integMixBread "codebase-app/internal/integration/mixbread"
+
 	"github.com/jmoiron/sqlx"
 	"github.com/rs/zerolog/log"
 )
@@ -16,12 +18,14 @@ import (
 var _ ports.QARepository = &qaRepo{}
 
 type qaRepo struct {
-	db *sqlx.DB
+	db       *sqlx.DB
+	mixBread integMixBread.ServiceMixBread
 }
 
-func NewQARepository() *qaRepo {
+func NewQARepository(mb integMixBread.ServiceMixBread) *qaRepo {
 	return &qaRepo{
-		db: adapter.Adapters.CrownersPostgres,
+		db:       adapter.Adapters.CrownersPostgres,
+		mixBread: mb,
 	}
 }
 

@@ -17,7 +17,10 @@ type qaService struct {
 	safeGuard integSafeGuard.ServiceSafeGuard
 }
 
-func NewQAService(repo ports.QARepository, sf integSafeGuard.ServiceSafeGuard) *qaService {
+func NewQAService(
+	repo ports.QARepository,
+	sf integSafeGuard.ServiceSafeGuard,
+) *qaService {
 	return &qaService{
 		repo:      repo,
 		safeGuard: sf,
@@ -42,7 +45,12 @@ func (s *qaService) CreateQuestion(ctx context.Context, req *entity.CreateQuesti
 		return res, errCustom
 	}
 
-	return s.repo.CreateQuestion(ctx, req)
+	resp, err := s.repo.CreateQuestion(ctx, req)
+	if err != nil {
+		return resp, err
+	}
+
+	return resp, nil
 }
 
 func (s *qaService) GetQuestions(ctx context.Context, req *entity.GetQuestionsRequest) (entity.GetQuestionsResponse, error) {

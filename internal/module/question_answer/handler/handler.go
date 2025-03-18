@@ -2,6 +2,7 @@ package handler
 
 import (
 	"codebase-app/internal/adapter"
+	integMixBread "codebase-app/internal/integration/mixbread"
 	integSafeGuard "codebase-app/internal/integration/service-safe-guard"
 	m "codebase-app/internal/middleware"
 	"codebase-app/internal/module/question_answer/entity"
@@ -19,8 +20,12 @@ type qaHandler struct {
 	service ports.QAService
 }
 
-func NewQAHandler(safeGuard integSafeGuard.ServiceSafeGuard) *qaHandler {
-	repo := repository.NewQARepository()
+func NewQAHandler(
+	safeGuard integSafeGuard.ServiceSafeGuard,
+	mixBread integMixBread.ServiceMixBread,
+
+) *qaHandler {
+	repo := repository.NewQARepository(mixBread)
 	service := service.NewQAService(repo, safeGuard)
 	handler := &qaHandler{
 		service: service,
