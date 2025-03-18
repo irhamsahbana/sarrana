@@ -2,6 +2,7 @@ package handler
 
 import (
 	"codebase-app/internal/adapter"
+	integMixBread "codebase-app/internal/integration/mixbread"
 	"codebase-app/internal/middleware"
 	"codebase-app/internal/module/message/entity"
 	"codebase-app/internal/module/message/ports"
@@ -18,9 +19,11 @@ type msgHandler struct {
 	service ports.MessageService
 }
 
-func NewMessageHandler() *msgHandler {
+func NewMessageHandler(
+	mixBread integMixBread.ServiceMixBread,
+) *msgHandler {
 	var handler = new(msgHandler)
-	repo := repository.NewMessageRepository()
+	repo := repository.NewMessageRepository(mixBread)
 	service := service.NewMessageService(repo)
 	handler.service = service
 	return handler

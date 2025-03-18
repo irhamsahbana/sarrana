@@ -1,29 +1,33 @@
 package repository
 
 import (
+	integMixBread "codebase-app/internal/integration/mixbread"
+
 	"codebase-app/internal/adapter"
 	"codebase-app/internal/module/message/entity"
 	"codebase-app/internal/module/message/ports"
-	"codebase-app/pkg"
 	"codebase-app/pkg/errmsg"
 	"context"
 	"strings"
 
 	"github.com/jmoiron/sqlx"
-	"github.com/oklog/ulid/v2"
-	"github.com/pgvector/pgvector-go"
 	"github.com/rs/zerolog/log"
 )
 
 var _ ports.MessageRepository = &msgRepository{}
 
 type msgRepository struct {
-	db *sqlx.DB
+	db       *sqlx.DB
+	mixBread integMixBread.ServiceMixBread
 }
 
-func NewMessageRepository() *msgRepository {
+func NewMessageRepository(
+	mixBread integMixBread.ServiceMixBread,
+
+) *msgRepository {
 	return &msgRepository{
-		db: adapter.Adapters.CrownersPostgres,
+		db:       adapter.Adapters.CrownersPostgres,
+		mixBread: mixBread,
 	}
 }
 
@@ -143,147 +147,4 @@ func (r *msgRepository) UnreadDirectMessageCounters(ctx context.Context, req *en
 	}
 
 	return resp, nil
-}
-
-func (r *msgRepository) MessageAnalytics(ctx context.Context, req *entity.MessageAnalyticsReq) error {
-	tx, err := r.db.BeginTxx(ctx, nil)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to begin transaction")
-		return err
-	}
-	defer tx.Rollback()
-
-	var exists bool
-	queryCheck := `
-		SELECT EXISTS (
-			SELECT 1 FROM business_history_logs
-			WHERE
-				listing_id = ?
-				AND business_id = (SELECT id FROM businesses WHERE user_id = ?)
-				AND action = 'message'
-			FOR UPDATE
-		)
-	`
-	err = r.db.GetContext(ctx, &exists, r.db.Rebind(queryCheck), req.ListingId, req.UserId)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to query")
-		return err
-	}
-
-	// if message already exists, return
-	if exists {
-		return nil
-	}
-
-	var args = make([]any, 0)
-	query := `
-		INSERT INTO business_history_logs (
-			id,
-			listing_id,
-			action,
-			weight,
-			business_id
-		) VALUES (
-			?,
-			?,
-			'message',
-			1.0,
-			(SELECT id FROM businesses WHERE user_id = ?)
-		)
-	`
-	args = append(args, ulid.Make().String(), req.ListingId, req.UserId)
-
-	_, err = tx.ExecContext(ctx, tx.Rebind(query), args...)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to query")
-		return err
-	}
-
-	// add message count to listing
-	query = `
-		SELECT 1 FROM business_listings WHERE id = ? FOR UPDATE
-	`
-	_, err = tx.ExecContext(ctx, tx.Rebind(query), req.ListingId)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to query")
-		return err
-	}
-
-	query = `
-		UPDATE business_listings
-		SET
-			message_counter = message_counter + 1
-		WHERE
-			id = ?
-			AND deleted_at IS NULL
-	`
-
-	_, err = tx.ExecContext(ctx, tx.Rebind(query), req.ListingId)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to query")
-		return err
-	}
-
-	// recalculate business preference
-
-	// lock the row
-	var businessEmbedding pgvector.Vector
-	query = `
-		SELECT
-			embedding
-		FROM
-			business_preferences
-		WHERE
-			business_id = (SELECT id FROM businesses WHERE user_id = ?)
-		FOR UPDATE
-	`
-	err = tx.GetContext(ctx, &businessEmbedding, tx.Rebind(query), req.UserId)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to query")
-		return err
-	}
-
-	var listingEmbedding pgvector.Vector
-	query = `
-		SELECT
-			embedding
-		FROM
-			business_listings
-		WHERE id = ?
-	`
-	err = tx.GetContext(ctx, &listingEmbedding, tx.Rebind(query), req.ListingId)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to query")
-		return err
-	}
-
-	newBusinessVector, err := pkg.CalculateNewVector(businessEmbedding.Slice(), listingEmbedding.Slice(), 1.0)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to calculate new vector")
-		return err
-	}
-
-	query = `
-		UPDATE business_preferences
-		SET
-			embedding = ?
-		WHERE
-			business_id = (SELECT id FROM businesses WHERE user_id = ?)
-	`
-
-	_, err = tx.ExecContext(ctx, tx.Rebind(query),
-		pgvector.NewVector(newBusinessVector),
-		req.UserId,
-	)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to query")
-		return err
-	}
-
-	if err := tx.Commit(); err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("repo::MessageAnalytics - failed to commit transaction")
-		return err
-	}
-
-	return nil
 }
