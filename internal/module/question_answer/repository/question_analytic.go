@@ -23,7 +23,9 @@ func (r *qaRepo) QnaAnalytics(ctx context.Context, req *entity.QnaAnalyticsReq) 
 	if err != nil {
 		return err
 	}
+
 	if exists {
+		log.Info().Any("payload", req).Msg("QnA log already exists")
 		return nil
 	}
 
@@ -93,7 +95,10 @@ func (r *qaRepo) incrementCommentCounter(ctx context.Context, tx *sqlx.Tx, listi
 }
 
 func (r *qaRepo) updateBusinessPreferences(ctx context.Context, tx *sqlx.Tx, req *entity.QnaAnalyticsReq) error {
-	var businessEmbedding, listingEmbedding pgvector.Vector
+	var (
+		businessEmbedding pgvector.Vector
+		listingEmbedding  = new(pgvector.Vector)
+	)
 
 	queryBusiness := `
 		SELECT embedding FROM business_preferences
@@ -110,7 +115,7 @@ func (r *qaRepo) updateBusinessPreferences(ctx context.Context, tx *sqlx.Tx, req
 	}
 
 	// if business listing embedding is empty, then request mixbread to calculate new vector
-	if len(listingEmbedding.Slice()) == 0 {
+	if listingEmbedding == nil {
 		type listing struct {
 			Title string `db:"title"`
 			Desc  string `db:"description"`
@@ -142,19 +147,23 @@ func (r *qaRepo) updateBusinessPreferences(ctx context.Context, tx *sqlx.Tx, req
 		}
 	}
 
-	newBusinessVector, err := pkg.CalculateNewVector(businessEmbedding.Slice(), listingEmbedding.Slice(), 0.8)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("failed to calculate new vector")
-		return err
-	}
+	if listingEmbedding != nil {
+		newBusinessVector, err := pkg.CalculateNewVector(businessEmbedding.Slice(), listingEmbedding.Slice(), 0.8)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("failed to calculate new vector")
+			return err
+		}
 
-	queryUpdate := `
+		queryUpdate := `
 		UPDATE business_preferences
 		SET embedding = ?
 		WHERE business_id = (SELECT id FROM businesses WHERE user_id = ?)`
-	_, err = tx.ExecContext(ctx, tx.Rebind(queryUpdate), pgvector.NewVector(newBusinessVector), req.UserId)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("failed to update business preferences")
+		_, err = tx.ExecContext(ctx, tx.Rebind(queryUpdate), pgvector.NewVector(newBusinessVector), req.UserId)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("failed to update business preferences")
+			return err
+		}
 	}
-	return err
+
+	return nil
 }
