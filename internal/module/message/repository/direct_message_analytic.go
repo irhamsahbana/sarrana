@@ -23,7 +23,9 @@ func (r *msgRepository) MessageAnalytics(ctx context.Context, req *entity.Messag
 	if err != nil {
 		return err
 	}
+
 	if exists {
+		log.Info().Any("payload", req).Msg("message already exists")
 		return nil
 	}
 
@@ -93,7 +95,10 @@ func (r *msgRepository) incrementMessageCounter(ctx context.Context, tx *sqlx.Tx
 }
 
 func (r *msgRepository) updateBusinessPreferences(ctx context.Context, tx *sqlx.Tx, req *entity.MessageAnalyticsReq) error {
-	var businessEmbedding, listingEmbedding pgvector.Vector
+	var (
+		businessEmbedding pgvector.Vector
+		listingEmbedding  *pgvector.Vector
+	)
 
 	queryBusiness := `
 		SELECT embedding FROM business_preferences
@@ -110,7 +115,7 @@ func (r *msgRepository) updateBusinessPreferences(ctx context.Context, tx *sqlx.
 	}
 
 	// if business listing embedding is empty, then request mixbread to calculate new vector
-	if len(listingEmbedding.Slice()) == 0 {
+	if listingEmbedding == nil {
 		type listing struct {
 			Title string `db:"title"`
 			Desc  string `db:"description"`
@@ -142,19 +147,24 @@ func (r *msgRepository) updateBusinessPreferences(ctx context.Context, tx *sqlx.
 		}
 	}
 
-	newBusinessVector, err := pkg.CalculateNewVector(businessEmbedding.Slice(), listingEmbedding.Slice(), 1.0)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("failed to calculate new vector")
-		return err
+	if listingEmbedding != nil {
+		newBusinessVector, err := pkg.CalculateNewVector(businessEmbedding.Slice(), listingEmbedding.Slice(), 1.0)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("failed to calculate new vector")
+			return err
+		}
+
+		queryUpdate := `
+			UPDATE business_preferences
+			SET embedding = ?
+			WHERE business_id = (SELECT id FROM businesses WHERE user_id = ?)`
+		_, err = tx.ExecContext(ctx, tx.Rebind(queryUpdate), pgvector.NewVector(newBusinessVector), req.UserId)
+		if err != nil {
+			log.Error().Err(err).Any("payload", req).Msg("failed to update business preferences")
+			return err
+		}
 	}
 
-	queryUpdate := `
-		UPDATE business_preferences
-		SET embedding = ?
-		WHERE business_id = (SELECT id FROM businesses WHERE user_id = ?)`
-	_, err = tx.ExecContext(ctx, tx.Rebind(queryUpdate), pgvector.NewVector(newBusinessVector), req.UserId)
-	if err != nil {
-		log.Error().Err(err).Any("payload", req).Msg("failed to update business preferences")
-	}
-	return err
+	return nil
+
 }
