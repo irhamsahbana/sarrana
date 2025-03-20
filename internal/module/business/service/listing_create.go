@@ -7,7 +7,6 @@ import (
 	storagemanager "codebase-app/pkg/storage-manager"
 	"context"
 	"strconv"
-	"strings"
 	"sync"
 
 	"github.com/rs/zerolog/log"
@@ -28,30 +27,8 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 		wg        sync.WaitGroup
 		errCustom = errmsg.NewHttpErrors(400)
 	)
-	wg.Add(7)
+	wg.Add(4)
 
-	go func() {
-		defer wg.Done()
-		isTitleSafe, errTitle := s.safeGuard.IsTextSafe(ctx, req.Title)
-		if errTitle != nil {
-			req.IsSafeGuardError = true
-		}
-		if !isTitleSafe {
-			errCustom.Add("title", "title is not safe")
-		}
-
-	}()
-	go func() {
-		defer wg.Done()
-		isDescSafe, errDesc := s.safeGuard.IsTextSafe(ctx, req.Description)
-		if errDesc != nil {
-			req.IsSafeGuardError = true
-		}
-
-		if !isDescSafe {
-			errCustom.Add("description", "description is not safe")
-		}
-	}()
 	go func(req *entity.CreateListingReq) {
 		defer wg.Done()
 		mymetype, err := storagemanager.CheckBase64SType(&req.Img)
@@ -78,7 +55,8 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 
 		isImgSafe, errImg := s.safeGuard.IsImageSafe(ctx, &req.Img)
 		if errImg != nil {
-			req.IsSafeGuardError = true
+			log.Error().Err(errImg).Any("payload", req).Msg("service::CreateListing - failed to check image safety")
+			errCustom.Add("image", "failed to check image safety")
 		}
 		if !isImgSafe {
 			errCustom.Add("image", "image is not safe")
@@ -89,21 +67,6 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 		errDuration := s.repo.IsDurationExist(ctx, req.Duration)
 		if errDuration != nil {
 			errCustom.Add("duration", "duration is not exist")
-		}
-	}()
-	go func() {
-		defer wg.Done()
-		var hashtags strings.Builder
-		for _, tag := range req.Hashtags {
-			hashtags.WriteString(tag + " ")
-		}
-
-		isHashtagsSafe, errHashtags := s.safeGuard.IsTextSafe(ctx, hashtags.String())
-		if errHashtags != nil {
-			req.IsSafeGuardError = true
-		}
-		if !isHashtagsSafe {
-			errCustom.Add("hashtags", "hashtags is not safe")
 		}
 	}()
 	go func() {
@@ -153,10 +116,15 @@ func (s *businessService) CreateListing(ctx context.Context, req *entity.CreateL
 		}
 		return nil, nil
 	} else if !*req.IsDirect {
-		err := s.repo.CreateListingWithCredits(ctx, req)
+		listingId, err := s.repo.CreateListingWithCredits(ctx, req)
 		if err != nil {
 			return nil, err
 		}
+		err = s.repo.PublishListingModeration(ctx, listingId)
+		if err != nil {
+			return nil, err
+		}
+
 		return nil, nil
 	} else {
 		var resp entity.BuyPlanResp

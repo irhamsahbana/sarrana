@@ -9,6 +9,8 @@ import (
 	"os"
 	"os/signal"
 
+	integSafeGuard "codebase-app/internal/integration/openai-moderation"
+
 	"github.com/nats-io/nats.go/jetstream"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
@@ -22,18 +24,40 @@ func RunConsumer(cmd *flag.FlagSet, args []string) {
 	}
 
 	var (
-		emailConsumerCtx jetstream.ConsumeContext
+		emailConsumerCtx   jetstream.ConsumeContext
+		listingConsumerCtx jetstream.ConsumeContext
 	)
 
 	adapter.Adapters.Sync(
 		adapter.WithVenamonGolog(),
 		adapter.WithEmailConsumerNats(emailConsumerCtx),
+		adapter.WithListingModerationConsumerNats(listingConsumerCtx),
+		adapter.WithCrownersPostgres(),
 	)
 
 	infrastructure.InitializeLogger(envs.App.Environtment, "consumer.log", logLevel)
 	log.Info().Msg("Running consumer")
 
-	EmailConsumer := adapter.Adapters.EmailConsumerNats
+	var (
+		db                        = adapter.Adapters.CrownersPostgres
+		EmailConsumer             = adapter.Adapters.EmailConsumerNats
+		ListingModerationConsumer = adapter.Adapters.ListingModerationConsumerNats
+
+		safeGuard = integSafeGuard.NewOpenAIModeration()
+	)
+
+	// listing moderation consumer
+	cctxListing, err := ListingModerationConsumer.Consume(func(msg jetstream.Msg) {
+		switch msg.Subject() {
+		case event.SubjectListingModeration:
+			ListingModerationHandler(msg, db, safeGuard)
+		default:
+			log.Debug().Str("subject", msg.Subject()).Msg("consumer::RunConsumer::Unknown subject")
+		}
+	})
+	if err != nil {
+		log.Fatal().Err(err).Msg("consumer::RunConsumer::Error while consuming message")
+	}
 
 	// email consumer
 	cctxEmail, err := EmailConsumer.Consume(func(msg jetstream.Msg) {
@@ -52,6 +76,7 @@ func RunConsumer(cmd *flag.FlagSet, args []string) {
 	}
 
 	adapter.Adapters.EmailConsumerCtxNats = cctxEmail
+	adapter.Adapters.ListingModerationConsumerCtxNats = cctxListing
 
 	defer func() {
 		if err := adapter.Adapters.Unsync(); err != nil {

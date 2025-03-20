@@ -41,3 +41,29 @@ func (r *businessRepo) PublishEmailVerification(ctx context.Context, email, toke
 
 	return nil
 }
+
+func (r *businessRepo) PublishListingModeration(ctx context.Context, listingId string) error {
+	var (
+		pub     = r.listingPublisher
+		payload = event.ListingModerationEventPayload{
+			Id: listingId,
+		}
+	)
+
+	payloadBytes, err := json.Marshal(payload)
+	if err != nil {
+		log.Error().Err(err).Any("payload", payload).Msg("repo::PublishListingModeration - Error while marshalling payload")
+		return err
+	}
+
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+
+	_, err = pub.Publish(ctx, event.SubjectListingModeration, payloadBytes)
+	if err != nil {
+		log.Error().Err(err).Any("payload", payload).Msg("repo::PublishListingModeration - Error while publishing message")
+		return err
+	}
+
+	return nil
+}

@@ -42,6 +42,7 @@ type IsItemSafe struct {
 type OpenAIModeration interface {
 	IsTextSafe(ctx context.Context, text string) (bool, error)
 	IsImageSafe(ctx context.Context, image *string) (bool, error)
+	IsImageURLSafe(ctx context.Context, imageURL *string) (bool, error)
 }
 
 type openAIModeration struct {
@@ -55,6 +56,10 @@ func (o *openAIModeration) IsImageSafe(ctx context.Context, image *string) (bool
 	if !config.Envs.Service.OpenAIModeration.IsEnable {
 		log.Warn().Msg("openAIModeration::IsImageSafe - SafeGuard service is disabled")
 		return true, nil
+	}
+
+	if image == nil {
+		return false, fmt.Errorf("image is nil")
 	}
 
 	img := EnsureBase64WithMime(image)
@@ -121,6 +126,82 @@ func (o *openAIModeration) IsImageSafe(ctx context.Context, image *string) (bool
 
 	if len(respBody.Results) == 0 {
 		log.Warn().Msg("OpenAIModeration::IsImageSafe - No result found")
+		return false, nil
+	}
+
+	return !respBody.Results[0].Flagged, nil
+}
+
+func (o *openAIModeration) IsImageURLSafe(ctx context.Context, imageURL *string) (bool, error) {
+	if !config.Envs.Service.OpenAIModeration.IsEnable {
+		log.Warn().Msg("openAIModeration::IsImageURLSafe - SafeGuard service is disabled")
+		return true, nil
+	}
+
+	if imageURL == nil {
+		return false, fmt.Errorf("imageURL is nil")
+	}
+
+	items := []ModerationItem{
+		{
+			Type: "image_url",
+			ImageURL: &ImageInput{
+				URL: imageURL,
+			},
+		},
+	}
+
+	request := ModerationRequest{
+		Model: "omni-moderation-latest",
+		Input: items,
+	}
+
+	bodyBytes, err := json.Marshal(request)
+	if err != nil {
+		log.Error().Err(err).Msg("OpenAIModeration::IsImageURLSafe - Failed to marshal body")
+		return false, err
+	}
+
+	url := config.Envs.Service.OpenAIModeration.BaseURL
+
+	req, err := http.NewRequest(http.MethodPost, url, bytes.NewBuffer(bodyBytes))
+	if err != nil {
+		log.Error().Err(err).Msg("OpenAIModeration::IsImageURLSafe - Failed to create request")
+		return false, err
+	}
+
+	req = req.WithContext(ctx)
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+config.Envs.Service.OpenAIModeration.APIKey)
+
+	client := &http.Client{}
+
+	resp, err := client.Do(req)
+	if err != nil {
+		log.Error().Err(err).Msg("OpenAIModeration::IsImageURLSafe - Failed to send request")
+		return false, err
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		var respBody any
+		// get error message
+		if err := json.NewDecoder(resp.Body).Decode(&respBody); err != nil {
+			log.Error().Err(err).Msg("OpenAIModeration::IsImageURLSafe - Failed to decode response")
+			return false, err
+		}
+
+		log.Error().Interface("response", respBody).Msg("OpenAIModeration::IsImageURLSafe - Failed to get response")
+		return false, err
+	}
+
+	var respBody ModerationResponse
+	if err := json.NewDecoder(resp.Body).Decode(&respBody); err != nil {
+		log.Error().Err(err).Msg("OpenAIModeration::IsImageURLSafe - Failed to decode response body")
+		return false, err
+	}
+
+	if len(respBody.Results) == 0 {
+		log.Warn().Msg("OpenAIModeration::IsImageURLSafe - No result found")
 		return false, nil
 	}
 

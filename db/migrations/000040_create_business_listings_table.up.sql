@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS business_listings (
     embedding VECTOR(1024),
     image_url TEXT,
     image_filename TEXT,
-    acceptance_status VARCHAR(255) DEFAULT 'created', -- created, awaiting_approval, published, rejected
+    acceptance_status VARCHAR(255) DEFAULT 'created', -- created, in_system_review, awaiting_approval, published, rejected
     interest_counter BIGINT DEFAULT 0,
     color_hexadecimal VARCHAR(255),
     duration INT,

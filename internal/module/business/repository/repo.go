@@ -19,18 +19,20 @@ import (
 var _ ports.BusinessRepository = &businessRepo{}
 
 type businessRepo struct {
-	db             *sqlx.DB
-	emailPublisher jetstream.Publisher
-	mixBread       integMixBread.ServiceMixBread
+	db               *sqlx.DB
+	emailPublisher   jetstream.Publisher
+	listingPublisher jetstream.Publisher
+	mixBread         integMixBread.ServiceMixBread
 }
 
 func NewBusinessRepository(
 	mixBread integMixBread.ServiceMixBread,
 ) *businessRepo {
 	return &businessRepo{
-		db:             adapter.Adapters.CrownersPostgres,
-		emailPublisher: adapter.Adapters.EmailPublisher,
-		mixBread:       mixBread,
+		db:               adapter.Adapters.CrownersPostgres,
+		emailPublisher:   adapter.Adapters.EmailPublisher,
+		listingPublisher: adapter.Adapters.ListingModerationPublisher,
+		mixBread:         mixBread,
 	}
 }
 

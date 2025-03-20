@@ -48,7 +48,7 @@ func (h *businessHandler) createListing(c *fiber.Ctx) error {
 	var msg string
 
 	if req.IsDirect != nil && !*req.IsDirect {
-		msg = "Your listing has been published"
+		msg = "Your listing has been created, please wait for review"
 	} else {
 		msg = "Your listing has been created, please make a payment to publish it"
 	}

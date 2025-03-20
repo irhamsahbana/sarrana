@@ -19,7 +19,7 @@ type BusinessRepository interface {
 	GetCredits(ctx context.Context, userId string) (*decimal.Decimal, error)
 	UpdateProfile(ctx context.Context, req *entity.UpdateProfileReq) error
 
-	CreateListingWithCredits(ctx context.Context, req *entity.CreateListingReq) error
+	CreateListingWithCredits(ctx context.Context, req *entity.CreateListingReq) (listingId string, err error)
 	RepublishListingWithCredits(ctx context.Context, req *entity.RepublishListingReq) error
 	IsCreditsSufficient(ctx context.Context, req *entity.CreateListingReq) error
 	CreateListingDirectly(ctx context.Context, req *entity.CreateListingReq) (entity.DirectPublishResult, error)
@@ -43,6 +43,7 @@ type BusinessRepository interface {
 	BuyPlan(ctx context.Context, req *entity.BuyPlanReq) (entity.BuyPlanResult, error)
 
 	PublishEmailVerification(ctx context.Context, email, token string) error
+	PublishListingModeration(ctx context.Context, listingId string) error
 
 	IsDurationExist(ctx context.Context, duration int64) error
 	IsBusinessCompany(ctx context.Context, userId string) (bool, error)

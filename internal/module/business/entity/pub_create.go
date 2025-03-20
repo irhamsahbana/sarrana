@@ -29,7 +29,6 @@ type CreateListingReq struct {
 	IsHasColorBooster bool
 	ImgURL            string
 	ImgFilename       string
-	IsSafeGuardError  bool
 	EmbeddedData      *string
 }
 

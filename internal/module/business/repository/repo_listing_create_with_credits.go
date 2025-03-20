@@ -66,16 +66,14 @@ func (r *businessRepo) IsCreditsSufficient(ctx context.Context, req *entity.Crea
 	return nil
 }
 
-func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity.CreateListingReq) error {
-	var (
-		listingId = ulid.Make().String()
-	)
+func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity.CreateListingReq) (listingId string, err error) {
+	listingId = ulid.Make().String()
 
 	tx, err := r.db.BeginTxx(ctx, nil)
 	if err != nil {
 		req.RemoveImage()
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to begin transaction")
-		return err
+		return "", err
 	}
 	defer func() {
 		if err != nil {
@@ -98,7 +96,7 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 		if err != nil {
 			req.RemoveImage()
 			log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert service")
-			return err
+			return "", err
 		}
 	}
 
@@ -106,8 +104,6 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 		INSERT INTO business_listings (
 			id,
 			business_id,
-			start_date,
-			end_date,
 			duration,
 			service_id,
 			city_id,
@@ -126,23 +122,17 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 		) VALUES (
 		 ?,
 		 (SELECT id FROM businesses WHERE user_id = ?),
-		 NOW(),
-		 NOW() + INTERVAL '1 day' * ?,
 	`
 
 	query += `
 		 ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
 	)`
 
-	acceptanceStatus := "published"
-	if req.IsSafeGuardError {
-		acceptanceStatus = "awaiting_approval"
-	}
+	acceptanceStatus := "in_system_review"
 
 	_, err = tx.ExecContext(ctx, tx.Rebind(query),
 		listingId,
 		req.UserId,
-		req.Duration,
 		req.Duration,
 		req.ServiceId,
 		req.CityId,
@@ -163,7 +153,7 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 		req.RemoveImage()
 		req.EmbeddedData = nil
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert")
-		return err
+		return "", err
 	}
 
 	// insert boosters
@@ -172,7 +162,7 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 		if err != nil {
 			req.RemoveImage()
 			log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert boosters")
-			return err
+			return "", err
 		}
 	}
 
@@ -180,24 +170,24 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 	if err != nil {
 		req.RemoveImage()
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to lock commercial")
-		return err
+		return "", err
 	}
 
 	creditsLeft, err := r.getCreditsLeft(ctx, tx, req.UserId)
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	// get credits based on duration
 	durationCreditsNeeded, err := r.getCreditsNeeded(ctx, tx, req.Duration)
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	// get credits based on booster codes
 	boosterCreditsNeeded, err := r.getBoosterCreditsNeeded(ctx, tx, req)
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	creditsNeeded := durationCreditsNeeded.Add(boosterCreditsNeeded)
@@ -206,21 +196,21 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 		req.RemoveImage()
 		log.Warn().Any("payload", req).Msg("repo::CreateListing - Insufficient credits")
 		err = errmsg.NewHttpErrors(403).Message("Insufficient credits to continue publication")
-		return err
+		return "", err
 	}
 
 	err = r.logListingHistory(ctx, tx, listingId)
 	if err != nil {
 		req.RemoveImage()
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to log listing history")
-		return err
+		return "", err
 	}
 
 	err = r.logCreditUsage(ctx, tx, listingId, req)
 	if err != nil {
 		req.RemoveImage()
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to log credit usage")
-		return err
+		return "", err
 	}
 
 	err = r.updateCredits(ctx, tx, req.UserId, creditsNeeded)
@@ -229,7 +219,7 @@ func (r *businessRepo) CreateListingWithCredits(ctx context.Context, req *entity
 		log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to update credits")
 	}
 
-	return nil
+	return listingId, err
 }
 
 func (r *businessRepo) createBoosters(ctx context.Context, tx *sqlx.Tx, listingId string, boosters []string) error {

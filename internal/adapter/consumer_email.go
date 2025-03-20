@@ -53,5 +53,7 @@ func WithEmailConsumerNats(cctx jetstream.ConsumeContext) Option {
 
 		a.EmailConsumerNats = consumer
 		a.EmailConsumerCtxNats = cctx
+
+		log.Info().Msg("Email NATS consumer connected")
 	}
 }

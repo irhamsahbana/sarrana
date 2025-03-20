@@ -34,21 +34,24 @@ type Validator interface {
 
 type Adapter struct {
 	// Driving Adapters
-	RestServer           *fiber.App
-	WsServer             *http.Server
-	EmailConsumerNats    jetstream.Consumer
-	EmailConsumerCtxNats jetstream.ConsumeContext
+	RestServer                       *fiber.App
+	WsServer                         *http.Server
+	EmailConsumerNats                jetstream.Consumer
+	EmailConsumerCtxNats             jetstream.ConsumeContext
+	ListingModerationConsumerNats    jetstream.Consumer
+	ListingModerationConsumerCtxNats jetstream.ConsumeContext
 
 	//Driven Adapters
-	CrownersPostgres       *sqlx.DB
-	Validator              Validator // *validator.Validator
-	HTMLSanitizer          *bluemonday.Policy
-	EmailPublisher         jetstream.Publisher
-	ExcelProductPublisher  jetstream.Publisher
-	CrownersStorage        *s3.Client
-	CrownersStorageManager *manager.Uploader
-	TypesenseClient        *typesense.Client
-	TwilioClient           *twilio.RestClient
+	CrownersPostgres           *sqlx.DB
+	Validator                  Validator // *validator.Validator
+	HTMLSanitizer              *bluemonday.Policy
+	EmailPublisher             jetstream.Publisher
+	ExcelProductPublisher      jetstream.Publisher
+	ListingModerationPublisher jetstream.Publisher
+	CrownersStorage            *s3.Client
+	CrownersStorageManager     *manager.Uploader
+	TypesenseClient            *typesense.Client
+	TwilioClient               *twilio.RestClient
 
 	VenamonGolog              *tele.Bot
 	CrownersFirebaseAdminSDK  *firebase.App

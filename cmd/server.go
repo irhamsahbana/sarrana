@@ -69,6 +69,7 @@ func RunServer(cmd *flag.FlagSet, args []string) {
 		adapter.WithRestServer(app),
 		adapter.WithValidator(validator.NewValidator()),
 		adapter.WithEmailNatsPublisher(),
+		adapter.WithListingNatsPublisher(),
 		adapter.WithCrownersPostgres(),
 		adapter.WithHTMLSanitizer(),
 		adapter.WithCrownersStorage(),
