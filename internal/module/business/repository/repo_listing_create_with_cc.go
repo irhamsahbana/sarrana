@@ -73,9 +73,10 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 			image_filename,
 			hashtags,
 			color_hexadecimal,
-			embedding
+			embedding,
+			duration
 		) VALUES (?, (SELECT id FROM businesses WHERE user_id = ?),
-			?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+			?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
 		)
 	`
 
@@ -95,6 +96,7 @@ func (r *businessRepo) CreateListingDirectly(ctx context.Context, req *entity.Cr
 		pq.Array(req.Hashtags),
 		req.ColorHex,
 		req.EmbeddedData,
+		req.Duration,
 	)
 	if err != nil {
 		req.RemoveImage()

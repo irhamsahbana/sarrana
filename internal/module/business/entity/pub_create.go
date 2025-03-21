@@ -20,7 +20,7 @@ type CreateListingReq struct {
 	Longitude    *float64 `json:"longitude" validate:"longitude"`
 	Img          string   `json:"image" validate:"base64"`
 	IsDirect     *bool    `json:"is_direct"`
-	Duration     int64    `json:"duration" validate:"required"`
+	Duration     int64    `json:"duration" validate:"required,min=1"`
 	Hashtags     []string `json:"hashtags" validate:"required,min=3,max=5,unique_in_slice"`
 	Boosters     []string `json:"boosters" validate:"omitempty,unique_in_slice,dive,oneof=color uplifter premium"`
 	ColorHex     *string  `json:"color_hexadecimal" validate:"omitempty,hexcolor,oneof=#789DBC #FFE3E3 #C9E9D2 #BEAEE2 #FFCACC"`

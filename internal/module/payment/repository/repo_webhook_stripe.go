@@ -2,8 +2,10 @@ package repository
 
 import (
 	"codebase-app/internal/module/payment/entity"
+	"codebase-app/pkg/types/event"
 	"context"
 	"database/sql"
+	"encoding/json"
 	"fmt"
 	"strconv"
 	"strings"
@@ -71,6 +73,14 @@ func (r *paymentRepo) HandlePayment(ctx context.Context, req *entity.StripeWebho
 			}
 
 			err = updateListingHistory(ctx, tx, req.ListingId)
+			if err != nil {
+				return res, err
+			}
+
+			err = r.publishListingModeration(ctx, req.ListingId)
+			if err != nil {
+				return res, err
+			}
 		}
 
 		err = getPaymentDetail(ctx, tx, req, &res)
@@ -249,14 +259,12 @@ func updateListingByDirectPayment(tx *sqlx.Tx, ctx context.Context, listingId st
 		SET
 			updated_at = NOW(),
 			duration = ?,
-			start_date = NOW(),
-			end_date = NOW() + (INTERVAL '1 day' * ?),
-			acceptance_status = 'published',
+			acceptance_status = 'in_system_review',
 			expiring_monitoring_at = NULL
 		WHERE id = ?
 	`
 
-	if _, err := tx.ExecContext(ctx, tx.Rebind(query), duration, duration, listingId); err != nil {
+	if _, err := tx.ExecContext(ctx, tx.Rebind(query), duration, listingId); err != nil {
 		log.Error().Err(err).Any("payload", listingId).Msg("repo::HandleListingPayment - Failed to update listing")
 		return err
 	}
@@ -329,6 +337,32 @@ func getPaymentDetail(
 
 	if err := tx.SelectContext(ctx, &res.Ev.Descs, tx.Rebind(queryItems), req.PaymentId); err != nil {
 		log.Error().Err(err).Any("payload", req.PaymentId).Msg("repo::HandleListingPayment - Failed to get payment items")
+		return err
+	}
+
+	return nil
+}
+
+func (r *paymentRepo) publishListingModeration(ctx context.Context, listingId string) error {
+	var (
+		pub     = r.listingPublisher
+		payload = event.ListingModerationEventPayload{
+			Id: listingId,
+		}
+	)
+
+	payloadBytes, err := json.Marshal(payload)
+	if err != nil {
+		log.Error().Err(err).Any("payload", payload).Msg("repo::publishListingModeration - Error while marshalling payload")
+		return err
+	}
+
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+
+	_, err = pub.Publish(ctx, event.SubjectListingModeration, payloadBytes)
+	if err != nil {
+		log.Error().Err(err).Any("payload", payload).Msg("repo::publishListingModeration - Error while publishing message")
 		return err
 	}
 

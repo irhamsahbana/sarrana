@@ -17,14 +17,16 @@ import (
 var _ ports.PaymentRepository = &paymentRepo{}
 
 type paymentRepo struct {
-	db             *sqlx.DB
-	emailPublisher jetstream.Publisher
+	db               *sqlx.DB
+	emailPublisher   jetstream.Publisher
+	listingPublisher jetstream.Publisher
 }
 
 func NewPaymentRepository() *paymentRepo {
 	return &paymentRepo{
-		db:             adapter.Adapters.CrownersPostgres,
-		emailPublisher: adapter.Adapters.EmailPublisher,
+		db:               adapter.Adapters.CrownersPostgres,
+		emailPublisher:   adapter.Adapters.EmailPublisher,
+		listingPublisher: adapter.Adapters.ListingModerationPublisher,
 	}
 }
 

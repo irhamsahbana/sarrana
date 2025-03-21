@@ -73,8 +73,9 @@ func (s *paymentService) StripeWebhook(ctx context.Context, body []byte, signHea
 			return err
 		}
 
-		if session.Metadata["listing_id"] != "" {
-			duration, err = strconv.Atoi(session.Metadata["duration"])
+		// logic when direct publish for listing using stripe
+		if session.Metadata["listing_id"] != "" { // check if listing_id is not empty, it means it's a direct publish
+			duration, err = strconv.Atoi(session.Metadata["duration"]) // convert duration to int
 			if err != nil {
 				log.Error().Err(err).Any("metadata", session.Metadata).Msg("service::StripeWebhook - failed to convert duration to int")
 				return err
