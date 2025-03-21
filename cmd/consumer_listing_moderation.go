@@ -58,6 +58,11 @@ func ListingModerationHandler(
 		if err = tx.Commit(); err != nil {
 			log.Error().Err(err).Any("payload", payload.Log()).Msg("consumer::ListingModerationHandler Error while committing transaction")
 		}
+
+		if err := msg.Ack(); err != nil {
+			log.Error().Err(err).Any("payload", payload.Log()).Msg("consumer::ListingModerationHandler Error while acknowledging message")
+		}
+
 		return
 	}
 
