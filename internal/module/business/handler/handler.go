@@ -63,6 +63,7 @@ func (h *businessHandler) Register(router fiber.Router) {
 	router.Post("/listings/:id/clicks", m.UserId, h.clickAnalytics)
 	router.Get("/listing-recommendations", m.UserId, h.getListingRecommendations)
 	router.Get("/related-listings", h.getPublicRelatedListings)
+	router.Get("simillar-listings/:id", h.getPublicSimillarListings)
 	// public end
 
 	router.Get("/profiles", m.AuthBearer, h.getProfile)
@@ -359,6 +360,33 @@ func (h *businessHandler) getPublicRelatedListings(c *fiber.Ctx) error {
 	}
 
 	return c.JSON(response.Success(result, ""))
+}
+
+func (h *businessHandler) getPublicSimillarListings(c *fiber.Ctx) error {
+	var (
+		req = new(entity.GetPublicSimillarListingsReq)
+		v   = adapter.Adapters.Validator
+	)
+	req.Id = c.Params("id")
+
+	if err := c.QueryParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::getPublicSimillarListings - Failed to parse query params")
+		return c.Status(fiber.StatusBadRequest).JSON(response.Error(err))
+	}
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::getPublicSimillarListings - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	result, err := h.ServicePublic.GetSimillarListings(c.Context(), req)
+	if err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(result.Items, ""))
 }
 
 func (h *businessHandler) getListing(c *fiber.Ctx) error {

@@ -602,3 +602,99 @@ func (r *businessPublic) GetRelatedListings(ctx context.Context, req *entity.Get
 	return res, nil
 
 }
+
+func (r *businessPublic) GetSimillarListings(ctx context.Context, req *entity.GetPublicSimillarListingsReq) (entity.GetPublicSimillarListingsResp, error) {
+	var (
+		res  entity.GetPublicSimillarListingsResp
+		data = make([]entity.PublicSimillarListing, 0)
+	)
+	res.Items = make([]entity.PublicSimillarListing, 0)
+
+	query := `
+		WITH selected_listing AS (
+			SELECT
+				embedding
+			FROM
+				business_listings
+			WHERE
+				id = ?
+		)
+		SELECT
+			l.id,
+			CASE
+				WHEN b.license_url IS NOT NULL
+				THEN b.name
+				ELSE u.username
+			END AS cmp_name,
+			b.image_url AS cmp_image_url,
+			b.rating,
+			b.total_reviews,
+			CASE
+				WHEN b.license_url IS NOT NULL
+				THEN TRUE
+				ELSE FALSE
+			END AS is_company,
+			b.id AS business_id,
+			l.title,
+			l.description,
+			l.image_url,
+			CASE
+				WHEN l.price = 0 THEN 'Ask for price'
+				ELSE TO_CHAR(l.price, 'FM9999999999990.00')
+			END AS price,
+			ci.name AS city,
+			st.name AS province,
+			l.embedding <=> (SELECT embedding FROM selected_listing) AS similarity
+		FROM
+			business_listings l
+		JOIN
+			businesses b ON l.business_id = b.id
+		JOIN
+			users u ON b.user_id = u.id
+		JOIN
+			cities ci ON l.city_id = ci.id
+		JOIN
+			states st ON ci.state_id = st.id
+		WHERE
+			l.id != ?
+			AND l.acceptance_status = 'published'
+			AND l.is_edited = FALSE
+			AND l.end_date >= NOW()
+	`
+
+	querySimillary := query + `
+		ORDER BY
+			similarity
+		LIMIT 10
+	`
+
+	err := r.db.SelectContext(ctx, &data, r.db.Rebind(querySimillary), req.Id, req.Id)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetSimillarListings - failed to select context")
+		return res, err
+	}
+
+	for _, d := range data {
+		res.Items = append(res.Items, d)
+		res.Items[len(res.Items)-1].Slug = slug.Make(d.Title)
+	}
+
+	// if no simillar listing found, get the most popular listing
+	if len(res.Items) > 0 {
+		return res, nil
+	}
+
+	query = query + `
+		ORDER BY
+			l.click_counter DESC
+		LIMIT 10
+	`
+
+	err = r.db.SelectContext(ctx, &data, r.db.Rebind(query), req.Id, req.Id)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetSimillarListings - failed to select context")
+		return res, err
+	}
+
+	return res, nil
+}

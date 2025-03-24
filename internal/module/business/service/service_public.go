@@ -31,3 +31,7 @@ func (s businessPublicService) GetListing(ctx context.Context, req *entity.GetPu
 func (s businessPublicService) GetRelatedListings(ctx context.Context, req *entity.GetPublicRelatedListingsReq) (entity.GetPublicListingsResp, error) {
 	return s.repo.GetRelatedListings(ctx, req)
 }
+
+func (s businessPublicService) GetSimillarListings(ctx context.Context, req *entity.GetPublicSimillarListingsReq) (entity.GetPublicSimillarListingsResp, error) {
+	return s.repo.GetSimillarListings(ctx, req)
+}

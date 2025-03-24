@@ -95,6 +95,7 @@ type BusinessPublicRepository interface {
 	GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsResp, error)
 	GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingResp, error)
 	GetRelatedListings(ctx context.Context, req *entity.GetPublicRelatedListingsReq) (entity.GetPublicListingsResp, error)
+	GetSimillarListings(ctx context.Context, req *entity.GetPublicSimillarListingsReq) (entity.GetPublicSimillarListingsResp, error)
 }
 
 type BusinessPublicService interface {
@@ -102,6 +103,7 @@ type BusinessPublicService interface {
 	GetListings(ctx context.Context, req *entity.GetPublicListingsReq) (entity.GetPublicListingsResp, error)
 	GetListing(ctx context.Context, req *entity.GetPublicListingReq) (entity.GetPublicListingResp, error)
 	GetRelatedListings(ctx context.Context, req *entity.GetPublicRelatedListingsReq) (entity.GetPublicListingsResp, error)
+	GetSimillarListings(ctx context.Context, req *entity.GetPublicSimillarListingsReq) (entity.GetPublicSimillarListingsResp, error)
 }
 
 type AdminRepository interface {
