@@ -112,3 +112,37 @@ func (h *businessHandler) deleteAdminListing(c *fiber.Ctx) error {
 
 	return c.JSON(response.Success(nil, "The listing has been deleted"))
 }
+
+func (h *businessHandler) updateAdminListing(c *fiber.Ctx) error {
+	var (
+		req = new(entity.UpdateListingReq)
+		ctx = c.Context()
+		v   = adapter.Adapters.Validator
+	)
+
+	if err := c.BodyParser(req); err != nil {
+		log.Error().Err(err).Msg("handler::updateListing - Failed to parse request body")
+		return c.Status(400).JSON(response.Error(err))
+	}
+
+	req.Id = c.Params("id")
+
+	if err := v.Validate(req); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::updateListing - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := req.Validate(); err != nil {
+		log.Warn().Err(err).Any("payload", req).Msg("handler::updateListing - Invalid request payload")
+		code, errs := errmsg.Errors(err, req)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	if err := h.svcAdmin.UpdateListing(ctx, req); err != nil {
+		code, errs := errmsg.Errors[error](err)
+		return c.Status(code).JSON(response.Error(errs))
+	}
+
+	return c.JSON(response.Success(nil, "Listing has been updated"))
+}

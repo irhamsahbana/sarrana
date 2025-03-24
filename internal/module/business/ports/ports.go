@@ -118,6 +118,7 @@ type AdminRepository interface {
 	DeleteRegistry(ctx context.Context, req *entity.AdminDeleteRegistryReq) error
 
 	CreateDocsRequest(ctx context.Context, req *entity.CreateAdminRegistryDocsRequest) error
+	UpdateListing(ctx context.Context, req *entity.UpdateListingReq) error
 }
 
 type AdminService interface {
@@ -134,4 +135,5 @@ type AdminService interface {
 	DeleteRegistry(ctx context.Context, req *entity.AdminDeleteRegistryReq) error
 
 	CreateDocsRequest(ctx context.Context, req *entity.CreateAdminRegistryDocsRequest) error
+	UpdateListing(ctx context.Context, req *entity.UpdateListingReq) error
 }

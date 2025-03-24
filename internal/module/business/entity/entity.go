@@ -43,17 +43,18 @@ type GetListingsResp struct {
 }
 
 type ListingItem struct {
-	Id               string  `json:"id" db:"id"`
-	BusinessName     *string `json:"business_name,omitempty" db:"business_name"`
-	Title            string  `json:"title" db:"title"`
-	Price            float64 `json:"price" db:"price"`
-	PaymentType      string  `json:"payment_type" db:"payment_type"`
-	City             string  `json:"city" db:"city"`
-	Province         string  `json:"province" db:"province"`
-	AcceptanceStatus string  `json:"acceptance_status" db:"acceptance_status"`
-	ImageURL         string  `json:"image_url" db:"image_url"`
-	CreatedAt        string  `json:"created_at" db:"created_at"`
-	EndDate          *string `json:"end_date" db:"end_date"`
+	Id                       string  `json:"id" db:"id"`
+	BusinessName             *string `json:"business_name,omitempty" db:"business_name"`
+	Title                    string  `json:"title" db:"title"`
+	Price                    float64 `json:"price" db:"price"`
+	PaymentType              string  `json:"payment_type" db:"payment_type"`
+	City                     string  `json:"city" db:"city"`
+	Province                 string  `json:"province" db:"province"`
+	AcceptanceStatus         string  `json:"acceptance_status" db:"acceptance_status"`
+	AcceptanceStatusFormated string  `json:"acceptance_status_formatted" db:"acceptance_status_formatted"`
+	ImageURL                 string  `json:"image_url" db:"image_url"`
+	CreatedAt                string  `json:"created_at" db:"created_at"`
+	EndDate                  *string `json:"end_date" db:"end_date"`
 }
 
 type ToggleCommListingPublishmentReq struct {

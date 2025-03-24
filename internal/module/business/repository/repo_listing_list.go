@@ -44,6 +44,7 @@ func (r *businessRepo) GetListings(ctx context.Context, req *entity.GetListingsR
 				WHEN l.end_date < NOW() THEN 'expired'
 				ELSE l.acceptance_status
 			END AS acceptance_status,
+			REPLACE(l.acceptance_status, '_', ' ') as acceptance_status_formatted,
 			l.image_url,
 			l.created_at,
 			l.end_date,

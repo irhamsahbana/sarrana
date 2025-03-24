@@ -7,8 +7,10 @@ import (
 	"codebase-app/pkg/errmsg"
 	"context"
 	"database/sql"
+	"fmt"
 
 	"github.com/jmoiron/sqlx"
+	"github.com/lib/pq"
 	"github.com/oklog/ulid/v2"
 	"github.com/rs/zerolog/log"
 )
@@ -130,7 +132,13 @@ func (r admin) GetListing(ctx context.Context, req *entity.GetAdminListingReq) (
 			l.is_edited,
 			l.duration,
 			l.start_date,
-			l.end_date
+			l.end_date,
+			c.id as city_id,
+			st.id as province_id,
+			l.price,
+			REPLACE(l.payment_type, '_', ' ') as payment_type_formatted,
+			l.payment_type,
+			l.hashtags
 		FROM business_listings l
 		JOIN businesses b ON l.business_id = b.id
 		JOIN users u ON b.user_id = u.id
@@ -541,4 +549,83 @@ func (r admin) DeleteRegistry(ctx context.Context, req *entity.AdminDeleteRegist
 	}
 
 	return nil
+}
+
+func (r admin) UpdateListing(ctx context.Context, req *entity.UpdateListingReq) error {
+	// Begin database transaction
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::UpdateListing - Failed to begin transaction")
+		return err
+	}
+	defer func() {
+		if err != nil {
+			if rollbackErr := tx.Rollback(); rollbackErr != nil {
+				log.Error().Err(rollbackErr).Any("payload", req).Msg("repo::UpdateListing - Failed to rollback transaction")
+			}
+		} else {
+			if commitErr := tx.Commit(); commitErr != nil {
+				log.Error().Err(commitErr).Any("payload", req).Msg("repo::UpdateListing - Failed to commit transaction")
+			}
+		}
+	}()
+
+	if req.ServiceOther != nil {
+		serviceId := ulid.Make().String()
+		req.ServiceId = &serviceId
+
+		query := `INSERT INTO business_services (id, name) VALUES (?, ?)`
+		_, err = tx.ExecContext(ctx, tx.Rebind(query), serviceId, *req.ServiceOther)
+		if err != nil {
+			req.RemoveImage()
+			log.Error().Err(err).Any("payload", req).Msg("repo::CreateListing - Failed to insert service")
+			return err
+		}
+	}
+
+	args := []any{
+		req.Title, req.Price, req.PaymentType, pq.Array(req.Hashtags),
+		req.Desc, req.ServiceId, req.CityId, req.Lat, req.Lon,
+	}
+
+	fmt.Printf("execute")
+
+	query := `
+			UPDATE business_listings
+			SET
+				title = ?,
+				price = ?,
+				payment_type = ?,
+				hashtags = ?,
+				description = ?,
+				service_id = ?,
+				city_id = ?,
+				latitude = ?,
+				longitude = ?,
+				is_edited = FALSE,
+			`
+	// Add image fields if provided
+	if req.Img != "" {
+		query += `
+			image_url = ?,
+			image_filename = ?,
+		`
+		args = append(args, req.Img, req.ImgFilename)
+	}
+
+	query += `
+			updated_at = NOW()
+		WHERE
+			id = ?
+			AND deleted_at IS NULL
+	`
+	args = append(args, req.Id)
+
+	// Execute the update query
+	_, err = tx.ExecContext(ctx, tx.Rebind(query), args...)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("Failed to update listing")
+	}
+
+	return err
 }

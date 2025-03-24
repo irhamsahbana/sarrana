@@ -105,6 +105,7 @@ func (h *businessHandler) Register(router fiber.Router) {
 	management.Get("/listings", h.getAdminListings)
 	management.Get("/listings/:id", h.getAdminListing)
 	management.Patch("/listings/:id/acceptance-status", h.updateListingStatus)
+	management.Patch("/listings/:id", h.updateAdminListing)
 	management.Delete("/listings/:id", h.deleteAdminListing)
 
 	publisher := router.Group("/publisher", m.AuthBearer, m.AuthRole([]string{"business"}))
