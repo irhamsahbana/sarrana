@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS commercial_services (
+    id CHAR(26) PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    is_accepted BOOLEAN NOT NULL DEFAULT FALSE
+);

@@ -1,0 +1,1 @@
+DROP TABlE IF EXISTS business_listing_boosters;

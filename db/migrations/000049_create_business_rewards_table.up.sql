@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS business_rewards (
+    id CHAR(26) PRIMARY KEY,
+    business_id CHAR(26) NOT NULL,
+    code VARCHAR(255) NOT NULL, -- options: registration_rewards
+    credits DECIMAL(19, 4) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMP WITH TIME ZONE
+);

@@ -1,0 +1,15 @@
+# files to ignore
+.env
+serviceAccountKey.json
+
+# directories to ignore
+.idea
+.vscode
+logs
+tmp
+volumes
+
+# executables to ignore
+main.exe
+crowners-app.exe
+crowners-app

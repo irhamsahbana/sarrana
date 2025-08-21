@@ -1,0 +1,6 @@
+BEGIN;
+
+ALTER TABLE business_listings
+ADD COLUMN IF NOT EXISTS expiring_monitoring_at TIMESTAMP WITH TIME ZONE;
+
+COMMIT;

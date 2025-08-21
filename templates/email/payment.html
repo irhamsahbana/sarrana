@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+   <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Invoice</title>
+   </head>
+   <body style="font-family: Arial, sans-serif; font-size: 12px; margin: 0; padding: 20px;">
+      <table width="100%" border="0" cellspacing="0" cellpadding="10" style="max-width: 900px; margin: auto; background: white; border: 1px solid #258AD8; border-radius: 5px;">
+         <tr>
+            <td>
+               <table width="100%" border="0" cellspacing="0" cellpadding="10" style="text-align: left;">
+                  <tr>
+                     <td>
+                        <div style="padding: 10px; text-align: left; color: #0073e6; display: inline-block;">
+                           <img style="margin: 0 0 0 -20px;" width="180px" src="https://prd-crowner-spc-nyc.nyc3.cdn.digitaloceanspaces.com/Logo/logo-crowner-min.png" alt="crowner logo">
+                        </div>
+                     </td>
+                  </tr>
+                  <tr>
+                     <td>
+                        <h1 style="margin: -20px 0 0 10px; color: #258AD8;">Invoice</h1>
+                     </td>
+                  </tr>
+               </table>
+               <hr style="border: 0; height: 1px; background: #258AD8;">
+               <table width="100%" cellpadding="5">
+                  <tr>
+                     <td align="left" width="14%"><strong>From</strong></td>
+                     <td width="45%">: Crowner Technology INC.</td>
+                     <td align="left" width="20%"><strong>Invoice Date </strong><span style="font-size: 9px;">(YYYY/MM/DD)</span></td>
+                     <td width="30%">: {{ .PaidAtFormatted }}</td>
+                  </tr>
+                  <tr>
+                     <td align="left"><strong>Address</strong></td>
+                     <td>: 303-10020 Dunoon Drive, V7A 0A7, Richmond, BC, Canada</td>
+                     <td align="left"><strong>Invoice Number</strong></td>
+                     <td>: {{ .Invoice }}</td>
+                  </tr>
+                  <tr>
+                     <td align="left"><strong>Email</strong></td>
+                     <td>: admin@crowner.ca</td>
+                  </tr>
+                  <tr>
+                     <td align="left"><strong>Business Number</strong></td>
+                     <td>: 721225217 RC 0001</td>
+                  </tr>
+               </table>
+               <hr style="border: 0; height: 20px; background: #00;">
+               <table width="40%" cellpadding="5">
+                  <tr>
+                     <td align="left"><strong>Bill To</strong></td>
+                     <td>: {{ .Name }}</td>
+                  </tr>
+                  {{ if .BusinessNumber }}
+                  <tr>
+                     <td align="left"><strong>Business Number</strong></td>
+                     <td>: {{ .BusinessNumber }}</td>
+                  </tr>
+                  {{ end }}
+                  <tr>
+                     <td align="left"><strong>Email</strong></td>
+                     <td>: {{ .Email }} </td>
+                  </tr>
+                  <tr>
+                     <td align="left"><strong>Phone</strong></td>
+                     <td>:
+                        {{ if .Phone }}
+                        {{ .Phone }}
+                        {{ else }}
+                        N/A
+                        {{ end }}
+                     </td>
+                  </tr>
+               </table>
+               <hr style="border: 0; height: 20px; background: #00;">
+               <table width="100%" cellspacing="0" cellpadding="5" style="border-collapse: collapse;">
+                  <tr style="border-bottom: 1pt solid #258AD8;">
+                     <th align="left">Description</th>
+                     <th align="right" width="10%">Unit</th>
+                     <th align="right" width="15%">Price (CAD)</th>
+                     <th align="right" width="15%">Total (CAD)</th>
+                  </tr>
+
+               {{ range .Descs }}
+                  <tr style="border-bottom: 1pt solid #258AD8;">
+                     <td>{{ .Name }}</td>
+                     <td align="right">{{ .Qty }}</td>
+                     <td align="right">{{ .PerItemAmount }}</td>
+                     <td align="right">{{ .TotalAmount }}</td>
+                  </tr>
+               {{ end }}
+
+               </table>
+               <table width="100%" cellpadding="5">
+                  <tr>
+                     <td align="right" width="87%"><strong>Subtotal (CAD)</strong></td>
+                     <td align="right">{{ .AmountBeforeTax }}</td>
+                  </tr>
+                  <tr>
+                     <td align="right"><strong>Tax (GST)</strong></td>
+                     <td align="right">{{ .Tax.Percentage }}</td>
+                  </tr>
+                  <tr>
+                     <td align="right"><strong>Total (CAD)</strong></td>
+                     <td align="right">{{ .Amount }}</td>
+                  </tr>
+               </table>
+            </td>
+         </tr>
+      </table>
+   </body>
+</html>

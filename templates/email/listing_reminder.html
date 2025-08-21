@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+   <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Reminder</title>
+   </head>
+   <body style="font-family: Arial, sans-serif; font-size: 12px; margin: 0; padding: 20px;">
+      <table width="100%" border="0" cellspacing="0" cellpadding="10" style="max-width: 900px; margin: auto; background: white; border: 1px solid #258AD8; border-radius: 5px;">
+         <tr>
+            <td>
+               <table width="100%" border="0" cellspacing="0" cellpadding="10" style="text-align: left;">
+                  <tr>
+                     <td>
+                        <div style="padding: 10px; text-align: left; color: #0073e6; display: inline-block;">
+                           <img style="margin: 0 0 0 -20px;" width="180px" src="https://prd-crowner-spc-nyc.nyc3.cdn.digitaloceanspaces.com/Logo/logo-crowner-min.png" alt="crowner logo">
+                        </div>
+                     </td>
+                  </tr>
+               </table>
+               <hr style="border: 0; height: 1px; background: #258AD8;">
+               <div></div>
+               <h2>Dear {{ .MemberName }},</h2>
+               <p>We hope you're doing well!</p>
+               <p>This is a friendly reminder that your listing(s) on Crowner is set to expire in 2 days. To ensure continuous visibility and engagement, you can either create a new listing or republish the same one directly from your dashboard.</p>
+               <p>🔹 To renew or create a new listing, simply:</p>
+               <ul>
+                  <li>Log in to your Crowner account.</li>
+                  <li>Go to the Dashboard.</li>
+                  <li>Click on "Create a Listing" and follow the steps.</li>
+                  <li>Act now to keep your service visible to potential customers! If you have any questions, feel free to reach out to our support team.</li>
+               </ul>
+               <div>
+                  <p style="margin-bottom: 5px; padding: 0;">Best regards,<br/> The Crowner Team</p>
+                  <p style="margin: 0; padding: 0;">admin@crowner.ca<br/> <a href="https://crowner.ca">https://crowner.ca</a></p>
+               </div>
+            </td>
+         </tr>
+      </table>
+   </body>
+</html>

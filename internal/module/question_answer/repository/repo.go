@@ -1,0 +1,250 @@
+package repository
+
+import (
+	"codebase-app/internal/adapter"
+	"codebase-app/internal/module/question_answer/entity"
+	"codebase-app/internal/module/question_answer/ports"
+	"codebase-app/pkg/errmsg"
+	"context"
+	"database/sql"
+	"strings"
+
+	integMixBread "codebase-app/internal/integration/mixbread"
+
+	"github.com/jmoiron/sqlx"
+	"github.com/rs/zerolog/log"
+)
+
+var _ ports.QARepository = &qaRepo{}
+
+type qaRepo struct {
+	db       *sqlx.DB
+	mixBread integMixBread.ServiceMixBread
+}
+
+func NewQARepository(mb integMixBread.ServiceMixBread) *qaRepo {
+	return &qaRepo{
+		db:       adapter.Adapters.Postgres,
+		mixBread: mb,
+	}
+}
+
+func (r *qaRepo) IsQuestionExist(ctx context.Context, questionId string) (bool, error) {
+	query := "SELECT EXISTS(SELECT 1 FROM question_answers WHERE id = $1 AND parent_id IS NULL AND deleted_at IS NULL)"
+
+	var exist bool
+	err := r.db.GetContext(ctx, &exist, query, questionId)
+	if err != nil {
+		log.Error().Err(err).Any("question_id", questionId).Msg("repo::IsQuestionExist failed to check question_id")
+		return exist, err
+	}
+
+	return exist, nil
+}
+
+func (r *qaRepo) GetQuestionsAdmin(ctx context.Context, req *entity.GetQuestionsAdminRequest) (entity.GetQuestionsAdminResponse, error) {
+	type dao struct {
+		TotalData int `db:"total_data"`
+		entity.GetQuestionsAdminItem
+	}
+	var (
+		res  = entity.GetQuestionsAdminResponse{}
+		data = make([]dao, 0, req.Paginate)
+		arg  = make([]any, 0, 3)
+	)
+	res.Items = make([]entity.GetQuestionsAdminItem, 0)
+
+	query := strings.Builder{}
+
+	query.WriteString(`
+		SELECT
+			COUNT(*) OVER() AS total_data,
+			qa.id,
+			qa.user_id,
+			u.first_name,
+			u.last_name,
+			u.email,
+			qa.answer_counter,
+			qa.entity_type,
+			qa.message,
+			qa.created_at,
+			qa.updated_at
+		FROM
+			question_answers qa
+		LEFT JOIN users u ON u.id = qa.user_id
+		WHERE
+			qa.deleted_at IS NULL
+			AND qa.parent_id IS NULL
+	`)
+
+	orderMap := map[string]string{
+		"oldest": " ORDER BY qa.id ASC",
+		"latest": " ORDER BY qa.id DESC",
+	}
+
+	if req.OrderBy != "" {
+		query.WriteString(orderMap[req.OrderBy])
+	}
+
+	query.WriteString(" LIMIT ? OFFSET ?")
+	arg = append(arg, req.Paginate, (req.Page-1)*req.Paginate)
+
+	err := r.db.SelectContext(ctx,
+		&data,
+		r.db.Rebind(query.String()),
+		arg...,
+	)
+
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetQuestionsAdmin failed to get questions")
+		return res, err
+	}
+
+	for _, d := range data {
+		d.GetQuestionsAdminItem.EntityTypeFormatted = strings.ReplaceAll(d.GetQuestionsAdminItem.EntityType, "_", " ")
+		res.Items = append(res.Items, d.GetQuestionsAdminItem)
+	}
+
+	if len(data) > 0 {
+		res.Meta.TotalData = data[0].TotalData
+	}
+
+	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
+	return res, nil
+}
+
+func (r *qaRepo) GetQuestionAdmin(ctx context.Context, req *entity.GetQuestionAdminRequest) (entity.GetQuestionAdminResponse, error) {
+	var (
+		res   = entity.GetQuestionAdminResponse{}
+		query = strings.Builder{}
+	)
+
+	query.WriteString(`
+		SELECT
+			qa.id,
+			qa.entity_id,
+			qa.entity_type,
+			qa.message,
+			qa.created_at,
+			u.id AS user_id,
+			u.first_name,
+			u.last_name,
+			u.email,
+			ud.profile_picture_url
+		FROM
+			question_answers qa
+		LEFT JOIN users u ON u.id = qa.user_id
+		LEFT JOIN user_details ud ON ud.user_id = u.id
+		WHERE
+			qa.id = $1
+			AND qa.deleted_at IS NULL
+			AND qa.parent_id IS NULL
+	`)
+
+	err := r.db.GetContext(ctx, &res, query.String(), req.QuestionId)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			log.Warn().Any("payload", req).Msg("repo::GetQuestionAdmin question_id not found")
+			return res, errmsg.NewHttpErrors(404, errmsg.WithMessage("Question not found"))
+		}
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetQuestionAdmin failed to get question")
+		return res, err
+	}
+
+	res.EntityTypeFormatted = strings.ReplaceAll(res.EntityType, "_", " ")
+
+	if res.EntityType == "crowners" {
+		query.Reset()
+		query.WriteString(`
+			SELECT
+				CASE
+					WHEN listing_type = 1 THEN 'events'
+					WHEN listing_type = 2 THEN 'communities'
+					WHEN listing_type = 3 THEN 'community_tutors'
+					ELSE 'unknown'
+				END AS listing_type,
+				CASE
+					WHEN listing_type = 1 THEN 'events'
+					WHEN listing_type = 2 THEN 'communities'
+					WHEN listing_type = 3 THEN 'community tutors'
+					ELSE 'unknown'
+				END AS listing_type_formatted,
+				title
+			FROM
+				crowners
+			WHERE
+				id = $1
+		`)
+
+		err = r.db.GetContext(ctx, &res, query.String(), res.EntityId)
+		if err != nil {
+			if err != sql.ErrNoRows {
+				log.Error().Err(err).Any("payload", req).Msg("repo::GetQuestionAdmin failed to get crowners data")
+				return res, err
+			}
+		}
+
+	}
+
+	return res, nil
+}
+
+func (r *qaRepo) GetQuestionAnswersAdmin(ctx context.Context, req *entity.GetQuestionAnswersAdminRequest) (entity.GetQuestionAnswersAdminResponse, error) {
+	type dao struct {
+		TotalData int `db:"total_data"`
+		entity.GetQuestionAnswersAdminItem
+	}
+	var (
+		res   = entity.GetQuestionAnswersAdminResponse{}
+		data  = make([]dao, 0, req.Paginate)
+		arg   = make([]any, 0, 3)
+		query = strings.Builder{}
+	)
+	res.Items = make([]entity.GetQuestionAnswersAdminItem, 0, req.Paginate)
+
+	query.WriteString(`
+		SELECT
+			COUNT(*) OVER() AS total_data,
+			qa.id,
+			qa.user_id,
+			u.first_name,
+			u.last_name,
+			u.email,
+			ud.profile_picture_url,
+			qa.message,
+			qa.created_at,
+			qa.entity_type
+		FROM
+			question_answers qa
+		LEFT JOIN users u ON u.id = qa.user_id
+		LEFT JOIN user_details ud ON ud.user_id = u.id
+		WHERE
+			qa.deleted_at IS NULL
+			AND qa.parent_id = ?
+		ORDER BY qa.id ASC
+		LIMIT ? OFFSET ?
+	`)
+	arg = append(arg, req.QuestionId, req.Paginate, (req.Page-1)*req.Paginate)
+
+	err := r.db.SelectContext(ctx,
+		&data,
+		r.db.Rebind(query.String()),
+		arg...,
+	)
+	if err != nil {
+		log.Error().Err(err).Any("payload", req).Msg("repo::GetQuestionAnswersAdmin failed to get question answers")
+		return res, err
+	}
+
+	for _, d := range data {
+		d.GetQuestionAnswersAdminItem.EntityTypeFormatted = strings.ReplaceAll(d.GetQuestionAnswersAdminItem.EntityType, "_", " ")
+		res.Items = append(res.Items, d.GetQuestionAnswersAdminItem)
+	}
+
+	if len(data) > 0 {
+		res.Meta.TotalData = data[0].TotalData
+	}
+
+	res.Meta.CountTotalPage(req.Page, req.Paginate, res.Meta.TotalData)
+	return res, nil
+}
