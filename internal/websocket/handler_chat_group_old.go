@@ -52,7 +52,7 @@ func chatGroupOld(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var (
-		db   = adapter.Adapters.CrownersPostgres
+		db   = adapter.Adapters.Postgres
 		user User
 	)
 	user.UserId = userId

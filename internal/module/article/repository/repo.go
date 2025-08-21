@@ -23,7 +23,7 @@ type articleRepository struct {
 
 func NewArticleRepository() *articleRepository {
 	return &articleRepository{
-		db: adapter.Adapters.CrownersPostgres,
+		db: adapter.Adapters.Postgres,
 	}
 }
 

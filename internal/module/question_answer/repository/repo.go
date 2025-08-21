@@ -24,7 +24,7 @@ type qaRepo struct {
 
 func NewQARepository(mb integMixBread.ServiceMixBread) *qaRepo {
 	return &qaRepo{
-		db:       adapter.Adapters.CrownersPostgres,
+		db:       adapter.Adapters.Postgres,
 		mixBread: mb,
 	}
 }

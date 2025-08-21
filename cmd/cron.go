@@ -17,7 +17,7 @@ func RunCron(cmd *flag.FlagSet, args []string) {
 	cronSchedule := config.Envs.CronSchedule
 
 	adapter.Adapters.Sync(
-		adapter.WithCrownersPostgres(),
+		adapter.WithPostgres(),
 	)
 	defer func() {
 		if err := adapter.Adapters.Unsync(); err != nil {
@@ -25,7 +25,7 @@ func RunCron(cmd *flag.FlagSet, args []string) {
 		}
 	}()
 
-	db := adapter.Adapters.CrownersPostgres
+	db := adapter.Adapters.Postgres
 
 	// add cron job
 	c.AddFunc(cronSchedule.ForListingReminder, cronListingReminder(db))

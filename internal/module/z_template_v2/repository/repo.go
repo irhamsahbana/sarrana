@@ -15,6 +15,6 @@ type xxxRepo struct {
 
 func NewXxxRepository() *xxxRepo {
 	return &xxxRepo{
-		db: adapter.Adapters.CrownersPostgres,
+		db: adapter.Adapters.Postgres,
 	}
 }

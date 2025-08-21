@@ -29,7 +29,7 @@ func NewBusinessRepository(
 	mixBread integMixBread.ServiceMixBread,
 ) *businessRepo {
 	return &businessRepo{
-		db:               adapter.Adapters.CrownersPostgres,
+		db:               adapter.Adapters.Postgres,
 		emailPublisher:   adapter.Adapters.EmailPublisher,
 		listingPublisher: adapter.Adapters.ListingModerationPublisher,
 		mixBread:         mixBread,

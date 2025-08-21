@@ -42,20 +42,20 @@ type Adapter struct {
 	ListingModerationConsumerCtxNats jetstream.ConsumeContext
 
 	//Driven Adapters
-	CrownersPostgres           *sqlx.DB
+	Postgres                   *sqlx.DB
 	Validator                  Validator // *validator.Validator
 	HTMLSanitizer              *bluemonday.Policy
 	EmailPublisher             jetstream.Publisher
 	ExcelProductPublisher      jetstream.Publisher
 	ListingModerationPublisher jetstream.Publisher
-	CrownersStorage            *s3.Client
-	CrownersStorageManager     *manager.Uploader
+	Storage                    *s3.Client
+	StorageManager             *manager.Uploader
 	TypesenseClient            *typesense.Client
 	TwilioClient               *twilio.RestClient
 
-	VenamonGolog              *tele.Bot
-	CrownersFirebaseAdminSDK  *firebase.App
-	CrownersFirebaseMessaging *messaging.Client
+	VenamonGolog      *tele.Bot
+	FirebaseAdminSDK  *firebase.App
+	FirebaseMessaging *messaging.Client
 }
 
 func (a *Adapter) Sync(opts ...Option) {
@@ -82,8 +82,8 @@ func (a *Adapter) Unsync() error {
 		log.Info().Msg("Ws server disconnected")
 	}
 
-	if a.CrownersPostgres != nil {
-		if err := a.CrownersPostgres.Close(); err != nil {
+	if a.Postgres != nil {
+		if err := a.Postgres.Close(); err != nil {
 			errs = append(errs, err.Error())
 		}
 		log.Info().Msg("Crowners Postgres disconnected")

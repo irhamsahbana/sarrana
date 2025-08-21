@@ -48,7 +48,7 @@ func RunWebsocket(cmd *flag.FlagSet, args []string) {
 		adapter.WithVenamonGolog(),
 		adapter.WithValidator(validator.NewValidator()),
 		adapter.WithWebsocketServer(server),
-		adapter.WithCrownersPostgres(),
+		adapter.WithPostgres(),
 	)
 
 	infrastructure.InitializeLogger(envs.App.Environtment, "ws.log", logLevel)

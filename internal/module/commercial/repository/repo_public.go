@@ -21,7 +21,7 @@ type commercialPublic struct {
 
 func NewCommercialPublicRepository() *commercialPublic {
 	return &commercialPublic{
-		db: adapter.Adapters.CrownersPostgres,
+		db: adapter.Adapters.Postgres,
 	}
 }
 
@@ -157,7 +157,7 @@ func (r *commercialPublic) GetListing(ctx context.Context, req *entity.GetPublic
 			AND cl.end_date >= NOW()
 	`
 
-	err := adapter.Adapters.CrownersPostgres.GetContext(ctx, &res, r.db.Rebind(query), req.Id)
+	err := adapter.Adapters.Postgres.GetContext(ctx, &res, r.db.Rebind(query), req.Id)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			log.Warn().Err(err).Any("payload", req).Msg("repo::GetListing - no rows found")

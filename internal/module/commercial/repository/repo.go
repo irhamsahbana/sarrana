@@ -23,7 +23,7 @@ type commercialRepo struct {
 
 func NewCommercialRepository() *commercialRepo {
 	return &commercialRepo{
-		db:             adapter.Adapters.CrownersPostgres,
+		db:             adapter.Adapters.Postgres,
 		emailPublisher: adapter.Adapters.EmailPublisher,
 	}
 }

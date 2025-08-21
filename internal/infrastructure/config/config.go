@@ -54,13 +54,13 @@ type Config struct {
 		CommercialListingDetail string `env:"FRONTEND_COMMERCIAL_LISTING_DETAIL_URL" env-default:"/listing/"`
 		BusinessListingDetail   string `env:"FRONTEND_BUSINESS_LISTING_DETAIL_URL" env-default:"/user/listing/"`
 	}
-	CrownersPostgres struct {
-		Host     string `env:"CROWNERS_POSTGRES_HOST" env-default:"localhost"`
-		Port     string `env:"CROWNERS_POSTGRES_PORT" env-default:"5432"`
-		Username string `env:"CROWNERS_POSTGRES_USER" env-default:"postgres"`
-		Password string `env:"CROWNERS_POSTGRES_PASSWORD" env-default:"postgres"`
-		Database string `env:"CROWNERS_POSTGRES_DB" env-default:"venatronics"`
-		SslMode  string `env:"CROWNERS_POSTGRES_SSL_MODE" env-default:"disable"`
+	Postgres struct {
+		Host     string `env:"POSTGRES_HOST" env-default:"localhost"`
+		Port     string `env:"POSTGRES_PORT" env-default:"5432"`
+		Username string `env:"POSTGRES_USER" env-default:"postgres"`
+		Password string `env:"POSTGRES_PASSWORD" env-default:"postgres"`
+		Database string `env:"POSTGRES_DB" env-default:"venatronics"`
+		SslMode  string `env:"POSTGRES_SSL_MODE" env-default:"disable"`
 	}
 	Mail struct {
 		Host     string `env:"MAIL_SMTP_HOST" env-default:"smtp.gmail.com"`
@@ -74,12 +74,12 @@ type Config struct {
 	EmailVerificationQueueNats struct {
 		NatsURL string `env:"NATS_URL" env-default:"nats://localhost:4222"`
 	}
-	CrownersStorage struct {
-		Key      string `env:"CROWNERS_STORAGE_KEY"`
-		Secret   string `env:"CROWNERS_STORAGE_SECRET"`
-		Endpoint string `env:"CROWNERS_STORAGE_ENDPOINT"`
-		Region   string `env:"CROWNERS_STORAGE_REGION"`
-		Bucket   string `env:"CROWNERS_STORAGE_BUCKET"`
+	Storage struct {
+		Key      string `env:"STORAGE_KEY"`
+		Secret   string `env:"STORAGE_SECRET"`
+		Endpoint string `env:"STORAGE_ENDPOINT"`
+		Region   string `env:"STORAGE_REGION"`
+		Bucket   string `env:"STORAGE_BUCKET"`
 	}
 	Oauth struct {
 		Google struct {

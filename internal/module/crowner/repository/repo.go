@@ -26,8 +26,8 @@ type crownerRepo struct {
 
 func NewCrownerRepo() *crownerRepo {
 	return &crownerRepo{
-		db:      adapter.Adapters.CrownersPostgres,
-		storage: adapter.Adapters.CrownersStorage,
+		db:      adapter.Adapters.Postgres,
+		storage: adapter.Adapters.Storage,
 	}
 }
 

@@ -33,8 +33,8 @@ type userRepo struct {
 
 func NewUserRepo() *userRepo {
 	return &userRepo{
-		db:             adapter.Adapters.CrownersPostgres,
-		storage:        adapter.Adapters.CrownersStorage,
+		db:             adapter.Adapters.Postgres,
+		storage:        adapter.Adapters.Storage,
 		emailPublisher: adapter.Adapters.EmailPublisher,
 	}
 }
@@ -419,7 +419,7 @@ func (r *userRepo) UpdateProfilePicture(ctx context.Context, req *dto.UpdateProf
 
 func (r *userRepo) DeleteFile(ctx context.Context, req *dto.DeleteFileRequest) error {
 	_, err := r.storage.DeleteObject(ctx, &s3.DeleteObjectInput{
-		Bucket: aws.String(config.Envs.CrownersStorage.Bucket),
+		Bucket: aws.String(config.Envs.Storage.Bucket),
 		Key:    aws.String(req.FileName),
 	})
 	if err != nil {
@@ -450,7 +450,7 @@ func (r *userRepo) UploadFile(ctx context.Context, req *dto.UploadFileRequest) (
 	defer f.Close()
 
 	result, err := uploader.Upload(ctx, &s3.PutObjectInput{
-		Bucket: aws.String(config.Envs.CrownersStorage.Bucket),
+		Bucket: aws.String(config.Envs.Storage.Bucket),
 		Key:    aws.String(filename),
 		Body:   f,
 		ACL:    types.ObjectCannedACLPublicRead,

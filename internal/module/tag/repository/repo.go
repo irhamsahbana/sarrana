@@ -17,7 +17,7 @@ type tagRepo struct {
 
 func NewTagRepo() ports.TagRepository {
 	return &tagRepo{
-		db: adapter.Adapters.CrownersPostgres,
+		db: adapter.Adapters.Postgres,
 	}
 }
 

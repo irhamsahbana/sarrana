@@ -19,7 +19,7 @@ type reportRepository struct {
 
 func NewReportRepository() *reportRepository {
 	return &reportRepository{
-		db: adapter.Adapters.CrownersPostgres,
+		db: adapter.Adapters.Postgres,
 	}
 }
 

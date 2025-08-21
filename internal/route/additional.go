@@ -105,7 +105,7 @@ func somethingToTest(api fiber.Router, fcm integfcm.FCMContract) {
 
 		var fcmTokens []string
 
-		err := adapter.Adapters.CrownersPostgres.SelectContext(c.Context(), &fcmTokens, query)
+		err := adapter.Adapters.Postgres.SelectContext(c.Context(), &fcmTokens, query)
 		if err != nil {
 			log.Error().Err(err).Msg("Error while getting superadmin user ids")
 			return c.JSON(response.Error("Error while getting superadmin user ids"))

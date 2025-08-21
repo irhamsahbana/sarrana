@@ -23,7 +23,7 @@ type admin struct {
 
 func NewAdminRepository() *admin {
 	return &admin{
-		db: adapter.Adapters.CrownersPostgres,
+		db: adapter.Adapters.Postgres,
 	}
 }
 

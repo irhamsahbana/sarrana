@@ -94,7 +94,7 @@ func ServeDirectMessage(
 }
 
 func queryUser(ctx context.Context, roomId, userId string) (entity.DCUser, error) {
-	var db = adapter.Adapters.CrownersPostgres
+	var db = adapter.Adapters.Postgres
 	queryUser := `
 		WITH user_room AS (
 			SELECT
@@ -142,7 +142,7 @@ func queryUser(ctx context.Context, roomId, userId string) (entity.DCUser, error
 }
 
 func queryReadDirectMessages(ctx context.Context, roomId, userId string) error {
-	var db = adapter.Adapters.CrownersPostgres
+	var db = adapter.Adapters.Postgres
 	query := `
 		UPDATE direct_conversation_unread_messages
 		SET unread_count = 0

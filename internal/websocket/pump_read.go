@@ -111,7 +111,7 @@ func saveGroupMessageToDB(c *Client, msg entity.Message) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
-	_, err := adapter.Adapters.CrownersPostgres.ExecContext(ctx, adapter.Adapters.CrownersPostgres.Rebind(query),
+	_, err := adapter.Adapters.Postgres.ExecContext(ctx, adapter.Adapters.Postgres.Rebind(query),
 		msg.Id, c.room.roomId, c.id, msg.Message, msg.CreatedAt)
 	if err != nil {
 		log.Error().Err(err).Any("payload", c).Msg("Error while saving message")
@@ -127,7 +127,7 @@ func saveDirectMessageToDB(c *Client, msg entity.Message) error {
 	) VALUES (?, ?, (SELECT id FROM businesses WHERE user_id = ?), ?)
 	`
 
-	tx, err := adapter.Adapters.CrownersPostgres.Begin()
+	tx, err := adapter.Adapters.Postgres.Begin()
 	if err != nil {
 		log.Error().Err(err).Any("payload", c).Msg("Error while starting transaction")
 		return err
@@ -137,7 +137,7 @@ func saveDirectMessageToDB(c *Client, msg entity.Message) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
-	_, err = tx.ExecContext(ctx, adapter.Adapters.CrownersPostgres.Rebind(query),
+	_, err = tx.ExecContext(ctx, adapter.Adapters.Postgres.Rebind(query),
 		msg.Id, c.room.roomId, c.id, msg.Message)
 	if err != nil {
 		log.Error().Err(err).Any("payload", c).Msg("Error while saving message")
@@ -181,7 +181,7 @@ func saveDirectMessageToDB(c *Client, msg entity.Message) error {
 		WHERE NOT EXISTS (SELECT * FROM upsert)
 	`
 
-	_, err = tx.ExecContext(ctx, adapter.Adapters.CrownersPostgres.Rebind(query),
+	_, err = tx.ExecContext(ctx, adapter.Adapters.Postgres.Rebind(query),
 		c.room.roomId, c.id,
 		c.id, c.room.roomId,
 		c.room.roomId, c.id,
@@ -263,7 +263,7 @@ func (c *Client) handleValidationError(err error, event interface{}) {
 
 // 	var (
 // 		v  = adapter.Adapters.Validator
-// 		db = adapter.Adapters.CrownersPostgres
+// 		db = adapter.Adapters.Postgres
 // 	)
 
 // 	for {

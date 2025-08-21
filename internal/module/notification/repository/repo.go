@@ -18,7 +18,7 @@ type NotifRepository struct {
 
 func NewNotifRepository() *NotifRepository {
 	return &NotifRepository{
-		db: adapter.Adapters.CrownersPostgres,
+		db: adapter.Adapters.Postgres,
 	}
 }
 

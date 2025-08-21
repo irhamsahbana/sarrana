@@ -26,7 +26,7 @@ func NewMessageRepository(
 
 ) *msgRepository {
 	return &msgRepository{
-		db:       adapter.Adapters.CrownersPostgres,
+		db:       adapter.Adapters.Postgres,
 		mixBread: mixBread,
 	}
 }

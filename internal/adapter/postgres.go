@@ -11,14 +11,14 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func WithCrownersPostgres() Option {
+func WithPostgres() Option {
 	return func(a *Adapter) {
-		dbUser := config.Envs.CrownersPostgres.Username
-		dbPassword := config.Envs.CrownersPostgres.Password
-		dbName := config.Envs.CrownersPostgres.Database
-		dbHost := config.Envs.CrownersPostgres.Host
-		dbSSLMode := config.Envs.CrownersPostgres.SslMode
-		dbPort := config.Envs.CrownersPostgres.Port
+		dbUser := config.Envs.Postgres.Username
+		dbPassword := config.Envs.Postgres.Password
+		dbName := config.Envs.Postgres.Database
+		dbHost := config.Envs.Postgres.Host
+		dbSSLMode := config.Envs.Postgres.SslMode
+		dbPort := config.Envs.Postgres.Port
 
 		dbMaxPoolSize := config.Envs.DB.MaxOpenCons
 		dbMaxIdleConns := config.Envs.DB.MaxIdleCons
@@ -37,10 +37,10 @@ func WithCrownersPostgres() Option {
 		// check connection
 		err = db.Ping()
 		if err != nil {
-			log.Fatal().Err(err).Msg("Error connecting to Crowners Postgres")
+			log.Fatal().Err(err).Msg("Error connecting to Postgres")
 		}
 
-		a.CrownersPostgres = db
-		log.Info().Msg("Crowners Postgres connected")
+		a.Postgres = db
+		log.Info().Msg(" Postgres connected")
 	}
 }

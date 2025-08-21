@@ -24,7 +24,7 @@ type paymentRepo struct {
 
 func NewPaymentRepository() *paymentRepo {
 	return &paymentRepo{
-		db:               adapter.Adapters.CrownersPostgres,
+		db:               adapter.Adapters.Postgres,
 		emailPublisher:   adapter.Adapters.EmailPublisher,
 		listingPublisher: adapter.Adapters.ListingModerationPublisher,
 	}

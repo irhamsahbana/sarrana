@@ -10,7 +10,7 @@ import (
 	"google.golang.org/api/option"
 )
 
-func WithCrownersFirebaseSDK() Option {
+func WithFirebaseSDK() Option {
 	return func(a *Adapter) {
 		opt := option.WithCredentialsFile(config.Envs.DigihubFirebase.FilePath)
 		app, err := firebase.NewApp(context.Background(), nil, opt)
@@ -18,7 +18,7 @@ func WithCrownersFirebaseSDK() Option {
 			log.Fatal().Err(err).Msg("Error initializing firebase app")
 		}
 
-		log.Info().Msg("Crowners Firebase SDK connected")
-		a.CrownersFirebaseAdminSDK = app
+		log.Info().Msg("Firebase SDK connected")
+		a.FirebaseAdminSDK = app
 	}
 }

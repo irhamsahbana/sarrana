@@ -32,14 +32,14 @@ func RunConsumer(cmd *flag.FlagSet, args []string) {
 		adapter.WithVenamonGolog(),
 		adapter.WithEmailConsumerNats(emailConsumerCtx),
 		adapter.WithListingModerationConsumerNats(listingConsumerCtx),
-		adapter.WithCrownersPostgres(),
+		adapter.WithPostgres(),
 	)
 
 	infrastructure.InitializeLogger(envs.App.Environtment, "consumer.log", logLevel)
 	log.Info().Msg("Running consumer")
 
 	var (
-		db                        = adapter.Adapters.CrownersPostgres
+		db                        = adapter.Adapters.Postgres
 		EmailConsumer             = adapter.Adapters.EmailConsumerNats
 		ListingModerationConsumer = adapter.Adapters.ListingModerationConsumerNats
 

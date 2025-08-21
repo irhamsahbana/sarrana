@@ -36,8 +36,8 @@ type fcm struct {
 
 func NewFCMIntegration() FCMContract {
 	f := &fcm{
-		db:     adapter.Adapters.CrownersPostgres,
-		client: adapter.Adapters.CrownersFirebaseMessaging,
+		db:     adapter.Adapters.Postgres,
+		client: adapter.Adapters.FirebaseMessaging,
 	}
 
 	return f

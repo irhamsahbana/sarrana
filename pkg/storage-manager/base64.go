@@ -163,8 +163,8 @@ func UploadBase64ToDOSpace(
 	}
 
 	// Upload the file to DigitalOcean Spaces
-	result, err := adapter.Adapters.CrownersStorageManager.Upload(ctx, &s3.PutObjectInput{
-		Bucket: aws.String(config.Envs.CrownersStorage.Bucket),
+	result, err := adapter.Adapters.StorageManager.Upload(ctx, &s3.PutObjectInput{
+		Bucket: aws.String(config.Envs.Storage.Bucket),
 		Key:    aws.String(key),
 		Body:   f,
 		ACL:    types.ObjectCannedACLPublicRead,
@@ -178,8 +178,8 @@ func UploadBase64ToDOSpace(
 
 func DeleteFileFromDOSpace(ctx context.Context, key string) error {
 	// Delete the file from DigitalOcean Spaces
-	_, err := adapter.Adapters.CrownersStorage.DeleteObject(ctx, &s3.DeleteObjectInput{
-		Bucket: aws.String(config.Envs.CrownersStorage.Bucket),
+	_, err := adapter.Adapters.Storage.DeleteObject(ctx, &s3.DeleteObjectInput{
+		Bucket: aws.String(config.Envs.Storage.Bucket),
 		Key:    aws.String(key),
 	})
 	if err != nil {

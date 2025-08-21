@@ -11,23 +11,23 @@ import (
 	"github.com/rs/zerolog/log"
 )
 
-func WithCrownersStorage() Option {
+func WithStorage() Option {
 	return func(a *Adapter) {
-		env := config.Envs.CrownersStorage
+		env := config.Envs.Storage
 
-		a.CrownersStorage = s3.New(s3.Options{
+		a.Storage = s3.New(s3.Options{
 			BaseEndpoint: aws.String(env.Endpoint),
 			Region:       env.Region,
 			Credentials:  aws.NewCredentialsCache(credentials.NewStaticCredentialsProvider(env.Key, env.Secret, "")),
 		})
 
-		_, err := a.CrownersStorage.ListBuckets(context.TODO(), &s3.ListBucketsInput{})
+		_, err := a.Storage.ListBuckets(context.TODO(), &s3.ListBucketsInput{})
 		if err != nil {
-			log.Fatal().Err(err).Msgf("Error while connecting to crowners storage: %s", env.Endpoint)
+			log.Fatal().Err(err).Msgf("Error while connecting to storage: %s", env.Endpoint)
 		}
 
-		a.CrownersStorageManager = manager.NewUploader(a.CrownersStorage)
+		a.StorageManager = manager.NewUploader(a.Storage)
 
-		log.Info().Msg("Crowners storage connected")
+		log.Info().Msg("Storage connected")
 	}
 }

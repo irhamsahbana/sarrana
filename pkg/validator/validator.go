@@ -121,7 +121,7 @@ func isStrongPassword(fl validator.FieldLevel) bool {
 }
 
 func isExist(fl validator.FieldLevel) bool {
-	db := adapter.Adapters.CrownersPostgres
+	db := adapter.Adapters.Postgres
 	fieldValue := fl.Field().String()
 	tagValue := fl.Param()
 

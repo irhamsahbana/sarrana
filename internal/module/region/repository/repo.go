@@ -18,7 +18,7 @@ type regionRepo struct {
 
 func NewRegionRepo() ports.RegionRepository {
 	return &regionRepo{
-		db: adapter.Adapters.CrownersPostgres,
+		db: adapter.Adapters.Postgres,
 	}
 }
 
